@@ -1,9 +1,10 @@
 # Validation Suite
 
 `validation/multicore/` holds the programs that run on several cores at
-once. They assume the default build, with four cores. This page lists
-them, shows how each core's results are checked, and how to run the
-suite on both models. See [Validation Suite](../validation_suite.md) for
+once. Their expected results are written for the default build, with four
+cores, and a [script](#other-numbers-of-cores) runs them on builds with fewer.
+This page lists them, shows how each core's results are checked, and how to run
+the suite on both models. See [Validation Suite](../validation_suite.md) for
 the test pipeline that every suite shares.
 
 ---
@@ -48,6 +49,7 @@ synchronization library also include `multicore_sync.h`.
 | `interrupts/timer_to_selected_cores` | Cores 0 to 2 enable the timer's level and core 3 does not. Cores 0 to 2 each take exactly one timer interrupt, and core 3 takes none. |
 | `interrupts/ipi_ping_pong` | Two pairs of cores pass an IPI back and forth at the same time. Every IPI arrives, from the right core, with the right pointer. |
 | `interrupts/ipi_all_to_all` | Every core sends to every other core at once. All arrive, with message headers and pointers that agree, and each sender's in order. |
+| `interrupts/handler_takes_the_same_lock` | A handler takes the lock that the code it interrupts holds for a long time. A core must hold its interrupts off under that lock, or it waits for itself for ever. |
 | `devices/console_under_lock` | Every core prints lines at once. They come out whole, in any order. |
 | `devices/scratch_pad_across_cores` | A write by one core is seen by the others, also through the alias, and byte stores by different cores to one word all take effect. |
 | `examples/parallel_sum` | The [parallel array sum](examples.md#parallel-array-sum) example. Checks each core's partial sum and the total. |
@@ -82,9 +84,10 @@ The tests in `sync_library/` check the routines of
 |---|---|
 | `sync_library/mutex_routines` | The AJIT-named mutexes on two counters, and that trying a mutex this core already holds fails. |
 | `sync_library/fetch_and_add` | Every value of an atomic counter is handed out exactly once. |
-| `sync_library/ticket_lock_order` | A log kept under a ticket lock must read 0, 1, 2 and so on, so cores were served in ticket order. |
+| `sync_library/ticket_lock_order` | A log kept under a ticket lock must read 0, 1, 2 and so on, so cores were served in ticket order. A core stays in the lock for a while, or the cores would keep their order even without waiting. |
 | `sync_library/barrier_phases` | Cores doing different amounts of work meet at one reused barrier. After each pass, every core must have reached that phase. |
 | `sync_library/semaphore_limit` | A semaphore with a count of 2 never lets more than 2 cores in. |
+| `sync_library/semaphore_lets_a_post_through` | Cores wait on an empty semaphore while another posts to it. A waiter that kept taking the semaphore's guard could keep the poster out for ever. |
 | `sync_library/flush_inside_lock` | A counter under a mutex, read with a plain load after a flush inside the lock. This matters when run with the caches on. |
 
 ### Coherence
@@ -169,12 +172,13 @@ from each. `tlb_shootdown/` tests `tlb_shootdown_page()`.
 
 `openmp/` tests the [OpenMP runtime](openmp.md) with real pragmas, through programs that also
 build with the host's `gcc -fopenmp`. The script `check_on_host.py` in that folder runs the
-eleven that fit on a host, with four threads, and compares their results with what the `.vprj`
+twelve that fit on a host, with four threads, and compares their results with what the `.vprj`
 files expect. The four it skips depend on this system. They count its cores, end the run with
 an error code, run on one core, or print on its console.
 
 | Test | Checks |
 |---|---|
+| `openmp/team_of_any_size` | Every construct, with every team size from one to the number of cores. |
 | `openmp/parallel_team` | Team sizes through `num_threads`, `if` and `omp_set_num_threads()`, the data clauses, many regions in a row, and the settings a worker takes from the thread that started the region. |
 | `openmp/loop_schedules` | Every schedule, on its own and combined with `parallel`, also `collapse`, loops with no iterations, and the size of a guided loop's first chunk. Every iteration runs exactly once. |
 | `openmp/ordered_loops` | `ordered` blocks run in the loop's order under every schedule, also when a chunk skips the block and finishes before an older one. |
@@ -195,11 +199,40 @@ an error code, run on one core, or print on its console.
 A hang in the runtime shows up as a run reaching its cycle limit, so these tests are the exception
 to the bounded waits described [below](#checking-that-the-tests-can-fail).
 
+### OpenMP with the MMU on
+
+`openmp_mmu/` runs OpenMP programs with the MMU on, so that everything they touch is cached. Each
+turns on every core's MMU inside its first parallel region. Most of its tests are the sixteen tests
+of `openmp/` and the worked example, unchanged. A wrapper of two lines includes each original and
+adds the page tables, so a test has the same source and the same expected results as the original.
+Four more test what the MMU adds.
+
+| Test | Checks |
+|---|---|
+| `openmp_mmu/shared_data_through_aliases` | Each thread reaches the same physical pages through a virtual address of its own. Loops, reductions, `critical`, `atomic`, `ordered` and neighbouring words still work, and each page's R and M bits end up as its use requires. |
+| `openmp_mmu/private_page_per_core` | Each core runs in its own context, in which one virtual address reaches a private page. Other pages are shared, at one address or at a different one in each context. Threads also switch context inside a region. |
+| `openmp_mmu/shootdown_in_dynamic_loop` | Whichever thread takes an iteration may move a page with a TLB shootdown, while others read it. No thread that has seen a page's published version may read an older one. |
+| `openmp_mmu/shootdown_while_others_wait` | A shootdown while the others are idle between regions, or wait at a barrier, for `critical`, for a lock, in `ordered`, or to enter a work-share. Every wait must let the interrupt in. Also a shootdown that takes away write permission. |
+
+### Long runs of random work
+
+A short test meets few of the interleavings that the cores can produce. Each program in `soak/`
+chooses its work from a random generator started at `SOAK_SEED`, so a failure can be run again
+exactly, and checks its own results. The suite runs each one briefly, and the script `run_soak.py`
+runs them for longer, as [below](#long-runs).
+
+| Test | What it does |
+|---|---|
+| `soak/openmp_mix` | Random OpenMP work. Loops on random schedules, `ordered` with skipped blocks, chains of `nowait` work-shares longer than the ring, counters under every kind of lock, barriers, `copyprivate`, threadprivate variables, nested regions, tasks and `omp_test_lock`. |
+| `soak/openmp_mix_mmu_on` | The same with the MMU on, and with pages moved by TLB shootdowns while other threads read them. |
+| `soak/sync_mix` | Random use of `multicore_sync.h` and IPIs, without OpenMP. |
+
 ### Checking that the tests can fail
 
 A test that cannot fail proves nothing, so these were also run on a
 sitar_model with the bus lock turned off. Eight of the ten `atomics/`
-tests and five of the six `sync_library/` tests then fail.
+tests then fail. `sync_library/` had six tests at the time, and five of
+them fail.
 `counter_without_lock` and `ldstub_neighbour_bytes` pass, as they
 should, since neither relies on the lock. `semaphore_limit` also passes
 in that run, so it is not a sensitive test of the lock underneath it,
@@ -245,9 +278,17 @@ is not an outcome any litmus test forbids.
 Every wait for another core is bounded, so a broken model makes a test
 fail rather than run until its cycle limit.
 
-The OpenMP tests were checked the same way, with mistakes in the runtime. Each mistake below was
-run on the cpp_model under its default schedule and under `rr:1`, and on the sitar_model, and each
-is caught on all three unless the table says otherwise.
+The libraries were checked the same way, with mistakes in the code. The script `check_mutants.py`
+makes 53 of them, in `omp.h`, `multicore_sync.h` and `multicore_platform.h`, one at a time in a
+temporary copy of the repository. It runs each one in six modes, which are the cpp_model under its
+default schedule and under `rr:1`, the same two with coherent caches on, and the sitar_model with
+the caches off and on. Each mistake is caught in all six, with two exceptions. Both have a waiting
+core keep taking a lock instead of waiting without it. That starves the holder only if the cores
+run in lock step, so the sitar_model, whose bus rarely falls into that pattern, usually finishes
+anyway.
+The waiting core retries under the lock for a ring slot in one (caught in the four cpp_model modes)
+and for a semaphore in the other (caught in five modes, all but the sitar_model with the caches
+off). The table lists the mistakes in the runtime and where they were found.
 
 | Mistake | Tests that then fail |
 |---|---|
@@ -276,6 +317,11 @@ is caught on all three unless the table says otherwise.
 | Nesting too deep is not caught | `nested_too_deep`. |
 | Workers are not stopped at the end | Nearly every test, which then reach their cycle limit. |
 
+Running these mistakes is what showed two tests to be too weak. The critical section of
+`ticket_lock_order` was so short that the cores kept their order with no waiting at all, and no test
+had a handler take the lock of the code it interrupts. The first test now stays in its lock for a
+while, and `handler_takes_the_same_lock` was added.
+
 ---
 
 ## Running the suite
@@ -299,6 +345,48 @@ for s in rr:1 rr:4 rr-fixed:1 random:7:32 random:99:3; do
 done
 ```
 
+A mistake in a library can stay hidden in any one of these modes, so a change to a library is worth
+running through them all. Three scripts do the longer checks. Each needs the sparc-elf
+toolchain, so they begin with `source compiler/toolchain_env.sh`.
+
+### Other numbers of cores
+
+The script `check_core_counts.py` runs the suite on builds with one, two and three cores. It works on
+a temporary copy of the repository, where it changes `NUM_CORES`, builds both models, builds each C
+test with that number of cores and threads, and keeps only the expected results that still apply. It
+then runs the same programs on the four-core build with `--run-cores`, since a core left in reset is
+not the same as a core that does not exist. Each is run with the caches off and with coherent caches
+on. The tests that cannot work at some number of cores, such as a litmus test that needs a second
+core, are listed in the script with the reason.
+
+```sh
+python3 validation/multicore/check_core_counts.py
+```
+
+### Checking the libraries with mistakes
+
+```sh
+python3 validation/multicore/check_mutants.py --jobs 4
+python3 validation/multicore/check_mutants.py --only "semaphore waiters" --modes cpp cpp_rr1
+```
+
+This takes a long time, since a mistake that causes a hang runs each test to its cycle limit. It fails
+if a mistake is caught in no mode, or if a mistake no longer applies to the library's source.
+
+### Long runs
+
+```sh
+python3 validation/multicore/soak/run_soak.py --minutes 30
+```
+
+The script builds the programs of `soak/` with new seeds and more rounds, and runs them under the
+schedules `rr:1`, `rr:4`, `rr:32`, `rr-fixed:1` and three random ones, with the caches off and on, and
+on the sitar_model. It prints the command for any run that fails, and keeps the programs so that the
+run can be repeated. Its `--rounds` and `--sitar-rounds` options make each run longer. With the
+defaults a run takes up to about 35 million cycles, and with `--rounds 2000` up to about 157 million.
+
+### One core
+
 The single-core suites run on this configuration too, on core 0 alone.
 
 ```sh
@@ -317,11 +405,13 @@ did not change what a single core does.
 
 The tests are thorough in what they check, but some things have not been tested.
 
-- **Other numbers of cores.** The tests assume four cores. An OpenMP program was run by hand
-  on builds with one, two and three cores, on both models, and gave the right answer, but the
-  suite does not run on those builds.
-- **Features together.** OpenMP has not been run with the MMU on, or with TLB shootdown.
-- **Long runs.** Each test is short. The longest run for about 20 million cycles.
+- **More than four cores.** The suite has run on one, two, three and four cores. Nothing here
+  has run on a larger build.
+- **OpenMP on other cache shapes.** The cache options of the model have been tried on the atomics
+  and coherence tests, not with OpenMP.
+- **Runs longer than these.** The programs of `soak/` have had 288 runs of the script above, about
+  7.6 billion cycles in all, and none failed. The longest single run took about 157 million cycles,
+  and a rarer interleaving could still be waiting beyond that.
 - **Fairness.** Only the ticket lock's order is checked. No test measures whether a core can be
   held off by the others under a plain mutex.
 - **The cpp_model against the sitar_model.** Each is checked against a test's expected results.

@@ -35,8 +35,10 @@
 // MEMORY. The runtime's own reads use read_shared(), so it never hangs on a stale copy.
 // A program's shared data must be coherent too, and OpenMP programs need either the default
 // uncached run or --coherent. With --always-cacheable alone a thread can read stale shared
-// data. As elsewhere in this library, the uncached reads take a physical address, so shared
-// data must be identity-mapped if a program turns the MMU on.
+// data. As elsewhere in this library, the uncached reads take a physical address, so the
+// runtime's data must be identity-mapped if a program turns the MMU on. A program's other
+// shared data need not be. Only core 0 runs main(), so each core turns on its MMU inside
+// the first parallel region (validation/multicore/openmp_mmu/ has examples).
 //
 // FLOATING POINT. The startup files leave the FPU off. This header turns it on, on every
 // core, since a worker has no chance to do so itself before running part of a region.

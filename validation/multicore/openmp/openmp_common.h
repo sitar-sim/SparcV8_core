@@ -12,7 +12,10 @@
 
 #include <omp.h>
 
+// validation/multicore/check_core_counts.py builds the tests for other core counts.
+#ifndef TEAM
 #define TEAM 4
+#endif
 
 #ifndef __sparc__
 #include <stdio.h>

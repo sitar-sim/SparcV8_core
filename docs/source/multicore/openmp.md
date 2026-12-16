@@ -103,10 +103,15 @@ wrong answers, and a loop waiting on a shared flag may never end. The tests all 
 are already ordered, since the model has no store buffer. It does not refresh a cached copy.
 Under `--coherent` it does not need to.
 
-If a program turns the MMU on, its shared data must be identity-mapped, since the runtime's
-uncached reads take a physical address. This is the same limit as for the rest of
-[the library](programming.md#limits-of-these-routines). The OpenMP tests all run with the MMU
-off, so this combination is untested.
+OpenMP programs also run with the MMU on, and then everything in a cacheable page is cached. Only
+core 0 runs a program's `main()`, so each core must turn on its MMU inside the first parallel
+region. The runtime's own data and its locks must be identity-mapped, since its uncached reads take
+a physical address. This is the same limit as for the rest of
+[the library](programming.md#limits-of-these-routines). A program's other shared data need not be.
+It can be reached through a different virtual address on each core, or in a different context, and
+pages can be moved with [TLB shootdown](programming.md#tlb-shootdown) during a region. The folder
+`validation/multicore/openmp_mmu/` has [tests](validation.md#openmp-with-the-mmu-on) of all of this,
+and its file `openmp_mmu_common.h` shows how to set up the page tables.
 
 ---
 
@@ -180,8 +185,8 @@ To change the team's size, build with `COMPILE_OPTIONS="-fopenmp -DTHREADS=2"`.
 ## How the runtime was checked
 
 The tests are in `validation/multicore/openmp/` (see [the validation suite](validation.md#openmp)).
-Each one is a self-checking program, and eleven of the fifteen also build with the host's
-`gcc -fopenmp`. The script `check_on_host.py` in that folder runs those eleven on the host with
+Each one is a self-checking program, and twelve of the sixteen also build with the host's
+`gcc -fopenmp`. The script `check_on_host.py` in that folder runs those twelve on the host with
 four threads and compares their results with what the `.vprj` files hold the simulators to. So
 those tests are checked against a real OpenMP implementation, and the runtime is checked against
 the tests.

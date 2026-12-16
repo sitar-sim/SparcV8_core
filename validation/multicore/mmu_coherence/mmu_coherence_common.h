@@ -17,7 +17,7 @@
 #include "multicore_sync.h"
 #include "../../C/mmu/mmu_common.h"
 
-#define CONTEXTS NUM_CORES
+#define CONTEXTS 4
 
 static unsigned int context_table[256]              __attribute__((aligned(1024)));
 static unsigned int per_core_context_tables[NUM_CORES][256] __attribute__((aligned(1024)));

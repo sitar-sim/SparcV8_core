@@ -116,7 +116,7 @@ int main(void)
 			}
 #pragma omp taskwait
 		}
-		if (total == 10) ok |= 1 << 4;
+		if (total == TEAM * (TEAM + 1) / 2) ok |= 1 << 4;
 	}
 
 	report(ok, 5);

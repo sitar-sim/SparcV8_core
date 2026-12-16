@@ -99,8 +99,8 @@ int main(void)
 #pragma omp atomic
 			div_word /= 2;
 		}
-		if (add == 2 * ROUNDS * TEAM && sub == 1000 - ROUNDS * TEAM && mul == 16 && ior == 0xf
-		    && xor_word == 0 && and_word == 0xf0 && div_word == 1 << 16)
+		if (add == 2 * ROUNDS * TEAM && sub == 1000 - ROUNDS * TEAM && mul == 1 << TEAM && ior == (1 << TEAM) - 1
+		    && xor_word == ((ROUNDS * TEAM) & 1) && and_word == (0xff & ~((1 << TEAM) - 1)) && div_word == 1 << (20 - TEAM))
 			ok |= 1 << 3;
 	}
 
@@ -115,9 +115,10 @@ int main(void)
 			bor |= 1 << me;
 			bxor ^= 3;
 			land = land && (me < TEAM);
-			lor = lor || (me == 2);
+			lor = lor || (me == TEAM / 2);
 		}
-		if (plus == 11 && times == 16 && band == 0xf0 && bor == 0xf && bxor == 0 && land == 1 && lor == 1)
+		if (plus == 1 + TEAM * (TEAM + 1) / 2 && times == 1 << TEAM && band == (0xff & ~((1 << TEAM) - 1)) && bor == (1 << TEAM) - 1
+		    && bxor == ((TEAM & 1) ? 3 : 0) && land == 1 && lor == 1)
 			ok |= 1 << 4;
 	}
 

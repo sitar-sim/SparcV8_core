@@ -5,7 +5,11 @@
 //   1. main() returning ends the run, with its value in %o0, and the workers halt
 #include <omp.h>
 
+#ifndef TEAM
+#define TEAM 4
+#endif
+
 int main(void)
 {
-	return (omp_get_num_procs() == 4 && omp_get_thread_limit() == 4) ? 0x2a : 0;
+	return (omp_get_num_procs() == TEAM && omp_get_thread_limit() == TEAM) ? 0x2a : 0;
 }

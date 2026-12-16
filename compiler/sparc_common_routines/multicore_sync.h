@@ -227,10 +227,13 @@ static inline int semaphore_try_wait(semaphore_t* s)
 	return taken;
 }
 
+// It waits without the guard. A core that returns a resource needs the guard, so waiters that
+// kept taking it could keep that core out, and wait for it for ever.
 static inline void semaphore_wait(semaphore_t* s)
 {
 	while (!semaphore_try_wait(s))
-		;
+		while (read_shared(&s->count) == 0)
+			;
 }
 
 static inline void semaphore_post(semaphore_t* s)

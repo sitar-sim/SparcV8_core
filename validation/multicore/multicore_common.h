@@ -18,7 +18,10 @@
 // interrupt entry calls.
 #include "ajit_mt_irc.h"
 
+// validation/multicore/check_core_counts.py builds the tests for other core counts.
+#ifndef NUM_CORES
 #define NUM_CORES 4
+#endif
 
 // The startup file's layout (Ref crt0_multicore.s).
 #define STACK_TOP            0x0fffffa0u

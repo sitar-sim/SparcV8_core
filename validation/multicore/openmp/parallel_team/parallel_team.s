@@ -689,7 +689,7 @@ omp_halt_this_core:
 	st	%i1, [%fp+72]
 	ld	[%fp+68], %g1
 	ld	[%fp+72], %g2
-! 223 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/omp.h" 1
+! 225 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/omp.h" 1
 	mov %g1, %o0
 	mov %g2, %o1
 	ta 0
@@ -3861,7 +3861,7 @@ omp_take_census:
 	.proc	020
 omp_enable_fpu:
 	save	%sp, -104, %sp
-! 1065 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/omp.h" 1
+! 1067 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/omp.h" 1
 	rd %psr, %g1
 ! 0 "" 2
 	st	%g1, [%fp-4]
@@ -3870,7 +3870,7 @@ omp_enable_fpu:
 	or	%g2, %g1, %g1
 	st	%g1, [%fp-4]
 	ld	[%fp-4], %g1
-! 1067 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/omp.h" 1
+! 1069 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/omp.h" 1
 	wr %g1, %psr
 	nop
 	nop
@@ -3956,7 +3956,7 @@ omp_set_up_thread_local_variables:
 	blu	.LL362
 	 nop
 	ld	[%fp-4], %g1
-! 1089 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/omp.h" 1
+! 1091 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/omp.h" 1
 	mov %g1, %g7
 ! 0 "" 2
 	restore
@@ -4114,15 +4114,53 @@ clear_seen:
 	 nop
 	.size	clear_seen, .-clear_seen
 	.align 4
+	.type	threads_seen_are_the_first, #function
+	.proc	04
+threads_seen_are_the_first:
+	save	%sp, -104, %sp
+	st	%i0, [%fp+68]
+	st	%g0, [%fp-4]
+	b	.LL376
+	 nop
+.LL379:
+	ld	[%fp-4], %g1
+	sethi	%hi(seen), %g2
+	or	%g2, %lo(seen), %g2
+	sll	%g1, 2, %g1
+	ld	[%g2+%g1], %g1
+	cmp	%g1, 0
+	bne	.LL377
+	 nop
+	mov	0, %g1
+	b	.LL378
+	 nop
+.LL377:
+	ld	[%fp-4], %g1
+	add	%g1, 1, %g1
+	st	%g1, [%fp-4]
+.LL376:
+	ld	[%fp-4], %g2
+	ld	[%fp+68], %g1
+	cmp	%g2, %g1
+	bl	.LL379
+	 nop
+	mov	1, %g1
+.LL378:
+	mov	%g1, %i0
+	restore
+	jmp	%o7+8
+	 nop
+	.size	threads_seen_are_the_first, .-threads_seen_are_the_first
+	.align 4
 	.type	threads_seen, #function
 	.proc	04
 threads_seen:
 	save	%sp, -104, %sp
 	st	%g0, [%fp-4]
 	st	%g0, [%fp-8]
-	b	.LL376
+	b	.LL382
 	 nop
-.LL377:
+.LL383:
 	ld	[%fp-8], %g1
 	sethi	%hi(seen), %g2
 	or	%g2, %lo(seen), %g2
@@ -4134,10 +4172,10 @@ threads_seen:
 	ld	[%fp-8], %g1
 	add	%g1, 1, %g1
 	st	%g1, [%fp-8]
-.LL376:
+.LL382:
 	ld	[%fp-8], %g1
 	cmp	%g1, 15
-	ble	.LL377
+	ble	.LL383
 	 nop
 	ld	[%fp-4], %g1
 	mov	%g1, %i0
@@ -4161,30 +4199,30 @@ omp_program_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 1
-	bne	.LL380
+	bne	.LL386
 	 nop
 	call	omp_get_thread_num, 0
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL380
+	bne	.LL386
 	 nop
 	call	omp_in_parallel, 0
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL380
+	bne	.LL386
 	 nop
 	call	omp_get_max_threads, 0
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 4
-	bne	.LL380
+	bne	.LL386
 	 nop
 	ld	[%fp-40], %g1
 	or	%g1, 1, %g1
 	st	%g1, [%fp-40]
-.LL380:
+.LL386:
 	call	clear_seen, 0
 	 nop
 	ld	[%fp-32], %g1
@@ -4212,44 +4250,27 @@ omp_program_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 4
-	bne	.LL381
+	bne	.LL387
 	 nop
-	sethi	%hi(seen), %g1
-	or	%g1, %lo(seen), %g1
-	ld	[%g1], %g1
-	cmp	%g1, 0
-	be	.LL381
+	mov	4, %o0
+	call	threads_seen_are_the_first, 0
 	 nop
-	sethi	%hi(seen), %g1
-	or	%g1, %lo(seen), %g1
-	ld	[%g1+4], %g1
+	mov	%o0, %g1
 	cmp	%g1, 0
-	be	.LL381
-	 nop
-	sethi	%hi(seen), %g1
-	or	%g1, %lo(seen), %g1
-	ld	[%g1+8], %g1
-	cmp	%g1, 0
-	be	.LL381
-	 nop
-	sethi	%hi(seen), %g1
-	or	%g1, %lo(seen), %g1
-	ld	[%g1+12], %g1
-	cmp	%g1, 0
-	be	.LL381
+	be	.LL387
 	 nop
 	ld	[%fp-32], %g1
 	cmp	%g1, 0
-	be	.LL381
+	be	.LL387
 	 nop
 	ld	[%fp-28], %g1
 	cmp	%g1, 0
-	be	.LL381
+	be	.LL387
 	 nop
 	ld	[%fp-40], %g1
 	or	%g1, 2, %g1
 	st	%g1, [%fp-40]
-.LL381:
+.LL387:
 	call	clear_seen, 0
 	 nop
 	sethi	%hi(omp_program_main.omp_fn.1), %g1
@@ -4267,24 +4288,19 @@ omp_program_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 2
-	bne	.LL382
+	bne	.LL388
 	 nop
-	sethi	%hi(seen), %g1
-	or	%g1, %lo(seen), %g1
-	ld	[%g1], %g1
-	cmp	%g1, 0
-	be	.LL382
+	mov	2, %o0
+	call	threads_seen_are_the_first, 0
 	 nop
-	sethi	%hi(seen), %g1
-	or	%g1, %lo(seen), %g1
-	ld	[%g1+4], %g1
+	mov	%o0, %g1
 	cmp	%g1, 0
-	be	.LL382
+	be	.LL388
 	 nop
 	ld	[%fp-40], %g1
 	or	%g1, 4, %g1
 	st	%g1, [%fp-40]
-.LL382:
+.LL388:
 	call	clear_seen, 0
 	 nop
 	st	%g0, [%fp-32]
@@ -4309,22 +4325,22 @@ omp_program_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 1
-	bne	.LL383
+	bne	.LL389
 	 nop
 	sethi	%hi(seen), %g1
 	or	%g1, %lo(seen), %g1
 	ld	[%g1], %g1
 	cmp	%g1, 0
-	be	.LL383
+	be	.LL389
 	 nop
 	ld	[%fp-32], %g1
 	cmp	%g1, 0
-	bne	.LL383
+	bne	.LL389
 	 nop
 	ld	[%fp-40], %g1
 	or	%g1, 8, %g1
 	st	%g1, [%fp-40]
-.LL383:
+.LL389:
 	call	clear_seen, 0
 	 nop
 	mov	3, %o0
@@ -4345,18 +4361,18 @@ omp_program_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 3
-	bne	.LL384
+	bne	.LL390
 	 nop
 	call	omp_get_max_threads, 0
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 3
-	bne	.LL384
+	bne	.LL390
 	 nop
 	ld	[%fp-40], %g1
 	or	%g1, 16, %g1
 	st	%g1, [%fp-40]
-.LL384:
+.LL390:
 	mov	4, %o0
 	call	omp_set_num_threads, 0
 	 nop
@@ -4390,28 +4406,28 @@ omp_program_main:
 	st	%g1, [%fp-16]
 	ld	[%fp-16], %g1
 	cmp	%g1, 0
-	be	.LL385
+	be	.LL391
 	 nop
 	ld	[%fp-24], %g1
 	cmp	%g1, 5
-	bne	.LL385
+	bne	.LL391
 	 nop
 	ld	[%fp-20], %g1
 	cmp	%g1, 7
-	bne	.LL385
+	bne	.LL391
 	 nop
 	ld	[%fp-80], %g1
 	cmp	%g1, 4
-	bne	.LL385
+	bne	.LL391
 	 nop
 	ld	[%fp-40], %g1
 	or	%g1, 32, %g1
 	st	%g1, [%fp-40]
-.LL385:
+.LL391:
 	st	%g0, [%fp-36]
-	b	.LL386
+	b	.LL392
 	 nop
-.LL387:
+.LL393:
 	add	%fp, -76, %g1
 	st	%g1, [%fp-48]
 	add	%fp, -48, %g1
@@ -4430,19 +4446,19 @@ omp_program_main:
 	ld	[%fp-36], %g1
 	add	%g1, 1, %g1
 	st	%g1, [%fp-36]
-.LL386:
+.LL392:
 	ld	[%fp-36], %g1
 	cmp	%g1, 49
-	ble	.LL387
+	ble	.LL393
 	 nop
 	ld	[%fp-76], %g1
 	cmp	%g1, 200
-	bne	.LL388
+	bne	.LL394
 	 nop
 	ld	[%fp-40], %g1
 	or	%g1, 64, %g1
 	st	%g1, [%fp-40]
-.LL388:
+.LL394:
 	call	clear_seen, 0
 	 nop
 	sethi	%hi(omp_program_main.omp_fn.6), %g1
@@ -4460,12 +4476,12 @@ omp_program_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 4
-	bne	.LL389
+	bne	.LL395
 	 nop
 	ld	[%fp-40], %g1
 	or	%g1, 128, %g1
 	st	%g1, [%fp-40]
-.LL389:
+.LL395:
 	mov	1, %g1
 	st	%g1, [%fp-12]
 	mov	3, %o0
@@ -4494,12 +4510,12 @@ omp_program_main:
 	st	%g1, [%fp-12]
 	ld	[%fp-12], %g1
 	cmp	%g1, 0
-	be	.LL390
+	be	.LL396
 	 nop
 	ld	[%fp-40], %g1
 	or	%g1, 256, %g1
 	st	%g1, [%fp-40]
-.LL390:
+.LL396:
 	ld	[%fp-40], %o0
 	mov	9, %o1
 	call	report, 0
@@ -4528,26 +4544,26 @@ omp_program_main.omp_fn.0:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	be	.LL393
+	be	.LL399
 	 nop
-.LL396:
+.LL402:
 	call	omp_get_num_threads, 0
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 4
-	be	.LL397
+	be	.LL403
 	 nop
-.LL394:
+.LL400:
 	ld	[%fp+68], %g1
 	st	%g0, [%g1+4]
-	b	.LL397
+	b	.LL403
 	 nop
-.LL393:
+.LL399:
 	ld	[%fp+68], %g1
 	st	%g0, [%g1]
-	b	.LL396
+	b	.LL402
 	 nop
-.LL397:
+.LL403:
 	restore
 	jmp	%o7+8
 	 nop
@@ -4588,13 +4604,13 @@ omp_program_main.omp_fn.2:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	be	.LL403
+	be	.LL409
 	 nop
-.LL401:
+.LL407:
 	ld	[%fp+68], %g1
 	mov	1, %g2
 	st	%g2, [%g1]
-.LL403:
+.LL409:
 	restore
 	jmp	%o7+8
 	 nop
@@ -4643,11 +4659,11 @@ omp_program_main.omp_fn.4:
 	mov	%o0, %g2
 	ld	[%fp-4], %g1
 	cmp	%g2, %g1
-	bne	.LL407
+	bne	.LL413
 	 nop
-	b	.LL411
+	b	.LL417
 	 nop
-.LL409:
+.LL415:
 	ld	[%fp+68], %g1
 	ld	[%g1+8], %l0
 	call	GOMP_atomic_start, 0
@@ -4660,21 +4676,21 @@ omp_program_main.omp_fn.4:
 	restore
 	jmp	%o7+8
 	 nop
-.LL407:
+.LL413:
 	ld	[%fp+68], %g1
 	st	%g0, [%g1]
-	b	.LL409
+	b	.LL415
 	 nop
-.LL411:
+.LL417:
 	call	omp_get_thread_num, 0
 	 nop
 	mov	%o0, %g1
 	add	%g1, 7, %g2
 	ld	[%fp-8], %g1
 	cmp	%g2, %g1
-	bne	.LL407
+	bne	.LL413
 	 nop
-	b	.LL409
+	b	.LL415
 	 nop
 	.size	omp_program_main.omp_fn.4, .-omp_program_main.omp_fn.4
 	.align 4
@@ -4730,29 +4746,29 @@ omp_program_main.omp_fn.7:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 3
-	bne	.LL417
+	bne	.LL423
 	 nop
-	b	.LL421
+	b	.LL427
 	 nop
-.LL419:
+.LL425:
 	restore
 	jmp	%o7+8
 	 nop
-.LL417:
+.LL423:
 	ld	[%fp+68], %g1
 	st	%g0, [%g1]
-	b	.LL419
+	b	.LL425
 	 nop
-.LL421:
+.LL427:
 	ld	[%fp-4], %g1
 	cmp	%g1, 3
-	bne	.LL417
+	bne	.LL423
 	 nop
 	ld	[%fp-8], %g1
 	cmp	%g1, 7
-	bne	.LL417
+	bne	.LL423
 	 nop
-	b	.LL419
+	b	.LL425
 	 nop
 	.size	omp_program_main.omp_fn.7, .-omp_program_main.omp_fn.7
 	.ident	"GCC: (GNU) 4.4.3"

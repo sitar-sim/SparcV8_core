@@ -158,7 +158,7 @@ int main(void)
 					previous = owner[i];
 					block = 1;
 				}
-				if (block > 3) right = 0;
+				if (block > (10 + TEAM - 1) / TEAM) right = 0;
 			}
 		}
 #pragma omp parallel for schedule(static, 2)

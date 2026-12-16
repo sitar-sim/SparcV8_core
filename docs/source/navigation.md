@@ -84,7 +84,7 @@ memory and one set of devices (the `multicore` configuration).
 | [Logging and Debugging](multicore/debugging.md) | Per-core traces, gdb with several cores, statistics, and finding data races. |
 | [Execution Model](multicore/execution_model.md) | How each model runs several cores, what a cycle means in each, and why results can differ between them. |
 | [Model Structure and Assumptions](multicore/structure.md) | How the cpp_model and the sitar_model are built, the shared bus, its lock and coherence, interrupts, and where the model makes its own assumptions. |
-| [Validation Suite](multicore/validation.md) | The multicore tests, how each core's results are checked, how they were shown able to fail, how to run them, and what they do not cover. |
+| [Validation Suite](multicore/validation.md) | The multicore tests, how each core's results are checked, how they were shown able to fail, how to run them on other numbers of cores and for long periods, and what they do not cover. |
 | [Parallel Simulation](multicore/parallel_simulation.md) | Building and running the sitar_model on several host threads, and dividing its modules among them. |
 
 ## The APARA Accelerator

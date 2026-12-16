@@ -470,7 +470,7 @@ report_and_halt:
 	st	%g1, [%fp-4]
 	ld	[%fp-4], %g1
 	ld	[%fp+68], %g2
-! 59 "validation/multicore/sync_library/ticket_lock_order/../../multicore_common.h" 1
+! 62 "validation/multicore/sync_library/ticket_lock_order/../../multicore_common.h" 1
 	mov %g1, %o0
 	mov %g2, %o1
 	ta 0
@@ -647,60 +647,89 @@ ticket_lock_release:
 main:
 	save	%sp, -120, %sp
 	mov	1, %g1
-	st	%g1, [%fp-20]
+	st	%g1, [%fp-24]
 	mov	1, %g1
-	st	%g1, [%fp-16]
-	st	%g0, [%fp-12]
+	st	%g1, [%fp-20]
+	st	%g0, [%fp-16]
 	b	.LL69
 	 nop
-.LL72:
+.LL74:
 	sethi	%hi(lock), %g1
 	or	%g1, %lo(lock), %o0
 	call	ticket_lock_acquire, 0
 	 nop
 	mov	%o0, %g1
-	st	%g1, [%fp-8]
+	st	%g1, [%fp-12]
 	sethi	%hi(1048576), %o0
 	call	read_shared, 0
 	 nop
 	mov	%o0, %g1
-	st	%g1, [%fp-4]
-	ld	[%fp-4], %g2
-	ld	[%fp-8], %g1
-	cmp	%g2, %g1
-	be	.LL70
+	st	%g1, [%fp-8]
+	st	%g0, [%fp-4]
+	b	.LL70
 	 nop
-	ld	[%fp-20], %g1
-	and	%g1, -2, %g1
-	st	%g1, [%fp-20]
-.LL70:
+.LL71:
+! 35 "validation/multicore/sync_library/ticket_lock_order/ticket_lock_order.c" 1
+	nop
+! 0 "" 2
 	ld	[%fp-4], %g1
-	cmp	%g1, 99
+	add	%g1, 1, %g1
+	st	%g1, [%fp-4]
+.LL70:
+	ld	[%fp-12], %g2
+	wr	%g0, 0, %y
+	nop
+	nop
+	nop
+	udiv	%g2, 5, %g3
+	mov	%g3, %g1
+	sll	%g1, 2, %g1
+	add	%g1, %g3, %g1
+	sub	%g2, %g1, %g1
+	sll	%g1, 2, %g1
+	sll	%g1, 2, %g2
+	add	%g1, %g2, %g1
+	add	%g1, 40, %g2
+	ld	[%fp-4], %g1
+	cmp	%g2, %g1
 	bgu	.LL71
 	 nop
-	ld	[%fp-4], %g1
+	ld	[%fp-8], %g2
+	ld	[%fp-12], %g1
+	cmp	%g2, %g1
+	be	.LL72
+	 nop
+	ld	[%fp-24], %g1
+	and	%g1, -2, %g1
+	st	%g1, [%fp-24]
+.LL72:
+	ld	[%fp-8], %g1
+	cmp	%g1, 99
+	bgu	.LL73
+	 nop
+	ld	[%fp-8], %g1
 	sll	%g1, 2, %g2
 	sethi	%hi(1048576), %g1
 	or	%g1, 64, %g1
 	add	%g2, %g1, %g1
-	ld	[%fp-8], %g2
+	ld	[%fp-12], %g2
 	st	%g2, [%g1]
-.LL71:
+.LL73:
 	sethi	%hi(1048576), %g1
-	ld	[%fp-4], %g2
+	ld	[%fp-8], %g2
 	add	%g2, 1, %g2
 	st	%g2, [%g1]
 	sethi	%hi(lock), %g1
 	or	%g1, %lo(lock), %o0
 	call	ticket_lock_release, 0
 	 nop
-	ld	[%fp-12], %g1
+	ld	[%fp-16], %g1
 	add	%g1, 1, %g1
-	st	%g1, [%fp-12]
+	st	%g1, [%fp-16]
 .LL69:
-	ld	[%fp-12], %g1
+	ld	[%fp-16], %g1
 	cmp	%g1, 24
-	bleu	.LL72
+	bleu	.LL74
 	 nop
 	sethi	%hi(1048576), %g1
 	or	%g1, 16, %o0
@@ -708,20 +737,20 @@ main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	be	.LL73
+	be	.LL75
 	 nop
 	sethi	%hi(1048576), %o0
 	call	read_shared, 0
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 100
-	bne	.LL73
+	bne	.LL75
 	 nop
-	st	%g0, [%fp-12]
-	b	.LL74
+	st	%g0, [%fp-16]
+	b	.LL76
 	 nop
-.LL76:
-	ld	[%fp-12], %g1
+.LL78:
+	ld	[%fp-16], %g1
 	sll	%g1, 2, %g2
 	sethi	%hi(1048576), %g1
 	or	%g1, 64, %g1
@@ -730,29 +759,29 @@ main:
 	call	read_shared, 0
 	 nop
 	mov	%o0, %g2
-	ld	[%fp-12], %g1
-	cmp	%g2, %g1
-	be	.LL75
-	 nop
-	st	%g0, [%fp-16]
-.LL75:
-	ld	[%fp-12], %g1
-	add	%g1, 1, %g1
-	st	%g1, [%fp-12]
-.LL74:
-	ld	[%fp-12], %g1
-	cmp	%g1, 99
-	bleu	.LL76
-	 nop
 	ld	[%fp-16], %g1
-	cmp	%g1, 0
-	be	.LL73
+	cmp	%g2, %g1
+	be	.LL77
+	 nop
+	st	%g0, [%fp-20]
+.LL77:
+	ld	[%fp-16], %g1
+	add	%g1, 1, %g1
+	st	%g1, [%fp-16]
+.LL76:
+	ld	[%fp-16], %g1
+	cmp	%g1, 99
+	bleu	.LL78
 	 nop
 	ld	[%fp-20], %g1
+	cmp	%g1, 0
+	be	.LL75
+	 nop
+	ld	[%fp-24], %g1
 	or	%g1, 2, %g1
-	st	%g1, [%fp-20]
-.LL73:
-	ld	[%fp-20], %o0
+	st	%g1, [%fp-24]
+.LL75:
+	ld	[%fp-24], %o0
 	mov	2, %o1
 	call	report_and_halt, 0
 	 nop

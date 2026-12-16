@@ -14,11 +14,24 @@
 
 static volatile int seen[16];
 
+// Asking for two or three threads gets fewer on a smaller system.
+#define TWO   (TEAM < 2 ? TEAM : 2)
+#define THREE (TEAM < 3 ? TEAM : 3)
+
 static void clear_seen(void)
 {
 	int i;
 	for (i = 0; i < 16; i++)
 		seen[i] = 0;
+}
+
+static int threads_seen_are_the_first(int n)
+{
+	int i;
+	for (i = 0; i < n; i++)
+		if (!seen[i])
+			return 0;
+	return 1;
 }
 
 static int threads_seen(void)
@@ -46,13 +59,13 @@ int main(void)
 		if (!omp_in_parallel()) in_parallel = 0;
 		if (omp_get_num_threads() != TEAM) sizes_right = 0;
 	}
-	if (threads_seen() == TEAM && seen[0] && seen[1] && seen[2] && seen[3] && in_parallel && sizes_right)
+	if (threads_seen() == TEAM && threads_seen_are_the_first(TEAM) && in_parallel && sizes_right)
 		ok |= 1 << 1;
 
 	clear_seen();
 #pragma omp parallel num_threads(2)
 	seen[omp_get_thread_num()] = 1;
-	if (threads_seen() == 2 && seen[0] && seen[1])
+	if (threads_seen() == TWO && threads_seen_are_the_first(TWO))
 		ok |= 1 << 2;
 
 	clear_seen();
@@ -69,7 +82,7 @@ int main(void)
 	omp_set_num_threads(3);
 #pragma omp parallel
 	seen[omp_get_thread_num()] = 1;
-	if (threads_seen() == 3 && omp_get_max_threads() == 3)
+	if (threads_seen() == THREE && omp_get_max_threads() == THREE)
 		ok |= 1 << 4;
 	omp_set_num_threads(TEAM);
 
@@ -120,7 +133,7 @@ int main(void)
 			omp_sched_t kind;
 			int modifier;
 			omp_get_schedule(&kind, &modifier);
-			if (omp_get_max_threads() != 3 || kind != omp_sched_guided || modifier != 7)
+			if (omp_get_max_threads() != THREE || kind != omp_sched_guided || modifier != 7)
 				right = 0;
 		}
 		if (right)

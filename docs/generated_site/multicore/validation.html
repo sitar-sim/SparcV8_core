@@ -1738,6 +1738,28 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#openmp-with-the-mmu-on" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        OpenMP with the MMU on
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#long-runs-of-random-work" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Long runs of random work
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#checking-that-the-tests-can-fail" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1761,6 +1783,56 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Running the suite">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#other-numbers-of-cores" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Other numbers of cores
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#checking-the-libraries-with-mistakes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Checking the libraries with mistakes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#long-runs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Long runs
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#one-core" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        One core
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -2456,6 +2528,28 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#openmp-with-the-mmu-on" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        OpenMP with the MMU on
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#long-runs-of-random-work" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Long runs of random work
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#checking-that-the-tests-can-fail" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2479,6 +2573,56 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Running the suite">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#other-numbers-of-cores" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Other numbers of cores
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#checking-the-libraries-with-mistakes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Checking the libraries with mistakes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#long-runs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Long runs
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#one-core" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        One core
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -2526,9 +2670,10 @@
 
 <h1 id="validation-suite">Validation Suite<a class="headerlink" href="#validation-suite" title="Permanent link">&para;</a></h1>
 <p><code>validation/multicore/</code> holds the programs that run on several cores at
-once. They assume the default build, with four cores. This page lists
-them, shows how each core's results are checked, and how to run the
-suite on both models. See <a href="../validation_suite.html">Validation Suite</a> for
+once. Their expected results are written for the default build, with four
+cores, and a <a href="#other-numbers-of-cores">script</a> runs them on builds with fewer.
+This page lists them, shows how each core's results are checked, and how to run
+the suite on both models. See <a href="../validation_suite.html">Validation Suite</a> for
 the test pipeline that every suite shares.</p>
 <hr />
 <h2 id="checking-each-cores-results">Checking each core's results<a class="headerlink" href="#checking-each-cores-results" title="Permanent link">&para;</a></h2>
@@ -2592,6 +2737,10 @@ synchronization library also include <code>multicore_sync.h</code>.</p>
 <tr>
 <td><code>interrupts/ipi_all_to_all</code></td>
 <td>Every core sends to every other core at once. All arrive, with message headers and pointers that agree, and each sender's in order.</td>
+</tr>
+<tr>
+<td><code>interrupts/handler_takes_the_same_lock</code></td>
+<td>A handler takes the lock that the code it interrupts holds for a long time. A core must hold its interrupts off under that lock, or it waits for itself for ever.</td>
 </tr>
 <tr>
 <td><code>devices/console_under_lock</code></td>
@@ -2687,7 +2836,7 @@ result, however the cores interleave.</p>
 </tr>
 <tr>
 <td><code>sync_library/ticket_lock_order</code></td>
-<td>A log kept under a ticket lock must read 0, 1, 2 and so on, so cores were served in ticket order.</td>
+<td>A log kept under a ticket lock must read 0, 1, 2 and so on, so cores were served in ticket order. A core stays in the lock for a while, or the cores would keep their order even without waiting.</td>
 </tr>
 <tr>
 <td><code>sync_library/barrier_phases</code></td>
@@ -2696,6 +2845,10 @@ result, however the cores interleave.</p>
 <tr>
 <td><code>sync_library/semaphore_limit</code></td>
 <td>A semaphore with a count of 2 never lets more than 2 cores in.</td>
+</tr>
+<tr>
+<td><code>sync_library/semaphore_lets_a_post_through</code></td>
+<td>Cores wait on an empty semaphore while another posts to it. A waiter that kept taking the semaphore's guard could keep the poster out for ever.</td>
 </tr>
 <tr>
 <td><code>sync_library/flush_inside_lock</code></td>
@@ -2941,7 +3094,7 @@ from each. <code>tlb_shootdown/</code> tests <code>tlb_shootdown_page()</code>.<
 <h3 id="openmp">OpenMP<a class="headerlink" href="#openmp" title="Permanent link">&para;</a></h3>
 <p><code>openmp/</code> tests the <a href="openmp.html">OpenMP runtime</a> with real pragmas, through programs that also
 build with the host's <code>gcc -fopenmp</code>. The script <code>check_on_host.py</code> in that folder runs the
-eleven that fit on a host, with four threads, and compares their results with what the <code>.vprj</code>
+twelve that fit on a host, with four threads, and compares their results with what the <code>.vprj</code>
 files expect. The four it skips depend on this system. They count its cores, end the run with
 an error code, run on one core, or print on its console.</p>
 <table>
@@ -2952,6 +3105,10 @@ an error code, run on one core, or print on its console.</p>
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><code>openmp/team_of_any_size</code></td>
+<td>Every construct, with every team size from one to the number of cores.</td>
+</tr>
 <tr>
 <td><code>openmp/parallel_team</code></td>
 <td>Team sizes through <code>num_threads</code>, <code>if</code> and <code>omp_set_num_threads()</code>, the data clauses, many regions in a row, and the settings a worker takes from the thread that started the region.</td>
@@ -3020,10 +3177,70 @@ an error code, run on one core, or print on its console.</p>
 </table>
 <p>A hang in the runtime shows up as a run reaching its cycle limit, so these tests are the exception
 to the bounded waits described <a href="#checking-that-the-tests-can-fail">below</a>.</p>
+<h3 id="openmp-with-the-mmu-on">OpenMP with the MMU on<a class="headerlink" href="#openmp-with-the-mmu-on" title="Permanent link">&para;</a></h3>
+<p><code>openmp_mmu/</code> runs OpenMP programs with the MMU on, so that everything they touch is cached. Each
+turns on every core's MMU inside its first parallel region. Most of its tests are the sixteen tests
+of <code>openmp/</code> and the worked example, unchanged. A wrapper of two lines includes each original and
+adds the page tables, so a test has the same source and the same expected results as the original.
+Four more test what the MMU adds.</p>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Checks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>openmp_mmu/shared_data_through_aliases</code></td>
+<td>Each thread reaches the same physical pages through a virtual address of its own. Loops, reductions, <code>critical</code>, <code>atomic</code>, <code>ordered</code> and neighbouring words still work, and each page's R and M bits end up as its use requires.</td>
+</tr>
+<tr>
+<td><code>openmp_mmu/private_page_per_core</code></td>
+<td>Each core runs in its own context, in which one virtual address reaches a private page. Other pages are shared, at one address or at a different one in each context. Threads also switch context inside a region.</td>
+</tr>
+<tr>
+<td><code>openmp_mmu/shootdown_in_dynamic_loop</code></td>
+<td>Whichever thread takes an iteration may move a page with a TLB shootdown, while others read it. No thread that has seen a page's published version may read an older one.</td>
+</tr>
+<tr>
+<td><code>openmp_mmu/shootdown_while_others_wait</code></td>
+<td>A shootdown while the others are idle between regions, or wait at a barrier, for <code>critical</code>, for a lock, in <code>ordered</code>, or to enter a work-share. Every wait must let the interrupt in. Also a shootdown that takes away write permission.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="long-runs-of-random-work">Long runs of random work<a class="headerlink" href="#long-runs-of-random-work" title="Permanent link">&para;</a></h3>
+<p>A short test meets few of the interleavings that the cores can produce. Each program in <code>soak/</code>
+chooses its work from a random generator started at <code>SOAK_SEED</code>, so a failure can be run again
+exactly, and checks its own results. The suite runs each one briefly, and the script <code>run_soak.py</code>
+runs them for longer, as <a href="#long-runs">below</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>soak/openmp_mix</code></td>
+<td>Random OpenMP work. Loops on random schedules, <code>ordered</code> with skipped blocks, chains of <code>nowait</code> work-shares longer than the ring, counters under every kind of lock, barriers, <code>copyprivate</code>, threadprivate variables, nested regions, tasks and <code>omp_test_lock</code>.</td>
+</tr>
+<tr>
+<td><code>soak/openmp_mix_mmu_on</code></td>
+<td>The same with the MMU on, and with pages moved by TLB shootdowns while other threads read them.</td>
+</tr>
+<tr>
+<td><code>soak/sync_mix</code></td>
+<td>Random use of <code>multicore_sync.h</code> and IPIs, without OpenMP.</td>
+</tr>
+</tbody>
+</table>
 <h3 id="checking-that-the-tests-can-fail">Checking that the tests can fail<a class="headerlink" href="#checking-that-the-tests-can-fail" title="Permanent link">&para;</a></h3>
 <p>A test that cannot fail proves nothing, so these were also run on a
 sitar_model with the bus lock turned off. Eight of the ten <code>atomics/</code>
-tests and five of the six <code>sync_library/</code> tests then fail.
+tests then fail. <code>sync_library/</code> had six tests at the time, and five of
+them fail.
 <code>counter_without_lock</code> and <code>ldstub_neighbour_bytes</code> pass, as they
 should, since neither relies on the lock. <code>semaphore_limit</code> also passes
 in that run, so it is not a sensitive test of the lock underneath it,
@@ -3144,9 +3361,17 @@ the writes at the end of each round. A stale cache only ever shows old values, w
 is not an outcome any litmus test forbids.</p>
 <p>Every wait for another core is bounded, so a broken model makes a test
 fail rather than run until its cycle limit.</p>
-<p>The OpenMP tests were checked the same way, with mistakes in the runtime. Each mistake below was
-run on the cpp_model under its default schedule and under <code>rr:1</code>, and on the sitar_model, and each
-is caught on all three unless the table says otherwise.</p>
+<p>The libraries were checked the same way, with mistakes in the code. The script <code>check_mutants.py</code>
+makes 53 of them, in <code>omp.h</code>, <code>multicore_sync.h</code> and <code>multicore_platform.h</code>, one at a time in a
+temporary copy of the repository. It runs each one in six modes, which are the cpp_model under its
+default schedule and under <code>rr:1</code>, the same two with coherent caches on, and the sitar_model with
+the caches off and on. Each mistake is caught in all six, with two exceptions. Both have a waiting
+core keep taking a lock instead of waiting without it. That starves the holder only if the cores
+run in lock step, so the sitar_model, whose bus rarely falls into that pattern, usually finishes
+anyway.
+The waiting core retries under the lock for a ring slot in one (caught in the four cpp_model modes)
+and for a semaphore in the other (caught in five modes, all but the sitar_model with the caches
+off). The table lists the mistakes in the runtime and where they were found.</p>
 <table>
 <thead>
 <tr>
@@ -3253,6 +3478,10 @@ is caught on all three unless the table says otherwise.</p>
 </tr>
 </tbody>
 </table>
+<p>Running these mistakes is what showed two tests to be too weak. The critical section of
+<code>ticket_lock_order</code> was so short that the cores kept their order with no waiting at all, and no test
+had a handler take the lock of the code it interrupts. The first test now stays in its lock for a
+while, and <code>handler_takes_the_same_lock</code> was added.</p>
 <hr />
 <h2 id="running-the-suite">Running the suite<a class="headerlink" href="#running-the-suite" title="Permanent link">&para;</a></h2>
 <div class="language-sh highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>validation/run_tests.py<span class="w"> </span>validation/multicore<span class="w"> </span>--config<span class="w"> </span>multicore
@@ -3269,10 +3498,38 @@ it themselves in their <code>.vprj</code>.</p>
 </span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">    </span><span class="nv">SPARC_SCHEDULE</span><span class="o">=</span><span class="nv">$s</span><span class="w"> </span>validation/run_tests.py<span class="w"> </span>validation/multicore<span class="w"> </span>--config<span class="w"> </span>multicore
 </span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="k">done</span>
 </span></code></pre></div>
+<p>A mistake in a library can stay hidden in any one of these modes, so a change to a library is worth
+running through them all. Three scripts do the longer checks. Each needs the sparc-elf
+toolchain, so they begin with <code>source compiler/toolchain_env.sh</code>.</p>
+<h3 id="other-numbers-of-cores">Other numbers of cores<a class="headerlink" href="#other-numbers-of-cores" title="Permanent link">&para;</a></h3>
+<p>The script <code>check_core_counts.py</code> runs the suite on builds with one, two and three cores. It works on
+a temporary copy of the repository, where it changes <code>NUM_CORES</code>, builds both models, builds each C
+test with that number of cores and threads, and keeps only the expected results that still apply. It
+then runs the same programs on the four-core build with <code>--run-cores</code>, since a core left in reset is
+not the same as a core that does not exist. Each is run with the caches off and with coherent caches
+on. The tests that cannot work at some number of cores, such as a litmus test that needs a second
+core, are listed in the script with the reason.</p>
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>python3<span class="w"> </span>validation/multicore/check_core_counts.py
+</span></code></pre></div>
+<h3 id="checking-the-libraries-with-mistakes">Checking the libraries with mistakes<a class="headerlink" href="#checking-the-libraries-with-mistakes" title="Permanent link">&para;</a></h3>
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>python3<span class="w"> </span>validation/multicore/check_mutants.py<span class="w"> </span>--jobs<span class="w"> </span><span class="m">4</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>python3<span class="w"> </span>validation/multicore/check_mutants.py<span class="w"> </span>--only<span class="w"> </span><span class="s2">&quot;semaphore waiters&quot;</span><span class="w"> </span>--modes<span class="w"> </span>cpp<span class="w"> </span>cpp_rr1
+</span></code></pre></div>
+<p>This takes a long time, since a mistake that causes a hang runs each test to its cycle limit. It fails
+if a mistake is caught in no mode, or if a mistake no longer applies to the library's source.</p>
+<h3 id="long-runs">Long runs<a class="headerlink" href="#long-runs" title="Permanent link">&para;</a></h3>
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>python3<span class="w"> </span>validation/multicore/soak/run_soak.py<span class="w"> </span>--minutes<span class="w"> </span><span class="m">30</span>
+</span></code></pre></div>
+<p>The script builds the programs of <code>soak/</code> with new seeds and more rounds, and runs them under the
+schedules <code>rr:1</code>, <code>rr:4</code>, <code>rr:32</code>, <code>rr-fixed:1</code> and three random ones, with the caches off and on, and
+on the sitar_model. It prints the command for any run that fails, and keeps the programs so that the
+run can be repeated. Its <code>--rounds</code> and <code>--sitar-rounds</code> options make each run longer. With the
+defaults a run takes up to about 35 million cycles, and with <code>--rounds 2000</code> up to about 157 million.</p>
+<h3 id="one-core">One core<a class="headerlink" href="#one-core" title="Permanent link">&para;</a></h3>
 <p>The single-core suites run on this configuration too, on core 0 alone.</p>
-<div class="language-sh highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">for</span><span class="w"> </span>d<span class="w"> </span><span class="k">in</span><span class="w"> </span>asm<span class="w"> </span>C<span class="w"> </span>test_simple_ADD<span class="p">;</span><span class="w"> </span><span class="k">do</span>
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">    </span><span class="nv">SPARC_RUN_CORES</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>validation/run_tests.py<span class="w"> </span>validation/<span class="nv">$d</span><span class="w"> </span>--config<span class="w"> </span>multicore
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="k">done</span>
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="k">for</span><span class="w"> </span>d<span class="w"> </span><span class="k">in</span><span class="w"> </span>asm<span class="w"> </span>C<span class="w"> </span>test_simple_ADD<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">    </span><span class="nv">SPARC_RUN_CORES</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>validation/run_tests.py<span class="w"> </span>validation/<span class="nv">$d</span><span class="w"> </span>--config<span class="w"> </span>multicore
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="k">done</span>
 </span></code></pre></div>
 <p>With one core running, both models reproduce <code>core_l1cache_mmu_devices</code>
 cycle for cycle, so these runs also check that the multicore models
@@ -3281,11 +3538,13 @@ did not change what a single core does.</p>
 <h2 id="what-the-suite-does-not-cover">What the suite does not cover<a class="headerlink" href="#what-the-suite-does-not-cover" title="Permanent link">&para;</a></h2>
 <p>The tests are thorough in what they check, but some things have not been tested.</p>
 <ul>
-<li><strong>Other numbers of cores.</strong> The tests assume four cores. An OpenMP program was run by hand
-  on builds with one, two and three cores, on both models, and gave the right answer, but the
-  suite does not run on those builds.</li>
-<li><strong>Features together.</strong> OpenMP has not been run with the MMU on, or with TLB shootdown.</li>
-<li><strong>Long runs.</strong> Each test is short. The longest run for about 20 million cycles.</li>
+<li><strong>More than four cores.</strong> The suite has run on one, two, three and four cores. Nothing here
+  has run on a larger build.</li>
+<li><strong>OpenMP on other cache shapes.</strong> The cache options of the model have been tried on the atomics
+  and coherence tests, not with OpenMP.</li>
+<li><strong>Runs longer than these.</strong> The programs of <code>soak/</code> have had 288 runs of the script above, about
+  7.6 billion cycles in all, and none failed. The longest single run took about 157 million cycles,
+  and a rarer interleaving could still be waiting beyond that.</li>
 <li><strong>Fairness.</strong> Only the ticket lock's order is checked. No test measures whether a core can be
   held off by the others under a plain mutex.</li>
 <li><strong>The cpp_model against the sitar_model.</strong> Each is checked against a test's expected results.

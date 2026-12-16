@@ -17,7 +17,8 @@ Every test sets `RUN_OPTIONS = --coherent`, since OpenMP's threads expect to sha
 
 The tests that fit on a host also build with its own compiler and OpenMP. `check_on_host.py` runs
 them with four threads and compares their results with the `.vprj` files, so that a test holds
-the simulators to what a real OpenMP implementation does.
+the simulators to what a real OpenMP implementation does. `../openmp_mmu/` runs these same tests
+with the MMU on.
 
 ```sh
 python3 validation/multicore/openmp/check_on_host.py

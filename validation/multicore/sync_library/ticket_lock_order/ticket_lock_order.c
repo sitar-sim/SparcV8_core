@@ -5,6 +5,10 @@
 // read 0, 1, 2, and so on with nothing missing or out of order, and the lock
 // must also have protected the log's own length.
 //
+// A core stays in the lock for a while before it appends. Taking a ticket is
+// slower than a few instructions, so with a short stay the cores would keep
+// their order even if the lock did not make them wait.
+//
 // Every core checks:
 //   0. each ticket it held matched the log's length when it got the lock
 //   1. every core finished, and the log is exactly 0, 1, 2, ...
@@ -26,7 +30,9 @@ int main(void)
 	for (i = 0; i < ROUNDS; i++)
 	{
 		uint32_t ticket = ticket_lock_acquire(&lock);
-		uint32_t length = read_shared(LENGTH);
+		uint32_t length = read_shared(LENGTH), stay;
+		for (stay = 0; stay < 40 + (ticket % 5) * 20; stay++)
+			__asm__ __volatile__("nop");
 		if (length != ticket)
 			ok &= ~(1u << 0);
 		if (length < TOTAL)

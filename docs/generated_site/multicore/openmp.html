@@ -2541,10 +2541,15 @@ wrong answers, and a loop waiting on a shared flag may never end. The tests all 
 <p><code>#pragma omp flush</code> compiles to <code>STBAR</code>, which orders stores in the model only as much as they
 are already ordered, since the model has no store buffer. It does not refresh a cached copy.
 Under <code>--coherent</code> it does not need to.</p>
-<p>If a program turns the MMU on, its shared data must be identity-mapped, since the runtime's
-uncached reads take a physical address. This is the same limit as for the rest of
-<a href="programming.html#limits-of-these-routines">the library</a>. The OpenMP tests all run with the MMU
-off, so this combination is untested.</p>
+<p>OpenMP programs also run with the MMU on, and then everything in a cacheable page is cached. Only
+core 0 runs a program's <code>main()</code>, so each core must turn on its MMU inside the first parallel
+region. The runtime's own data and its locks must be identity-mapped, since its uncached reads take
+a physical address. This is the same limit as for the rest of
+<a href="programming.html#limits-of-these-routines">the library</a>. A program's other shared data need not be.
+It can be reached through a different virtual address on each core, or in a different context, and
+pages can be moved with <a href="programming.html#tlb-shootdown">TLB shootdown</a> during a region. The folder
+<code>validation/multicore/openmp_mmu/</code> has <a href="validation.html#openmp-with-the-mmu-on">tests</a> of all of this,
+and its file <code>openmp_mmu_common.h</code> shows how to set up the page tables.</p>
 <hr />
 <h2 id="what-is-supported">What is supported<a class="headerlink" href="#what-is-supported" title="Permanent link">&para;</a></h2>
 <table>
@@ -2662,8 +2667,8 @@ of threads, since core 0 alone fills in the inputs, and all the cores share one 
 <hr />
 <h2 id="how-the-runtime-was-checked">How the runtime was checked<a class="headerlink" href="#how-the-runtime-was-checked" title="Permanent link">&para;</a></h2>
 <p>The tests are in <code>validation/multicore/openmp/</code> (see <a href="validation.html#openmp">the validation suite</a>).
-Each one is a self-checking program, and eleven of the fifteen also build with the host's
-<code>gcc -fopenmp</code>. The script <code>check_on_host.py</code> in that folder runs those eleven on the host with
+Each one is a self-checking program, and twelve of the sixteen also build with the host's
+<code>gcc -fopenmp</code>. The script <code>check_on_host.py</code> in that folder runs those twelve on the host with
 four threads and compares their results with what the <code>.vprj</code> files hold the simulators to. So
 those tests are checked against a real OpenMP implementation, and the runtime is checked against
 the tests.</p>

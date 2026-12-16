@@ -36,7 +36,7 @@ int main(void)
 #pragma omp atomic
 			total += 0.25;
 		}
-		if (total == 2.0) ok |= 1 << 1;
+		if (total == 1.0 + 0.25 * TEAM) ok |= 1 << 1;
 	}
 
 	{
@@ -47,7 +47,7 @@ int main(void)
 #pragma omp critical
 			sum += mine;
 		}
-		if (sum == 15.0f) ok |= 1 << 2;
+		if (sum == 1.5f * (TEAM * (TEAM + 1) / 2)) ok |= 1 << 2;
 	}
 
 	{

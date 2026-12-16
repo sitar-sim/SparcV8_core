@@ -470,7 +470,7 @@ report_and_halt:
 	st	%g1, [%fp-4]
 	ld	[%fp-4], %g1
 	ld	[%fp+68], %g2
-! 59 "validation/multicore/sync_library/semaphore_limit/../../multicore_common.h" 1
+! 62 "validation/multicore/sync_library/semaphore_limit/../../multicore_common.h" 1
 	mov %g1, %o0
 	mov %g2, %o1
 	ta 0
@@ -649,13 +649,25 @@ semaphore_try_wait:
 semaphore_wait:
 	save	%sp, -96, %sp
 	st	%i0, [%fp+68]
+	b	.LL69
+	 nop
+.LL70:
+	ld	[%fp+68], %g1
+	add	%g1, 4, %g1
+	mov	%g1, %o0
+	call	read_shared, 0
+	 nop
+	mov	%o0, %g1
+	cmp	%g1, 0
+	be	.LL70
+	 nop
 .LL69:
 	ld	[%fp+68], %o0
 	call	semaphore_try_wait, 0
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	be	.LL69
+	be	.LL70
 	 nop
 	restore
 	jmp	%o7+8
@@ -708,9 +720,9 @@ main:
 	mov	1, %g1
 	st	%g1, [%fp-8]
 	st	%g0, [%fp-4]
-	b	.LL74
+	b	.LL75
 	 nop
-.LL78:
+.LL79:
 	sethi	%hi(semaphore), %g1
 	or	%g1, %lo(semaphore), %o0
 	call	semaphore_wait, 0
@@ -723,23 +735,23 @@ main:
 	mov	%o0, %g1
 	add	%g1, 1, %g1
 	cmp	%g1, 2
-	bleu	.LL75
+	bleu	.LL76
 	 nop
 	ld	[%fp-8], %g1
 	and	%g1, -2, %g1
 	st	%g1, [%fp-8]
-.LL75:
+.LL76:
 	st	%g0, [%fp-12]
-	b	.LL76
+	b	.LL77
 	 nop
-.LL77:
+.LL78:
 	ld	[%fp-12], %g1
 	add	%g1, 1, %g1
 	st	%g1, [%fp-12]
-.LL76:
+.LL77:
 	ld	[%fp-12], %g1
 	cmp	%g1, 2
-	bleu	.LL77
+	bleu	.LL78
 	 nop
 	sethi	%hi(holders), %g1
 	or	%g1, %lo(holders), %o0
@@ -753,17 +765,17 @@ main:
 	ld	[%fp-4], %g1
 	add	%g1, 1, %g1
 	st	%g1, [%fp-4]
-.LL74:
+.LL75:
 	ld	[%fp-4], %g1
 	cmp	%g1, 24
-	bleu	.LL78
+	bleu	.LL79
 	 nop
 	sethi	%hi(1048576), %o0
 	call	finish_and_wait_for_all, 0
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	be	.LL79
+	be	.LL80
 	 nop
 	sethi	%hi(holders), %g1
 	or	%g1, %lo(holders), %o0
@@ -771,7 +783,7 @@ main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL79
+	bne	.LL80
 	 nop
 	sethi	%hi(semaphore+4), %g1
 	or	%g1, %lo(semaphore+4), %o0
@@ -779,12 +791,12 @@ main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 2
-	bne	.LL79
+	bne	.LL80
 	 nop
 	ld	[%fp-8], %g1
 	or	%g1, 2, %g1
 	st	%g1, [%fp-8]
-.LL79:
+.LL80:
 	ld	[%fp-8], %o0
 	mov	2, %o1
 	call	report_and_halt, 0

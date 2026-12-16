@@ -2,8 +2,9 @@
 
 Programs that run on several cores at once, for the `multicore`
 configuration. Every core runs the same program from PC 0 and uses its
-core ID (ASR29) to decide what to do. The tests assume the
-configuration's default build, `NUM_CORES = 4`.
+core ID (ASR29) to decide what to do. Their expected results are written
+for the configuration's default build, `NUM_CORES = 4`, and
+`check_core_counts.py` runs them on builds with one, two and three cores.
 
 C tests start from `compiler/crt0_multicore.s` (their `.vprj`'s
 `STARTUP` line), which gives each core its own stack, has core 0 clear
@@ -27,14 +28,19 @@ interrupts and IPIs, `examples/` holds the worked examples of the docs,
 `atomics/` tests `LDSTUB` and `SWAP` across cores, `sync_library/` tests
 the routines of `compiler/sparc_common_routines/multicore_sync.h`, `coherence/`
 tests coherent caches, `mmu_coherence/` tests them with the MMU on, `devices/` tests the
-shared devices, `tlb_shootdown/` tests TLB shootdown through IPIs, and `openmp/` tests the
-OpenMP runtime of `compiler/sparc_common_routines/omp.h`. The last seven have READMEs of
-their own.
+shared devices, `tlb_shootdown/` tests TLB shootdown through IPIs, `openmp/` tests the
+OpenMP runtime of `compiler/sparc_common_routines/omp.h`, `openmp_mmu/` runs OpenMP with the
+MMU on and with TLB shootdown, and `soak/` has long runs of random work. All but the first two
+have READMEs of their own.
 
 ```sh
 validation/run_tests.py validation/multicore --config multicore
 validation/run_tests.py validation/multicore --config multicore --sitar
 ```
+
+Two scripts here do longer checks. `check_core_counts.py` runs the suite on builds with other
+numbers of cores. `check_mutants.py` makes 53 deliberate mistakes in the libraries, and checks that
+the suite catches each one in six modes. Each works on a temporary copy of the repository.
 
 With the MMU off nothing is cached, so on the sitar_model every
 instruction fetch of every core goes through the one bridge, and the
