@@ -1,3 +1,4 @@
 # Several cores sharing memory and the devices: the multicore
-# configuration. The tests assume its default build, NUM_CORES = 4.
+# configuration. The expected results are for its default build, NUM_CORES = 4.
+# check_core_counts.py runs the suite on builds with 1 to 3 cores.
 sparc devices multicore

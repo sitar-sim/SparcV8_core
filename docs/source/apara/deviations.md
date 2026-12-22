@@ -18,7 +18,7 @@ reference model. Its sources, in order of authority:
    (see [Instruction Set](isa.md)) are exactly its rules. Its alignment
    (`mcode_align`) and assembly (`mcode_assemble`) steps are one step in
    this project's assembler, which uses the same file formats, so files
-   move freely between the two sets of tools; the simulators accept
+   move freely between the two sets of tools. The simulators accept
    `mcode_run`'s options.
 
 For every program the reference tools handle correctly, the model gives
@@ -141,8 +141,8 @@ sources, the rest from the findings since.
 - **D5, latencies.** DIV and FSQRT 10 cycles (verbal), VREDUCE 2 and CMOV 1
   (assumed): not in `OperatorClassification.txt`.
 - **D6, the parameter template.** Its comments and values disagree on the
-  DMEM and configuration base addresses; the model follows the values (they
-  agree with the AFB demultiplexer's decode).
+  DMEM and configuration base addresses. The model follows the values, which
+  agree with the AFB demultiplexer's decode.
 - **D7, a push into a full RAS.** Halts the thread (microarch doc) versus
   "blocks the engine" (ISA text): the model halts the thread.
 - **Same-bank order.** The microarch doc serializes same-bank accesses in

@@ -6,17 +6,15 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="A Sitar-based functional and cycle-level timing model of a SPARC V8 processor core">
+        <meta name="description" content="Detailed, cycle-based simulation models of SPARC V8-based systems and their components, each in a functional C++ form and a cycle-timed Sitar form">
       
       
         <meta name="author" content="Neha Karanjkar">
       
       
       
-        <link rel="prev" href="navigation.html">
       
-      
-        <link rel="next" href="installation.html">
+        <link rel="next" href="navigation.html">
       
       
         
@@ -27,7 +25,7 @@
     
     
       
-        <title>Overview - Sitar model of a SPARC V8 core</title>
+        <title>Overview - SPARC V8 System Simulation Models</title>
       
     
     
@@ -80,7 +78,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#sitar-model-of-a-sparc-v8-core" class="md-skip">
+        <a href="#sparc-v8-system-simulation-models" class="md-skip">
           Skip to content
         </a>
       
@@ -96,7 +94,7 @@
 
 <header class="md-header md-header--shadow" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="." title="Sitar model of a SPARC V8 core" class="md-header__button md-logo" aria-label="Sitar model of a SPARC V8 core" data-md-component="logo">
+    <a href="." title="SPARC V8 System Simulation Models" class="md-header__button md-logo" aria-label="SPARC V8 System Simulation Models" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -110,7 +108,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            Sitar model of a SPARC V8 core
+            SPARC V8 System Simulation Models
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -234,13 +232,13 @@
 
 <nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="." title="Sitar model of a SPARC V8 core" class="md-nav__button md-logo" aria-label="Sitar model of a SPARC V8 core" data-md-component="logo">
+    <a href="." title="SPARC V8 System Simulation Models" class="md-nav__button md-logo" aria-label="SPARC V8 System Simulation Models" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
 
     </a>
-    Sitar model of a SPARC V8 core
+    SPARC V8 System Simulation Models
   </label>
   
     <div class="md-nav__source">
@@ -256,33 +254,6 @@
     </div>
   
   <ul class="md-nav__list" data-md-scrollfix>
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="navigation.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Navigation
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
     
       
       
@@ -306,10 +277,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1" checked>
         
           
-          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+          <label class="md-nav__link" for="__nav_1" id="__nav_1_label" tabindex="">
             
   
   
@@ -327,8 +298,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_2">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_1">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -405,10 +376,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#this-repository-also-provides" class="md-nav__link">
+  <a href="#what-is-sparc-v8" class="md-nav__link">
     <span class="md-ellipsis">
       
-        This repository also provides
+        What is SPARC V8?
       
     </span>
   </a>
@@ -420,17 +391,6 @@
     <span class="md-ellipsis">
       
         What is Sitar?
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#what-is-sparc-v8" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        What is SPARC V8?
       
     </span>
   </a>
@@ -474,6 +434,34 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="navigation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Navigation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -562,10 +550,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
         
           
-          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
             
   
   
@@ -583,8 +571,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_3">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -695,10 +683,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_4" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4" >
         
           
-          <label class="md-nav__link" for="__nav_3_4" id="__nav_3_4_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_4" id="__nav_2_4_label" tabindex="0">
             
   
   
@@ -716,8 +704,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_4_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_3_4">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -930,10 +918,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
         
           
-          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
             
   
   
@@ -951,8 +939,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_4">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -979,10 +967,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_1" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_1" >
         
           
-          <label class="md-nav__link" for="__nav_4_1" id="__nav_4_1_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_3_1" id="__nav_3_1_label" tabindex="0">
             
   
   
@@ -1000,8 +988,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_1_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_4_1">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_1">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1120,10 +1108,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_2" >
         
           
-          <label class="md-nav__link" for="__nav_4_2" id="__nav_4_2_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
             
   
   
@@ -1141,8 +1129,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_2_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_4_2">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1261,10 +1249,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_3" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_3" >
         
           
-          <label class="md-nav__link" for="__nav_4_3" id="__nav_4_3_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_3_3" id="__nav_3_3_label" tabindex="0">
             
   
   
@@ -1282,8 +1270,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_3_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_4_3">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_3">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1467,10 +1455,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
         
           
-          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
             
   
   
@@ -1488,8 +1476,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_6">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1778,10 +1766,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
         
           
-          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
             
   
   
@@ -1799,8 +1787,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_7">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -2117,10 +2105,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
         
           
-          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
             
   
   
@@ -2138,8 +2126,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_8">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -2295,10 +2283,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#this-repository-also-provides" class="md-nav__link">
+  <a href="#what-is-sparc-v8" class="md-nav__link">
     <span class="md-ellipsis">
       
-        This repository also provides
+        What is SPARC V8?
       
     </span>
   </a>
@@ -2310,17 +2298,6 @@
     <span class="md-ellipsis">
       
         What is Sitar?
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#what-is-sparc-v8" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        What is SPARC V8?
       
     </span>
   </a>
@@ -2380,75 +2357,62 @@
   
 
 
-<h1 id="sitar-model-of-a-sparc-v8-core">Sitar model of a SPARC V8 core<a class="headerlink" href="#sitar-model-of-a-sparc-v8-core" title="Permanent link">&para;</a></h1>
-<p>This repository provides software <strong>simulation models</strong> of a
-<a href="sparcv8_Architecture_reference_Manual.pdf">SPARC V8</a> processor core.
-SPARC V8 is a 32-bit RISC instruction set architecture, standardized as
-ANSI/IEEE Std 1754-1994.</p>
-<p>Two models of the core are provided.</p>
+<h1 id="sparc-v8-system-simulation-models">SPARC V8 System Simulation Models<a class="headerlink" href="#sparc-v8-system-simulation-models" title="Permanent link">&para;</a></h1>
+<p>Detailed, cycle-based simulation models of
+<a href="sparcv8_Architecture_reference_Manual.pdf">SPARC V8</a>-based systems,
+and of the individual components they are built from.</p>
+<ul>
+<li><strong>Component models</strong> of the SPARC V8 core, the MMU, the L1 caches and
+  the peripheral devices. There is also a model of
+  <a href="apara/index.html">APARA</a>, a custom accelerator engine designed at IIT
+  Bombay.</li>
+<li><strong>Full system models of increasing complexity</strong>, built from these
+  components. They range from a single core with memory, through a core
+  with an MMU, devices and caches, and a core with the APARA
+  accelerator, to a system with a configurable number of cores (see
+  <a href="#configurations">Configurations</a>). A system with several cores and
+  several accelerators is planned.</li>
+<li><strong>Two forms of every system model.</strong> A functional-only model in C++,
+  fast and with no notion of time, and a cycle-timed model in
+  <a href="https://sitar-sim.github.io/sitar/">Sitar</a>.</li>
+</ul>
+<p>The project also provides the following.</p>
 <ol>
 <li>
-<p><strong>A C++ only functional model</strong><br />
-    A fast, zero-latency instruction-set simulator of the core.</p>
+<p><strong>A compiler suite</strong><br />
+    The bundled <code>sparc-elf</code> cross-toolchain for SPARC programs in
+    assembly and C, and this project's own assembler and C compiler for
+    the APARA engine. See <a href="cross_compiler.html">Cross Compiler</a>.</p>
 </li>
 <li>
-<p><strong>A Sitar cycle-based timing model</strong><br />
-    The same functional core, driven inside a cycle-based timing model
-    built using the <a href="https://sitar-sim.github.io/sitar/">Sitar</a> parallel simulation
-    framework.</p>
+<p><strong>A validation suite</strong><br />
+    Several hundred assembly and C test programs, each with its expected
+    result, which serve both as examples and as checks of every model.
+    See <a href="validation_suite.html">Validation Suite</a>.</p>
+</li>
+<li>
+<p><strong>Logging and debugging</strong><br />
+    A trace of each run, with a viewer for stepping through it and
+    seeing the processor state at each step (see <a href="logging.html">Logging</a>).
+    Logging can be left out at compile time, for much faster long runs.
+    The host's <a href="https://en.wikipedia.org/wiki/GNU_Debugger">GDB</a> can
+    also inspect the processor state while a model runs, independently
+    of logging (see <a href="examining_core_state_with_gdb.html">Examining Core State at Runtime Using
+    GDB</a>).</p>
+</li>
+<li>
+<p><strong>Detailed documentation and tutorials</strong><br />
+    This site, starting from <a href="installation.html">Installation</a> and
+    <a href="getting_started.html">Getting Started</a>.</p>
 </li>
 </ol>
-<p>The executable testbenches provided here connect the core to a
-simulated system for running programs: in the simplest configuration a
-plain array-like byte-addressable memory, and in the larger ones an
-MMU, caches, peripheral devices, and an accelerator (see
-<a href="#configurations">Configurations</a>).
-These models are meant to be used as:</p>
+<p>The models are meant to be used as:</p>
 <ul>
-<li>Educational simulation models, to run programs on the core and observe their execution.<br />
-    ...and, most importantly,  </li>
-<li>As a component in large-scale many-core/SoC cycle based simulation models.</li>
+<li>educational simulation models, to run programs and observe their
+  execution, and</li>
+<li>above all, components of large-scale many-core and SoC cycle-based
+  simulation models.</li>
 </ul>
-<h2 id="this-repository-also-provides">This repository also provides<a class="headerlink" href="#this-repository-also-provides" title="Permanent link">&para;</a></h2>
-<ol>
-<li>
-<p><strong>A bundled toolchain</strong><br />
-    For compiling and running programs on the simulated models. See
-    <a href="installation.html">Installation</a>.</p>
-</li>
-<li>
-<p><strong>Extensive support for logging</strong><br />
-    Along with a visualizer tool for stepping through an execution trace
-    and viewing the processor state at each step. Logging can be disabled
-    at compile time, for significantly faster long simulations. See
-    <a href="logging.html">Logging</a>.</p>
-</li>
-<li>
-<p><strong>Intuitive <a href="https://en.wikipedia.org/wiki/GNU_Debugger">GDB</a>-based
-    runtime inspection of the processor state</strong><br />
-    Independent of logging. See <a href="examining_core_state_with_gdb.html">Examining Core State at Runtime Using
-    GDB</a>.</p>
-</li>
-<li>
-<p><strong>A large number of assembly and C test programs</strong><br />
-    Serving both as educational examples and as a validation suite for
-    the processor. See <a href="validation_suite.html">Validation Suite</a>.</p>
-</li>
-</ol>
-<hr />
-<h2 id="what-is-sitar">What is Sitar?<a class="headerlink" href="#what-is-sitar" title="Permanent link">&para;</a></h2>
-<p><a href="https://sitar-sim.github.io/sitar/">Sitar</a> is a framework for modeling and
-parallel simulation of synchronous (clocked) discrete-event systems. It
-combines a domain-specific modeling language with a lightweight C++
-simulation kernel. It is the framework this project's timing model is
-built with.</p>
-<ul>
-<li>Sitar documentation: <a href="https://sitar-sim.github.io/sitar/">sitar-sim.github.io/sitar</a></li>
-<li>Sitar repository: <a href="https://github.com/sitar-sim/sitar">github.com/sitar-sim/sitar</a></li>
-</ul>
-<p>This project's own repository is a <em>model built using Sitar</em>, not part of
-Sitar itself. If you're looking for the modeling language and simulation
-kernel, follow the links above.</p>
 <hr />
 <h2 id="what-is-sparc-v8">What is SPARC V8?<a class="headerlink" href="#what-is-sparc-v8" title="Permanent link">&para;</a></h2>
 <p>SPARC (Scalable Processor ARChitecture) is a RISC instruction set
@@ -2469,6 +2433,20 @@ with section references cited throughout the source
 <p>See <a href="sparcv8_architecture.html">SPARC V8 Architecture</a> for an index into
 the manual's chapters and appendices, with each entry linked directly to
 its page in the bundled PDF.</p>
+<hr />
+<h2 id="what-is-sitar">What is Sitar?<a class="headerlink" href="#what-is-sitar" title="Permanent link">&para;</a></h2>
+<p><a href="https://sitar-sim.github.io/sitar/">Sitar</a> is a framework for modeling and
+parallel simulation of synchronous (clocked) discrete-event systems. It
+combines a domain-specific modeling language with a lightweight C++
+simulation kernel. It is the framework this project's timing model is
+built with.</p>
+<ul>
+<li>Sitar documentation: <a href="https://sitar-sim.github.io/sitar/">sitar-sim.github.io/sitar</a></li>
+<li>Sitar repository: <a href="https://github.com/sitar-sim/sitar">github.com/sitar-sim/sitar</a></li>
+</ul>
+<p>This project's own repository is a <em>model built using Sitar</em>, not part of
+Sitar itself. The links above lead to the modeling language and the
+simulation kernel.</p>
 <hr />
 <h2 id="models">Models<a class="headerlink" href="#models" title="Permanent link">&para;</a></h2>
 <p>Both models described above are built on the same core implementation

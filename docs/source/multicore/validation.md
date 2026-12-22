@@ -1,4 +1,4 @@
-# Validation Suite
+# Multicore Validation Suite
 
 `validation/multicore/` holds the programs that run on several cores at
 once. Their expected results are written for the default build, with four

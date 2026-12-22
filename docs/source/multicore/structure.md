@@ -15,17 +15,7 @@ Every core of the `multicore` configuration is the core of
 MMU. Below the MMUs, one shared bus connects all the cores to one main
 memory and one set of peripheral devices.
 
-```
-  core 0          core 1          core 2          core 3
-  L1 I/D caches   L1 I/D caches   L1 I/D caches   L1 I/D caches
-  MMU             MMU             MMU             MMU
-    |               |               |               |
-  ==+===============+===============+===============+==  shared bus
-                    |                       |
-               main memory          peripheral devices
-                (256 MB)      (Timer, Serial, Interrupt Controller,
-                                         Scratch-pad)
-```
+<img src="../images/multicore_connections.svg" alt="The multicore system: four cores, each with its L1 caches and MMU, on one shared bus to the peripheral devices and main memory" title="multicore connections">
 
 A cache hit stays inside its core. A cache miss, every store (the
 caches are write-through), every uncached access, and every access to a
@@ -278,7 +268,7 @@ modeled.
 | Reset | Every core starts at PC 0 and runs the same program. The reset PC is `SparcCore`'s `resetPC`, which a model's main may change before the run. | As in AJIT. |
 | Core ID | ASR29 reads `0x50520000 \| (core << 8) \| thread`. | As in AJIT. One thread per core, so the thread field is 0. |
 | Threads per core | 1 | AJIT cores can have 2. |
-| Number of cores | 1 to 4, set at compile time | Limited by the Interrupt Controller's 8 slots. The validation suite assumes 4. |
+| Number of cores | 1 to 4, set at compile time | Limited by the Interrupt Controller's 8 slots. The validation suite's expected results are for 4, and it also runs on 1 to 3 (see [Other numbers of cores](validation.md#other-numbers-of-cores)). |
 | L1 caches | Each core's own, VIVT, write-through, as in `core_l1cache_mmu_devices` | |
 | Coherence | Off by default, write-invalidate with `--coherent` | See [Coherence](#coherence). Each line keeps its physical address, where AJIT keeps a separate reverse table (its RLUT). Data is the same either way, and only hit and miss counts differ. |
 | Synonyms | At most one copy of a physical line per cache | AJIT removes an older copy too, unless both have the same virtual address, in different contexts. Here that older copy is removed as well, since a store in one context would otherwise leave it stale. |

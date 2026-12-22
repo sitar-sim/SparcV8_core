@@ -16,7 +16,7 @@ SparcV8_core/
     sitar_component_models/    The reusable Sitar procedures and modules every configuration
                                  is built from.
     system_models/              One folder per configuration (core_only/, core_mmu/, ...,
-                                  sparc_apara/), each with its own cpp_model/ (0-delay driver)
+                                  sparc_apara/, multicore/), each with its own cpp_model/ (0-delay driver)
                                   and sitar_model/ (Sitar-timed driver) subfolders.
     build_scripts/               Shared build logic every configuration's own build.sh invokes.
   validation/
@@ -25,18 +25,21 @@ SparcV8_core/
                           component suites C/mmu/, C/devices/ and C/caches/.
     sparc_apara/        The SPARC using the APARA engine (sparc_apara only).
     apara/              The APARA engine's own test suites and their runner (apara only).
+    multicore/          Programs that run on several cores at once (multicore only).
     test_simple_ADD/    Canonical copy of the bundled walkthrough example.
   compiler/               SPARC V8 cross-toolchain + build scripts.
     include/                Bare-metal C routines for the devices and the APARA engine.
     apara/                  The APARA engine's assembler, disassembler and C compiler.
+    sparc_common_routines/  The multicore library: locks, interrupts, TLB shootdown, OpenMP.
   debug/                   gdb convenience commands (sparc.gdb) for runtime inspection.
   docs/                    This documentation site.
-    source/                  The .md pages you're reading (MkDocs docs_dir).
+    source/                  The pages of this site (MkDocs docs_dir).
     generated_site/           Prebuilt, committed output. See "Building the docs site" below.
     mkdocs.yml, requirements.txt, *_pygments_lexer/  Build config, pinned dependencies, and
       vendored syntax lexers (Sitar, SPARC assembly, APARA mcode).
     compliance/               Documented, specific divergences from AJIT's own reference results.
   log_viewer/              Offline browser tool for viewing an instruction/state trace.
+  performance_evaluation/  Speed measurements of the simulator, such as parallel speedup.
 ```
 
 Each of `model/cpp_common_code/`, `model/sitar_component_models/`, and
@@ -51,24 +54,10 @@ into each testbench.
 
 ## Building the docs site
 
-`docs/requirements.txt` pins `mkdocs`, `mkdocs-material`, and this
-project's own vendored Pygments lexers (Sitar and SPARC assembly
-syntax highlighting). Set up a virtualenv once, from `docs/`:
-
-```sh
-python3 -m venv .venv
-./.venv/bin/pip install -r requirements.txt
-```
-
-Then, from `docs/`:
-
-```sh
-./.venv/bin/mkdocs build    # regenerates generated_site/
-./.venv/bin/mkdocs serve    # live preview at http://127.0.0.1:8000
-```
-
-`generated_site/` is committed, not gitignored. Rebuild and commit it
-alongside any `source/` change, so it stays in sync.
+The setup and the build commands are in [Installation, step
+6](installation.md#6-optional-install-mkdocs). `generated_site/` is
+committed, not gitignored, so it is rebuilt and committed together
+with any change under `source/`.
 
 ---
 
@@ -77,8 +66,8 @@ alongside any `source/` change, so it stays in sync.
 `SparcCore` (`model/cpp_common_code/SparcCore.cpp`) is the single source
 of truth for instruction behavior, closely following the SPARC V8 manual
 with section citations throughout. Both drivers call the same methods in
-the same order. If you're fixing a semantics bug or adding an
-instruction, it belongs here, not in either driver. The fix then applies
+the same order. A fix to an instruction's semantics, or a new
+instruction, belongs here, not in either driver. The fix then applies
 to both models automatically, and `validation/asm/` runs against both
 (see [Getting Started](getting_started.md)) and will catch a regression
 in either.
@@ -93,8 +82,8 @@ where an MMU is present, `Mmu.sitar`, `PhysicalMainMemoryInterface.sitar`,
 composition file, e.g. `System.sitar` in `core_mmu`) are the only place
 cycle counts exist. The same holds for the later components: the
 caches' timing is in `L1Caches.sitar`, the devices' in
-`PeripheralDevices.sitar`, the buses' in `SystemBridge.sitar` and
-`SystemInterconnect.sitar`, and the APARA engine's in its `Apara*.sitar`
+`PeripheralDevices.sitar`, the buses' in `SystemBridge.sitar`,
+`SystemInterconnect.sitar` and, for `multicore`, `CoherentBridge.sitar`, and the APARA engine's in its `Apara*.sitar`
 modules. One exception: the engine's instruction latency table, and the
 other plain C++ helpers its pipeline stages share, are in
 `cpp_common_code/apara/AparaTiming.h`. Only the timing model uses them,
@@ -107,15 +96,14 @@ Modeling](performance_modeling.md).
 `sitar compile --cflags` only reaches the compile step (`CCFLAGS`), never
 the link step, so linking an extra library needs `sitar compile`'s
 separate `-l`/`--libs` option instead.
-`model/build_scripts/build_sitar_model.py` builds with `-l quadmath`. If
-you're writing your own build script against this model instead of using
-it, do the same.
+`model/build_scripts/build_sitar_model.py` builds with `-l quadmath`, and
+any other build script for this model must do the same.
 
 ## Test-suite conventions
 
 See [Writing and Running Assembly Programs](writing_and_running_assembly_programs.md)
-for the full test-authoring format. A few conventions worth knowing if
-you're reading existing tests rather than writing new ones:
+for the full test-authoring format. A few conventions help when reading
+existing tests:
 
 - Every test always halts via `ta 0` with traps disabled, landing the
   core in `error_mode`. This is the deliberate, universal "done" signal
@@ -130,8 +118,8 @@ you're reading existing tests rather than writing new ones:
 
 ## Compatibility with the AJIT Processor
 
-[AJIT](https://github.com/adhuliya/ajit-toolchain) is a SPARC V8
-processor developed at IIT Bombay. The models in this project serve as
+AJIT is a SPARC V8 processor developed at IIT Bombay (see [Reference
+Documents](references.md)). The models in this project serve as
 an approximate timing model of AJIT, for its design exploration and
 software development.
 

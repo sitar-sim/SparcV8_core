@@ -1,12 +1,16 @@
-# SparcV8_core
+# SPARC V8 System Simulation Models
 
-Models of SPARC V8 processor systems, built with the
-[Sitar](https://sitar-sim.github.io/sitar/) modeling and simulation
-framework, for teaching and research in computer architecture. They
-range from a single core on its own to a four-core system with caches,
-MMUs and shared peripheral devices, and a system with a vector
-accelerator beside the core. Each system can run real SPARC programs,
-written in assembly or C, and is checked against an instruction-level
+Detailed, cycle-based simulation models of SPARC V8-based systems, and
+of the individual components they are built from, for teaching and
+research in computer architecture. Component models of the SPARC V8
+core, the MMU, the L1 caches and the peripheral devices, and of APARA,
+a custom accelerator engine designed at IIT Bombay, fit together into
+full systems of increasing complexity. These range from a single core
+with memory to a core with the APARA accelerator, and a system with a
+configurable number of cores. Every system has two forms, a
+functional-only model in C++ and a cycle-timed model in
+[Sitar](https://sitar-sim.github.io/sitar/). Each system runs real
+SPARC programs, written in assembly or C, and is checked against a
 validation suite.
 
 **Documentation:** https://sitar-sim.github.io/SparcV8_core/

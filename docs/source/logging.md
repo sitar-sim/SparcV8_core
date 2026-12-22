@@ -1,13 +1,13 @@
 # Logging
 
-Logging plays an important role in working with this model. It's how you
-watch a program execute instruction by instruction (see
-[Getting Started](getting_started.md)), confirm a timing change actually
-took effect (see [Performance Modeling](performance_modeling.md)), or
-work out why a test is failing without single-stepping a debugger. This
-page covers how logging is actually put together across both models, how
-to narrow it down to just the part of a run you care about, and how to
-explore the resulting trace in the bundled log viewer.
+Logging plays an important role in working with this model. A log
+shows a program executing instruction by instruction (see [Getting
+Started](getting_started.md)). It confirms that a timing change took
+effect (see [Performance Modeling](performance_modeling.md)), and it
+shows why a test fails without single-stepping in a debugger. This page
+covers how logging is put together in both models, how to limit it to
+the part of a run of interest, and how to explore the resulting trace in
+the bundled log viewer.
 
 ---
 
@@ -73,8 +73,7 @@ compile` alongside Sitar's own `--logging`, so one flag controls both.
     state-collection or formatting code exists in the binary at all, not
     just skipped at runtime. See `CoreLogger.h`'s file comment.
 - **`SITAR_ENABLE_LOGGING`**  
-    Gates Sitar's own `sitar::logger` class the same way (see
-    `sitar_logger.h` in the separate `sitar` repo).
+    Gates Sitar's own `sitar::logger` class the same way.
 
 This is why logging is a rebuild, not a runtime flag. Formatting the
 entire current-window state (~50 fields) on every single instruction is
@@ -85,17 +84,17 @@ of it.
 
 ## Selective on/off at runtime
 
-Even within a `--logging` build, you don't have to log everything.
-Sitar's `sitar::logger` has runtime `turnON()`/`turnOFF()`/`isON()`
-methods, checked on every `log<<` call. They're cheap to toggle as often
-as you like (see Sitar's own Logging documentation, linked above, for the
-full mechanism).
+A `--logging` build need not log everything. Sitar's `sitar::logger`
+has the runtime methods `turnON()`, `turnOFF()` and `isON()`, checked on
+every `log<<` call. They are cheap to toggle as often as needed (Sitar's
+own Logging documentation, linked above, describes the full
+mechanism).
 
 A commented-out example of this lives in `Core.sitar`: a fourth branch in the
 top-level parallel block, alongside `sparcThread`, `mainMemory`, and the
 halt-detection monitor, that turns `sparcThread.log` on and off each
-cycle based on both simulated time and PC. Copy it out and adjust the two
-conditions to your own needs:
+cycle based on both simulated time and PC. It can be copied out, with
+the two conditions changed as needed:
 
 ```sitar
 ||
@@ -145,7 +144,7 @@ Open it directly in any browser.
 It has three independently resizable panels.
 
 - **Disassembly**  
-    The `.objdump` of the program under test, so you can see the actual
+    The `.objdump` of the program under test, which shows the actual
     instructions alongside their addresses.
 - **Trace**  
     One row per architectural event (`FETCH`, `EXECUTED`, `TRAP_RAISED`,
@@ -163,7 +162,7 @@ any search. The search box (`field=value`, for example `PC=0x1c` or
 
 **[Try the log viewer here](log_viewer/viewer.html?trace=test_simple_ADD.log)**,
 preloaded with a small sample trace (from the bundled `test_simple_ADD`
-example) so you can explore it right away, no build required.
+example), so that it can be explored at once, with no build.
 
 <p align="center">
   <a href="log_viewer/viewer.html?trace=test_simple_ADD.log">

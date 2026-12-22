@@ -186,6 +186,10 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
+`requirements.txt` pins MkDocs and its theme, and also installs this
+project's three syntax highlighters, for Sitar, SPARC assembly and
+APARA mcode, from the folders `docs/*_pygments_lexer/`.
+
 The pages are the Markdown files in `docs/source/`. After they are
 edited, the following commands rebuild the site, with the virtual
 environment active:
@@ -199,6 +203,10 @@ mkdocs build
 The site is written to `docs/generated_site/`. The command `mkdocs
 serve` can be used instead of `mkdocs build` to preview edits in a
 browser as they are made. It prints the address to open.
+
+The built site in `docs/generated_site/` is committed to the
+repository, so that it can be read without building it. A change to a
+page is therefore committed together with the rebuilt site.
 
 ---
 

@@ -11,8 +11,8 @@ parallel: the sitar_model of the [`multicore`](multicore/index.md)
 configuration, and the speedup demonstration described
 [below](#a-larger-model). The other configurations run serially. How
 to build and run the `multicore` configuration in parallel, and how its
-modules are divided among threads, is in the multicore section's own
-[Parallel Simulation](multicore/parallel_simulation.md) page.
+modules are divided among threads, is in [Multicore Parallel
+Simulation](multicore/parallel_simulation.md).
 
 ---
 

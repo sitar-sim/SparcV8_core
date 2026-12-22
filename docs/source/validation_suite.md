@@ -208,10 +208,10 @@ skipped 13 test(s) under validation/C/caches: core_only has no caches
 skipped 9 test(s) under validation/C/devices: core_only has no devices
 skipped 16 test(s) under validation/C/mmu: core_only has no mmu
 skipped 108 test(s) under validation/apara: core_only has no apara_standalone
-skipped 78 test(s) under validation/multicore: core_only has no devices, multicore
+skipped 105 test(s) under validation/multicore: core_only has no devices, multicore
 skipped 26 test(s) under validation/sparc_apara: core_only has no apara, devices
 
-241/241 tests passed (250 skipped)
+241/241 tests passed (277 skipped)
 ```
 
 The components, and which configuration has which:
@@ -223,6 +223,7 @@ The components, and which configuration has which:
 | `core_mmu_devices` | `sparc mmu devices` |
 | `core_l1cache_mmu_devices` | `sparc mmu devices caches` |
 | `sparc_apara` | `sparc mmu devices caches apara` |
+| `multicore` | `sparc mmu devices caches multicore` |
 | `apara` | `apara_standalone` (the engine alone, no SPARC core) |
 
 And the suites, with what they require, and where they run:
@@ -234,6 +235,7 @@ And the suites, with what they require, and where they run:
 | `C/devices/` | `sparc devices` | `core_mmu_devices` and later |
 | `C/caches/` | `sparc caches` | `core_l1cache_mmu_devices`, `sparc_apara` |
 | `sparc_apara/` | `sparc devices apara` | `sparc_apara` |
+| `multicore/` | `sparc devices multicore` | `multicore` |
 | `apara/` | `apara_standalone` | `apara`, with its own runner, `validation/apara/run_tests.py` |
 
 The engine's own suites, in `apara/`, are engine programs rather than
@@ -365,8 +367,6 @@ components, each living in its own folder:
     real trap handler, priority, masking, and IPIs), and serial device
     (output, polled and interrupt-driven input). Needs
     `core_mmu_devices`. See [Peripheral Devices](peripheral_devices.md).
-    On the sitar_model these tests need more cycles than the default
-    limit, so run them with `--max-cycles 5000000`.
 - **`validation/C/caches/`**  
     The L1 caches: write-through, staleness until a flush, device
     registers never cached, atomics on a cached line, and synonyms, in
@@ -378,8 +378,10 @@ components, each living in its own folder:
 - **`validation/multicore/`**  
     Programs that run on several cores at once: startup of every core,
     the run ending only once every core has halted, interrupts to
-    chosen cores, OpenMP programs, and three worked examples. Needs `multicore`, built with its
-    default four cores. See the multicore [Validation
+    chosen cores, OpenMP programs, and three worked examples. Needs
+    `multicore`. The expected results are written for its default four
+    cores, and a script runs the suite on one to three cores too (see
+    [Other numbers of cores](multicore/validation.md#other-numbers-of-cores)). See the [Multicore Validation
     Suite](multicore/validation.md) page.
 - **`validation/sparc_apara/`**  
     An APARA engine driven from a SPARC program, in five suites:

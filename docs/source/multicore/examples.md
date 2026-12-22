@@ -165,6 +165,9 @@ validation/run_tests.py validation/multicore/examples --config multicore --sitar
 ```
 
 A single program can also be run directly, with its expected results.
+The `.expected` file is not part of the clone. `run_tests.py` writes it
+from the test's `.vprj` file, so it exists once the commands above have
+run.
 
 ```sh
 cd model/system_models/multicore/sitar_model

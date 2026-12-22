@@ -389,7 +389,7 @@ off.
 ### Limits of these routines
 
 The locks and the shootdown's shared words are reached at their physical addresses, so
-with the MMU on a program's data must be identity-mapped. The shootdown installs its
+with the MMU on they must be identity-mapped. A program's other data need not be. The shootdown installs its
 own IPI handler, so a program cannot use it alongside IPIs of its own. A handler must
 not send IPIs or start a shootdown.
 

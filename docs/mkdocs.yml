@@ -1,5 +1,5 @@
-site_name: Sitar model of a SPARC V8 core
-site_description: A Sitar-based functional and cycle-level timing model of a SPARC V8 processor core
+site_name: SPARC V8 System Simulation Models
+site_description: Detailed, cycle-based simulation models of SPARC V8-based systems and their components, each in a functional C++ form and a cycle-timed Sitar form
 site_author: Neha Karanjkar
 docs_dir: source
 site_dir: generated_site
@@ -66,10 +66,9 @@ extra_css:
   - stylesheets/extra.css
 
 nav:
-  - Navigation: navigation.md
-
   - Introduction:
       - Overview: index.md
+      - Navigation: navigation.md
       - Installation: installation.md
       - Getting Started: getting_started.md
 

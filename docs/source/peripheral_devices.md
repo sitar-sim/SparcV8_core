@@ -29,8 +29,7 @@ description](references/ajit_processor_description.pdf#page=59),
 Chapter 8, "Basic peripherals available for AJIT systems". That
 chapter does not describe the scratch-pad, which appears only in the
 description's memory-map tables. Its behavior here follows AJIT's
-multi-core C model (`devices/src/ScratchPad.c` in the ajit-toolchain
-repository). The device models in this project are designed to be
+multi-core C model of the device. The device models in this project are designed to be
 compatible with these sources, except for the deviations listed at the
 end of this page.
 
@@ -106,9 +105,8 @@ among them wins. See the Interrupt Controller page for the details.
 
 ## Deviations from the AJIT Processor
 
-Differences from AJIT's own device models (in its multi-core C model,
-`devices/src/` in the ajit-toolchain repository), each small and
-deliberate:
+Differences from AJIT's own device models, in its multi-core C model,
+each small and deliberate:
 
 - **Timer clock.** AJIT's timer counts wall-clock time on the host.
   Here it counts model ticks, one per core cycle by default (a
@@ -136,14 +134,11 @@ deliberate:
 - **Device map and C routines.** The address map above is AJIT's
   default device map, so software written for AJIT finds every device
   where it expects it. The headers in `compiler/include/` keep the file
-  names, function names, and signatures of AJIT's bare-metal access
-  routines (`tools/ajit_access_routines_mt/` in the ajit-toolchain
-  repository), so code written for AJIT compiles here unchanged; the
-  implementations are this project's own.
-- **Serial register addresses.** The map above is the one in the
-  multi-thread access routines
-  (`tools/ajit_access_routines_mt/include/default_device_addresses.h`,
-  ajit-toolchain repository, `marshal` branch). Older AJIT sources (the
+  names, function names, and signatures of AJIT's multi-thread
+  bare-metal access routines, so code written for AJIT compiles here
+  unchanged. The implementations are this project's own.
+- **Serial register addresses.** The map above is the one in AJIT's
+  multi-thread access routines. Older AJIT sources (the
   single-thread access routines, AJIT's C models, and the processor
   description's Serial chapter) put Tx at `0xFFFF3210` and Rx at
   `0xFFFF3220`.

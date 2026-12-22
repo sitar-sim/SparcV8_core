@@ -180,7 +180,7 @@ each test from the test's `.vprj` file every time it runs that test.
 `test_simple_ADD.expected` is committed as an exception, so that this
 page works right after cloning. The following command runs the runner
 once over the whole suite, which writes the `.expected` file of every
-test. It takes about a minute:
+test. On `core_only` it takes a few seconds:
 
 ```sh
 $SPARC_HOME/validation/run_tests.py $SPARC_HOME/validation
@@ -325,6 +325,7 @@ Both build scripts accept the following options, in any combination:
 | `--logging` | The same name, ending in `_logging` | Writing a trace of each run. |
 | `--debug` | The same name, ending in `_debug` | Examining a run with gdb. It adds debug symbols, and keeps optimization. |
 | `--debug-o0` | The same name, ending in `_debugo0` | Examining a run with gdb, without optimization, so that gdb can show every variable. |
+| `--openmp` | The same name, ending in `_openmp` (Sitar model only) | Simulating on several host threads. Only the `multicore` configuration runs in parallel. See [Parallel Simulation](parallel_simulation.md). |
 
 Here `<model>` is `cpp` or `sitar`. Each option builds its own
 executable, so the builds sit side by side in `executable/` and do not
@@ -340,13 +341,17 @@ folder under `model/system_models/`:
 - **`core_mmu`** adds a Memory Management Unit (MMU), which translates
   each address that the program uses into a physical address.
 - **`core_mmu_devices`** adds peripheral devices, which are a timer, a
-  serial device and an interrupt controller.
+  serial device, an interrupt controller and a scratch-pad memory.
 - **`core_l1cache_mmu_devices`** adds instruction and data L1 caches.
-- **`sparc_apara`** adds an APARA engine, a vector accelerator, beside
-  the core.
-- **`apara`** is the APARA engine on its own, with no SPARC core. It
-  runs engine programs rather than SPARC programs. It is described in
-  its own section, [The APARA Accelerator](apara/index.md).
+- **`apara`** is the APARA engine, a vector accelerator, on its own,
+  with no SPARC core. It runs engine programs rather than SPARC
+  programs. It is described in its own section, [The APARA
+  Accelerator](apara/index.md).
+- **`sparc_apara`** adds an APARA engine beside the core of
+  `core_l1cache_mmu_devices`.
+- **`multicore`** has up to four cores, each with its own caches and
+  MMU, sharing memory and the devices. It is described in its own
+  section, [Multicore](multicore/index.md).
 
 Each configuration is built and run in the same way as `core_only`, in
 its own folder, and its executables are named after it. For example,
@@ -365,8 +370,8 @@ cd $SPARC_HOME/model/system_models/core_mmu/cpp_model
 The repository has a large suite of test programs that check the
 models. It contains several hundred assembly tests, each for one
 instruction or a small family of instructions. It also contains
-self-checking C programs, and tests of the MMU, the devices, the caches
-and the APARA engine. Each test has its expected result. The suite is
+self-checking C programs, and tests of the MMU, the devices, the caches,
+the APARA engine and the multicore system. Each test has its expected result. The suite is
 in `$SPARC_HOME/validation/`, together with its runner, `run_tests.py`.
 
 The runner uses the plain build of a model, made by `./build.sh` with
@@ -400,7 +405,7 @@ configuration does not have:
 ```
 skipped 13 test(s) under validation/C/caches: core_only has no caches
 ...
-241/241 tests passed (250 skipped)
+241/241 tests passed (277 skipped)
 ```
 
 By default, the runner tests the C++ model of `core_only`. The

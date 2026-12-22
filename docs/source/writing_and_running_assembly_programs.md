@@ -1,215 +1,210 @@
 # Writing and Running Assembly Programs
 
-In [Getting Started](getting_started.md), we discussed how you can view
-and run an existing program provided in this repository on the C++/Sitar
-models.
-A variety of asm and C test programs are present in the `validation/`
-folder. For each program, the test source (`.s` or `.c`), the generated
-memory hex file, and the expected-results file are already included.
+[Getting Started](getting_started.md) runs a program that is already in
+the repository, and then changes it and assembles it again. This page
+continues from there. It covers:
 
-**This section deals with:**
+1. writing an assembly program,
+2. assembling it into a memory image for the simulator,
+3. running it on the simulator, and checking its result, and
+4. the standard form of a test, for inclusion in this project's
+   validation suite.
 
-1. writing your own asm programs,
-2. assembling them to generate a memory image for the simulator,
-3. running them on the simulator, and
-4. the standard format for writing a test for inclusion in this project's validation framework.
-
-This section assumes that you have built the models and the
-toolchain release. See steps 2 and 4 in [Installation](installation.md).
-
-Let's create a copy of the given simple asm program `test_simple_ADD`,
-and modify it, for example, using `sub` instead of `add`.
+This page assumes that the models and the cross-toolchain are built
+(steps 2 and 4 of [Installation](installation.md)), and that
+`$SPARC_HOME` is set as in [Getting Started](getting_started.md). The
+example is a copy of the program `test_simple_ADD`, changed to use
+`sub` in place of `add`. It is kept in a working folder outside the
+repository:
 
 ```sh
-mkdir temp_asm
-cd temp_asm
-cp ../validation/test_simple_ADD/test_simple_ADD.s test_simple_SUB.s
+mkdir -p ~/sparc_programs
+cd ~/sparc_programs
+cp $SPARC_HOME/validation/test_simple_ADD/test_simple_ADD.s test_simple_SUB.s
 ```
+
+In `test_simple_SUB.s`, the line `add %l0, %l1, %o0` becomes
+`sub %l0, %l1, %o0`.
 
 ---
 
 ## Assembling to generate a memory image (.hex)
 
-The conversion of asm/C programs to a memory image requires a cross-compiler toolchain, consisting of an assembler, utilities such as objdump/readelf, and also a compiler (for compiling C to asm).
-
-If not already done in [Installation](installation.md) (step 4), run `compiler/install_toolchain.sh` to create a release.
-
-The toolchain release lives at `compiler/toolchain/`. Add it to your PATH variable (on Linux systems) by sourcing `compiler/toolchain_env.sh`, so that its binaries and libraries can be accessed from any location:
-
-```sh
-source compiler/toolchain_env.sh
-```
-
-Next, this project provides scripts (`compiler/assemble.sh`, `compiler/compile_c.sh`) which are convenience wrappers around these toolchain executables.
-
-To assemble a `.s` to `.hex`:
+A program becomes a memory image through a cross-compiler toolchain. It
+consists of an assembler, a linker, utilities such as `objdump` and
+`readelf`, and a C compiler. [Installation](installation.md) step 4
+installs it in `compiler/toolchain/`, with
+`compiler/install_toolchain.sh`. The following command puts its
+programs on the `PATH`, so that they can be run from any folder:
 
 ```sh
-compiler/assemble.sh <file.s>
+source $SPARC_HOME/compiler/toolchain_env.sh
 ```
 
-For example, from `temp_asm/`:
+Two scripts, `compiler/assemble.sh` and `compiler/compile_c.sh`, wrap
+the toolchain's programs. The following command assembles the example:
 
 ```sh
-../compiler/assemble.sh test_simple_SUB.s
+$SPARC_HOME/compiler/assemble.sh test_simple_SUB.s
 ```
 
-This also generates `test_simple_SUB.objdump`, its disassembly plus
-full symbol table, useful for finding an address to give gdb, see
-[Examining Core State at Runtime Using GDB](examining_core_state_with_gdb.md#finding-addresses).
-See [Cross Compiler](cross_compiler.md) for more on what's in the
-bundled toolchain.
+It writes the memory image `test_simple_SUB.hex`. It also writes
+`test_simple_SUB.objdump`, which holds the disassembly and the full
+symbol table. The symbol table gives the addresses to use with gdb (see
+[Examining Core State at Runtime Using
+GDB](examining_core_state_with_gdb.md#finding-addresses)). [Cross
+Compiler](cross_compiler.md) describes what the bundled toolchain
+contains.
 
 ---
 
 ## Running a test program
 
-Rebuild the models with `--logging`, then run them on this test. From
-the repo root:
+The following command runs the example on the C++ model of
+`core_only`:
 
 ```sh
-model/system_models/core_only/cpp_model/build.sh --logging
-model/system_models/core_only/cpp_model/executable/sparc_sim_cpp_core_only_logging temp_asm/test_simple_SUB.hex
+$SPARC_HOME/model/system_models/core_only/cpp_model/executable/sparc_sim_cpp_core_only test_simple_SUB.hex
 ```
 
-This prints the final register state once the program halts, see
-[Getting Started](getting_started.md#run-the-program) for the
-full walkthrough, including the Sitar-timed model (which takes the
-identical CLI) and observing the trace in the log viewer.
+The executable prints the final state of the processor once the
+program halts. [Getting Started](getting_started.md#run-the-program)
+explains that output. The Sitar model takes the same arguments, and
+the `--logging` builds of either model also write a trace of the run,
+which the log viewer displays (see [Trace a
+run](getting_started.md#trace-a-run)).
 
 ---
 
 ## Creating a test
 
-A test is not just any program that runs on a model, but one that gives
-a pass/fail indication after checking something. In this project, a
-test consists of a source file and an expected-results file in a
-specific format, see "Recommended format for a test program" below for
-how the source file itself needs to be structured to make this
-possible.
+A test is a program that checks something and gives a pass or fail
+result. In this project a test consists of a source file and a file of
+expected results. [Recommended format for a test
+program](#recommended-format-for-a-test-program) below shows how the
+source is structured to make this possible.
 
 The simulator executables take the following arguments:
 
 ```
-sparc_sim_cpp_core_only <hex_file> [expected_results_file] [max_cycles]
+sparc_sim_cpp_core_only <hex_file> [expected_results_file] [max_cycles] [--stats]
 ```
 
-- **A hex file** (required): the memory image to run.
-- **An expected-results file** (optional): if given, once the program
-  halts, the final state is checked against it, and the executable
-  prints a PASS/FAIL verdict per check plus an OVERALL result, instead
-  of the detailed state.
-- **A cycle limit** (optional): caps how long the simulator runs before
-  giving up.
+- **`hex_file`** is the memory image to run.
+- **`expected_results_file`** is optional. When it is given, the final
+  state is checked against it once the program halts. The executable
+  then prints PASS or FAIL for each check, and an overall result, in
+  place of the full state.
+- **`max_cycles`** is optional, and stops the run after this many
+  cycles, in case the program never halts.
+- **`--stats`** is optional, and prints the model's counters at the
+  end.
 
-When no expected-results file is passed, as above, the executable just
-prints the final register state. When one is passed, it's checked
-directly instead.
-
-Let's write an expected-results file for our test, and run with that.
-`o0 = 5 - 7 = 0xfffffffe`, so `temp_asm/test_simple_SUB.expected`:
+For the example, `%o0` holds 5 - 7, which is `0xfffffffe`. The file
+`test_simple_SUB.expected` therefore holds one line:
 
 ```
 REG o0 0xfffffffe
 ```
 
-Then run it:
+The following command runs the example with that check:
 
 ```sh
-model/system_models/core_only/cpp_model/executable/sparc_sim_cpp_core_only_logging \
-    temp_asm/test_simple_SUB.hex temp_asm/test_simple_SUB.expected
+$SPARC_HOME/model/system_models/core_only/cpp_model/executable/sparc_sim_cpp_core_only \
+    test_simple_SUB.hex test_simple_SUB.expected
 ```
 
 ---
 
 ## Format for the expected-results file
 
-`test_simple_SUB.expected` is a plain text file, one check per line:
+An expected-results file is plain text, with one check per line:
 
-- **`REG <name> <hex value> [mask]`** checks a register (mnemonics
-  `g1`-`g7`, `o0`-`o7`, `l0`-`l7`, `i0`-`i7`, `f0`-`f31`, `psr`, `fpsr`,
-  `y`, `wim`, `tbr`, `pc`, `npc`, `asr0`-`asr31`).
+- **`REG <name> <hex value> [mask]`** checks a register. The names are
+  `g1`-`g7`, `o0`-`o7`, `l0`-`l7`, `i0`-`i7`, `f0`-`f31`, `psr`,
+  `fpsr`, `y`, `wim`, `tbr`, `pc`, `npc` and `asr0`-`asr31`.
 - **`MEM <hex addr> <hex value> [mask]`** checks a word-aligned 32-bit
   memory read.
 
-Either kind accepts an optional trailing mask, to check only specific
-bits.
+Either kind of check takes an optional mask at the end, so that only
+the bits it selects are checked.
 
 ---
 
 ## Recommended format for a test program
 
-Because this model does not yet have any operating system, the test
-program has to be self-sufficient. This means initializing the
-processor state, setting up a trap table, then running the test part
-and exiting while indicating pass/fail in some way to the simulator. In
-the current scheme, the latter is achieved using `%g1` as a sentinel
-register together with a deliberate final trap (`ta 0`), described in
-full under "The pass-fail convention" below.
+The model has no operating system, so a test program must be
+self-sufficient. It initializes the processor state, sets up a trap
+table, runs the part under test, and then stops in a way that tells the
+simulator whether it passed. The register `%g1` serves as a sentinel,
+together with a deliberate final trap, `ta 0`. [The pass-fail
+convention](#the-pass-fail-convention) below describes them in full.
 
-The following shows a typical structure of a test program:
+A typical test program has the following structure:
 
 ```sparc
 --8<-- "docs/source/examples/test_template/test_template.s"
 ```
 
-Our own `test_simple_SUB` skips the trap table by simply disabling
-traps entirely (`wr %g0, %psr`), the simplest thing that works when
-nothing in the test could ever trap. Use the fuller structure above
-instead for anything meant to join `validation/asm/`, where an
-unexpected trap needs to be caught rather than silently forcing
-`error_mode` for the wrong reason.
+The example `test_simple_SUB` has no trap table. It disables traps
+altogether (`wr %g0, %psr`), which is the simplest choice when nothing
+in the test can trap. A test meant for `validation/asm/` uses the full
+structure above instead. An unexpected trap is then caught and
+recorded, rather than stopping the processor in a way that looks like a
+normal end.
 
-!!! note "Copy the trap table, don't retype it"
-    The 256-entry trap table is always the same boilerplate. Copy it
-    verbatim from any existing test under `validation/asm/`, then edit
-    only the one slot you actually care about, see "The trap table"
-    below.
+!!! note "Copy the trap table, do not retype it"
+    The 256-entry trap table is always the same. It can be copied
+    unchanged from any test under `validation/asm/`, and then only the
+    slot that the test is about needs editing (see [The trap
+    table](#the-trap-table) below).
 
 ### The pass-fail convention
 
-Every test always halts the same way: a `ta 0` taken with traps disabled
-(`ET=0`, cleared automatically on trap entry) forces the processor into
-`error_mode` per the manual (Appendix C, Section C.8). This is what
-`PROCESSOR STATE: ERROR` in `sparc_sim_cpp`'s output means, and it's
-expected, not a bug.
+Every test halts in the same way. A `ta 0` executed with traps disabled
+puts the processor in error mode, as the manual specifies (Appendix C,
+Section C.8). Traps are disabled automatically on entry to a trap
+(`ET=0`). This is why the executable prints `PROCESSOR STATE: ERROR`.
+It is expected, and is not a bug.
 
-`%g1` distinguishes a clean run from an unexpected trap:
+`%g1` tells a clean run from an unexpected trap.
 
-- If the test's own final `ta 0` (step 5 above) is what triggers this,
-  its trap-table slot (`SW_trap_0x80`) sets `%g1 = 0x80`. **This is
-  success: nothing unexpected happened.**
-- If *any other* trap occurs first (a bug, a mistake in the test, or a
-  trap you're deliberately testing for), it's caught by *that* trap's own
-  table slot, which records the trap number into `%g1` before re-trapping
-  the same way. So `%g1`'s final value tells you exactly what happened,
-  whether the test passed or not.
+- If the test's own final `ta 0` (step 5 of the structure above) leads
+  to the halt, its trap-table slot, `SW_trap_0x80`, sets `%g1` to
+  `0x80`. **This is success. Nothing unexpected happened.**
+- If any other trap happens first, its own table slot catches it. That
+  trap may come from a bug, from a mistake in the test, or from a trap
+  that the test sets out to cause. The slot records the trap number in
+  `%g1`, and then halts in the same way. The final value of `%g1`
+  therefore shows exactly what happened, whether the test passed or
+  not.
 
 ### The trap table
 
-Each slot is a fixed 4 instructions: `mov <tt>, %g1; restore; ta 0;
-nop`. To make a test verify a *specific* trap actually fires (rather
-than just detecting an unexpected one), replace that one slot with
-custom code. For example,
-`validation/asm/floating_point/fp_exceptions/overflow.s` replaces its
-`HW_trap_0x08` slot with `inc %g2; rett %r18; nop; nop`, which increments
-a counter and *resumes* execution right after the trapping instruction
-(via `rett`), instead of halting. This lets the test both confirm the
-trap fired (`%g2`) and continue on to a normal exit (`%g1 = 0x80`).
+Each slot is four instructions: `mov <tt>, %g1; restore; ta 0; nop`. A
+test that checks that a specific trap actually happens, rather than
+only detecting an unexpected one, replaces that one slot with its own
+code. For example, `validation/asm/floating_point/fp_exceptions/overflow.s`
+replaces its `HW_trap_0x08` slot with `inc %g2; rett %r18; nop; nop`.
+This counts the trap and returns, with `rett`, to the instruction after
+the one that trapped, instead of halting. The test can therefore check
+both that the trap happened (`%g2`) and that the program then ended
+normally (`%g1` = `0x80`).
 
 ---
 
 ## Adding it to the validation suite
 
-Hand-writing a `.expected` file and running it yourself works for one
-test at a time. To run your test alongside the rest of the suite
-automatically instead, and have it re-checked every time the model
-changes, the recommended practice is to wrap it as a `.vprj` file for use with the validation script.
-See [Validation Suite: Adding an asm test](validation_suite.md#adding-an-asm-test) for details.
+A hand-written `.expected` file, checked by hand, serves for one test
+at a time. A test that is to run with the rest of the suite, and be
+checked again whenever the model changes, gets a `.vprj` file for the
+validation script. See [Validation Suite: Adding an asm
+test](validation_suite.md#adding-an-asm-test).
 
 ---
 
-See `validation/asm/README.md` for the AJIT-adaptation attribution and
-`docs/compliance/README.md` for documented, specific divergences from AJIT's
-own reference results (kept separate from the maintained suite since they
-represent understood implementation differences, not bugs).
+`validation/asm/README.md` credits the AJIT sources from which the
+assembly tests were adapted. `docs/compliance/README.md` lists the
+specific, understood differences from AJIT's own reference results.
+They are kept apart from the maintained suite, since they are known
+differences in implementation, not bugs.

@@ -28,7 +28,7 @@ cd model/system_models/multicore/sitar_model
 Each trace can be opened in the [log viewer](../logging.md#the-log-viewer)
 on its own. The cpp_model writes the same per-core trace files. A
 parallel run of the sitar_model writes one module log per host thread
-instead of `sitar.log` (see [Parallel Simulation](parallel_simulation.md#logging-in-a-parallel-run)).
+instead of `sitar.log` (see [Multicore Parallel Simulation](parallel_simulation.md#logging-in-a-parallel-run)).
 
 ---
 

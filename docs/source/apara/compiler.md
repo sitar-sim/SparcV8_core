@@ -243,7 +243,7 @@ the element type, as a string: `"vi8"`, `"vu16"`, `"vf32"`, and so on
 
 `__asm__("...")` puts mcode into the program as it is, with `%name`
 standing for a variable's register. One instruction becomes a bundle of
-its own; a whole bundle, `|| ... ;`, is kept as written. The compiler
+its own. A whole bundle, `|| ... ;`, is kept as written. The compiler
 never moves other instructions into, or across, inline mcode. From
 `c_programs/inline_asm.c`:
 

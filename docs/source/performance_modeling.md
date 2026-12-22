@@ -9,9 +9,9 @@ Model configuration knobs are of two kinds, structural and timing. See
 [Model Configuration Settings](model_configuration_settings.md) for
 the complete list of both kinds, and where to set each one.
 
-Once you've chosen knob values to model a specific system (rebuild
-first if any of them are compile-time), run the simulation with
-`--stats` enabled.
+Once the knob values for a specific system are chosen, the simulation
+is run with `--stats`. A knob set at compile time needs a rebuild
+first.
 
 ---
 

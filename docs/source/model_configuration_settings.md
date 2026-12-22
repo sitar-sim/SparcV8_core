@@ -53,8 +53,8 @@ parameters apply to both.
 ## MMU (`core_mmu` and later)
 
 These settings apply only to configurations that include an MMU:
-`core_mmu`, `core_mmu_devices`, `core_l1cache_mmu_devices`, and
-`sparc_apara`. In each of them, the runtime knobs below live in that
+`core_mmu`, `core_mmu_devices`, `core_l1cache_mmu_devices`,
+`sparc_apara` and `multicore`. In each of them, the runtime knobs below live in that
 configuration's own `System.sitar` (the links below are to
 `core_mmu`'s).
 
@@ -78,7 +78,7 @@ configuration's own `System.sitar` (the links below are to
 |---|---|---|---|---|
 | **`mainMemory.delay`** | core_only: [`Core.sitar`](https://github.com/sitar-sim/SparcV8_core/blob/main/model/system_models/core_only/sitar_model/src/Core.sitar)<br>core_mmu and later: that configuration's own `System.sitar`, e.g. [`System.sitar`](https://github.com/sitar-sim/SparcV8_core/blob/main/model/system_models/core_mmu/sitar_model/src/System.sitar) | Timing | Runtime | The memory's own service time, shared by every requester. `VirtualMainMemory.delay` in `core_only`, `PhysicalMainMemory.delay` in `core_mmu` and later.<br>**Range:** non-negative int. |
 
-## Caches (`core_l1cache_mmu_devices` and `sparc_apara`)
+## Caches (`core_l1cache_mmu_devices`, `sparc_apara` and `multicore`)
 
 | Parameter | Where to modify | Type | Compile time or runtime | Description |
 |---|---|---|---|---|

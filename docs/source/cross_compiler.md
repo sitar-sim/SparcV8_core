@@ -1,9 +1,9 @@
 # Cross Compiler
 
 Assembling or compiling a test program for this model needs a
-cross-toolchain: tools that run on your host but produce SPARC V8
-binaries. Rather than requiring you to build one yourself just to try
-the bundled example, a prebuilt release ships with this repository.
+cross-toolchain, a set of tools that run on the host but produce SPARC
+V8 binaries. A prebuilt release ships with this repository, so that
+none has to be built just to try the bundled examples.
 
 A prebuilt, 32-bit x86 (i386) `sparc-elf` toolchain, bundled as a
 release:
@@ -19,35 +19,34 @@ It exists for one narrow purpose: building this project's own
 `validation/asm/` and `validation/C/` tests, with no setup beyond
 installing the bundled release. Two scripts, `compiler/assemble.sh` and
 `compiler/compile_c.sh`, drive it to build this project's own test
-programs, see
+programs (see
 [Writing and Running Assembly Programs](writing_and_running_assembly_programs.md)
-and [Writing and Running C Programs](writing_and_running_c_programs.md).
-See `compiler/README.md` for exactly what's bundled and why.
+and [Writing and Running C Programs](writing_and_running_c_programs.md)).
+`compiler/README.md` lists exactly what is bundled, and why.
 
 ---
 
-## Building your own, instead
+## Building a newer toolchain
 
-If you want to write more serious programs of your own, rather than
-just work with this project's own test suite, build a proper, modern,
-actively-supported cross-compiler instead, with
+For larger programs than this project's own tests, a modern,
+maintained cross-compiler can be built with
 [Buildroot](http://buildroot.uclibc.org/download.html):
 
 ```sh
 # download and extract Buildroot, then:
 make qemu_sparc_ss10_defconfig && make menuconfig
-# under "Toolchain", enable "Build cross gdb for the host" if you want a
-# cross gdb, for debugging a *target* SPARC binary running under, say,
-# QEMU. Unrelated to this repo's own gdb support (see "Examining Core
-# State at Runtime Using GDB"), which uses the *host's* own gdb directly
-# on the host-native simulator process. No cross gdb needed for that.
+# Under "Toolchain", "Build cross gdb for the host" adds a cross gdb,
+# for debugging a target SPARC binary running under, for example, QEMU.
+# It is unrelated to this repository's own gdb support (see "Examining
+# Core State at Runtime Using GDB"), which runs the host's own gdb on
+# the simulator process, and needs no cross gdb.
 make      # downloads and builds everything, takes a while
 ```
 
-The resulting tools (`sparc-linux-gcc`, `sparc-linux-as`, ...) end up in
-`<buildroot>/output/host/usr/bin`. Add that to your `PATH`. See
-`compiler/README.md` for the full note, including a link to the original
-writeup this is based on.
+The resulting tools (`sparc-linux-gcc`, `sparc-linux-as`, ...) are in
+`<buildroot>/output/host/usr/bin`, which then goes on the `PATH`.
+`compiler/README.md` has the full note, with the original write-up it
+is based on.
 
 ---
 

@@ -1,4 +1,4 @@
-# Parallel Simulation
+# Multicore Parallel Simulation
 
 The sitar_model of the `multicore` configuration can run on several
 host threads at once, with each thread simulating some of the cores.

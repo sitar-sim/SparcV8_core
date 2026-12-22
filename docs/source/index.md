@@ -1,68 +1,54 @@
-# Sitar model of a SPARC V8 core
+# SPARC V8 System Simulation Models
 
-This repository provides software **simulation models** of a
-[SPARC V8](sparcv8_Architecture_reference_Manual.pdf) processor core.
-SPARC V8 is a 32-bit RISC instruction set architecture, standardized as
-ANSI/IEEE Std 1754-1994.
+Detailed, cycle-based simulation models of
+[SPARC V8](sparcv8_Architecture_reference_Manual.pdf)-based systems,
+and of the individual components they are built from.
 
-Two models of the core are provided.
+- **Component models** of the SPARC V8 core, the MMU, the L1 caches and
+  the peripheral devices. There is also a model of
+  [APARA](apara/index.md), a custom accelerator engine designed at IIT
+  Bombay.
+- **Full system models of increasing complexity**, built from these
+  components. They range from a single core with memory, through a core
+  with an MMU, devices and caches, and a core with the APARA
+  accelerator, to a system with a configurable number of cores (see
+  [Configurations](#configurations)). A system with several cores and
+  several accelerators is planned.
+- **Two forms of every system model.** A functional-only model in C++,
+  fast and with no notion of time, and a cycle-timed model in
+  [Sitar](https://sitar-sim.github.io/sitar/).
 
-1. **A C++ only functional model**  
-    A fast, zero-latency instruction-set simulator of the core.
+The project also provides the following.
 
-2. **A Sitar cycle-based timing model**  
-    The same functional core, driven inside a cycle-based timing model
-    built using the [Sitar](https://sitar-sim.github.io/sitar/) parallel simulation
-    framework.
+1. **A compiler suite**  
+    The bundled `sparc-elf` cross-toolchain for SPARC programs in
+    assembly and C, and this project's own assembler and C compiler for
+    the APARA engine. See [Cross Compiler](cross_compiler.md).
 
-The executable testbenches provided here connect the core to a
-simulated system for running programs: in the simplest configuration a
-plain array-like byte-addressable memory, and in the larger ones an
-MMU, caches, peripheral devices, and an accelerator (see
-[Configurations](#configurations)).
-These models are meant to be used as:
+2. **A validation suite**  
+    Several hundred assembly and C test programs, each with its expected
+    result, which serve both as examples and as checks of every model.
+    See [Validation Suite](validation_suite.md).
 
-- Educational simulation models, to run programs on the core and observe their execution.  
-    ...and, most importantly,  
-- As a component in large-scale many-core/SoC cycle based simulation models.
+3. **Logging and debugging**  
+    A trace of each run, with a viewer for stepping through it and
+    seeing the processor state at each step (see [Logging](logging.md)).
+    Logging can be left out at compile time, for much faster long runs.
+    The host's [GDB](https://en.wikipedia.org/wiki/GNU_Debugger) can
+    also inspect the processor state while a model runs, independently
+    of logging (see [Examining Core State at Runtime Using
+    GDB](examining_core_state_with_gdb.md)).
 
-## This repository also provides
+4. **Detailed documentation and tutorials**  
+    This site, starting from [Installation](installation.md) and
+    [Getting Started](getting_started.md).
 
-1. **A bundled toolchain**  
-    For compiling and running programs on the simulated models. See
-    [Installation](installation.md).
+The models are meant to be used as:
 
-2. **Extensive support for logging**  
-    Along with a visualizer tool for stepping through an execution trace
-    and viewing the processor state at each step. Logging can be disabled
-    at compile time, for significantly faster long simulations. See
-    [Logging](logging.md).
-
-3. **Intuitive [GDB](https://en.wikipedia.org/wiki/GNU_Debugger)-based
-    runtime inspection of the processor state**  
-    Independent of logging. See [Examining Core State at Runtime Using
-    GDB](examining_core_state_with_gdb.md).
-
-4. **A large number of assembly and C test programs**  
-    Serving both as educational examples and as a validation suite for
-    the processor. See [Validation Suite](validation_suite.md).
-
----
-
-## What is Sitar?
-
-[Sitar](https://sitar-sim.github.io/sitar/) is a framework for modeling and
-parallel simulation of synchronous (clocked) discrete-event systems. It
-combines a domain-specific modeling language with a lightweight C++
-simulation kernel. It is the framework this project's timing model is
-built with.
-
-- Sitar documentation: [sitar-sim.github.io/sitar](https://sitar-sim.github.io/sitar/)
-- Sitar repository: [github.com/sitar-sim/sitar](https://github.com/sitar-sim/sitar)
-
-This project's own repository is a *model built using Sitar*, not part of
-Sitar itself. If you're looking for the modeling language and simulation
-kernel, follow the links above.
+- educational simulation models, to run programs and observe their
+  execution, and
+- above all, components of large-scale many-core and SoC cycle-based
+  simulation models.
 
 ---
 
@@ -89,6 +75,23 @@ with section references cited throughout the source
 See [SPARC V8 Architecture](sparcv8_architecture.md) for an index into
 the manual's chapters and appendices, with each entry linked directly to
 its page in the bundled PDF.
+
+---
+
+## What is Sitar?
+
+[Sitar](https://sitar-sim.github.io/sitar/) is a framework for modeling and
+parallel simulation of synchronous (clocked) discrete-event systems. It
+combines a domain-specific modeling language with a lightweight C++
+simulation kernel. It is the framework this project's timing model is
+built with.
+
+- Sitar documentation: [sitar-sim.github.io/sitar](https://sitar-sim.github.io/sitar/)
+- Sitar repository: [github.com/sitar-sim/sitar](https://github.com/sitar-sim/sitar)
+
+This project's own repository is a *model built using Sitar*, not part of
+Sitar itself. The links above lead to the modeling language and the
+simulation kernel.
 
 ---
 

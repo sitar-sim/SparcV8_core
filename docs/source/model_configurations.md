@@ -41,7 +41,10 @@ For each configuration, there exist two implementations:
 - **`cpp_model`**  
     A 0-delay functional model. A plain host C++ function-call chain
     through the model's components, with no notion of cycles or
-    timing.
+    timing. Where there are devices, it counts one instruction as one
+    model cycle, only so that the Timer has something to count (see
+    [Devices and time in the
+    cpp_model](multicore/execution_model.md#devices-and-time-in-the-cpp_model)).
 - **`sitar_model`**  
     A cycle-timed model. The same components, driven through Sitar
     with real per-opcode, interconnect, and memory timing.
@@ -179,8 +182,8 @@ output port to an input port.
 The core and its MMU are unchanged from `core_mmu`. Below the MMU sits
 a bridge, which reads the physical address of each access and sends it
 either to main memory or to the peripheral devices (Timer, Serial,
-Interrupt Controller). The devices are one shared set on the memory
-side, not part of the core. That is what lets several cores share them later.
+Interrupt Controller, Scratch-pad). The devices are one shared set on the memory
+side, not part of the core. That is what lets the cores of `multicore` share them.
 
 Every arrow between modules is a net, and every net crossing costs at
 least one cycle. A memory access crosses four nets here (core to

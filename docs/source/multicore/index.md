@@ -14,6 +14,8 @@ that design is known.
 
 ## The system at a glance
 
+<img src="../images/multicore_connections.svg" alt="The multicore system: four cores, each with its L1 caches and MMU, on one shared bus to the peripheral devices and main memory" title="multicore connections">
+
 - **Cores.** `NUM_CORES` cores, 4 by default. Core `i` has core ID `i`.
   It reads `0x50520000 | (i << 8)` from ASR29, the same register AJIT
   software uses to find its own core and thread.
@@ -127,7 +129,7 @@ cannot go unnoticed.
   instructions are interleaved. See [Execution Model](execution_model.md).
 - **`--threads <n>`** and **`--thread-map <list>`** (sitar_model, built
   with `--openmp`) run the simulation on several host threads. See
-  [Parallel Simulation](parallel_simulation.md).
+  [Multicore Parallel Simulation](parallel_simulation.md).
 - **`--coherent`** keeps the caches coherent. `SPARC_COHERENT=1` does
   the same, and `--no-coherent` overrides it. See [Coherent
   caches](programming.md#coherent-caches).
@@ -143,7 +145,7 @@ cannot go unnoticed.
 
 | Knob | Default | Where | Description |
 |---|---|---|---|
-| `NUM_CORES` | 4 | cpp_model: [`MulticoreConfig.h`](https://github.com/sitar-sim/SparcV8_core/blob/main/model/system_models/multicore/cpp_model/src/MulticoreConfig.h)<br>sitar_model: `System`'s parameter in [`System.sitar`](https://github.com/sitar-sim/SparcV8_core/blob/main/model/system_models/multicore/sitar_model/src/System.sitar) | Number of cores, 1 to 4. The Interrupt Controller has slots for 4 cores. The validation suite assumes 4. |
+| `NUM_CORES` | 4 | cpp_model: [`MulticoreConfig.h`](https://github.com/sitar-sim/SparcV8_core/blob/main/model/system_models/multicore/cpp_model/src/MulticoreConfig.h)<br>sitar_model: `System`'s parameter in [`System.sitar`](https://github.com/sitar-sim/SparcV8_core/blob/main/model/system_models/multicore/sitar_model/src/System.sitar) | Number of cores, 1 to 4. The Interrupt Controller has slots for 4 cores. The validation suite's expected results are for 4, and it also runs on 1 to 3 (see [Other numbers of cores](validation.md#other-numbers-of-cores)). |
 
 Every Sitar latency knob of the single-core configuration is also in
 `System.sitar`, set the same for every core, along with the bus's own
@@ -175,7 +177,7 @@ To understand or change the model:
 - **[Model Structure and Assumptions](structure.md)** shows how each
   model is built, how the shared bus arbitrates between cores, and
   where the model makes its own assumptions.
-- **[Validation Suite](validation.md)** lists the multicore tests, how
+- **[Multicore Validation Suite](validation.md)** lists the multicore tests, how
   to run them, and what they do not cover.
-- **[Parallel Simulation](parallel_simulation.md)** runs the sitar_model
+- **[Multicore Parallel Simulation](parallel_simulation.md)** runs the sitar_model
   on several host threads, and explains when that is faster.

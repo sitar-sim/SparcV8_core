@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="A Sitar-based functional and cycle-level timing model of a SPARC V8 processor core">
+        <meta name="description" content="Detailed, cycle-based simulation models of SPARC V8-based systems and their components, each in a functional C++ form and a cycle-timed Sitar form">
       
       
         <meta name="author" content="Neha Karanjkar">
@@ -27,7 +27,7 @@
     
     
       
-        <title>Development Notes - Sitar model of a SPARC V8 core</title>
+        <title>Development Notes - SPARC V8 System Simulation Models</title>
       
     
     
@@ -96,7 +96,7 @@
 
 <header class="md-header md-header--shadow" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="." title="Sitar model of a SPARC V8 core" class="md-header__button md-logo" aria-label="Sitar model of a SPARC V8 core" data-md-component="logo">
+    <a href="." title="SPARC V8 System Simulation Models" class="md-header__button md-logo" aria-label="SPARC V8 System Simulation Models" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -110,7 +110,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            Sitar model of a SPARC V8 core
+            SPARC V8 System Simulation Models
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -234,13 +234,13 @@
 
 <nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="." title="Sitar model of a SPARC V8 core" class="md-nav__button md-logo" aria-label="Sitar model of a SPARC V8 core" data-md-component="logo">
+    <a href="." title="SPARC V8 System Simulation Models" class="md-nav__button md-logo" aria-label="SPARC V8 System Simulation Models" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
 
     </a>
-    Sitar model of a SPARC V8 core
+    SPARC V8 System Simulation Models
   </label>
   
     <div class="md-nav__source">
@@ -263,33 +263,6 @@
   
   
   
-    <li class="md-nav__item">
-      <a href="navigation.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Navigation
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
     
     
     
@@ -304,10 +277,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1" >
         
           
-          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+          <label class="md-nav__link" for="__nav_1" id="__nav_1_label" tabindex="">
             
   
   
@@ -325,8 +298,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -351,6 +324,34 @@
     
   
     Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="navigation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Navigation
   
 
     
@@ -447,10 +448,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
         
           
-          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
             
   
   
@@ -468,8 +469,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_3">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -580,10 +581,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_4" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4" >
         
           
-          <label class="md-nav__link" for="__nav_3_4" id="__nav_3_4_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_4" id="__nav_2_4_label" tabindex="0">
             
   
   
@@ -601,8 +602,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_4_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_3_4">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -815,10 +816,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
         
           
-          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
             
   
   
@@ -836,8 +837,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_4">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -864,10 +865,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_1" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_1" >
         
           
-          <label class="md-nav__link" for="__nav_4_1" id="__nav_4_1_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_3_1" id="__nav_3_1_label" tabindex="0">
             
   
   
@@ -885,8 +886,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_1_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_4_1">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_1">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1005,10 +1006,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_2" >
         
           
-          <label class="md-nav__link" for="__nav_4_2" id="__nav_4_2_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
             
   
   
@@ -1026,8 +1027,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_2_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_4_2">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1146,10 +1147,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_3" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_3" >
         
           
-          <label class="md-nav__link" for="__nav_4_3" id="__nav_4_3_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_3_3" id="__nav_3_3_label" tabindex="0">
             
   
   
@@ -1167,8 +1168,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_3_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_4_3">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_3">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1352,10 +1353,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
         
           
-          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
             
   
   
@@ -1373,8 +1374,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_6">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1663,10 +1664,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
         
           
-          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
             
   
   
@@ -1684,8 +1685,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_7">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -2004,10 +2005,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" checked>
         
           
-          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
             
   
   
@@ -2025,8 +2026,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_8">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_7">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -2415,7 +2416,7 @@ tests, or building on this model for a larger system.</p>
 </span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    sitar_component_models/    The reusable Sitar procedures and modules every configuration
 </span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>                                 is built from.
 </span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    system_models/              One folder per configuration (core_only/, core_mmu/, ...,
-</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>                                  sparc_apara/), each with its own cpp_model/ (0-delay driver)
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>                                  sparc_apara/, multicore/), each with its own cpp_model/ (0-delay driver)
 </span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>                                  and sitar_model/ (Sitar-timed driver) subfolders.
 </span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>    build_scripts/               Shared build logic every configuration&#39;s own build.sh invokes.
 </span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>  validation/
@@ -2424,18 +2425,21 @@ tests, or building on this model for a larger system.</p>
 </span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>                          component suites C/mmu/, C/devices/ and C/caches/.
 </span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>    sparc_apara/        The SPARC using the APARA engine (sparc_apara only).
 </span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>    apara/              The APARA engine&#39;s own test suites and their runner (apara only).
-</span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>    test_simple_ADD/    Canonical copy of the bundled walkthrough example.
-</span><span id="__span-0-19"><a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>  compiler/               SPARC V8 cross-toolchain + build scripts.
-</span><span id="__span-0-20"><a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>    include/                Bare-metal C routines for the devices and the APARA engine.
-</span><span id="__span-0-21"><a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>    apara/                  The APARA engine&#39;s assembler, disassembler and C compiler.
-</span><span id="__span-0-22"><a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>  debug/                   gdb convenience commands (sparc.gdb) for runtime inspection.
-</span><span id="__span-0-23"><a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>  docs/                    This documentation site.
-</span><span id="__span-0-24"><a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>    source/                  The .md pages you&#39;re reading (MkDocs docs_dir).
-</span><span id="__span-0-25"><a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>    generated_site/           Prebuilt, committed output. See &quot;Building the docs site&quot; below.
-</span><span id="__span-0-26"><a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>    mkdocs.yml, requirements.txt, *_pygments_lexer/  Build config, pinned dependencies, and
-</span><span id="__span-0-27"><a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>      vendored syntax lexers (Sitar, SPARC assembly, APARA mcode).
-</span><span id="__span-0-28"><a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>    compliance/               Documented, specific divergences from AJIT&#39;s own reference results.
-</span><span id="__span-0-29"><a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>  log_viewer/              Offline browser tool for viewing an instruction/state trace.
+</span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>    multicore/          Programs that run on several cores at once (multicore only).
+</span><span id="__span-0-19"><a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>    test_simple_ADD/    Canonical copy of the bundled walkthrough example.
+</span><span id="__span-0-20"><a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>  compiler/               SPARC V8 cross-toolchain + build scripts.
+</span><span id="__span-0-21"><a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>    include/                Bare-metal C routines for the devices and the APARA engine.
+</span><span id="__span-0-22"><a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>    apara/                  The APARA engine&#39;s assembler, disassembler and C compiler.
+</span><span id="__span-0-23"><a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>    sparc_common_routines/  The multicore library: locks, interrupts, TLB shootdown, OpenMP.
+</span><span id="__span-0-24"><a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>  debug/                   gdb convenience commands (sparc.gdb) for runtime inspection.
+</span><span id="__span-0-25"><a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>  docs/                    This documentation site.
+</span><span id="__span-0-26"><a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>    source/                  The pages of this site (MkDocs docs_dir).
+</span><span id="__span-0-27"><a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>    generated_site/           Prebuilt, committed output. See &quot;Building the docs site&quot; below.
+</span><span id="__span-0-28"><a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>    mkdocs.yml, requirements.txt, *_pygments_lexer/  Build config, pinned dependencies, and
+</span><span id="__span-0-29"><a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>      vendored syntax lexers (Sitar, SPARC assembly, APARA mcode).
+</span><span id="__span-0-30"><a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>    compliance/               Documented, specific divergences from AJIT&#39;s own reference results.
+</span><span id="__span-0-31"><a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>  log_viewer/              Offline browser tool for viewing an instruction/state trace.
+</span><span id="__span-0-32"><a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a>  performance_evaluation/  Speed measurements of the simulator, such as parallel speedup.
 </span></code></pre></div>
 <p>Each of <code>model/cpp_common_code/</code>, <code>model/sitar_component_models/</code>, and
 every <code>model/system_models/&lt;config&gt;/{cpp_model,sitar_model}/</code> has its own
@@ -2446,25 +2450,17 @@ Configurations</a> for how they're assembled
 into each testbench.</p>
 <hr />
 <h2 id="building-the-docs-site">Building the docs site<a class="headerlink" href="#building-the-docs-site" title="Permanent link">&para;</a></h2>
-<p><code>docs/requirements.txt</code> pins <code>mkdocs</code>, <code>mkdocs-material</code>, and this
-project's own vendored Pygments lexers (Sitar and SPARC assembly
-syntax highlighting). Set up a virtualenv once, from <code>docs/</code>:</p>
-<div class="language-sh highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>python3<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>.venv
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>./.venv/bin/pip<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>requirements.txt
-</span></code></pre></div>
-<p>Then, from <code>docs/</code>:</p>
-<div class="language-sh highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>./.venv/bin/mkdocs<span class="w"> </span>build<span class="w">    </span><span class="c1"># regenerates generated_site/</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>./.venv/bin/mkdocs<span class="w"> </span>serve<span class="w">    </span><span class="c1"># live preview at http://127.0.0.1:8000</span>
-</span></code></pre></div>
-<p><code>generated_site/</code> is committed, not gitignored. Rebuild and commit it
-alongside any <code>source/</code> change, so it stays in sync.</p>
+<p>The setup and the build commands are in <a href="installation.html#6-optional-install-mkdocs">Installation, step
+6</a>. <code>generated_site/</code> is
+committed, not gitignored, so it is rebuilt and committed together
+with any change under <code>source/</code>.</p>
 <hr />
 <h2 id="where-isa-semantics-live">Where ISA semantics live<a class="headerlink" href="#where-isa-semantics-live" title="Permanent link">&para;</a></h2>
 <p><code>SparcCore</code> (<code>model/cpp_common_code/SparcCore.cpp</code>) is the single source
 of truth for instruction behavior, closely following the SPARC V8 manual
 with section citations throughout. Both drivers call the same methods in
-the same order. If you're fixing a semantics bug or adding an
-instruction, it belongs here, not in either driver. The fix then applies
+the same order. A fix to an instruction's semantics, or a new
+instruction, belongs here, not in either driver. The fix then applies
 to both models automatically, and <code>validation/asm/</code> runs against both
 (see <a href="getting_started.html">Getting Started</a>) and will catch a regression
 in either.</p>
@@ -2477,8 +2473,8 @@ where an MMU is present, <code>Mmu.sitar</code>, <code>PhysicalMainMemoryInterfa
 composition file, e.g. <code>System.sitar</code> in <code>core_mmu</code>) are the only place
 cycle counts exist. The same holds for the later components: the
 caches' timing is in <code>L1Caches.sitar</code>, the devices' in
-<code>PeripheralDevices.sitar</code>, the buses' in <code>SystemBridge.sitar</code> and
-<code>SystemInterconnect.sitar</code>, and the APARA engine's in its <code>Apara*.sitar</code>
+<code>PeripheralDevices.sitar</code>, the buses' in <code>SystemBridge.sitar</code>,
+<code>SystemInterconnect.sitar</code> and, for <code>multicore</code>, <code>CoherentBridge.sitar</code>, and the APARA engine's in its <code>Apara*.sitar</code>
 modules. One exception: the engine's instruction latency table, and the
 other plain C++ helpers its pipeline stages share, are in
 <code>cpp_common_code/apara/AparaTiming.h</code>. Only the timing model uses them,
@@ -2489,13 +2485,12 @@ Modeling</a>.</p>
 <code>sitar compile --cflags</code> only reaches the compile step (<code>CCFLAGS</code>), never
 the link step, so linking an extra library needs <code>sitar compile</code>'s
 separate <code>-l</code>/<code>--libs</code> option instead.
-<code>model/build_scripts/build_sitar_model.py</code> builds with <code>-l quadmath</code>. If
-you're writing your own build script against this model instead of using
-it, do the same.</p>
+<code>model/build_scripts/build_sitar_model.py</code> builds with <code>-l quadmath</code>, and
+any other build script for this model must do the same.</p>
 <h2 id="test-suite-conventions">Test-suite conventions<a class="headerlink" href="#test-suite-conventions" title="Permanent link">&para;</a></h2>
 <p>See <a href="writing_and_running_assembly_programs.html">Writing and Running Assembly Programs</a>
-for the full test-authoring format. A few conventions worth knowing if
-you're reading existing tests rather than writing new ones:</p>
+for the full test-authoring format. A few conventions help when reading
+existing tests:</p>
 <ul>
 <li>Every test always halts via <code>ta 0</code> with traps disabled, landing the
   core in <code>error_mode</code>. This is the deliberate, universal "done" signal
@@ -2508,8 +2503,8 @@ you're reading existing tests rather than writing new ones:</p>
 </ul>
 <hr />
 <h2 id="compatibility-with-the-ajit-processor">Compatibility with the AJIT Processor<a class="headerlink" href="#compatibility-with-the-ajit-processor" title="Permanent link">&para;</a></h2>
-<p><a href="https://github.com/adhuliya/ajit-toolchain">AJIT</a> is a SPARC V8
-processor developed at IIT Bombay. The models in this project serve as
+<p>AJIT is a SPARC V8 processor developed at IIT Bombay (see <a href="references.html">Reference
+Documents</a>). The models in this project serve as
 an approximate timing model of AJIT, for its design exploration and
 software development.</p>
 <p>Some components and validation tests are adapted directly from the

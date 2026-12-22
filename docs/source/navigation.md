@@ -9,7 +9,7 @@ hide:
 
 | Page | Description |
 |---|---|
-| [Overview](index.md) | What this project is, the two models it provides, and how the repository is organized. |
+| [Overview](index.md) | What this project is: its component and system models, their two forms, the tools it provides, and how the repository is organized. |
 | [Installation](installation.md) | What to install for what you want to do: the basic tools and the code, then, optionally, Sitar, the cross-toolchain, gdb, and MkDocs. |
 | [Getting Started](getting_started.md) | A hands-on walkthrough: build the models, run a first program, view its trace, run the validation suite, compile a program yourself, and debug with gdb. |
 
@@ -84,8 +84,8 @@ memory and one set of devices (the `multicore` configuration).
 | [Logging and Debugging](multicore/debugging.md) | Per-core traces, gdb with several cores, statistics, and finding data races. |
 | [Execution Model](multicore/execution_model.md) | How each model runs several cores, what a cycle means in each, and why results can differ between them. |
 | [Model Structure and Assumptions](multicore/structure.md) | How the cpp_model and the sitar_model are built, the shared bus, its lock and coherence, interrupts, and where the model makes its own assumptions. |
-| [Validation Suite](multicore/validation.md) | The multicore tests, how each core's results are checked, how they were shown able to fail, how to run them on other numbers of cores and for long periods, and what they do not cover. |
-| [Parallel Simulation](multicore/parallel_simulation.md) | Building and running the sitar_model on several host threads, and dividing its modules among them. |
+| [Multicore Validation Suite](multicore/validation.md) | The multicore tests, how each core's results are checked, how they were shown able to fail, how to run them on other numbers of cores and for long periods, and what they do not cover. |
+| [Multicore Parallel Simulation](multicore/parallel_simulation.md) | Building and running the sitar_model on several host threads, and dividing its modules among them. |
 
 ## The APARA Accelerator
 

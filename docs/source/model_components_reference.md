@@ -129,9 +129,9 @@ are those of `apara` above (except its `Top`), plus `AparaHost`.
 - **Module vs. procedure**  
     `Top`, `System`, `Core`, `PhysicalMainMemory`, `SystemBridge`,
     `SystemInterconnect`, `CoherentBridge`, `PeripheralDevices`, and every `Apara*` design
-    unit are `module`s. Every other row above is a `procedure`. See the sibling `sitar`
-    repo's own documentation for the general module/procedure
-    distinction, and `System.sitar`'s own header comment for how it
+    unit are `module`s. Every other row above is a `procedure`. See Sitar's
+    [Procedures](https://sitar-sim.github.io/sitar/3_language_and_examples/procedures.html)
+    page for the general module/procedure distinction, and `System.sitar`'s own header comment for how it
     plays out in `core_mmu` specifically.
 
 - **Reading "None" in the C++ class column**  

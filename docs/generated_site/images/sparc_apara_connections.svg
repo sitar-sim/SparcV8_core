@@ -61,7 +61,7 @@
 
   <rect class="box dev" x="320" y="300" width="300" height="100"/>
   <text class="title" x="470" y="340">Peripheral Devices</text>
-  <text class="pin" x="470" y="366">Timer, Serial,</text>
+  <text class="pin" x="470" y="366">Timer, Serial, Scratch-pad,</text>
   <text class="pin" x="470" y="384">Interrupt Controller</text>
 
   <rect class="box eng" x="660" y="300" width="400" height="100"/>
