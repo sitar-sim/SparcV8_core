@@ -1,0 +1,6 @@
+SOURCES = deep_chain.c
+
+RESULTS =
+error = 0x2000000
+m[out+0x0] = 0xfffffffffffffe81
+m[out+0x8] = 0xfffffffffffff7d2

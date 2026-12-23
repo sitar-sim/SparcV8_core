@@ -21,7 +21,16 @@ DMEM byte offset, and the DMEM words its initializers set:
     static const uint32_t kernel_dmem_image[] = { offset, value, ... };
     #define KERNEL_DMEM_IMAGE_WORDS 6                    // (offset, value) pairs
 
-loaded with apara_load_dmem_image(). validation/build_hex.py runs this for each
+loaded with apara_load_dmem_image(). If the program uses a stack (it
+spills, saves registers around calls, recurses, or has local arrays), each
+thread needs its stack pointer, $r31, set before it starts:
+
+    #define KERNEL_USES_STACK 1
+    #define KERNEL_STACK_THREADS 4
+    #define KERNEL_STACK_TOP(t) (0x01010000u - (uint32_t) (t) * 0x800u)
+
+apara_start_c_thread(t, pc, KERNEL_STACK_TOP(t)) does both. (For a
+program without a stack, KERNEL_USES_STACK is 0.) validation/build_hex.py runs this for each
 `MCODE = <file>` line of a test's .vprj.
 """
 
@@ -49,7 +58,7 @@ def main():
             text = f.read()
     except OSError as e:
         sys.exit('error: %s' % e)
-    labels, symbols, image_words = {}, {}, []
+    labels, symbols, image_words, stack = {}, {}, [], None
     try:
         if a.source.endswith('.c'):
             import apcc
@@ -59,6 +68,7 @@ def main():
                 sys.stderr.write('error: %s\n' % e.args[0])
                 return 1
             text, symbols = r.mcode, r.symbols
+            stack = r
             for line in r.data_lines:
                 index, value = line.split(':')
                 v = int(value, 16)
@@ -97,6 +107,11 @@ def main():
         out += ['', 'static const uint32_t %s_dmem_image[] = {' % name] + \
                ['\t0x%x, 0x%08x,' % (o, w) for o, w in image_words] + \
                ['\t0, 0', '};', '#define %s_DMEM_IMAGE_WORDS %d' % (name.upper(), len(image_words))]
+        out += ['', '#define %s_USES_STACK %d' % (name.upper(), 1 if stack.uses_stack else 0)]
+        if stack.uses_stack:
+            out += ['#define %s_STACK_THREADS %d' % (name.upper(), stack.stack_threads),
+                    '#define %s_STACK_TOP(t) (0x%08xu - (uint32_t) (t) * 0x%xu)' % (
+                        name.upper(), stack.stack_tops[0], stack.stack_size)]
     out += ['', '#endif', '']
     output = a.output or a.source + '.h'
     with open(output, 'w') as f:

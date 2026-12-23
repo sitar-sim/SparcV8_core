@@ -60,8 +60,8 @@ def source_program(src_path, flags=None):
     if src_path.endswith('.c'):
         import apcc
         r = apcc.compile_source(text, src_path, 0 if (flags or '').strip() == '-O0' else 1)
-        return r.mcode, r.data_lines, r.symbols
-    return text, [], {}
+        return r.mcode, r.data_lines, r.symbols, r.stack_tops
+    return text, [], {}, []
 
 
 def prepare(vprj_path):
@@ -77,9 +77,9 @@ def prepare(vprj_path):
     if src.endswith('.obj'):  # a hand-made object: run as it is, unchecked by the assembler
         with open(src) as f:
             obj_text = f.read()
-        text, data_lines, symbols, labels = None, [], {}, {}
+        text, data_lines, symbols, labels, stack_tops = None, [], {}, {}, []
     else:
-        text, data_lines, symbols = source_program(src, d['APCC_FLAGS'])
+        text, data_lines, symbols, stack_tops = source_program(src, d['APCC_FLAGS'])
     if src.endswith('.c'):
         with open(os.path.join(out, 'program.mcode'), 'w') as f:
             f.write(text)
@@ -104,6 +104,14 @@ def prepare(vprj_path):
             except ValueError:
                 raise apara_vprj.VprjError('THREADS: no label %s' % t)
 
+    # a C program that uses a stack: each thread starts with $r31 at its
+    # stack region's top, unless INIT sets it
+    if stack_tops:
+        if len(threads) > len(stack_tops):
+            raise apara_vprj.VprjError('%s: %d threads, but stacks for %d' % (vprj_path, len(threads), len(stack_tops)))
+        for t in range(len(threads)):
+            if not any(e[0] == 'reg' and e[1] == t and e[2] == 31 for e in d['INIT']):
+                d['INIT'].append(('reg', t, 31, stack_tops[t], None, 0))
     data, regs, results = apara_vprj.write_files(d, vprj_path, symbols, data_lines)
     files = {
         'program.obj': obj_text,

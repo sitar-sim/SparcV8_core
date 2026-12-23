@@ -1,0 +1,22 @@
+SOURCES = threads_stacks.c
+THREADS = work work work work
+
+INIT =
+r1 = 0
+t1.r1 = 1
+t2.r1 = 2
+t3.r1 = 3
+
+RESULTS =
+error = 0x2000000
+t1.error = 0x2000000
+t2.error = 0x2000000
+t3.error = 0x2000000
+m[sums+0x0] = 0xfffffffffffff55c
+m[sums+0x8] = 0x11f6
+m[sums+0x10] = 0x18
+m[sums+0x18] = 0x17e
+m[firsts+0x0] = 0xffffffffc7f8bdf5
+m[firsts+0x8] = 0xfffffffffff0c143
+m[firsts+0x10] = 0xffffffffc4ee8b34
+m[firsts+0x18] = 0xffffffffc5595c70

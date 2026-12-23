@@ -1,0 +1,347 @@
+# Writing C for the Engine
+
+This page teaches, step by step, how to write programs for the APARA
+engine in C, with the compiler `compiler/apara/apcc.py`. It starts with
+the engine on its own, where a program's results can be read straight
+from DMEM, and ends with a kernel that a SPARC program offloads to the
+engine's four threads. Each lesson adds one idea. [The C
+Compiler](compiler.md) is the reference for everything shown here.
+
+Every program on this page is in
+`$SPARC_HOME/docs/source/examples/apara_c/`, with a `.vprj` file that
+checks its results. The page shows each one in full.
+
+*This page needs the APARA models built (see [Writing and Running
+Programs](running.md)). Part 2 also needs the cross-toolchain (step 4 of
+[Installation](../installation.md)), and the `sparc_apara` models.*
+
+---
+
+## Part 1. The engine on its own
+
+### Lesson 1. A first kernel
+
+A kernel is a C function that the engine runs. This one adds up 16
+`int32_t` values and finds the largest:
+
+```c
+--8<-- "docs/source/examples/apara_c/engine/vsum.c"
+```
+
+- **Global variables live in DMEM**, the engine's data memory. `v` has
+  an initializer, so its values are in DMEM when the program starts.
+  `sum` and `largest` are where the program leaves its results, since an
+  engine program has nowhere to print to.
+- **Local variables live in registers.** `s`, `m` and `i` never touch
+  memory.
+- **`main` is where the thread starts**, and returning from it stops the
+  thread.
+
+The following commands compile the program to mcode, assemble it, and
+run it on the C++ model of the engine, in a working folder:
+
+```sh
+mkdir -p ~/apara_c && cd ~/apara_c
+cp $SPARC_HOME/docs/source/examples/apara_c/engine/* .
+python3 $SPARC_HOME/compiler/apara/apcc.py vsum.c          # writes vsum.mcode and vsum.data
+python3 $SPARC_HOME/compiler/apara/apara_as.py vsum.mcode  # writes vsum.obj
+$SPARC_HOME/model/system_models/apara/cpp_model/executable/apara_sim_cpp \
+        -i vsum.obj -d vsum.data --dump-results -
+```
+
+```text
+ran 317 bundles
+! thread 0 halted, ERROR 0x2000000
+...
+0 mem 0x8 0xfffffffffffffb6e
+0 mem 0x9 0x1d6
+```
+
+The thread stopped normally (ERROR bit 25, `$halt`). The top of
+`vsum.mcode` tells where each global is:
+
+```mcode
+// DMEM layout (byte offsets):
+//   v                0x0000  int32_t[16]
+//   sum              0x0040  int64_t
+//   largest          0x0048  int64_t
+```
+
+`sum` is at byte 0x40, which is DMEM dword 0x8, and holds -1170.
+`largest` is dword 0x9, and holds 470.
+
+Reading dwords by hand gets tedious. A `.vprj` file names the program
+and its expected results, and the engine's test runner checks them:
+
+```text
+--8<-- "docs/source/examples/apara_c/engine/vsum.vprj"
+```
+
+```sh
+python3 $SPARC_HOME/validation/apara/run_tests.py vsum.vprj
+python3 $SPARC_HOME/validation/apara/run_tests.py vsum.vprj --sitar    # on the timing model
+```
+
+```text
+PASS  .../vsum.vprj (559 cycles)
+```
+
+The runner compiles the C file itself. On the timing model it also
+reports the program's cycles. `m[sum]` is the dword at `sum`'s address,
+and `error = 0x2000000` says that the thread must have stopped with
+`$halt`.
+
+### Lesson 2. Packed vectors
+
+The engine's registers are 64 bits wide, and its vector instructions
+work on the small elements packed in them. One `$dot` on `int8_t`
+elements multiplies 8 pairs and adds the 8 products. This program
+computes the same dot product two ways:
+
+```c
+--8<-- "docs/source/examples/apara_c/engine/dot.c"
+```
+
+`__ld64(&a[i])` loads 8 elements of `a` as one 64-bit value, and
+`__dot_acc("vi8", s, x, y)` adds the dot product of `x` and `y`, taken as
+8 `int8_t` elements each, to `s`. Each function is marked `__entry`, so
+a thread can start at either. `THREADS` in the `.vprj` picks one:
+
+```sh
+python3 $SPARC_HOME/validation/apara/run_tests.py dot_scalar.vprj dot_vector.vprj --sitar
+```
+
+```text
+PASS  .../dot_scalar.vprj (1059 cycles)
+PASS  .../dot_vector.vprj (144 cycles)
+```
+
+The vector version is seven times faster. The body of its loop is two
+bundles. The first loads 8 elements of each vector, and the second does
+the 8 multiplications and additions.
+
+```mcode
+L4_loop:
+    || $ld ($i64) $r2 [$r3 + 0]  $ld ($i64) $r1 [$r3 + 64] ;
+    || $dot $accumulate $r4 ($vi8) $r2 $r1 ;
+```
+
+The two loads share a bundle because neither depends on the other. Both
+use `i` (in `$r3`) directly, with each array's address in the
+instruction's offset (`b` is at DMEM byte 64).
+
+### Lesson 3. Functions
+
+A layer of a neural network computes y = relu(W x + b). Here each row's
+dot product is a function, and so is the ReLU:
+
+```c
+--8<-- "docs/source/examples/apara_c/engine/dense.c"
+```
+
+The compiler gives each function its registers before its callers', so
+that a caller can keep its own values in registers the callee never
+writes. A call then costs only the moves of its arguments, the `$call`
+and the `$return`. Here are the two small functions, from `dense.mcode`:
+
+```mcode
+dot_row:
+    || << $r1 ($i64) $r4 4 ;
+    || $ld ($i64) $r2 [$r1 + 0]  $ld ($i64) $r1 [$r0 + 64] ;
+    || $dot $r1 ($vi8) $r2 $r1 ;
+    || + $r3 ($i64) $r1 $r0  << $r1 ($i64) $r4 4 ;
+    || $ld ($i64) $r2 [$r1 + 8]  $ld ($i64) $r1 [$r0 + 72] ;
+    || $dot $accumulate $r3 ($vi8) $r2 $r1  $return ;
+relu:
+    || - $r1 ($i64) $r2 0 ;
+    || ? ($i64) $r1 <= $goto L1_else ;
+    || + $r1 ($i64) $r2 $r0  ? ($i64) $r0 == $goto L2_end ;
+L1_else:
+    || + $r1 ($i64) $r0 0 ;
+L2_end:
+    || $return ;
+```
+
+`dot_row` takes `j` in `$r4` and leaves its result in `$r3`. `relu`
+takes its argument in `$r2` and leaves its result in `$r1`. Each
+function's allocation chose these registers, and its callers move their
+arguments there. `W[j][0]` is `j` shifted left by 4 (a row is 16 bytes),
+with the column folded into the load's offset.
+
+```sh
+python3 $SPARC_HOME/validation/apara/run_tests.py dense.vprj --sitar
+```
+
+### Lesson 4. Recursion, local arrays, and the stack
+
+A function may call itself, and a function may have local arrays:
+
+```c
+--8<-- "docs/source/examples/apara_c/engine/tree.c"
+```
+
+`sum` adds its range by halving it, and `top4` keeps the four largest
+values in the local array `keep`. Both need memory beyond the registers.
+Each call of `sum` must keep `lo` and `h` while its first recursive call
+runs, and `keep` is an array. So the compiler gives this program a
+**stack**: `$r31` points into a region at the top of DMEM, and each call
+that needs one gets a *frame* there, which it frees when it returns. The
+top of `tree.mcode` says where the stacks are:
+
+```mcode
+// Stacks: 4 threads of 2048 bytes, from 0xffff down. Thread t starts with $r31 = 0x10000 - t * 0x800.
+```
+
+The test runner sets each thread's `$r31` itself. A thread started by
+hand, without a registers file, starts with `$r31 = 0`, and then takes
+thread 0's stack.
+
+A program that needs no stack gets none. The programs of lessons 1 to 3
+have no frames, and use all 31 registers.
+
+**The limit of 64 nested calls.** Every `$call` pushes its return
+address onto the thread's return-address stack, which has 64 entries,
+and `$return` pops it. The engine has no way to move return addresses to
+memory, so a thread can nest at most 64 calls. `sum(0, 32)` nests 6
+deep, far within that. `too_deep` calls `depth(100)`, which would nest
+101 calls:
+
+```sh
+python3 $SPARC_HOME/compiler/apara/apcc.py tree.c && python3 $SPARC_HOME/compiler/apara/apara_as.py tree.mcode
+$SPARC_HOME/model/system_models/apara/cpp_model/executable/apara_sim_cpp -p 0x28 \
+        -i tree.obj -d tree.data --dump-results -
+```
+
+```text
+! thread 0 halted, ERROR 0x4000000
+...
+0 mem 0x15 0x25
+```
+
+(`-p 0x28` starts the thread at `too_deep`, whose IMEM address
+`apara_as.py --listing` shows.) The thread stopped with ERROR bit 26,
+the return-address stack error. `reached` (dword 0x15) shows that
+`depth(37)` was the last call to run. The 65th call, `depth(36)`, found
+the stack full. The failure is never silent. In a system, the SPARC sees
+the same ERROR bits when the thread stops. Without recursion, the
+compiler knows the deepest chain of calls, and refuses a program whose
+chain is deeper than 64.
+
+```sh
+python3 $SPARC_HOME/validation/apara/run_tests.py tree.vprj tree_too_deep.vprj
+```
+
+### Lesson 5. Threads
+
+The engine has four threads, which share IMEM and DMEM but each have
+their own registers and return-address stack. Several threads may run
+the same entry function, each with its own arguments. Here the layer of
+lesson 3 has 8 rows, and each of four threads computes two:
+
+```c
+--8<-- "docs/source/examples/apara_c/engine/rows.c"
+```
+
+An entry function's parameters arrive in `$r1`, `$r2`, ..., set before
+the thread starts. The `.vprj` starts four threads at `rows`, and gives
+each its `t`:
+
+```text
+--8<-- "docs/source/examples/apara_c/engine/rows.vprj"
+```
+
+The local array `out` needs a stack, and each thread has its own stack
+region, so the four threads' copies of `out` never meet. The threads
+share `y`, but each writes only its own two rows. The engine has no
+atomic operations, so two threads must never update the same data (see
+[Threads sharing data](system_programming.md#threads-sharing-data)).
+
+```sh
+python3 $SPARC_HOME/validation/apara/run_tests.py rows.vprj --sitar
+```
+
+---
+
+## Part 2. The engine in a system
+
+In the `sparc_apara` configuration, a SPARC core runs the program, and
+offloads kernels to the engine. The SPARC loads the engine's program
+into IMEM, puts the input data into DMEM, starts the threads, waits for
+them, and reads the results back. [Programming the
+System](system_programming.md) explains each step. This part shows the
+C kernel's side of it.
+
+### Lesson 6. Offloading a layer to four threads
+
+The engine's program, `layer_kernel.c`, is lesson 5's kernel at a
+larger size, with a bias. Its inputs no longer have initializers,
+because the SPARC sends them.
+
+```c
+--8<-- "docs/source/examples/apara_c/system/layer_kernel.c"
+```
+
+`apara_obj_to_c.py` compiles it for the system, where DMEM is a window
+at address `0x01000000`, and writes a C header for the SPARC program.
+The header holds the program's IMEM words, each function's address,
+each global's DMEM offset, and, since this kernel uses a stack, where
+each thread's stack starts:
+
+```c
+#define LAYER_KERNEL_PROGRAM_WORDS 272
+#define LAYER_KERNEL_ROWS 0x0
+...
+#define LAYER_KERNEL_DMEM_Y 0x260
+...
+#define LAYER_KERNEL_USES_STACK 1
+#define LAYER_KERNEL_STACK_THREADS 4
+#define LAYER_KERNEL_STACK_TOP(t) (0x01010000u - (uint32_t) (t) * 0x800u)
+```
+
+The SPARC program, `layer.c`, uses these names:
+
+```c
+--8<-- "docs/source/examples/apara_c/system/layer.c"
+```
+
+`apara_start_c_thread(t, pc, stack_top)` writes the thread's `$r31`,
+then starts it. A kernel without a stack can be started with
+`apara_start_thread(t, pc)` alone. The SPARC checks the results with
+32-bit arithmetic, since the SPARC has no 64-bit multiply. Each result
+is an `int64_t` in DMEM, and its low word, at offset 4, holds the value.
+
+The following commands write the header, compile the SPARC program, and
+run it on the C++ model of `sparc_apara`:
+
+```sh
+mkdir -p ~/apara_c/system && cd ~/apara_c/system
+cp $SPARC_HOME/docs/source/examples/apara_c/system/* .
+python3 $SPARC_HOME/compiler/apara/apara_obj_to_c.py layer_kernel.c    # writes layer_kernel.c.h
+$SPARC_HOME/compiler/compile_c.sh layer.c                               # writes layer.hex
+$SPARC_HOME/model/system_models/sparc_apara/cpp_model/executable/sparc_sim_cpp_sparc_apara layer.hex
+```
+
+```text
+...
+o0 0x1
+...
+Simulation halted after 90130 cycles.
+```
+
+`%o0` is 1: all 16 outputs were right. `layer.vprj` makes it a test,
+which `validation/build_hex.py` builds (writing the header first) and
+`validation/run_tests.py --config sparc_apara` runs, as in [Make it a
+test](system_programming.md#8-make-it-a-test).
+
+---
+
+## What next
+
+- [The C Compiler](compiler.md) lists the whole language, the
+  intrinsics, how registers, calls and the stack work, and the options.
+- `validation/apara/c_programs/` and `validation/apara/c_stack/` hold
+  more programs, with expected results: matrix products, a convolution,
+  sorting, tiles of accumulators, and recursion.
+- `validation/sparc_apara/` holds SPARC programs that offload kernels,
+  among them a four-thread dot product (`linalg/dot_threads`) and a
+  recursive kernel on four stacks (`threads/c_stacks`).

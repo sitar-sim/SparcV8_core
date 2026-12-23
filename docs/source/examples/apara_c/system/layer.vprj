@@ -1,0 +1,5 @@
+SOURCES = layer.c
+MCODE = layer_kernel.c
+
+RESULTS =
+o0=0x00000001

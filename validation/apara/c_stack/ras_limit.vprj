@@ -1,0 +1,7 @@
+SOURCES = ras_limit.c
+THREADS = too_deep
+
+RESULTS =
+error = 0x4000000
+m[depth_reached+0x0] = 0x1
+m[out+0x0] = 0x0

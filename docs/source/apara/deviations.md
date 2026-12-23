@@ -169,6 +169,8 @@ documents are contradictory, ambiguous, or describe a design property
 worth a decision: for example, whether `$set` inserts or replaces, the
 limits of `$pack` and `$dot`, the branch predictor training only on
 mispredicts, returns being predicted by the BTB alone, the throughput
-limit of two REGFILE tokens, and the lack of an atomic read-modify-write.
+limit of two REGFILE tokens, the lack of an atomic read-modify-write, and
+a return-address stack that cannot be read or spilled, which limits a
+thread to 64 nested calls.
 They are listed, each with the test that shows it, in
 `docs/compliance/apara_specification_findings.md`.

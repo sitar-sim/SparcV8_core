@@ -10,8 +10,8 @@ SPARC tests, and the runner `validation/run_tests.py`, are described in
 
 | Set | Folder | Configuration | Runner | Tests |
 |---|---|---|---|---|
-| Engine suites | [`validation/apara/`](https://github.com/sitar-sim/SparcV8_core/tree/main/validation/apara/) | `apara` | [`validation/apara/run_tests.py`](https://github.com/sitar-sim/SparcV8_core/blob/main/validation/apara/run_tests.py) | 108 |
-| System suites | [`validation/sparc_apara/`](https://github.com/sitar-sim/SparcV8_core/tree/main/validation/sparc_apara/) | `sparc_apara` | [`validation/run_tests.py`](https://github.com/sitar-sim/SparcV8_core/blob/main/validation/run_tests.py) `--config sparc_apara` | 26 |
+| Engine suites | [`validation/apara/`](https://github.com/sitar-sim/SparcV8_core/tree/main/validation/apara/) | `apara` | [`validation/apara/run_tests.py`](https://github.com/sitar-sim/SparcV8_core/blob/main/validation/apara/run_tests.py) | 121 |
+| System suites | [`validation/sparc_apara/`](https://github.com/sitar-sim/SparcV8_core/tree/main/validation/sparc_apara/) | `sparc_apara` | [`validation/run_tests.py`](https://github.com/sitar-sim/SparcV8_core/blob/main/validation/run_tests.py) `--config sparc_apara` | 27 |
 
 The commands on this page use `$SPARC_HOME`, the repository's folder,
 as set in step 2 of [Installation](../installation.md).
@@ -65,6 +65,7 @@ images](#rebuilding-the-memory-images)).
 | [`timing/`](https://github.com/sitar-sim/SparcV8_core/tree/main/validation/apara/timing/) | 10 | Microbenchmarks with exact cycle counts, derived by hand from the [timing rules](timing_model.md#timing-rules). Its `README.md` also has each test's counts for other settings of the [knobs](timing_model.md#knobs). |
 | [`kernels/`](https://github.com/sitar-sim/SparcV8_core/tree/main/validation/apara/kernels/) | 6 | Larger hand-scheduled programs. These are a dot product, a vector addition, SAXPY, a reduction, and matrix products on one and four threads. |
 | [`c_programs/`](https://github.com/sitar-sim/SparcV8_core/tree/main/validation/apara/c_programs/) | 11 | Programs compiled from C with the [C compiler](compiler.md). They cover the language's features, sorting, a prime sieve, and linear algebra. |
+| [`c_stack/`](https://github.com/sitar-sim/SparcV8_core/tree/main/validation/apara/c_stack/) | 13 | The compiler's registers, frames and calls, mostly on pieces of linear algebra and ML work: a 36-accumulator matrix tile and a float tile (spills), a dense layer whose running statistics are saved around calls, a tree reduction, top-k by quicksort, a convolution and a merge sort with local arrays, recursion (direct, tree-shaped, mutual), a chain of 20 calls, the 64-call limit of the return-address stack, and four threads each on its own stack. `make_tests.py` writes the tests and computes their expected results. |
 | [`deviations/`](https://github.com/sitar-sim/SparcV8_core/tree/main/validation/apara/deviations/) | 8 | Behavior where the model departs, on purpose, from the engine's reference model (see [Deviations and Findings](deviations.md)). |
 
 Each folder has a `README.md` describing its tests. A good way to learn
@@ -155,6 +156,7 @@ PASS  timing/t1_halt.vprj
 ...
   asm_errors     21/21 passed
   c_programs     11/11 passed
+  c_stack        13/13 passed
   deviations     8/8 passed
   hazards        10/10 passed
   isa            29/29 passed
@@ -162,7 +164,7 @@ PASS  timing/t1_halt.vprj
   predictor      6/6 passed
   sequences      7/7 passed
   timing         10/10 passed
-OVERALL: 108 passed, 0 failed
+OVERALL: 121 passed, 0 failed
 ```
 
 With `--sitar`, the runner also checks the timing keys `CYCLES`,
@@ -178,6 +180,33 @@ python3 validation/apara/run_tests.py validation/apara/timing/t3_latency.vprj --
 A failing test can be run again by hand, with the files the runner left
 in `validation/apara/build/<test>/`, and the options of [Running a
 program](running.md#running-a-program), such as `--trace`.
+
+### Checking the C tests on the host
+
+`check_c_on_host.py` runs the C tests a second way, without the engine.
+It compiles each program with the host's C compiler and
+`compiler/apara/include/apara.h`, runs its entry functions thread by
+thread with the `.vprj`'s arguments, lays the global variables out as the
+engine's DMEM would hold them, and compares them with the `.vprj`'s
+expected results:
+
+```sh
+cd $SPARC_HOME
+python3 validation/apara/check_c_on_host.py
+```
+
+```text
+PASS  c_programs/control.vprj
+...
+SKIP  c_programs/inline_asm.vprj  (inline mcode)
+...
+host check: 22 passed, 0 failed, 2 skipped
+```
+
+The host shares no code with the compiler, so a test that passes here
+and on the engine has expected results that two implementations of C
+agree on. Programs with inline mcode, and tests that expect a thread to
+stop with an error (the 64-call limit), are skipped.
 
 ### Adding a test
 
@@ -203,7 +232,7 @@ programs. The tests are grouped in five folders:
 |---|---|---|
 | [`basic/`](https://github.com/sitar-sim/SparcV8_core/tree/main/validation/sparc_apara/basic/) | 8 | Each part of the engine's interface on its own. The tests cover IMEM and registers, running and polling, the completion interrupt, exceptions, four threads, the engine's own main-memory accesses, DMA and its interrupt, and a whole offload by DMA (`dma_dot_product`). |
 | [`setup/`](https://github.com/sitar-sim/SparcV8_core/tree/main/validation/sparc_apara/setup/) | 5 | Bringing the engine up, with one thread. The tests cover its state at power-up, loading and reading back its memories, complete offloads of a program compiled from C (by polling and by interrupt), and loading a second program over the first. |
-| [`threads/`](https://github.com/sitar-sim/SparcV8_core/tree/main/validation/sparc_apara/threads/) | 5 | The same program on 1, 2, 3 and 4 threads, each on its own slice of the data, and threads started and restarted at different times. |
+| [`threads/`](https://github.com/sitar-sim/SparcV8_core/tree/main/validation/sparc_apara/threads/) | 6 | The same program on 1, 2, 3 and 4 threads, each on its own slice of the data, threads started and restarted at different times, and a recursive C kernel on four threads, each on its own stack (`c_stacks`). |
 | [`interference/`](https://github.com/sitar-sim/SparcV8_core/tree/main/validation/sparc_apara/interference/) | 5 | Whether threads, the SPARC and the DMA unit disturb one another (see [What may happen while threads run](system_programming.md#what-may-happen-while-threads-run)), and the one real interference, a race on shared data. |
 | [`linalg/`](https://github.com/sitar-sim/SparcV8_core/tree/main/validation/sparc_apara/linalg/) | 3 | Linear algebra offloaded to the engine. The tests are an 8x8 matrix product on four threads, SAXPY in floating point, and a four-thread dot product compiled from C. |
 
@@ -275,7 +304,7 @@ python3 validation/run_tests.py validation/sparc_apara --config sparc_apara --si
 ...
 [PASS] validation/sparc_apara/threads/threads_4/threads_4.vprj
 
-26/26 tests passed
+27/27 tests passed
 ```
 
 One folder, or one test's folder, can be given instead:
@@ -340,10 +369,12 @@ python3 validation/run_tests.py validation --config sparc_apara
 ```
 
 ```
-skipped 108 test(s) under validation/apara: sparc_apara has no apara_standalone
-291/291 tests passed (108 skipped)
+skipped 121 test(s) under validation/apara: sparc_apara has no apara_standalone
+skipped 118 test(s) under validation/multicore: sparc_apara has no multicore
+306/306 tests passed (239 skipped)
 ```
 
-The 291 tests are the SPARC tests and the 26 system tests. The runner
-skips the 108 engine tests of `validation/apara/`, which only their own
-runner runs.
+The 306 tests are the SPARC tests and the 27 system tests. The runner
+skips the 121 engine tests of `validation/apara/`, which only their own
+runner runs, and the multicore tests, which need a multicore
+configuration.

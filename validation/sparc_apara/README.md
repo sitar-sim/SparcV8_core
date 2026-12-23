@@ -17,7 +17,7 @@ python3 validation/run_tests.py validation/sparc_apara --config sparc_apara --si
 |---|---|
 | `basic/` | Each part of the engine's interface on its own: IMEM and registers, running and polling, the completion interrupt, exceptions, four threads, the engine's own main-memory accesses, DMA. |
 | `setup/` | Bringing the engine up from power-up, one thread: its initial state, loading and reading back its memories, complete offloads (by polling and by interrupt) of a program compiled from C, and loading a second program over the first. |
-| `threads/` | The same program on 1, 2, 3 and 4 engine threads, each on its own slice of the data; threads started and restarted at different times. |
+| `threads/` | The same program on 1, 2, 3 and 4 engine threads, each on its own slice of the data; threads started and restarted at different times; a recursive C kernel on four threads, each on its own stack (`c_stacks`). |
 | `interference/` | Whether threads, the SPARC and the DMA unit disturb one another: threads on their own DMEM regions, the SPARC and the DMA unit working on DMEM while threads run, one thread's exception, and the one real interference, a race on shared data. |
 | `linalg/` | Linear algebra offloaded to the engine: a matrix product on four threads, SAXPY and a four-thread dot product compiled from C. |
 
@@ -43,7 +43,10 @@ SPARC loads it into the engine's IMEM itself):
   its window address): `kernel.c.h` also has each global variable's DMEM
   offset (`KERNEL_DMEM_DATA`), and the DMEM words its initializers set
   (`kernel_dmem_image[]`, loaded with `apara_load_dmem_image()`). An
-  `__entry` function's parameters arrive in `$r1`, `$r2`, ...
+  `__entry` function's parameters arrive in `$r1`, `$r2`, ... A kernel
+  that needs a stack (`KERNEL_USES_STACK`) is started with
+  `apara_start_c_thread(t, pc, KERNEL_STACK_TOP(t))`, which also sets
+  the thread's stack pointer.
 
 An engine program in a system addresses DMEM through the window
 (`APARA_DMEM_BASE` + offset): any other address goes out to the system.

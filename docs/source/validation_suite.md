@@ -207,11 +207,11 @@ configuration has, and lists the folders it skipped, with the reason:
 skipped 13 test(s) under validation/C/caches: core_only has no caches
 skipped 9 test(s) under validation/C/devices: core_only has no devices
 skipped 16 test(s) under validation/C/mmu: core_only has no mmu
-skipped 108 test(s) under validation/apara: core_only has no apara_standalone
+skipped 121 test(s) under validation/apara: core_only has no apara_standalone
 skipped 118 test(s) under validation/multicore: core_only has no devices, multicore
-skipped 26 test(s) under validation/sparc_apara: core_only has no apara, devices
+skipped 27 test(s) under validation/sparc_apara: core_only has no apara, devices
 
-241/241 tests passed (290 skipped)
+241/241 tests passed (304 skipped)
 ```
 
 The components, and which configuration has which:

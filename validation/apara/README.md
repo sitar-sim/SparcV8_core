@@ -22,7 +22,13 @@ python3 validation/apara/run_tests.py --reference --mcode-run <mcode_run>   # cr
 | `timing/` | Microbenchmarks with exact cycle counts (Ref `timing/README.md`, also for the timing knobs). |
 | `kernels/` | Larger programs in hand-scheduled mcode: dot product, vector add, SAXPY, reduction, matrix multiply on one and four threads. |
 | `c_programs/` | Programs compiled from C with `compiler/apara/apcc.py`: the language's features (functions, loops, types, inline mcode), sorting, a prime sieve, and linear algebra (dot products, matrix multiply on three threads, SAXPY, vector add with intrinsics). |
+| `c_stack/` | The C compiler's registers, frames and calls, on pieces of linear algebra and ML work: spills (tiles of accumulators), saves around calls (a dense layer), recursion (a tree reduction, top-k by quicksort, mutual recursion), local arrays (a convolution, a merge sort), a chain of 20 calls, the 64-call limit, and four threads on their own stacks. `make_tests.py` writes the tests and their expected results. |
 | `deviations/` | Where the model departs from the engine's reference model on purpose (see the documentation's APARA Deviations and Findings page). |
+
+`check_c_on_host.py` runs the C tests on the host instead, with the host's
+C compiler and `compiler/apara/include/apara.h`, and compares their global
+variables with the expected results. It is an independent check of the
+tests and of the compiler.
 
 `build/` (gitignored) holds each test's generated files: object, data,
 register and results files, and the compiled mcode of a C test.

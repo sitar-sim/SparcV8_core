@@ -67,7 +67,8 @@ Both come with functional and timing models, tests, and tools.
   Tools](assembly_and_tools.md), then [Writing and Running
   Programs](running.md).
 - **To write engine programs in C**, such as linear algebra kernels,
-  read [The C Compiler](compiler.md).
+  start with the tutorial [Writing C for the Engine](c_tutorial.md), and
+  keep [The C Compiler](compiler.md) as the reference.
 - **To use the engine from a SPARC program**, read [The Engine in a
   System](system.md) for the hardware, then [Programming the
   System](system_programming.md), which walks through an example and

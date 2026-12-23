@@ -174,6 +174,15 @@ static inline void apara_start_thread(uint32_t thread, uint32_t pc)
 	apara_ccu_command(thread, APARA_CMD_RUN_THREAD);
 }
 
+// Start a thread of a C program compiled with apcc.py that uses a stack:
+// its stack pointer ($r31) is set to stack_top first (KERNEL_STACK_TOP(t)
+// in the program's header), then the thread starts at pc.
+static inline void apara_start_c_thread(uint32_t thread, uint32_t pc, uint32_t stack_top)
+{
+	apara_write_thread_register(thread, 31, stack_top);
+	apara_start_thread(thread, pc);
+}
+
 // Stop a thread: inactive, PC 0, return-address stack and ERROR cleared.
 static inline void apara_reset_thread(uint32_t thread)
 {
