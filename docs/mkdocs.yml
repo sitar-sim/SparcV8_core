@@ -105,6 +105,7 @@ nav:
       - Overview: multicore/index.md
       - Programming the System: multicore/programming.md
       - OpenMP Programs: multicore/openmp.md
+      - Threads and Preemption: multicore/threads.md
       - Example Programs: multicore/examples.md
       - Logging and Debugging: multicore/debugging.md
       - Execution Model: multicore/execution_model.md

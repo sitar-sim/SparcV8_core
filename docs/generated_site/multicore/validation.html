@@ -1478,6 +1478,34 @@
   
   
     <li class="md-nav__item">
+      <a href="threads.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Threads and Preemption
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="examples.html" class="md-nav__link">
         
   
@@ -1743,6 +1771,17 @@
     <span class="md-ellipsis">
       
         OpenMP with the MMU on
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#threads" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Threads
       
     </span>
   </a>
@@ -2540,6 +2579,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#threads" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Threads
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#long-runs-of-random-work" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2758,6 +2808,10 @@ synchronization library also include <code>multicore_sync.h</code>.</p>
 <tr>
 <td><code>examples/parallel_matmul</code></td>
 <td>The <a href="examples.html#parallel-matrix-multiply">parallel matrix multiply</a> example. Checks every element of the product.</td>
+</tr>
+<tr>
+<td><code>examples/threads_sum</code></td>
+<td>The <a href="threads.html#a-first-program">threads example</a>, three preempted threads on each core. Checks each core's sum and the total.</td>
 </tr>
 </tbody>
 </table>
@@ -3210,6 +3264,74 @@ Four more test what the MMU adds.</p>
 </tr>
 </tbody>
 </table>
+<h3 id="threads">Threads<a class="headerlink" href="#threads" title="Permanent link">&para;</a></h3>
+<p><code>threads/</code> tests the <a href="threads.html">threads library</a> and the preemption hook of the startup file.
+Each core runs threads of its own, and checks them itself. The first test uses the context switch
+alone, the next four the cooperative scheduler, the two after them an MMU context for each thread,
+and the last five preemption.</p>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Checks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>threads/context_ping_pong</code></td>
+<td>Two contexts take turns with <code>thread_context_switch()</code>, one of them from the bottom of a call chain deeper than the register windows. Each keeps its own interrupt level and FPU enable.</td>
+</tr>
+<tr>
+<td><code>threads/round_robin</code></td>
+<td>Three threads and the main thread take turns at <code>thread_yield()</code>, in the order they became ready, and new threads run on the stacks of finished ones.</td>
+</tr>
+<tr>
+<td><code>threads/join_across_cores</code></td>
+<td>Each core joins a thread of another core, and reads the result it left.</td>
+</tr>
+<tr>
+<td><code>threads/exit_and_reuse</code></td>
+<td>40 short threads on each core, on four stacks used again and again, ending in each of the ways a thread can end.</td>
+</tr>
+<tr>
+<td><code>threads/thread_mutex</code></td>
+<td>Threads on every core add to one count under <code>thread_mutex_lock()</code>, and yield while they hold it.</td>
+</tr>
+<tr>
+<td><code>threads/mmu_context_per_thread</code></td>
+<td>Threads in different MMU contexts see their own page at the same virtual address, and a thread that changes its own context keeps it.</td>
+</tr>
+<tr>
+<td><code>threads/mmu_context_preempted</code></td>
+<td>The same, with preemption, and threads that never yield.</td>
+</tr>
+<tr>
+<td><code>threads/preemption_round_robin</code></td>
+<td>Threads that never yield each run in several slices, on every core.</td>
+</tr>
+<tr>
+<td><code>threads/preemption_keeps_registers</code></td>
+<td>An assembly loop in each thread checks every integer register a function may use, <code>%y</code> and the condition codes, while ticks preempt it.</td>
+</tr>
+<tr>
+<td><code>threads/preemption_keeps_fpu</code></td>
+<td>The same for the FPU's registers and <code>%fsr</code>, with a thread with the FPU off between those with it on.</td>
+</tr>
+<tr>
+<td><code>threads/ipi_messages_together</code></td>
+<td>Ticks, TLB shootdowns and the program's own IPIs at once, through the one IPI handler.</td>
+</tr>
+<tr>
+<td><code>threads/spin_lock_needs_preemption</code></td>
+<td>Threads spin on a plain mutex that never yields, so only a tick lets a holder on the same core run again.</td>
+</tr>
+</tbody>
+</table>
+<p>One of these found a mistake in a test, not in the library. In an early <code>join_across_cores</code>, a core
+went on to the final barrier after joining the other core's thread, without joining its own. Its own
+thread then never ran again, and the core joining it waited for ever. Without preemption a core's
+threads run only while the code on it yields. It showed only on the sitar_model with coherent
+caches, whose timing finished the other core's thread first.</p>
 <h3 id="long-runs-of-random-work">Long runs of random work<a class="headerlink" href="#long-runs-of-random-work" title="Permanent link">&para;</a></h3>
 <p>A short test meets few of the interleavings that the cores can produce. Each program in <code>soak/</code>
 chooses its work from a random generator started at <code>SOAK_SEED</code>, so a failure can be run again
@@ -3546,6 +3668,9 @@ did not change what a single core does.</p>
 <li><strong>Runs longer than these.</strong> The programs of <code>soak/</code> have had 288 runs of the script above, about
   7.6 billion cycles in all, and none failed. The longest single run took about 157 million cycles,
   and a rarer interleaving could still be waiting beyond that.</li>
+<li><strong>The threads library under long runs and deliberate mistakes.</strong> The threads library is not
+  yet in <code>soak/</code> or <code>check_mutants.py</code>. Its tests have run in every mode above and on every core
+  count.</li>
 <li><strong>Fairness.</strong> Only the ticket lock's order is checked. No test measures whether a core can be
   held off by the others under a plain mutex.</li>
 <li><strong>The cpp_model against the sitar_model.</strong> Each is checked against a test's expected results.

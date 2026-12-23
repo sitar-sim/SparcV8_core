@@ -622,7 +622,7 @@ report_and_halt:
 	st	%g1, [%fp-4]
 	ld	[%fp-4], %g1
 	ld	[%fp+68], %g2
-! 59 "validation/multicore/devices/console_under_lock/../../multicore_common.h" 1
+! 62 "validation/multicore/devices/console_under_lock/../../multicore_common.h" 1
 	mov %g1, %o0
 	mov %g2, %o1
 	ta 0
@@ -912,7 +912,7 @@ __ajit_clear_ipi_interrupt__:
 interrupts_off:
 	save	%sp, -104, %sp
 	mov	3840, %g3
-! 35 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_platform.h" 1
+! 37 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_platform.h" 1
 	rd %psr, %g2
 	or %g2, %g3, %g1
 	wr %g1, %psr
@@ -937,7 +937,7 @@ interrupts_restore:
 	st	%i0, [%fp+68]
 	ld	[%fp+68], %g2
 	mov	3840, %g3
-! 50 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_platform.h" 1
+! 52 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_platform.h" 1
 	rd %psr, %g1
 	andn %g1, %g3, %g1
 	or %g1, %g2, %g1
@@ -1049,6 +1049,38 @@ console_wait_until_sent:
 	.size	console_wait_until_sent, .-console_wait_until_sent
 	.local	ipi_lock
 	.common	ipi_lock,1,1
+	.local	ipi_program_handler
+	.common	ipi_program_handler,4,4
+	.local	ipi_tick_handler
+	.common	ipi_tick_handler,4,4
+	.align 4
+	.type	ipi_peek, #function
+	.proc	0120
+ipi_peek:
+	save	%sp, -104, %sp
+	call	this_core_id, 0
+	 nop
+	mov	%o0, %g1
+	and	%g1, 0xff, %g1
+	sethi	%hi(-53248), %g2
+	or	%g2, 128, %o0
+	mov	%g1, %o1
+	mov	0, %o2
+	call	ajitIpiMessageAddress, 0
+	 nop
+	mov	%o0, %g1
+	st	%g1, [%fp-4]
+	ld	[%fp-4], %g1
+	add	%g1, 4, %g1
+	mov	%g1, %o0
+	call	__ajit_load_word_mmu_bypass__, 0
+	 nop
+	mov	%o0, %g1
+	mov	%g1, %i0
+	restore
+	jmp	%o7+8
+	 nop
+	.size	ipi_peek, .-ipi_peek
 	.align 4
 	.type	ipi_receive, #function
 	.proc	0120
@@ -1102,13 +1134,13 @@ ipi_receive:
 	 nop
 	ld	[%fp+68], %g1
 	cmp	%g1, 0
-	be	.LL106
+	be	.LL108
 	 nop
 	ld	[%fp-12], %g1
 	srl	%g1, 24, %g2
 	ld	[%fp+68], %g1
 	st	%g2, [%g1]
-.LL106:
+.LL108:
 	ld	[%fp-8], %g1
 	mov	%g1, %i0
 	restore
@@ -1121,7 +1153,7 @@ ipi_receive:
 mmu_context:
 	save	%sp, -104, %sp
 	mov	512, %g1
-! 179 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_platform.h" 1
+! 202 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_platform.h" 1
 	lda [%g1] 0x04, %g1
 ! 0 "" 2
 	st	%g1, [%fp-4]
@@ -1139,7 +1171,7 @@ mmu_set_context:
 	st	%i0, [%fp+68]
 	ld	[%fp+68], %g1
 	mov	512, %g2
-! 185 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_platform.h" 1
+! 208 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_platform.h" 1
 	sta %g1, [%g2] 0x04
 ! 0 "" 2
 	restore
@@ -1166,7 +1198,7 @@ tlb_flush_page:
 	 nop
 	ld	[%fp+68], %g1
 	and	%g1, -4096, %g1
-! 200 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_platform.h" 1
+! 223 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_platform.h" 1
 	sta %g0, [%g1] 0x03
 ! 0 "" 2
 	ld	[%fp-4], %o0
@@ -1190,13 +1222,10 @@ tlb_flush_page:
 	.local	shootdown_done
 	.common	shootdown_done,16,4
 	.align 4
-	.type	tlb_shootdown_ipi_handler, #function
+	.type	tlb_shootdown_answer, #function
 	.proc	020
-tlb_shootdown_ipi_handler:
+tlb_shootdown_answer:
 	save	%sp, -104, %sp
-	mov	0, %o0
-	call	ipi_receive, 0
-	 nop
 	sethi	%hi(shootdown_va), %g1
 	or	%g1, %lo(shootdown_va), %o0
 	call	read_shared, 0
@@ -1231,7 +1260,75 @@ tlb_shootdown_ipi_handler:
 	restore
 	jmp	%o7+8
 	 nop
-	.size	tlb_shootdown_ipi_handler, .-tlb_shootdown_ipi_handler
+	.size	tlb_shootdown_answer, .-tlb_shootdown_answer
+	.align 4
+	.type	platform_ipi_handler, #function
+	.proc	020
+platform_ipi_handler:
+	save	%sp, -104, %sp
+	call	ipi_peek, 0
+	 nop
+	mov	%o0, %g1
+	st	%g1, [%fp-4]
+	ld	[%fp-4], %g1
+	cmp	%g1, -16
+	bne	.LL119
+	 nop
+	mov	0, %o0
+	call	ipi_receive, 0
+	 nop
+	call	tlb_shootdown_answer, 0
+	 nop
+	b	.LL124
+	 nop
+.LL119:
+	ld	[%fp-4], %g1
+	cmp	%g1, -15
+	bne	.LL121
+	 nop
+	mov	0, %o0
+	call	ipi_receive, 0
+	 nop
+	sethi	%hi(ipi_tick_handler), %g1
+	or	%g1, %lo(ipi_tick_handler), %g1
+	ld	[%g1], %g1
+	cmp	%g1, 0
+	be	.LL125
+	 nop
+	sethi	%hi(ipi_tick_handler), %g1
+	or	%g1, %lo(ipi_tick_handler), %g1
+	ld	[%g1], %g1
+	call	%g1, 0
+	 nop
+	b	.LL124
+	 nop
+.LL121:
+	sethi	%hi(ipi_program_handler), %g1
+	or	%g1, %lo(ipi_program_handler), %g1
+	ld	[%g1], %g1
+	cmp	%g1, 0
+	be	.LL123
+	 nop
+	sethi	%hi(ipi_program_handler), %g1
+	or	%g1, %lo(ipi_program_handler), %g1
+	ld	[%g1], %g1
+	call	%g1, 0
+	 nop
+	b	.LL124
+	 nop
+.LL123:
+	mov	0, %o0
+	call	ipi_receive, 0
+	 nop
+	b	.LL124
+	 nop
+.LL125:
+	nop
+.LL124:
+	restore
+	jmp	%o7+8
+	 nop
+	.size	platform_ipi_handler, .-platform_ipi_handler
 	.local	barrier
 	.common	barrier,28,4
 	.align 4
@@ -1258,20 +1355,20 @@ main:
 	stb	%g0, [%fp-10]
 	ld	[%fp-8], %g1
 	cmp	%g1, 0
-	bne	.LL117
+	bne	.LL127
 	 nop
 	call	console_start, 0
 	 nop
-.LL117:
+.LL127:
 	sethi	%hi(barrier), %g1
 	or	%g1, %lo(barrier), %o0
 	mov	4, %o1
 	call	barrier_wait, 0
 	 nop
 	st	%g0, [%fp-4]
-	b	.LL118
+	b	.LL128
 	 nop
-.LL119:
+.LL129:
 	ld	[%fp-8], %g1
 	add	%g1, 48, %g1
 	stb	%g1, [%fp-19]
@@ -1285,10 +1382,10 @@ main:
 	ld	[%fp-4], %g1
 	add	%g1, 1, %g1
 	st	%g1, [%fp-4]
-.LL118:
+.LL128:
 	ld	[%fp-4], %g1
 	cmp	%g1, 2
-	bleu	.LL119
+	bleu	.LL129
 	 nop
 	sethi	%hi(barrier), %g1
 	or	%g1, %lo(barrier), %o0

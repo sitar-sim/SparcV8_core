@@ -80,6 +80,7 @@ memory and one set of devices (the `multicore` configuration).
 | [Overview](multicore/index.md) | The system at a glance, a first run, the ways to run a program, and the system's options. |
 | [Programming the System](multicore/programming.md) | The startup file, the core ID, sharing data with and without coherent caches, locks and other synchronization, interrupts on several cores, shared devices, TLB shootdown, and the routines provided. |
 | [OpenMP Programs](multicore/openmp.md) | Programs written with real OpenMP pragmas, the runtime behind them, what is supported, and its limits. |
+| [Threads and Preemption](multicore/threads.md) | Several threads on each core: the context switch, the scheduler, an MMU context for each thread, preemption by the Timer, and their limits. |
 | [Example Programs](multicore/examples.md) | A parallel array sum and a parallel matrix multiply, explained. |
 | [Logging and Debugging](multicore/debugging.md) | Per-core traces, gdb with several cores, statistics, and finding data races. |
 | [Execution Model](multicore/execution_model.md) | How each model runs several cores, what a cycle means in each, and why results can differ between them. |

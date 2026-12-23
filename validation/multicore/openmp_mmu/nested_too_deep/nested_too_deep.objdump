@@ -34,10 +34,10 @@ Disassembly of section .text:
       68:	80 a4 20 00 	cmp  %l0, 0
       6c:	12 80 00 10 	bne  ac <wait_for_release>
       70:	01 00 00 00 	nop 
-      74:	27 00 00 1c 	sethi  %hi(0x7000), %l3
-      78:	a6 14 e0 00 	mov  %l3, %l3	! 7000 <__bss_start>
-      7c:	29 00 00 26 	sethi  %hi(0x9800), %l4
-      80:	a8 15 20 40 	or  %l4, 0x40, %l4	! 9840 <__bss_end>
+      74:	27 00 00 1d 	sethi  %hi(0x7400), %l3
+      78:	a6 14 e0 00 	mov  %l3, %l3	! 7400 <__bss_start>
+      7c:	29 00 00 29 	sethi  %hi(0xa400), %l4
+      80:	a8 15 20 40 	or  %l4, 0x40, %l4	! a440 <__bss_end>
 
 00000084 <clear_bss>:
       84:	80 a4 c0 14 	cmp  %l3, %l4
@@ -66,7 +66,7 @@ Disassembly of section .text:
 
 000000c8 <not_reached>:
       c8:	03 00 00 37 	sethi  %hi(0xdc00), %g1
-      cc:	82 10 62 ad 	or  %g1, 0x2ad, %g1	! dead <__bss_end+0x466d>
+      cc:	82 10 62 ad 	or  %g1, 0x2ad, %g1	! dead <__bss_end+0x3a6d>
       d0:	91 d0 20 00 	ta  0
       d4:	01 00 00 00 	nop 
       d8:	01 00 00 00 	nop 
@@ -2664,61 +2664,63 @@ Disassembly of section .text:
     2140:	91 58 00 00 	rd  %tbr, %o0
     2144:	40 00 05 04 	call  3554 <ajit_generic_interrupt_handler>
     2148:	01 00 00 00 	nop 
-    214c:	81 8c 00 00 	mov  %l0, %psr
-    2150:	01 00 00 00 	nop 
-    2154:	01 00 00 00 	nop 
-    2158:	01 00 00 00 	nop 
-    215c:	83 50 00 00 	rd  %wim, %g1
-    2160:	84 0c 20 1f 	and  %l0, 0x1f, %g2
-    2164:	84 00 a0 01 	inc  %g2
-    2168:	84 08 a0 07 	and  %g2, 7, %g2
-    216c:	85 30 40 02 	srl  %g1, %g2, %g2
-    2170:	80 88 a0 01 	btst  1, %g2
-    2174:	02 80 00 14 	be  21c4 <interrupt_return>
-    2178:	01 00 00 00 	nop 
-    217c:	85 28 60 01 	sll  %g1, 1, %g2
-    2180:	83 30 60 07 	srl  %g1, 7, %g1
-    2184:	82 10 40 02 	or  %g1, %g2, %g1
-    2188:	82 08 60 ff 	and  %g1, 0xff, %g1
-    218c:	81 90 40 00 	mov  %g1, %wim
-    2190:	01 00 00 00 	nop 
-    2194:	01 00 00 00 	nop 
-    2198:	01 00 00 00 	nop 
-    219c:	81 e8 00 00 	restore 
-    21a0:	e0 1b a0 00 	ldd  [ %sp ], %l0
-    21a4:	e4 1b a0 08 	ldd  [ %sp + 8 ], %l2
-    21a8:	e8 1b a0 10 	ldd  [ %sp + 0x10 ], %l4
-    21ac:	ec 1b a0 18 	ldd  [ %sp + 0x18 ], %l6
-    21b0:	f0 1b a0 20 	ldd  [ %sp + 0x20 ], %i0
-    21b4:	f4 1b a0 28 	ldd  [ %sp + 0x28 ], %i2
-    21b8:	f8 1b a0 30 	ldd  [ %sp + 0x30 ], %i4
-    21bc:	fc 1b a0 38 	ldd  [ %sp + 0x38 ], %fp
-    21c0:	81 e0 00 00 	save 
+    214c:	03 00 00 1d 	sethi  %hi(0x7400), %g1
+    2150:	c2 00 60 00 	ld  [ %g1 ], %g1
+    2154:	80 90 40 00 	tst  %g1
+    2158:	02 80 00 08 	be  2178 <interrupt_no_hook>
+    215c:	01 00 00 00 	nop 
+    2160:	9f c0 40 00 	call  %g1
+    2164:	90 10 00 10 	mov  %l0, %o0
+    2168:	83 48 00 00 	rd  %psr, %g1
+    216c:	82 08 60 1f 	and  %g1, 0x1f, %g1
+    2170:	a0 2c 20 1f 	andn  %l0, 0x1f, %l0
+    2174:	a0 14 00 01 	or  %l0, %g1, %l0
 
-000021c4 <interrupt_return>:
-    21c4:	c2 03 a0 60 	ld  [ %sp + 0x60 ], %g1
-    21c8:	81 80 40 00 	mov  %g1, %y
-    21cc:	82 10 00 14 	mov  %l4, %g1
-    21d0:	84 10 00 15 	mov  %l5, %g2
-    21d4:	86 10 00 16 	mov  %l6, %g3
-    21d8:	88 10 00 17 	mov  %l7, %g4
-    21dc:	81 8c 00 00 	mov  %l0, %psr
-    21e0:	01 00 00 00 	nop 
-    21e4:	01 00 00 00 	nop 
-    21e8:	01 00 00 00 	nop 
-    21ec:	81 c4 40 00 	jmp  %l1
-    21f0:	81 cc 80 00 	rett  %l2
-    21f4:	01 00 00 00 	nop 
-    21f8:	01 00 00 00 	nop 
-    21fc:	01 00 00 00 	nop 
-    2200:	01 00 00 00 	nop 
-    2204:	01 00 00 00 	nop 
-    2208:	01 00 00 00 	nop 
+00002178 <interrupt_no_hook>:
+    2178:	81 8c 00 00 	mov  %l0, %psr
+    217c:	01 00 00 00 	nop 
+    2180:	01 00 00 00 	nop 
+    2184:	01 00 00 00 	nop 
+    2188:	83 50 00 00 	rd  %wim, %g1
+    218c:	84 0c 20 1f 	and  %l0, 0x1f, %g2
+    2190:	84 00 a0 01 	inc  %g2
+    2194:	84 08 a0 07 	and  %g2, 7, %g2
+    2198:	85 30 40 02 	srl  %g1, %g2, %g2
+    219c:	80 88 a0 01 	btst  1, %g2
+    21a0:	02 80 00 14 	be  21f0 <interrupt_return>
+    21a4:	01 00 00 00 	nop 
+    21a8:	85 28 60 01 	sll  %g1, 1, %g2
+    21ac:	83 30 60 07 	srl  %g1, 7, %g1
+    21b0:	82 10 40 02 	or  %g1, %g2, %g1
+    21b4:	82 08 60 ff 	and  %g1, 0xff, %g1
+    21b8:	81 90 40 00 	mov  %g1, %wim
+    21bc:	01 00 00 00 	nop 
+    21c0:	01 00 00 00 	nop 
+    21c4:	01 00 00 00 	nop 
+    21c8:	81 e8 00 00 	restore 
+    21cc:	e0 1b a0 00 	ldd  [ %sp ], %l0
+    21d0:	e4 1b a0 08 	ldd  [ %sp + 8 ], %l2
+    21d4:	e8 1b a0 10 	ldd  [ %sp + 0x10 ], %l4
+    21d8:	ec 1b a0 18 	ldd  [ %sp + 0x18 ], %l6
+    21dc:	f0 1b a0 20 	ldd  [ %sp + 0x20 ], %i0
+    21e0:	f4 1b a0 28 	ldd  [ %sp + 0x28 ], %i2
+    21e4:	f8 1b a0 30 	ldd  [ %sp + 0x30 ], %i4
+    21e8:	fc 1b a0 38 	ldd  [ %sp + 0x38 ], %fp
+    21ec:	81 e0 00 00 	save 
+
+000021f0 <interrupt_return>:
+    21f0:	c2 03 a0 60 	ld  [ %sp + 0x60 ], %g1
+    21f4:	81 80 40 00 	mov  %g1, %y
+    21f8:	82 10 00 14 	mov  %l4, %g1
+    21fc:	84 10 00 15 	mov  %l5, %g2
+    2200:	86 10 00 16 	mov  %l6, %g3
+    2204:	88 10 00 17 	mov  %l7, %g4
+    2208:	81 8c 00 00 	mov  %l0, %psr
     220c:	01 00 00 00 	nop 
     2210:	01 00 00 00 	nop 
     2214:	01 00 00 00 	nop 
-    2218:	01 00 00 00 	nop 
-    221c:	01 00 00 00 	nop 
+    2218:	81 c4 40 00 	jmp  %l1
+    221c:	81 cc 80 00 	rett  %l2
     2220:	01 00 00 00 	nop 
     2224:	01 00 00 00 	nop 
     2228:	01 00 00 00 	nop 
@@ -3899,7 +3901,7 @@ Disassembly of section .text:
     33ec:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
     33f0:	c4 07 a0 44 	ld  [ %fp + 0x44 ], %g2
     33f4:	03 00 00 3f 	sethi  %hi(0xfc00), %g1
-    33f8:	82 10 63 ff 	or  %g1, 0x3ff, %g1	! ffff <__bss_end+0x67bf>
+    33f8:	82 10 63 ff 	or  %g1, 0x3ff, %g1	! ffff <__bss_end+0x5bbf>
     33fc:	82 08 80 01 	and  %g2, %g1, %g1
     3400:	b0 10 00 01 	mov  %g1, %i0
     3404:	81 e8 00 00 	restore 
@@ -3962,8 +3964,8 @@ Disassembly of section .text:
     34d0:	10 80 00 0a 	b  34f8 <ajit_initialize_interrupt_handlers_to_null+0x30>
     34d4:	01 00 00 00 	nop 
     34d8:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
-    34dc:	05 00 00 26 	sethi  %hi(0x9800), %g2
-    34e0:	84 10 a0 00 	mov  %g2, %g2	! 9800 <ajit_global_interrupt_handlers>
+    34dc:	05 00 00 29 	sethi  %hi(0xa400), %g2
+    34e0:	84 10 a0 00 	mov  %g2, %g2	! a400 <ajit_global_interrupt_handlers>
     34e4:	83 28 60 02 	sll  %g1, 2, %g1
     34e8:	c0 20 80 01 	clr  [ %g2 + %g1 ]
     34ec:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
@@ -3986,8 +3988,8 @@ Disassembly of section .text:
     3528:	18 80 00 08 	bgu  3548 <ajit_set_interrupt_handler+0x34>
     352c:	01 00 00 00 	nop 
     3530:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
-    3534:	05 00 00 26 	sethi  %hi(0x9800), %g2
-    3538:	84 10 a0 00 	mov  %g2, %g2	! 9800 <ajit_global_interrupt_handlers>
+    3534:	05 00 00 29 	sethi  %hi(0xa400), %g2
+    3538:	84 10 a0 00 	mov  %g2, %g2	! a400 <ajit_global_interrupt_handlers>
     353c:	83 28 60 02 	sll  %g1, 2, %g1
     3540:	c6 07 a0 48 	ld  [ %fp + 0x48 ], %g3
     3544:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
@@ -4028,8 +4030,8 @@ Disassembly of section .text:
     35c8:	01 00 00 00 	nop 
     35cc:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     35d0:	82 00 7f f0 	add  %g1, -16, %g1
-    35d4:	05 00 00 26 	sethi  %hi(0x9800), %g2
-    35d8:	84 10 a0 00 	mov  %g2, %g2	! 9800 <ajit_global_interrupt_handlers>
+    35d4:	05 00 00 29 	sethi  %hi(0xa400), %g2
+    35d8:	84 10 a0 00 	mov  %g2, %g2	! a400 <ajit_global_interrupt_handlers>
     35dc:	83 28 60 02 	sll  %g1, 2, %g1
     35e0:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     35e4:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -4064,8 +4066,8 @@ Disassembly of section .text:
     3650:	01 00 00 00 	nop 
     3654:	82 10 00 08 	mov  %o0, %g1
     3658:	84 58 62 84 	smul  %g1, 0x284, %g2
-    365c:	03 00 00 1c 	sethi  %hi(0x7000), %g1
-    3660:	82 10 61 a8 	or  %g1, 0x1a8, %g1	! 71a8 <omp_threads>
+    365c:	03 00 00 1e 	sethi  %hi(0x7800), %g1
+    3660:	82 10 61 a8 	or  %g1, 0x1a8, %g1	! 79a8 <omp_threads>
     3664:	82 00 80 01 	add  %g2, %g1, %g1
     3668:	b0 10 00 01 	mov  %g1, %i0
     366c:	81 e8 00 00 	restore 
@@ -4166,16 +4168,16 @@ Disassembly of section .text:
     37b8:	10 80 00 0b 	b  37e4 <omp_stop_workers+0x38>
     37bc:	01 00 00 00 	nop 
     37c0:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
-    37c4:	05 00 00 1e 	sethi  %hi(0x7800), %g2
-    37c8:	84 10 a3 b8 	or  %g2, 0x3b8, %g2	! 7bb8 <omp_go>
+    37c4:	05 00 00 20 	sethi  %hi(0x8000), %g2
+    37c8:	84 10 a3 b8 	or  %g2, 0x3b8, %g2	! 83b8 <omp_go>
     37cc:	83 28 60 02 	sll  %g1, 2, %g1
     37d0:	86 10 20 02 	mov  2, %g3
     37d4:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     37d8:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
     37dc:	82 00 60 01 	inc  %g1
     37e0:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
-    37e4:	03 00 00 1b 	sethi  %hi(0x6c00), %g1
-    37e8:	82 10 63 68 	or  %g1, 0x368, %g1	! 6f68 <omp_num_procs>
+    37e4:	03 00 00 1c 	sethi  %hi(0x7000), %g1
+    37e8:	82 10 60 c0 	or  %g1, 0xc0, %g1	! 70c0 <omp_num_procs>
     37ec:	c2 00 40 00 	ld  [ %g1 ], %g1
     37f0:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     37f4:	80 a0 80 01 	cmp  %g2, %g1
@@ -4210,14 +4212,14 @@ Disassembly of section .text:
     3858:	80 a0 60 01 	cmp  %g1, 1
     385c:	08 80 00 2a 	bleu  3904 <omp_barrier+0xcc>
     3860:	01 00 00 00 	nop 
-    3864:	03 00 00 1c 	sethi  %hi(0x7000), %g1
-    3868:	90 10 60 24 	or  %g1, 0x24, %o0	! 7024 <__bss_start+0x24>
+    3864:	03 00 00 1e 	sethi  %hi(0x7800), %g1
+    3868:	90 10 60 24 	or  %g1, 0x24, %o0	! 7824 <omp_team+0x24>
     386c:	7f ff fe 20 	call  30ec <read_shared>
     3870:	01 00 00 00 	nop 
     3874:	82 10 00 08 	mov  %o0, %g1
     3878:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
-    387c:	03 00 00 1c 	sethi  %hi(0x7000), %g1
-    3880:	90 10 60 1c 	or  %g1, 0x1c, %o0	! 701c <__bss_start+0x1c>
+    387c:	03 00 00 1e 	sethi  %hi(0x7800), %g1
+    3880:	90 10 60 1c 	or  %g1, 0x1c, %o0	! 781c <omp_team+0x1c>
     3884:	92 10 20 01 	mov  1, %o1
     3888:	7f ff fe 8c 	call  32b8 <atomic_fetch_and_add>
     388c:	01 00 00 00 	nop 
@@ -4227,20 +4229,20 @@ Disassembly of section .text:
     389c:	80 a0 80 01 	cmp  %g2, %g1
     38a0:	12 80 00 0e 	bne  38d8 <omp_barrier+0xa0>
     38a4:	01 00 00 00 	nop 
-    38a8:	03 00 00 1c 	sethi  %hi(0x7000), %g1
-    38ac:	82 10 60 00 	mov  %g1, %g1	! 7000 <__bss_start>
+    38a8:	03 00 00 1e 	sethi  %hi(0x7800), %g1
+    38ac:	82 10 60 00 	mov  %g1, %g1	! 7800 <omp_team>
     38b0:	c0 20 60 20 	clr  [ %g1 + 0x20 ]
     38b4:	7f ff fe 39 	call  3198 <memory_fence>
     38b8:	01 00 00 00 	nop 
     38bc:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
     38c0:	84 00 60 01 	add  %g1, 1, %g2
-    38c4:	03 00 00 1c 	sethi  %hi(0x7000), %g1
-    38c8:	82 10 60 00 	mov  %g1, %g1	! 7000 <__bss_start>
+    38c4:	03 00 00 1e 	sethi  %hi(0x7800), %g1
+    38c8:	82 10 60 00 	mov  %g1, %g1	! 7800 <omp_team>
     38cc:	c4 20 60 24 	st  %g2, [ %g1 + 0x24 ]
     38d0:	10 80 00 0e 	b  3908 <omp_barrier+0xd0>
     38d4:	01 00 00 00 	nop 
-    38d8:	03 00 00 1c 	sethi  %hi(0x7000), %g1
-    38dc:	90 10 60 24 	or  %g1, 0x24, %o0	! 7024 <__bss_start+0x24>
+    38d8:	03 00 00 1e 	sethi  %hi(0x7800), %g1
+    38dc:	90 10 60 24 	or  %g1, 0x24, %o0	! 7824 <omp_team+0x24>
     38e0:	7f ff fe 03 	call  30ec <read_shared>
     38e4:	01 00 00 00 	nop 
     38e8:	84 10 00 08 	mov  %o0, %g2
@@ -4292,8 +4294,8 @@ Disassembly of section .text:
     3990:	82 00 40 02 	add  %g1, %g2, %g1
     3994:	83 28 60 04 	sll  %g1, 4, %g1
     3998:	84 10 00 01 	mov  %g1, %g2
-    399c:	03 00 00 1c 	sethi  %hi(0x7000), %g1
-    39a0:	82 10 60 28 	or  %g1, 0x28, %g1	! 7028 <__bss_start+0x28>
+    399c:	03 00 00 1e 	sethi  %hi(0x7800), %g1
+    39a0:	82 10 60 28 	or  %g1, 0x28, %g1	! 7828 <omp_team+0x28>
     39a4:	82 00 80 01 	add  %g2, %g1, %g1
     39a8:	10 80 00 0b 	b  39d4 <omp_current_work_share+0x88>
     39ac:	01 00 00 00 	nop 
@@ -5053,15 +5055,15 @@ Disassembly of section .text:
     451c:	01 00 00 00 	nop 
     4520:	c2 07 a0 4c 	ld  [ %fp + 0x4c ], %g1
     4524:	c2 27 bf f8 	st  %g1, [ %fp + -8 ]
-    4528:	03 00 00 1b 	sethi  %hi(0x6c00), %g1
-    452c:	82 10 63 68 	or  %g1, 0x368, %g1	! 6f68 <omp_num_procs>
+    4528:	03 00 00 1c 	sethi  %hi(0x7000), %g1
+    452c:	82 10 60 c0 	or  %g1, 0xc0, %g1	! 70c0 <omp_num_procs>
     4530:	c2 00 40 00 	ld  [ %g1 ], %g1
     4534:	c4 07 bf f8 	ld  [ %fp + -8 ], %g2
     4538:	80 a0 80 01 	cmp  %g2, %g1
     453c:	08 80 00 06 	bleu  4554 <omp_start_region+0x80>
     4540:	01 00 00 00 	nop 
-    4544:	03 00 00 1b 	sethi  %hi(0x6c00), %g1
-    4548:	82 10 63 68 	or  %g1, 0x368, %g1	! 6f68 <omp_num_procs>
+    4544:	03 00 00 1c 	sethi  %hi(0x7000), %g1
+    4548:	82 10 60 c0 	or  %g1, 0xc0, %g1	! 70c0 <omp_num_procs>
     454c:	c2 00 40 00 	ld  [ %g1 ], %g1
     4550:	c2 27 bf f8 	st  %g1, [ %fp + -8 ]
     4554:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
@@ -5125,39 +5127,39 @@ Disassembly of section .text:
     463c:	01 00 00 00 	nop 
     4640:	10 80 00 78 	b  4820 <omp_start_region+0x34c>
     4644:	01 00 00 00 	nop 
-    4648:	03 00 00 1c 	sethi  %hi(0x7000), %g1
-    464c:	82 10 60 00 	mov  %g1, %g1	! 7000 <__bss_start>
+    4648:	03 00 00 1e 	sethi  %hi(0x7800), %g1
+    464c:	82 10 60 00 	mov  %g1, %g1	! 7800 <omp_team>
     4650:	c4 07 a0 44 	ld  [ %fp + 0x44 ], %g2
     4654:	c4 20 40 00 	st  %g2, [ %g1 ]
-    4658:	03 00 00 1c 	sethi  %hi(0x7000), %g1
-    465c:	82 10 60 00 	mov  %g1, %g1	! 7000 <__bss_start>
+    4658:	03 00 00 1e 	sethi  %hi(0x7800), %g1
+    465c:	82 10 60 00 	mov  %g1, %g1	! 7800 <omp_team>
     4660:	c4 07 a0 48 	ld  [ %fp + 0x48 ], %g2
     4664:	c4 20 60 04 	st  %g2, [ %g1 + 4 ]
-    4668:	03 00 00 1c 	sethi  %hi(0x7000), %g1
-    466c:	82 10 60 00 	mov  %g1, %g1	! 7000 <__bss_start>
+    4668:	03 00 00 1e 	sethi  %hi(0x7800), %g1
+    466c:	82 10 60 00 	mov  %g1, %g1	! 7800 <omp_team>
     4670:	c4 07 bf f8 	ld  [ %fp + -8 ], %g2
     4674:	c4 20 60 08 	st  %g2, [ %g1 + 8 ]
     4678:	c2 07 bf f0 	ld  [ %fp + -16 ], %g1
     467c:	c4 00 60 14 	ld  [ %g1 + 0x14 ], %g2
-    4680:	03 00 00 1c 	sethi  %hi(0x7000), %g1
-    4684:	82 10 60 00 	mov  %g1, %g1	! 7000 <__bss_start>
+    4680:	03 00 00 1e 	sethi  %hi(0x7800), %g1
+    4684:	82 10 60 00 	mov  %g1, %g1	! 7800 <omp_team>
     4688:	c4 20 60 10 	st  %g2, [ %g1 + 0x10 ]
     468c:	c2 07 bf f0 	ld  [ %fp + -16 ], %g1
     4690:	c4 00 60 18 	ld  [ %g1 + 0x18 ], %g2
-    4694:	03 00 00 1c 	sethi  %hi(0x7000), %g1
-    4698:	82 10 60 00 	mov  %g1, %g1	! 7000 <__bss_start>
+    4694:	03 00 00 1e 	sethi  %hi(0x7800), %g1
+    4698:	82 10 60 00 	mov  %g1, %g1	! 7800 <omp_team>
     469c:	c4 20 60 14 	st  %g2, [ %g1 + 0x14 ]
     46a0:	c2 07 bf f0 	ld  [ %fp + -16 ], %g1
     46a4:	c4 00 60 1c 	ld  [ %g1 + 0x1c ], %g2
-    46a8:	03 00 00 1c 	sethi  %hi(0x7000), %g1
-    46ac:	82 10 60 00 	mov  %g1, %g1	! 7000 <__bss_start>
+    46a8:	03 00 00 1e 	sethi  %hi(0x7800), %g1
+    46ac:	82 10 60 00 	mov  %g1, %g1	! 7800 <omp_team>
     46b0:	c4 20 60 18 	st  %g2, [ %g1 + 0x18 ]
     46b4:	c0 27 bf f4 	clr  [ %fp + -12 ]
     46b8:	10 80 00 0e 	b  46f0 <omp_start_region+0x21c>
     46bc:	01 00 00 00 	nop 
     46c0:	c4 07 bf f4 	ld  [ %fp + -12 ], %g2
-    46c4:	03 00 00 1c 	sethi  %hi(0x7000), %g1
-    46c8:	86 10 60 00 	mov  %g1, %g3	! 7000 <__bss_start>
+    46c4:	03 00 00 1e 	sethi  %hi(0x7800), %g1
+    46c8:	86 10 60 00 	mov  %g1, %g3	! 7800 <omp_team>
     46cc:	82 10 00 02 	mov  %g2, %g1
     46d0:	82 00 40 01 	add  %g1, %g1, %g1
     46d4:	82 00 40 02 	add  %g1, %g2, %g1
@@ -5171,8 +5173,8 @@ Disassembly of section .text:
     46f4:	80 a0 60 07 	cmp  %g1, 7
     46f8:	08 bf ff f2 	bleu  46c0 <omp_start_region+0x1ec>
     46fc:	01 00 00 00 	nop 
-    4700:	03 00 00 1c 	sethi  %hi(0x7000), %g1
-    4704:	82 10 60 00 	mov  %g1, %g1	! 7000 <__bss_start>
+    4700:	03 00 00 1e 	sethi  %hi(0x7800), %g1
+    4704:	82 10 60 00 	mov  %g1, %g1	! 7800 <omp_team>
     4708:	84 10 3f ff 	mov  -1, %g2
     470c:	c4 20 60 0c 	st  %g2, [ %g1 + 0xc ]
     4710:	c2 07 a0 50 	ld  [ %fp + 0x50 ], %g1
@@ -5181,8 +5183,8 @@ Disassembly of section .text:
     471c:	01 00 00 00 	nop 
     4720:	c2 07 a0 54 	ld  [ %fp + 0x54 ], %g1
     4724:	c0 23 a0 5c 	clr  [ %sp + 0x5c ]
-    4728:	05 00 00 1c 	sethi  %hi(0x7000), %g2
-    472c:	90 10 a0 28 	or  %g2, 0x28, %o0	! 7028 <__bss_start+0x28>
+    4728:	05 00 00 1e 	sethi  %hi(0x7800), %g2
+    472c:	90 10 a0 28 	or  %g2, 0x28, %o0	! 7828 <omp_team+0x28>
     4730:	92 10 00 01 	mov  %g1, %o1
     4734:	d4 07 a0 58 	ld  [ %fp + 0x58 ], %o2
     4738:	d6 07 a0 5c 	ld  [ %fp + 0x5c ], %o3
@@ -5190,15 +5192,15 @@ Disassembly of section .text:
     4740:	da 07 a0 64 	ld  [ %fp + 0x64 ], %o5
     4744:	7f ff fd 6f 	call  3d00 <omp_fill_in_loop>
     4748:	01 00 00 00 	nop 
-    474c:	03 00 00 1c 	sethi  %hi(0x7000), %g1
-    4750:	82 10 60 00 	mov  %g1, %g1	! 7000 <__bss_start>
+    474c:	03 00 00 1e 	sethi  %hi(0x7800), %g1
+    4750:	82 10 60 00 	mov  %g1, %g1	! 7800 <omp_team>
     4754:	84 10 20 01 	mov  1, %g2
     4758:	c4 20 60 2c 	st  %g2, [ %g1 + 0x2c ]
-    475c:	03 00 00 1c 	sethi  %hi(0x7000), %g1
-    4760:	82 10 60 00 	mov  %g1, %g1	! 7000 <__bss_start>
+    475c:	03 00 00 1e 	sethi  %hi(0x7800), %g1
+    4760:	82 10 60 00 	mov  %g1, %g1	! 7800 <omp_team>
     4764:	c0 20 60 30 	clr  [ %g1 + 0x30 ]
-    4768:	03 00 00 1c 	sethi  %hi(0x7000), %g1
-    476c:	82 10 60 00 	mov  %g1, %g1	! 7000 <__bss_start>
+    4768:	03 00 00 1e 	sethi  %hi(0x7800), %g1
+    476c:	82 10 60 00 	mov  %g1, %g1	! 7800 <omp_team>
     4770:	c0 20 60 0c 	clr  [ %g1 + 0xc ]
     4774:	c2 07 bf f0 	ld  [ %fp + -16 ], %g1
     4778:	84 10 20 01 	mov  1, %g2
@@ -5211,8 +5213,8 @@ Disassembly of section .text:
     4794:	c2 07 bf f0 	ld  [ %fp + -16 ], %g1
     4798:	84 10 20 01 	mov  1, %g2
     479c:	c4 20 60 10 	st  %g2, [ %g1 + 0x10 ]
-    47a0:	03 00 00 1c 	sethi  %hi(0x7000), %g1
-    47a4:	82 10 60 00 	mov  %g1, %g1	! 7000 <__bss_start>
+    47a0:	03 00 00 1e 	sethi  %hi(0x7800), %g1
+    47a4:	82 10 60 00 	mov  %g1, %g1	! 7800 <omp_team>
     47a8:	c4 00 60 0c 	ld  [ %g1 + 0xc ], %g2
     47ac:	c2 07 bf f0 	ld  [ %fp + -16 ], %g1
     47b0:	c4 20 60 20 	st  %g2, [ %g1 + 0x20 ]
@@ -5227,8 +5229,8 @@ Disassembly of section .text:
     47d4:	10 80 00 0b 	b  4800 <omp_start_region+0x32c>
     47d8:	01 00 00 00 	nop 
     47dc:	c2 07 bf f4 	ld  [ %fp + -12 ], %g1
-    47e0:	05 00 00 1e 	sethi  %hi(0x7800), %g2
-    47e4:	84 10 a3 b8 	or  %g2, 0x3b8, %g2	! 7bb8 <omp_go>
+    47e0:	05 00 00 20 	sethi  %hi(0x8000), %g2
+    47e4:	84 10 a3 b8 	or  %g2, 0x3b8, %g2	! 83b8 <omp_go>
     47e8:	83 28 60 02 	sll  %g1, 2, %g1
     47ec:	86 10 20 01 	mov  1, %g3
     47f0:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
@@ -5252,14 +5254,14 @@ Disassembly of section .text:
     4830:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
     4834:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
     4838:	84 58 62 84 	smul  %g1, 0x284, %g2
-    483c:	03 00 00 1c 	sethi  %hi(0x7000), %g1
-    4840:	82 10 61 a8 	or  %g1, 0x1a8, %g1	! 71a8 <omp_threads>
+    483c:	03 00 00 1e 	sethi  %hi(0x7800), %g1
+    4840:	82 10 61 a8 	or  %g1, 0x1a8, %g1	! 79a8 <omp_threads>
     4844:	82 00 80 01 	add  %g2, %g1, %g1
     4848:	c2 27 bf f8 	st  %g1, [ %fp + -8 ]
     484c:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
     4850:	85 28 60 02 	sll  %g1, 2, %g2
-    4854:	03 00 00 1e 	sethi  %hi(0x7800), %g1
-    4858:	82 10 63 b8 	or  %g1, 0x3b8, %g1	! 7bb8 <omp_go>
+    4854:	03 00 00 20 	sethi  %hi(0x8000), %g1
+    4858:	82 10 63 b8 	or  %g1, 0x3b8, %g1	! 83b8 <omp_go>
     485c:	82 00 80 01 	add  %g2, %g1, %g1
     4860:	90 10 00 01 	mov  %g1, %o0
     4864:	7f ff fa 22 	call  30ec <read_shared>
@@ -5271,8 +5273,8 @@ Disassembly of section .text:
     487c:	02 bf ff f4 	be  484c <omp_worker_loop+0x20>
     4880:	01 00 00 00 	nop 
     4884:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
-    4888:	05 00 00 1e 	sethi  %hi(0x7800), %g2
-    488c:	84 10 a3 b8 	or  %g2, 0x3b8, %g2	! 7bb8 <omp_go>
+    4888:	05 00 00 20 	sethi  %hi(0x8000), %g2
+    488c:	84 10 a3 b8 	or  %g2, 0x3b8, %g2	! 83b8 <omp_go>
     4890:	83 28 60 02 	sll  %g1, 2, %g1
     4894:	c0 20 80 01 	clr  [ %g2 + %g1 ]
     4898:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
@@ -5289,8 +5291,8 @@ Disassembly of section .text:
     48c4:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     48c8:	c4 07 a0 44 	ld  [ %fp + 0x44 ], %g2
     48cc:	c4 20 60 04 	st  %g2, [ %g1 + 4 ]
-    48d0:	03 00 00 1c 	sethi  %hi(0x7000), %g1
-    48d4:	90 10 60 08 	or  %g1, 8, %o0	! 7008 <__bss_start+0x8>
+    48d0:	03 00 00 1e 	sethi  %hi(0x7800), %g1
+    48d4:	90 10 60 08 	or  %g1, 8, %o0	! 7808 <omp_team+0x8>
     48d8:	7f ff fa 05 	call  30ec <read_shared>
     48dc:	01 00 00 00 	nop 
     48e0:	84 10 00 08 	mov  %o0, %g2
@@ -5301,29 +5303,29 @@ Disassembly of section .text:
     48f4:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     48f8:	84 10 20 01 	mov  1, %g2
     48fc:	c4 20 60 10 	st  %g2, [ %g1 + 0x10 ]
-    4900:	03 00 00 1c 	sethi  %hi(0x7000), %g1
-    4904:	90 10 60 10 	or  %g1, 0x10, %o0	! 7010 <__bss_start+0x10>
+    4900:	03 00 00 1e 	sethi  %hi(0x7800), %g1
+    4904:	90 10 60 10 	or  %g1, 0x10, %o0	! 7810 <omp_team+0x10>
     4908:	7f ff fb 5c 	call  3678 <omp_read>
     490c:	01 00 00 00 	nop 
     4910:	84 10 00 08 	mov  %o0, %g2
     4914:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     4918:	c4 20 60 14 	st  %g2, [ %g1 + 0x14 ]
-    491c:	03 00 00 1c 	sethi  %hi(0x7000), %g1
-    4920:	90 10 60 14 	or  %g1, 0x14, %o0	! 7014 <__bss_start+0x14>
+    491c:	03 00 00 1e 	sethi  %hi(0x7800), %g1
+    4920:	90 10 60 14 	or  %g1, 0x14, %o0	! 7814 <omp_team+0x14>
     4924:	7f ff fb 55 	call  3678 <omp_read>
     4928:	01 00 00 00 	nop 
     492c:	84 10 00 08 	mov  %o0, %g2
     4930:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     4934:	c4 20 60 18 	st  %g2, [ %g1 + 0x18 ]
-    4938:	03 00 00 1c 	sethi  %hi(0x7000), %g1
-    493c:	90 10 60 18 	or  %g1, 0x18, %o0	! 7018 <__bss_start+0x18>
+    4938:	03 00 00 1e 	sethi  %hi(0x7800), %g1
+    493c:	90 10 60 18 	or  %g1, 0x18, %o0	! 7818 <omp_team+0x18>
     4940:	7f ff fb 4e 	call  3678 <omp_read>
     4944:	01 00 00 00 	nop 
     4948:	84 10 00 08 	mov  %o0, %g2
     494c:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     4950:	c4 20 60 1c 	st  %g2, [ %g1 + 0x1c ]
-    4954:	03 00 00 1c 	sethi  %hi(0x7000), %g1
-    4958:	90 10 60 0c 	or  %g1, 0xc, %o0	! 700c <__bss_start+0xc>
+    4954:	03 00 00 1e 	sethi  %hi(0x7800), %g1
+    4958:	90 10 60 0c 	or  %g1, 0xc, %o0	! 780c <omp_team+0xc>
     495c:	7f ff f9 e4 	call  30ec <read_shared>
     4960:	01 00 00 00 	nop 
     4964:	84 10 00 08 	mov  %o0, %g2
@@ -5333,15 +5335,15 @@ Disassembly of section .text:
     4974:	c0 20 60 24 	clr  [ %g1 + 0x24 ]
     4978:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     497c:	c0 20 60 28 	clr  [ %g1 + 0x28 ]
-    4980:	03 00 00 1c 	sethi  %hi(0x7000), %g1
-    4984:	82 10 60 00 	mov  %g1, %g1	! 7000 <__bss_start>
+    4980:	03 00 00 1e 	sethi  %hi(0x7800), %g1
+    4984:	82 10 60 00 	mov  %g1, %g1	! 7800 <omp_team>
     4988:	90 10 00 01 	mov  %g1, %o0
     498c:	7f ff f9 d8 	call  30ec <read_shared>
     4990:	01 00 00 00 	nop 
     4994:	82 10 00 08 	mov  %o0, %g1
     4998:	a0 10 00 01 	mov  %g1, %l0
-    499c:	03 00 00 1c 	sethi  %hi(0x7000), %g1
-    49a0:	82 10 60 04 	or  %g1, 4, %g1	! 7004 <__bss_start+0x4>
+    499c:	03 00 00 1e 	sethi  %hi(0x7800), %g1
+    49a0:	82 10 60 04 	or  %g1, 4, %g1	! 7804 <omp_team+0x4>
     49a4:	90 10 00 01 	mov  %g1, %o0
     49a8:	7f ff f9 d1 	call  30ec <read_shared>
     49ac:	01 00 00 00 	nop 
@@ -5429,8 +5431,8 @@ Disassembly of section .text:
 
 00004adc <GOMP_critical_start>:
     4adc:	9d e3 bf a0 	save  %sp, -96, %sp
-    4ae0:	03 00 00 1e 	sethi  %hi(0x7800), %g1
-    4ae4:	82 10 63 d8 	or  %g1, 0x3d8, %g1	! 7bd8 <omp_critical_lock>
+    4ae0:	03 00 00 20 	sethi  %hi(0x8000), %g1
+    4ae4:	82 10 63 d8 	or  %g1, 0x3d8, %g1	! 83d8 <omp_critical_lock>
     4ae8:	90 10 00 01 	mov  %g1, %o0
     4aec:	7f ff f9 d2 	call  3234 <acquire_mutex_using_swap>
     4af0:	01 00 00 00 	nop 
@@ -5440,8 +5442,8 @@ Disassembly of section .text:
 
 00004b00 <GOMP_critical_end>:
     4b00:	9d e3 bf a0 	save  %sp, -96, %sp
-    4b04:	03 00 00 1e 	sethi  %hi(0x7800), %g1
-    4b08:	82 10 63 d8 	or  %g1, 0x3d8, %g1	! 7bd8 <omp_critical_lock>
+    4b04:	03 00 00 20 	sethi  %hi(0x8000), %g1
+    4b08:	82 10 63 d8 	or  %g1, 0x3d8, %g1	! 83d8 <omp_critical_lock>
     4b0c:	90 10 00 01 	mov  %g1, %o0
     4b10:	7f ff f9 e1 	call  3294 <release_mutex_using_swap>
     4b14:	01 00 00 00 	nop 
@@ -5473,8 +5475,8 @@ Disassembly of section .text:
 
 00004b6c <GOMP_atomic_start>:
     4b6c:	9d e3 bf a0 	save  %sp, -96, %sp
-    4b70:	03 00 00 1e 	sethi  %hi(0x7800), %g1
-    4b74:	82 10 63 dc 	or  %g1, 0x3dc, %g1	! 7bdc <omp_atomic_lock>
+    4b70:	03 00 00 20 	sethi  %hi(0x8000), %g1
+    4b74:	82 10 63 dc 	or  %g1, 0x3dc, %g1	! 83dc <omp_atomic_lock>
     4b78:	90 10 00 01 	mov  %g1, %o0
     4b7c:	7f ff f9 ae 	call  3234 <acquire_mutex_using_swap>
     4b80:	01 00 00 00 	nop 
@@ -5484,8 +5486,8 @@ Disassembly of section .text:
 
 00004b90 <GOMP_atomic_end>:
     4b90:	9d e3 bf a0 	save  %sp, -96, %sp
-    4b94:	03 00 00 1e 	sethi  %hi(0x7800), %g1
-    4b98:	82 10 63 dc 	or  %g1, 0x3dc, %g1	! 7bdc <omp_atomic_lock>
+    4b94:	03 00 00 20 	sethi  %hi(0x8000), %g1
+    4b98:	82 10 63 dc 	or  %g1, 0x3dc, %g1	! 83dc <omp_atomic_lock>
     4b9c:	90 10 00 01 	mov  %g1, %o0
     4ba0:	7f ff f9 bd 	call  3294 <release_mutex_using_swap>
     4ba4:	01 00 00 00 	nop 
@@ -6365,8 +6367,8 @@ Disassembly of section .text:
     581c:	82 10 00 08 	mov  %o0, %g1
     5820:	c2 00 60 14 	ld  [ %g1 + 0x14 ], %g1
     5824:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
-    5828:	03 00 00 1b 	sethi  %hi(0x6c00), %g1
-    582c:	82 10 63 68 	or  %g1, 0x368, %g1	! 6f68 <omp_num_procs>
+    5828:	03 00 00 1c 	sethi  %hi(0x7000), %g1
+    582c:	82 10 60 c0 	or  %g1, 0xc0, %g1	! 70c0 <omp_num_procs>
     5830:	c2 00 40 00 	ld  [ %g1 ], %g1
     5834:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     5838:	80 a0 40 02 	cmp  %g1, %g2
@@ -6394,8 +6396,8 @@ Disassembly of section .text:
 
 00005888 <omp_get_num_procs>:
     5888:	9d e3 bf a0 	save  %sp, -96, %sp
-    588c:	03 00 00 1b 	sethi  %hi(0x6c00), %g1
-    5890:	82 10 63 68 	or  %g1, 0x368, %g1	! 6f68 <omp_num_procs>
+    588c:	03 00 00 1c 	sethi  %hi(0x7000), %g1
+    5890:	82 10 60 c0 	or  %g1, 0xc0, %g1	! 70c0 <omp_num_procs>
     5894:	c2 00 40 00 	ld  [ %g1 ], %g1
     5898:	b0 10 00 01 	mov  %g1, %i0
     589c:	81 e8 00 00 	restore 
@@ -6484,8 +6486,8 @@ Disassembly of section .text:
 
 000059b0 <omp_get_thread_limit>:
     59b0:	9d e3 bf a0 	save  %sp, -96, %sp
-    59b4:	03 00 00 1b 	sethi  %hi(0x6c00), %g1
-    59b8:	82 10 63 68 	or  %g1, 0x368, %g1	! 6f68 <omp_num_procs>
+    59b4:	03 00 00 1c 	sethi  %hi(0x7000), %g1
+    59b8:	82 10 60 c0 	or  %g1, 0xc0, %g1	! 70c0 <omp_num_procs>
     59bc:	c2 00 40 00 	ld  [ %g1 ], %g1
     59c0:	b0 10 00 01 	mov  %g1, %i0
     59c4:	81 e8 00 00 	restore 
@@ -6825,8 +6827,8 @@ Disassembly of section .text:
 
 00005e6c <omp_take_census>:
     5e6c:	9d e3 bf 98 	save  %sp, -104, %sp
-    5e70:	03 00 00 1b 	sethi  %hi(0x6c00), %g1
-    5e74:	82 10 63 68 	or  %g1, 0x368, %g1	! 6f68 <omp_num_procs>
+    5e70:	03 00 00 1c 	sethi  %hi(0x7000), %g1
+    5e74:	82 10 60 c0 	or  %g1, 0xc0, %g1	! 70c0 <omp_num_procs>
     5e78:	84 10 20 01 	mov  1, %g2
     5e7c:	c4 20 40 00 	st  %g2, [ %g1 ]
     5e80:	82 10 20 01 	mov  1, %g1
@@ -6847,8 +6849,8 @@ Disassembly of section .text:
     5ebc:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
     5ec0:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     5ec4:	85 28 60 02 	sll  %g1, 2, %g2
-    5ec8:	03 00 00 1e 	sethi  %hi(0x7800), %g1
-    5ecc:	82 10 63 c8 	or  %g1, 0x3c8, %g1	! 7bc8 <omp_core_online>
+    5ec8:	03 00 00 20 	sethi  %hi(0x8000), %g1
+    5ecc:	82 10 63 c8 	or  %g1, 0x3c8, %g1	! 83c8 <omp_core_online>
     5ed0:	82 00 80 01 	add  %g2, %g1, %g1
     5ed4:	90 10 00 01 	mov  %g1, %o0
     5ed8:	7f ff f4 85 	call  30ec <read_shared>
@@ -6859,8 +6861,8 @@ Disassembly of section .text:
     5eec:	01 00 00 00 	nop 
     5ef0:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     5ef4:	84 00 60 01 	add  %g1, 1, %g2
-    5ef8:	03 00 00 1b 	sethi  %hi(0x6c00), %g1
-    5efc:	82 10 63 68 	or  %g1, 0x368, %g1	! 6f68 <omp_num_procs>
+    5ef8:	03 00 00 1c 	sethi  %hi(0x7000), %g1
+    5efc:	82 10 60 c0 	or  %g1, 0xc0, %g1	! 70c0 <omp_num_procs>
     5f00:	c4 20 40 00 	st  %g2, [ %g1 ]
     5f04:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     5f08:	82 00 60 01 	inc  %g1
@@ -6898,12 +6900,12 @@ Disassembly of section .text:
     5f78:	03 00 00 00 	sethi  %hi(0), %g1
     5f7c:	82 10 60 01 	or  %g1, 1, %g1	! 1 <__tls_align>
     5f80:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
-    5f84:	03 00 00 1b 	sethi  %hi(0x6c00), %g1
-    5f88:	82 10 63 6c 	or  %g1, 0x36c, %g1	! 6f6c <__tbss_end>
+    5f84:	03 00 00 1c 	sethi  %hi(0x7000), %g1
+    5f88:	82 10 60 c4 	or  %g1, 0xc4, %g1	! 70c4 <__tbss_end>
     5f8c:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     5f90:	84 20 80 01 	sub  %g2, %g1, %g2
-    5f94:	03 00 00 1b 	sethi  %hi(0x6c00), %g1
-    5f98:	82 10 63 6c 	or  %g1, 0x36c, %g1	! 6f6c <__tbss_end>
+    5f94:	03 00 00 1c 	sethi  %hi(0x7000), %g1
+    5f98:	82 10 60 c4 	or  %g1, 0xc4, %g1	! 70c4 <__tbss_end>
     5f9c:	82 00 7f ff 	add  %g1, -1, %g1
     5fa0:	84 00 80 01 	add  %g2, %g1, %g2
     5fa4:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
@@ -6921,10 +6923,10 @@ Disassembly of section .text:
     5fcc:	01 00 00 00 	nop 
     5fd0:	82 10 00 08 	mov  %o0, %g1
     5fd4:	c2 27 bf f4 	st  %g1, [ %fp + -12 ]
-    5fd8:	03 00 00 1b 	sethi  %hi(0x6c00), %g1
-    5fdc:	84 10 63 6c 	or  %g1, 0x36c, %g2	! 6f6c <__tbss_end>
-    5fe0:	03 00 00 1b 	sethi  %hi(0x6c00), %g1
-    5fe4:	82 10 63 6c 	or  %g1, 0x36c, %g1	! 6f6c <__tbss_end>
+    5fd8:	03 00 00 1c 	sethi  %hi(0x7000), %g1
+    5fdc:	84 10 60 c4 	or  %g1, 0xc4, %g2	! 70c4 <__tbss_end>
+    5fe0:	03 00 00 1c 	sethi  %hi(0x7000), %g1
+    5fe4:	82 10 60 c4 	or  %g1, 0xc4, %g1	! 70c4 <__tbss_end>
     5fe8:	82 20 80 01 	sub  %g2, %g1, %g1
     5fec:	c2 27 bf f8 	st  %g1, [ %fp + -8 ]
     5ff0:	c4 07 a0 44 	ld  [ %fp + 0x44 ], %g2
@@ -6943,8 +6945,8 @@ Disassembly of section .text:
     6024:	1a 80 00 08 	bcc  6044 <omp_set_up_thread_local_variables+0x84>
     6028:	01 00 00 00 	nop 
     602c:	c2 07 bf f0 	ld  [ %fp + -16 ], %g1
-    6030:	07 00 00 1b 	sethi  %hi(0x6c00), %g3
-    6034:	86 10 e3 6c 	or  %g3, 0x36c, %g3	! 6f6c <__tbss_end>
+    6030:	07 00 00 1c 	sethi  %hi(0x7000), %g3
+    6034:	86 10 e0 c4 	or  %g3, 0xc4, %g3	! 70c4 <__tbss_end>
     6038:	c2 08 c0 01 	ldub  [ %g3 + %g1 ], %g1
     603c:	10 80 00 03 	b  6048 <omp_set_up_thread_local_variables+0x88>
     6040:	01 00 00 00 	nop 
@@ -6972,8 +6974,8 @@ Disassembly of section .text:
     6090:	c2 27 bf f4 	st  %g1, [ %fp + -12 ]
     6094:	c2 07 bf f4 	ld  [ %fp + -12 ], %g1
     6098:	84 58 62 84 	smul  %g1, 0x284, %g2
-    609c:	03 00 00 1c 	sethi  %hi(0x7000), %g1
-    60a0:	82 10 61 a8 	or  %g1, 0x1a8, %g1	! 71a8 <omp_threads>
+    609c:	03 00 00 1e 	sethi  %hi(0x7800), %g1
+    60a0:	82 10 61 a8 	or  %g1, 0x1a8, %g1	! 79a8 <omp_threads>
     60a4:	82 00 80 01 	add  %g2, %g1, %g1
     60a8:	c2 27 bf f8 	st  %g1, [ %fp + -8 ]
     60ac:	7f ff ff b2 	call  5f74 <omp_thread_local_bytes>
@@ -7011,8 +7013,8 @@ Disassembly of section .text:
     612c:	02 80 00 0b 	be  6158 <main+0xd8>
     6130:	01 00 00 00 	nop 
     6134:	c2 07 bf f4 	ld  [ %fp + -12 ], %g1
-    6138:	05 00 00 1e 	sethi  %hi(0x7800), %g2
-    613c:	84 10 a3 c8 	or  %g2, 0x3c8, %g2	! 7bc8 <omp_core_online>
+    6138:	05 00 00 20 	sethi  %hi(0x8000), %g2
+    613c:	84 10 a3 c8 	or  %g2, 0x3c8, %g2	! 83c8 <omp_core_online>
     6140:	83 28 60 02 	sll  %g1, 2, %g1
     6144:	86 10 20 01 	mov  1, %g3
     6148:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
@@ -7021,8 +7023,8 @@ Disassembly of section .text:
     6154:	01 00 00 00 	nop 
     6158:	7f ff ff 45 	call  5e6c <omp_take_census>
     615c:	01 00 00 00 	nop 
-    6160:	03 00 00 1b 	sethi  %hi(0x6c00), %g1
-    6164:	82 10 63 68 	or  %g1, 0x368, %g1	! 6f68 <omp_num_procs>
+    6160:	03 00 00 1c 	sethi  %hi(0x7000), %g1
+    6164:	82 10 60 c0 	or  %g1, 0xc0, %g1	! 70c0 <omp_num_procs>
     6168:	c2 00 40 00 	ld  [ %g1 ], %g1
     616c:	84 10 00 01 	mov  %g1, %g2
     6170:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
@@ -7033,7 +7035,7 @@ Disassembly of section .text:
     6184:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     6188:	84 10 20 01 	mov  1, %g2
     618c:	c4 20 60 1c 	st  %g2, [ %g1 + 0x1c ]
-    6190:	40 00 02 ed 	call  6d44 <omp_program_main>
+    6190:	40 00 03 43 	call  6e9c <omp_program_main>
     6194:	01 00 00 00 	nop 
     6198:	82 10 00 08 	mov  %o0, %g1
     619c:	90 10 00 01 	mov  %g1, %o0
@@ -7258,731 +7260,821 @@ Disassembly of section .text:
     64c0:	01 00 00 00 	nop 
     64c4:	82 10 00 08 	mov  %o0, %g1
     64c8:	c2 27 bf f8 	st  %g1, [ %fp + -8 ]
-    64cc:	03 00 00 1e 	sethi  %hi(0x7800), %g1
-    64d0:	90 10 63 e1 	or  %g1, 0x3e1, %o0	! 7be1 <ipi_lock>
+    64cc:	03 00 00 20 	sethi  %hi(0x8000), %g1
+    64d0:	90 10 63 e1 	or  %g1, 0x3e1, %o0	! 83e1 <ipi_lock>
     64d4:	7f ff ff dc 	call  6444 <platform_lock>
     64d8:	01 00 00 00 	nop 
     64dc:	82 10 00 08 	mov  %o0, %g1
     64e0:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
-    64e4:	90 10 20 0b 	mov  0xb, %o0
-    64e8:	d2 07 a0 44 	ld  [ %fp + 0x44 ], %o1
-    64ec:	7f ff f4 0a 	call  3514 <ajit_set_interrupt_handler>
+    64e4:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
+    64e8:	80 a0 60 00 	cmp  %g1, 0
+    64ec:	02 80 00 06 	be  6504 <ipi_start_on_this_core+0x50>
     64f0:	01 00 00 00 	nop 
-    64f4:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
-    64f8:	82 08 60 ff 	and  %g1, 0xff, %g1
-    64fc:	05 3f ff cc 	sethi  %hi(0xffff3000), %g2
-    6500:	90 10 a0 80 	or  %g2, 0x80, %o0	! ffff3080 <BOOT_RELEASE_FLAG+0x480>
-    6504:	92 10 00 01 	mov  %g1, %o1
-    6508:	94 10 20 00 	clr  %o2
-    650c:	7f ff ff 85 	call  6320 <__ajit_enable_ipi_interrupt__>
-    6510:	01 00 00 00 	nop 
-    6514:	03 00 00 1e 	sethi  %hi(0x7800), %g1
-    6518:	90 10 63 e1 	or  %g1, 0x3e1, %o0	! 7be1 <ipi_lock>
-    651c:	d2 07 bf fc 	ld  [ %fp + -4 ], %o1
-    6520:	7f ff ff d8 	call  6480 <platform_unlock>
-    6524:	01 00 00 00 	nop 
-    6528:	e0 07 bf f8 	ld  [ %fp + -8 ], %l0
-    652c:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
-    6530:	90 10 00 01 	mov  %g1, %o0
-    6534:	92 10 20 00 	clr  %o1
-    6538:	7f ff f3 8c 	call  3368 <readInterruptControlRegister>
-    653c:	01 00 00 00 	nop 
-    6540:	82 10 00 08 	mov  %o0, %g1
-    6544:	82 10 68 01 	or  %g1, 0x801, %g1
-    6548:	90 10 00 10 	mov  %l0, %o0
-    654c:	92 10 20 00 	clr  %o1
-    6550:	94 10 00 01 	mov  %g1, %o2
-    6554:	7f ff f3 95 	call  33a8 <writeInterruptControlRegister>
-    6558:	01 00 00 00 	nop 
-    655c:	81 e8 00 00 	restore 
-    6560:	81 c3 e0 08 	retl 
-    6564:	01 00 00 00 	nop 
+    64f4:	03 00 00 20 	sethi  %hi(0x8000), %g1
+    64f8:	82 10 63 e4 	or  %g1, 0x3e4, %g1	! 83e4 <ipi_program_handler>
+    64fc:	c4 07 a0 44 	ld  [ %fp + 0x44 ], %g2
+    6500:	c4 20 40 00 	st  %g2, [ %g1 ]
+    6504:	90 10 20 0b 	mov  0xb, %o0
+    6508:	03 00 00 1a 	sethi  %hi(0x6800), %g1
+    650c:	92 10 60 2c 	or  %g1, 0x2c, %o1	! 682c <platform_ipi_handler>
+    6510:	7f ff f4 01 	call  3514 <ajit_set_interrupt_handler>
+    6514:	01 00 00 00 	nop 
+    6518:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
+    651c:	82 08 60 ff 	and  %g1, 0xff, %g1
+    6520:	05 3f ff cc 	sethi  %hi(0xffff3000), %g2
+    6524:	90 10 a0 80 	or  %g2, 0x80, %o0	! ffff3080 <BOOT_RELEASE_FLAG+0x480>
+    6528:	92 10 00 01 	mov  %g1, %o1
+    652c:	94 10 20 00 	clr  %o2
+    6530:	7f ff ff 7c 	call  6320 <__ajit_enable_ipi_interrupt__>
+    6534:	01 00 00 00 	nop 
+    6538:	03 00 00 20 	sethi  %hi(0x8000), %g1
+    653c:	90 10 63 e1 	or  %g1, 0x3e1, %o0	! 83e1 <ipi_lock>
+    6540:	d2 07 bf fc 	ld  [ %fp + -4 ], %o1
+    6544:	7f ff ff cf 	call  6480 <platform_unlock>
+    6548:	01 00 00 00 	nop 
+    654c:	e0 07 bf f8 	ld  [ %fp + -8 ], %l0
+    6550:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
+    6554:	90 10 00 01 	mov  %g1, %o0
+    6558:	92 10 20 00 	clr  %o1
+    655c:	7f ff f3 83 	call  3368 <readInterruptControlRegister>
+    6560:	01 00 00 00 	nop 
+    6564:	82 10 00 08 	mov  %o0, %g1
+    6568:	82 10 68 01 	or  %g1, 0x801, %g1
+    656c:	90 10 00 10 	mov  %l0, %o0
+    6570:	92 10 20 00 	clr  %o1
+    6574:	94 10 00 01 	mov  %g1, %o2
+    6578:	7f ff f3 8c 	call  33a8 <writeInterruptControlRegister>
+    657c:	01 00 00 00 	nop 
+    6580:	81 e8 00 00 	restore 
+    6584:	81 c3 e0 08 	retl 
+    6588:	01 00 00 00 	nop 
 
-00006568 <ipi_receive>:
-    6568:	9d e3 bf 88 	save  %sp, -120, %sp
-    656c:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
-    6570:	7f ff f2 d2 	call  30b8 <this_core_id>
-    6574:	01 00 00 00 	nop 
-    6578:	82 10 00 08 	mov  %o0, %g1
-    657c:	c2 27 bf ec 	st  %g1, [ %fp + -20 ]
-    6580:	c2 07 bf ec 	ld  [ %fp + -20 ], %g1
-    6584:	82 08 60 ff 	and  %g1, 0xff, %g1
-    6588:	05 3f ff cc 	sethi  %hi(0xffff3000), %g2
-    658c:	90 10 a0 80 	or  %g2, 0x80, %o0	! ffff3080 <BOOT_RELEASE_FLAG+0x480>
-    6590:	92 10 00 01 	mov  %g1, %o1
-    6594:	94 10 20 00 	clr  %o2
-    6598:	7f ff ff 1c 	call  6208 <ajitIpiMessageAddress>
-    659c:	01 00 00 00 	nop 
-    65a0:	82 10 00 08 	mov  %o0, %g1
-    65a4:	c2 27 bf f0 	st  %g1, [ %fp + -16 ]
-    65a8:	d0 07 bf f0 	ld  [ %fp + -16 ], %o0
-    65ac:	7f ff f2 9e 	call  3024 <__ajit_load_word_mmu_bypass__>
-    65b0:	01 00 00 00 	nop 
-    65b4:	82 10 00 08 	mov  %o0, %g1
-    65b8:	c2 27 bf f4 	st  %g1, [ %fp + -12 ]
-    65bc:	c2 07 bf f0 	ld  [ %fp + -16 ], %g1
-    65c0:	82 00 60 04 	add  %g1, 4, %g1
-    65c4:	90 10 00 01 	mov  %g1, %o0
-    65c8:	7f ff f2 97 	call  3024 <__ajit_load_word_mmu_bypass__>
-    65cc:	01 00 00 00 	nop 
-    65d0:	82 10 00 08 	mov  %o0, %g1
-    65d4:	c2 27 bf f8 	st  %g1, [ %fp + -8 ]
-    65d8:	03 00 00 1e 	sethi  %hi(0x7800), %g1
-    65dc:	90 10 63 e1 	or  %g1, 0x3e1, %o0	! 7be1 <ipi_lock>
-    65e0:	7f ff ff 99 	call  6444 <platform_lock>
+0000658c <ipi_peek>:
+    658c:	9d e3 bf 98 	save  %sp, -104, %sp
+    6590:	7f ff f2 ca 	call  30b8 <this_core_id>
+    6594:	01 00 00 00 	nop 
+    6598:	82 10 00 08 	mov  %o0, %g1
+    659c:	82 08 60 ff 	and  %g1, 0xff, %g1
+    65a0:	05 3f ff cc 	sethi  %hi(0xffff3000), %g2
+    65a4:	90 10 a0 80 	or  %g2, 0x80, %o0	! ffff3080 <BOOT_RELEASE_FLAG+0x480>
+    65a8:	92 10 00 01 	mov  %g1, %o1
+    65ac:	94 10 20 00 	clr  %o2
+    65b0:	7f ff ff 16 	call  6208 <ajitIpiMessageAddress>
+    65b4:	01 00 00 00 	nop 
+    65b8:	82 10 00 08 	mov  %o0, %g1
+    65bc:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
+    65c0:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
+    65c4:	82 00 60 04 	add  %g1, 4, %g1
+    65c8:	90 10 00 01 	mov  %g1, %o0
+    65cc:	7f ff f2 96 	call  3024 <__ajit_load_word_mmu_bypass__>
+    65d0:	01 00 00 00 	nop 
+    65d4:	82 10 00 08 	mov  %o0, %g1
+    65d8:	b0 10 00 01 	mov  %g1, %i0
+    65dc:	81 e8 00 00 	restore 
+    65e0:	81 c3 e0 08 	retl 
     65e4:	01 00 00 00 	nop 
-    65e8:	82 10 00 08 	mov  %o0, %g1
-    65ec:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
-    65f0:	c2 07 bf ec 	ld  [ %fp + -20 ], %g1
-    65f4:	82 08 60 ff 	and  %g1, 0xff, %g1
-    65f8:	05 3f ff cc 	sethi  %hi(0xffff3000), %g2
-    65fc:	90 10 a0 80 	or  %g2, 0x80, %o0	! ffff3080 <BOOT_RELEASE_FLAG+0x480>
-    6600:	92 10 00 01 	mov  %g1, %o1
-    6604:	94 10 20 00 	clr  %o2
-    6608:	7f ff ff 16 	call  6260 <__ajit_clear_ipi_interrupt__>
-    660c:	01 00 00 00 	nop 
-    6610:	03 00 00 1e 	sethi  %hi(0x7800), %g1
-    6614:	90 10 63 e1 	or  %g1, 0x3e1, %o0	! 7be1 <ipi_lock>
-    6618:	d2 07 bf fc 	ld  [ %fp + -4 ], %o1
-    661c:	7f ff ff 99 	call  6480 <platform_unlock>
-    6620:	01 00 00 00 	nop 
-    6624:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
-    6628:	80 a0 60 00 	cmp  %g1, 0
-    662c:	02 80 00 06 	be  6644 <ipi_receive+0xdc>
+
+000065e8 <ipi_receive>:
+    65e8:	9d e3 bf 88 	save  %sp, -120, %sp
+    65ec:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
+    65f0:	7f ff f2 b2 	call  30b8 <this_core_id>
+    65f4:	01 00 00 00 	nop 
+    65f8:	82 10 00 08 	mov  %o0, %g1
+    65fc:	c2 27 bf ec 	st  %g1, [ %fp + -20 ]
+    6600:	c2 07 bf ec 	ld  [ %fp + -20 ], %g1
+    6604:	82 08 60 ff 	and  %g1, 0xff, %g1
+    6608:	05 3f ff cc 	sethi  %hi(0xffff3000), %g2
+    660c:	90 10 a0 80 	or  %g2, 0x80, %o0	! ffff3080 <BOOT_RELEASE_FLAG+0x480>
+    6610:	92 10 00 01 	mov  %g1, %o1
+    6614:	94 10 20 00 	clr  %o2
+    6618:	7f ff fe fc 	call  6208 <ajitIpiMessageAddress>
+    661c:	01 00 00 00 	nop 
+    6620:	82 10 00 08 	mov  %o0, %g1
+    6624:	c2 27 bf f0 	st  %g1, [ %fp + -16 ]
+    6628:	d0 07 bf f0 	ld  [ %fp + -16 ], %o0
+    662c:	7f ff f2 7e 	call  3024 <__ajit_load_word_mmu_bypass__>
     6630:	01 00 00 00 	nop 
-    6634:	c2 07 bf f4 	ld  [ %fp + -12 ], %g1
-    6638:	85 30 60 18 	srl  %g1, 0x18, %g2
-    663c:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
-    6640:	c4 20 40 00 	st  %g2, [ %g1 ]
-    6644:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
-    6648:	b0 10 00 01 	mov  %g1, %i0
-    664c:	81 e8 00 00 	restore 
-    6650:	81 c3 e0 08 	retl 
-    6654:	01 00 00 00 	nop 
+    6634:	82 10 00 08 	mov  %o0, %g1
+    6638:	c2 27 bf f4 	st  %g1, [ %fp + -12 ]
+    663c:	c2 07 bf f0 	ld  [ %fp + -16 ], %g1
+    6640:	82 00 60 04 	add  %g1, 4, %g1
+    6644:	90 10 00 01 	mov  %g1, %o0
+    6648:	7f ff f2 77 	call  3024 <__ajit_load_word_mmu_bypass__>
+    664c:	01 00 00 00 	nop 
+    6650:	82 10 00 08 	mov  %o0, %g1
+    6654:	c2 27 bf f8 	st  %g1, [ %fp + -8 ]
+    6658:	03 00 00 20 	sethi  %hi(0x8000), %g1
+    665c:	90 10 63 e1 	or  %g1, 0x3e1, %o0	! 83e1 <ipi_lock>
+    6660:	7f ff ff 79 	call  6444 <platform_lock>
+    6664:	01 00 00 00 	nop 
+    6668:	82 10 00 08 	mov  %o0, %g1
+    666c:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
+    6670:	c2 07 bf ec 	ld  [ %fp + -20 ], %g1
+    6674:	82 08 60 ff 	and  %g1, 0xff, %g1
+    6678:	05 3f ff cc 	sethi  %hi(0xffff3000), %g2
+    667c:	90 10 a0 80 	or  %g2, 0x80, %o0	! ffff3080 <BOOT_RELEASE_FLAG+0x480>
+    6680:	92 10 00 01 	mov  %g1, %o1
+    6684:	94 10 20 00 	clr  %o2
+    6688:	7f ff fe f6 	call  6260 <__ajit_clear_ipi_interrupt__>
+    668c:	01 00 00 00 	nop 
+    6690:	03 00 00 20 	sethi  %hi(0x8000), %g1
+    6694:	90 10 63 e1 	or  %g1, 0x3e1, %o0	! 83e1 <ipi_lock>
+    6698:	d2 07 bf fc 	ld  [ %fp + -4 ], %o1
+    669c:	7f ff ff 79 	call  6480 <platform_unlock>
+    66a0:	01 00 00 00 	nop 
+    66a4:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
+    66a8:	80 a0 60 00 	cmp  %g1, 0
+    66ac:	02 80 00 06 	be  66c4 <ipi_receive+0xdc>
+    66b0:	01 00 00 00 	nop 
+    66b4:	c2 07 bf f4 	ld  [ %fp + -12 ], %g1
+    66b8:	85 30 60 18 	srl  %g1, 0x18, %g2
+    66bc:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
+    66c0:	c4 20 40 00 	st  %g2, [ %g1 ]
+    66c4:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
+    66c8:	b0 10 00 01 	mov  %g1, %i0
+    66cc:	81 e8 00 00 	restore 
+    66d0:	81 c3 e0 08 	retl 
+    66d4:	01 00 00 00 	nop 
 
-00006658 <mmu_context>:
-    6658:	9d e3 bf 98 	save  %sp, -104, %sp
-    665c:	82 10 22 00 	mov  0x200, %g1
-    6660:	c2 80 40 80 	lda  [ %g1 ] #ASI_N, %g1
-    6664:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
-    6668:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
-    666c:	b0 10 00 01 	mov  %g1, %i0
-    6670:	81 e8 00 00 	restore 
-    6674:	81 c3 e0 08 	retl 
-    6678:	01 00 00 00 	nop 
+000066d8 <mmu_context>:
+    66d8:	9d e3 bf 98 	save  %sp, -104, %sp
+    66dc:	82 10 22 00 	mov  0x200, %g1
+    66e0:	c2 80 40 80 	lda  [ %g1 ] #ASI_N, %g1
+    66e4:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
+    66e8:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
+    66ec:	b0 10 00 01 	mov  %g1, %i0
+    66f0:	81 e8 00 00 	restore 
+    66f4:	81 c3 e0 08 	retl 
+    66f8:	01 00 00 00 	nop 
 
-0000667c <mmu_set_context>:
-    667c:	9d e3 bf a0 	save  %sp, -96, %sp
-    6680:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
-    6684:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
-    6688:	84 10 22 00 	mov  0x200, %g2
-    668c:	c2 a0 80 80 	sta  %g1, [ %g2 ] #ASI_N
-    6690:	81 e8 00 00 	restore 
-    6694:	81 c3 e0 08 	retl 
-    6698:	01 00 00 00 	nop 
+000066fc <mmu_set_context>:
+    66fc:	9d e3 bf a0 	save  %sp, -96, %sp
+    6700:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
+    6704:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
+    6708:	84 10 22 00 	mov  0x200, %g2
+    670c:	c2 a0 80 80 	sta  %g1, [ %g2 ] #ASI_N
+    6710:	81 e8 00 00 	restore 
+    6714:	81 c3 e0 08 	retl 
+    6718:	01 00 00 00 	nop 
 
-0000669c <tlb_flush_page>:
-    669c:	9d e3 bf 98 	save  %sp, -104, %sp
-    66a0:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
-    66a4:	f2 27 a0 48 	st  %i1, [ %fp + 0x48 ]
-    66a8:	7f ff ff 48 	call  63c8 <interrupts_off>
-    66ac:	01 00 00 00 	nop 
-    66b0:	82 10 00 08 	mov  %o0, %g1
-    66b4:	c2 27 bf f8 	st  %g1, [ %fp + -8 ]
-    66b8:	7f ff ff e8 	call  6658 <mmu_context>
-    66bc:	01 00 00 00 	nop 
-    66c0:	82 10 00 08 	mov  %o0, %g1
-    66c4:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
-    66c8:	d0 07 a0 48 	ld  [ %fp + 0x48 ], %o0
-    66cc:	7f ff ff ec 	call  667c <mmu_set_context>
-    66d0:	01 00 00 00 	nop 
-    66d4:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
-    66d8:	82 08 70 00 	and  %g1, -4096, %g1
-    66dc:	c0 a0 40 60 	sta  %g0, [ %g1 ] (3)
-    66e0:	d0 07 bf fc 	ld  [ %fp + -4 ], %o0
-    66e4:	7f ff ff e6 	call  667c <mmu_set_context>
-    66e8:	01 00 00 00 	nop 
-    66ec:	d0 07 bf f8 	ld  [ %fp + -8 ], %o0
-    66f0:	7f ff ff 46 	call  6408 <interrupts_restore>
-    66f4:	01 00 00 00 	nop 
-    66f8:	81 e8 00 00 	restore 
-    66fc:	81 c3 e0 08 	retl 
-    6700:	01 00 00 00 	nop 
-
-00006704 <tlb_shootdown_ipi_handler>:
-    6704:	9d e3 bf 98 	save  %sp, -104, %sp
-    6708:	90 10 20 00 	clr  %o0
-    670c:	7f ff ff 97 	call  6568 <ipi_receive>
-    6710:	01 00 00 00 	nop 
-    6714:	03 00 00 1e 	sethi  %hi(0x7800), %g1
-    6718:	90 10 63 e4 	or  %g1, 0x3e4, %o0	! 7be4 <shootdown_va>
-    671c:	7f ff f2 74 	call  30ec <read_shared>
-    6720:	01 00 00 00 	nop 
-    6724:	a0 10 00 08 	mov  %o0, %l0
-    6728:	03 00 00 1e 	sethi  %hi(0x7800), %g1
-    672c:	90 10 63 e8 	or  %g1, 0x3e8, %o0	! 7be8 <shootdown_context>
-    6730:	7f ff f2 6f 	call  30ec <read_shared>
-    6734:	01 00 00 00 	nop 
-    6738:	82 10 00 08 	mov  %o0, %g1
-    673c:	90 10 00 10 	mov  %l0, %o0
-    6740:	92 10 00 01 	mov  %g1, %o1
-    6744:	7f ff ff d6 	call  669c <tlb_flush_page>
-    6748:	01 00 00 00 	nop 
-    674c:	03 00 00 1e 	sethi  %hi(0x7800), %g1
-    6750:	90 10 63 ec 	or  %g1, 0x3ec, %o0	! 7bec <shootdown_number>
-    6754:	7f ff f2 66 	call  30ec <read_shared>
-    6758:	01 00 00 00 	nop 
-    675c:	82 10 00 08 	mov  %o0, %g1
-    6760:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
-    6764:	7f ff f2 55 	call  30b8 <this_core_id>
+0000671c <tlb_flush_page>:
+    671c:	9d e3 bf 98 	save  %sp, -104, %sp
+    6720:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
+    6724:	f2 27 a0 48 	st  %i1, [ %fp + 0x48 ]
+    6728:	7f ff ff 28 	call  63c8 <interrupts_off>
+    672c:	01 00 00 00 	nop 
+    6730:	82 10 00 08 	mov  %o0, %g1
+    6734:	c2 27 bf f8 	st  %g1, [ %fp + -8 ]
+    6738:	7f ff ff e8 	call  66d8 <mmu_context>
+    673c:	01 00 00 00 	nop 
+    6740:	82 10 00 08 	mov  %o0, %g1
+    6744:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
+    6748:	d0 07 a0 48 	ld  [ %fp + 0x48 ], %o0
+    674c:	7f ff ff ec 	call  66fc <mmu_set_context>
+    6750:	01 00 00 00 	nop 
+    6754:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
+    6758:	82 08 70 00 	and  %g1, -4096, %g1
+    675c:	c0 a0 40 60 	sta  %g0, [ %g1 ] (3)
+    6760:	d0 07 bf fc 	ld  [ %fp + -4 ], %o0
+    6764:	7f ff ff e6 	call  66fc <mmu_set_context>
     6768:	01 00 00 00 	nop 
-    676c:	82 10 00 08 	mov  %o0, %g1
-    6770:	85 28 60 02 	sll  %g1, 2, %g2
-    6774:	03 00 00 1e 	sethi  %hi(0x7800), %g1
-    6778:	82 10 63 f0 	or  %g1, 0x3f0, %g1	! 7bf0 <shootdown_done>
-    677c:	82 00 80 01 	add  %g2, %g1, %g1
-    6780:	d0 07 bf fc 	ld  [ %fp + -4 ], %o0
-    6784:	92 10 00 01 	mov  %g1, %o1
-    6788:	7f ff f2 1e 	call  3000 <__ajit_store_word_mmu_bypass__>
-    678c:	01 00 00 00 	nop 
-    6790:	81 e8 00 00 	restore 
-    6794:	81 c3 e0 08 	retl 
-    6798:	01 00 00 00 	nop 
+    676c:	d0 07 bf f8 	ld  [ %fp + -8 ], %o0
+    6770:	7f ff ff 26 	call  6408 <interrupts_restore>
+    6774:	01 00 00 00 	nop 
+    6778:	81 e8 00 00 	restore 
+    677c:	81 c3 e0 08 	retl 
+    6780:	01 00 00 00 	nop 
 
-0000679c <tlb_shootdown_start_on_this_core>:
-    679c:	9d e3 bf a0 	save  %sp, -96, %sp
-    67a0:	03 00 00 19 	sethi  %hi(0x6400), %g1
-    67a4:	90 10 63 04 	or  %g1, 0x304, %o0	! 6704 <tlb_shootdown_ipi_handler>
-    67a8:	7f ff ff 43 	call  64b4 <ipi_start_on_this_core>
-    67ac:	01 00 00 00 	nop 
-    67b0:	81 e8 00 00 	restore 
-    67b4:	81 c3 e0 08 	retl 
-    67b8:	01 00 00 00 	nop 
+00006784 <tlb_shootdown_answer>:
+    6784:	9d e3 bf 98 	save  %sp, -104, %sp
+    6788:	03 00 00 20 	sethi  %hi(0x8000), %g1
+    678c:	90 10 63 f0 	or  %g1, 0x3f0, %o0	! 83f0 <shootdown_va>
+    6790:	7f ff f2 57 	call  30ec <read_shared>
+    6794:	01 00 00 00 	nop 
+    6798:	a0 10 00 08 	mov  %o0, %l0
+    679c:	03 00 00 20 	sethi  %hi(0x8000), %g1
+    67a0:	90 10 63 f4 	or  %g1, 0x3f4, %o0	! 83f4 <shootdown_context>
+    67a4:	7f ff f2 52 	call  30ec <read_shared>
+    67a8:	01 00 00 00 	nop 
+    67ac:	82 10 00 08 	mov  %o0, %g1
+    67b0:	90 10 00 10 	mov  %l0, %o0
+    67b4:	92 10 00 01 	mov  %g1, %o1
+    67b8:	7f ff ff d9 	call  671c <tlb_flush_page>
+    67bc:	01 00 00 00 	nop 
+    67c0:	03 00 00 20 	sethi  %hi(0x8000), %g1
+    67c4:	90 10 63 f8 	or  %g1, 0x3f8, %o0	! 83f8 <shootdown_number>
+    67c8:	7f ff f2 49 	call  30ec <read_shared>
+    67cc:	01 00 00 00 	nop 
+    67d0:	82 10 00 08 	mov  %o0, %g1
+    67d4:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
+    67d8:	7f ff f2 38 	call  30b8 <this_core_id>
+    67dc:	01 00 00 00 	nop 
+    67e0:	82 10 00 08 	mov  %o0, %g1
+    67e4:	85 28 60 02 	sll  %g1, 2, %g2
+    67e8:	03 00 00 20 	sethi  %hi(0x8000), %g1
+    67ec:	82 10 63 fc 	or  %g1, 0x3fc, %g1	! 83fc <shootdown_done>
+    67f0:	82 00 80 01 	add  %g2, %g1, %g1
+    67f4:	d0 07 bf fc 	ld  [ %fp + -4 ], %o0
+    67f8:	92 10 00 01 	mov  %g1, %o1
+    67fc:	7f ff f2 01 	call  3000 <__ajit_store_word_mmu_bypass__>
+    6800:	01 00 00 00 	nop 
+    6804:	81 e8 00 00 	restore 
+    6808:	81 c3 e0 08 	retl 
+    680c:	01 00 00 00 	nop 
 
-000067bc <report>:
-    67bc:	9d e3 bf 98 	save  %sp, -104, %sp
-    67c0:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
-    67c4:	f2 27 a0 48 	st  %i1, [ %fp + 0x48 ]
-    67c8:	c2 07 a0 48 	ld  [ %fp + 0x48 ], %g1
-    67cc:	80 a0 60 1f 	cmp  %g1, 0x1f
-    67d0:	18 80 00 08 	bgu  67f0 <report+0x34>
-    67d4:	01 00 00 00 	nop 
-    67d8:	c2 07 a0 48 	ld  [ %fp + 0x48 ], %g1
-    67dc:	84 10 20 01 	mov  1, %g2
-    67e0:	83 28 80 01 	sll  %g2, %g1, %g1
-    67e4:	82 00 7f ff 	add  %g1, -1, %g1
-    67e8:	10 80 00 03 	b  67f4 <report+0x38>
-    67ec:	01 00 00 00 	nop 
-    67f0:	82 10 3f ff 	mov  -1, %g1	! ffffffff <BOOT_RELEASE_FLAG+0xd3ff>
-    67f4:	c2 27 bf f8 	st  %g1, [ %fp + -8 ]
-    67f8:	c4 07 a0 44 	ld  [ %fp + 0x44 ], %g2
-    67fc:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
-    6800:	82 18 80 01 	xor  %g2, %g1, %g1
-    6804:	80 a0 00 01 	cmp  %g0, %g1
-    6808:	82 60 3f ff 	subx  %g0, -1, %g1
-    680c:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
-    6810:	d0 07 bf fc 	ld  [ %fp + -4 ], %o0
-    6814:	d2 07 a0 44 	ld  [ %fp + 0x44 ], %o1
-    6818:	7f ff fd 89 	call  5e3c <omp_end_program>
+00006810 <tlb_shootdown_start_on_this_core>:
+    6810:	9d e3 bf a0 	save  %sp, -96, %sp
+    6814:	90 10 20 00 	clr  %o0
+    6818:	7f ff ff 27 	call  64b4 <ipi_start_on_this_core>
     681c:	01 00 00 00 	nop 
     6820:	81 e8 00 00 	restore 
     6824:	81 c3 e0 08 	retl 
     6828:	01 00 00 00 	nop 
 
-0000682c <build_context>:
-    682c:	9d e3 bf 60 	save  %sp, -160, %sp
-    6830:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
-    6834:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
-    6838:	c4 07 a0 44 	ld  [ %fp + 0x44 ], %g2
-    683c:	87 28 a0 08 	sll  %g2, 8, %g3
-    6840:	05 00 00 25 	sethi  %hi(0x9400), %g2
-    6844:	84 10 a0 00 	mov  %g2, %g2	! 9400 <l3_tables>
-    6848:	84 00 c0 02 	add  %g3, %g2, %g2
-    684c:	c4 27 bf c4 	st  %g2, [ %fp + -60 ]
-    6850:	c4 07 bf c4 	ld  [ %fp + -60 ], %g2
-    6854:	c4 27 bf c8 	st  %g2, [ %fp + -56 ]
-    6858:	c4 07 bf c8 	ld  [ %fp + -56 ], %g2
-    685c:	85 30 a0 06 	srl  %g2, 6, %g2
-    6860:	85 28 a0 02 	sll  %g2, 2, %g2
-    6864:	84 10 a0 01 	or  %g2, 1, %g2
-    6868:	86 10 00 02 	mov  %g2, %g3
-    686c:	05 00 00 24 	sethi  %hi(0x9000), %g2
-    6870:	84 10 a0 00 	mov  %g2, %g2	! 9000 <l2_tables>
-    6874:	83 28 60 08 	sll  %g1, 8, %g1
-    6878:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
-    687c:	03 00 00 20 	sethi  %hi(0x8000), %g1
-    6880:	84 10 60 00 	mov  %g1, %g2	! 8000 <l1_tables>
-    6884:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
-    6888:	83 28 60 0a 	sll  %g1, 0xa, %g1
-    688c:	84 00 80 01 	add  %g2, %g1, %g2
-    6890:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
-    6894:	87 28 60 08 	sll  %g1, 8, %g3
-    6898:	03 00 00 24 	sethi  %hi(0x9000), %g1
-    689c:	82 10 60 00 	mov  %g1, %g1	! 9000 <l2_tables>
-    68a0:	82 00 c0 01 	add  %g3, %g1, %g1
-    68a4:	c2 27 bf cc 	st  %g1, [ %fp + -52 ]
-    68a8:	c2 07 bf cc 	ld  [ %fp + -52 ], %g1
-    68ac:	c2 27 bf d0 	st  %g1, [ %fp + -48 ]
-    68b0:	c2 07 bf d0 	ld  [ %fp + -48 ], %g1
-    68b4:	83 30 60 06 	srl  %g1, 6, %g1
-    68b8:	83 28 60 02 	sll  %g1, 2, %g1
-    68bc:	82 10 60 01 	or  %g1, 1, %g1
-    68c0:	c4 27 bf d8 	st  %g2, [ %fp + -40 ]
-    68c4:	c2 27 bf d4 	st  %g1, [ %fp + -44 ]
-    68c8:	c0 27 bf dc 	clr  [ %fp + -36 ]
-    68cc:	10 80 00 0a 	b  68f4 <build_context+0xc8>
+0000682c <platform_ipi_handler>:
+    682c:	9d e3 bf 98 	save  %sp, -104, %sp
+    6830:	7f ff ff 57 	call  658c <ipi_peek>
+    6834:	01 00 00 00 	nop 
+    6838:	82 10 00 08 	mov  %o0, %g1
+    683c:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
+    6840:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
+    6844:	80 a0 7f f0 	cmp  %g1, -16
+    6848:	12 80 00 09 	bne  686c <platform_ipi_handler+0x40>
+    684c:	01 00 00 00 	nop 
+    6850:	90 10 20 00 	clr  %o0	! 0 <_start>
+    6854:	7f ff ff 65 	call  65e8 <ipi_receive>
+    6858:	01 00 00 00 	nop 
+    685c:	7f ff ff ca 	call  6784 <tlb_shootdown_answer>
+    6860:	01 00 00 00 	nop 
+    6864:	10 80 00 29 	b  6908 <platform_ipi_handler+0xdc>
+    6868:	01 00 00 00 	nop 
+    686c:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
+    6870:	80 a0 7f f1 	cmp  %g1, -15
+    6874:	12 80 00 12 	bne  68bc <platform_ipi_handler+0x90>
+    6878:	01 00 00 00 	nop 
+    687c:	90 10 20 00 	clr  %o0	! 0 <_start>
+    6880:	7f ff ff 5a 	call  65e8 <ipi_receive>
+    6884:	01 00 00 00 	nop 
+    6888:	03 00 00 20 	sethi  %hi(0x8000), %g1
+    688c:	82 10 63 e8 	or  %g1, 0x3e8, %g1	! 83e8 <ipi_tick_handler>
+    6890:	c2 00 40 00 	ld  [ %g1 ], %g1
+    6894:	80 a0 60 00 	cmp  %g1, 0
+    6898:	02 80 00 1b 	be  6904 <platform_ipi_handler+0xd8>
+    689c:	01 00 00 00 	nop 
+    68a0:	03 00 00 20 	sethi  %hi(0x8000), %g1
+    68a4:	82 10 63 e8 	or  %g1, 0x3e8, %g1	! 83e8 <ipi_tick_handler>
+    68a8:	c2 00 40 00 	ld  [ %g1 ], %g1
+    68ac:	9f c0 40 00 	call  %g1
+    68b0:	01 00 00 00 	nop 
+    68b4:	10 80 00 15 	b  6908 <platform_ipi_handler+0xdc>
+    68b8:	01 00 00 00 	nop 
+    68bc:	03 00 00 20 	sethi  %hi(0x8000), %g1
+    68c0:	82 10 63 e4 	or  %g1, 0x3e4, %g1	! 83e4 <ipi_program_handler>
+    68c4:	c2 00 40 00 	ld  [ %g1 ], %g1
+    68c8:	80 a0 60 00 	cmp  %g1, 0
+    68cc:	02 80 00 09 	be  68f0 <platform_ipi_handler+0xc4>
     68d0:	01 00 00 00 	nop 
-    68d4:	c2 07 bf dc 	ld  [ %fp + -36 ], %g1
-    68d8:	83 28 60 02 	sll  %g1, 2, %g1
-    68dc:	c4 07 bf d8 	ld  [ %fp + -40 ], %g2
-    68e0:	82 00 80 01 	add  %g2, %g1, %g1
-    68e4:	c0 20 40 00 	clr  [ %g1 ]
-    68e8:	c2 07 bf dc 	ld  [ %fp + -36 ], %g1
-    68ec:	82 00 60 01 	inc  %g1
-    68f0:	c2 27 bf dc 	st  %g1, [ %fp + -36 ]
-    68f4:	c2 07 bf dc 	ld  [ %fp + -36 ], %g1
-    68f8:	80 a0 60 ff 	cmp  %g1, 0xff
-    68fc:	04 bf ff f6 	ble  68d4 <build_context+0xa8>
+    68d4:	03 00 00 20 	sethi  %hi(0x8000), %g1
+    68d8:	82 10 63 e4 	or  %g1, 0x3e4, %g1	! 83e4 <ipi_program_handler>
+    68dc:	c2 00 40 00 	ld  [ %g1 ], %g1
+    68e0:	9f c0 40 00 	call  %g1
+    68e4:	01 00 00 00 	nop 
+    68e8:	10 80 00 08 	b  6908 <platform_ipi_handler+0xdc>
+    68ec:	01 00 00 00 	nop 
+    68f0:	90 10 20 00 	clr  %o0	! 0 <_start>
+    68f4:	7f ff ff 3d 	call  65e8 <ipi_receive>
+    68f8:	01 00 00 00 	nop 
+    68fc:	10 80 00 03 	b  6908 <platform_ipi_handler+0xdc>
     6900:	01 00 00 00 	nop 
-    6904:	c0 27 bf e8 	clr  [ %fp + -24 ]
-    6908:	82 10 20 03 	mov  3, %g1
-    690c:	c2 27 bf e4 	st  %g1, [ %fp + -28 ]
-    6910:	82 10 20 01 	mov  1, %g1
-    6914:	c2 27 bf e0 	st  %g1, [ %fp + -32 ]
-    6918:	c2 07 bf e8 	ld  [ %fp + -24 ], %g1
-    691c:	83 30 60 0c 	srl  %g1, 0xc, %g1
-    6920:	85 28 60 08 	sll  %g1, 8, %g2
-    6924:	c2 07 bf e0 	ld  [ %fp + -32 ], %g1
-    6928:	80 a0 60 00 	cmp  %g1, 0
-    692c:	02 80 00 05 	be  6940 <build_context+0x114>
-    6930:	01 00 00 00 	nop 
-    6934:	82 10 20 80 	mov  0x80, %g1	! 80 <__tls_align+0x7f>
-    6938:	10 80 00 03 	b  6944 <build_context+0x118>
-    693c:	01 00 00 00 	nop 
-    6940:	82 10 20 00 	clr  %g1	! 0 <_start>
-    6944:	84 10 80 01 	or  %g2, %g1, %g2
-    6948:	c2 07 bf e4 	ld  [ %fp + -28 ], %g1
-    694c:	83 28 60 02 	sll  %g1, 2, %g1
-    6950:	82 10 80 01 	or  %g2, %g1, %g1
-    6954:	82 10 60 02 	or  %g1, 2, %g1
-    6958:	84 10 00 01 	mov  %g1, %g2
-    695c:	c2 07 bf d8 	ld  [ %fp + -40 ], %g1
-    6960:	c4 20 40 00 	st  %g2, [ %g1 ]
-    6964:	c2 07 bf d8 	ld  [ %fp + -40 ], %g1
-    6968:	84 00 60 3c 	add  %g1, 0x3c, %g2
-    696c:	03 03 c0 00 	sethi  %hi(0xf000000), %g1
-    6970:	c2 27 bf f4 	st  %g1, [ %fp + -12 ]
-    6974:	82 10 20 03 	mov  3, %g1
-    6978:	c2 27 bf f0 	st  %g1, [ %fp + -16 ]
-    697c:	82 10 20 01 	mov  1, %g1
-    6980:	c2 27 bf ec 	st  %g1, [ %fp + -20 ]
-    6984:	c2 07 bf f4 	ld  [ %fp + -12 ], %g1
-    6988:	83 30 60 0c 	srl  %g1, 0xc, %g1
-    698c:	87 28 60 08 	sll  %g1, 8, %g3
-    6990:	c2 07 bf ec 	ld  [ %fp + -20 ], %g1
-    6994:	80 a0 60 00 	cmp  %g1, 0
-    6998:	02 80 00 05 	be  69ac <build_context+0x180>
-    699c:	01 00 00 00 	nop 
-    69a0:	82 10 20 80 	mov  0x80, %g1	! 80 <__tls_align+0x7f>
-    69a4:	10 80 00 03 	b  69b0 <build_context+0x184>
-    69a8:	01 00 00 00 	nop 
-    69ac:	82 10 20 00 	clr  %g1	! 0 <_start>
-    69b0:	86 10 c0 01 	or  %g3, %g1, %g3
-    69b4:	c2 07 bf f0 	ld  [ %fp + -16 ], %g1
-    69b8:	83 28 60 02 	sll  %g1, 2, %g1
-    69bc:	82 10 c0 01 	or  %g3, %g1, %g1
-    69c0:	82 10 60 02 	or  %g1, 2, %g1
-    69c4:	c2 20 80 00 	st  %g1, [ %g2 ]
-    69c8:	c2 07 bf d8 	ld  [ %fp + -40 ], %g1
-    69cc:	82 00 60 40 	add  %g1, 0x40, %g1
-    69d0:	c4 07 bf d4 	ld  [ %fp + -44 ], %g2
-    69d4:	c4 20 40 00 	st  %g2, [ %g1 ]
-    69d8:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
-    69dc:	c4 07 a0 44 	ld  [ %fp + 0x44 ], %g2
-    69e0:	87 28 a0 0a 	sll  %g2, 0xa, %g3
-    69e4:	05 00 00 20 	sethi  %hi(0x8000), %g2
-    69e8:	84 10 a0 00 	mov  %g2, %g2	! 8000 <l1_tables>
-    69ec:	84 00 c0 02 	add  %g3, %g2, %g2
-    69f0:	c4 27 bf f8 	st  %g2, [ %fp + -8 ]
-    69f4:	c4 07 bf f8 	ld  [ %fp + -8 ], %g2
-    69f8:	c4 27 bf fc 	st  %g2, [ %fp + -4 ]
-    69fc:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
-    6a00:	85 30 a0 06 	srl  %g2, 6, %g2
-    6a04:	85 28 a0 02 	sll  %g2, 2, %g2
-    6a08:	84 10 a0 01 	or  %g2, 1, %g2
-    6a0c:	86 10 00 02 	mov  %g2, %g3
-    6a10:	05 00 00 1f 	sethi  %hi(0x7c00), %g2
-    6a14:	84 10 a0 00 	mov  %g2, %g2	! 7c00 <context_table>
-    6a18:	83 28 60 02 	sll  %g1, 2, %g1
-    6a1c:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
-    6a20:	81 e8 00 00 	restore 
-    6a24:	81 c3 e0 08 	retl 
+    6904:	01 00 00 00 	nop 
+    6908:	81 e8 00 00 	restore 
+    690c:	81 c3 e0 08 	retl 
+    6910:	01 00 00 00 	nop 
+
+00006914 <report>:
+    6914:	9d e3 bf 98 	save  %sp, -104, %sp
+    6918:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
+    691c:	f2 27 a0 48 	st  %i1, [ %fp + 0x48 ]
+    6920:	c2 07 a0 48 	ld  [ %fp + 0x48 ], %g1
+    6924:	80 a0 60 1f 	cmp  %g1, 0x1f
+    6928:	18 80 00 08 	bgu  6948 <report+0x34>
+    692c:	01 00 00 00 	nop 
+    6930:	c2 07 a0 48 	ld  [ %fp + 0x48 ], %g1
+    6934:	84 10 20 01 	mov  1, %g2
+    6938:	83 28 80 01 	sll  %g2, %g1, %g1
+    693c:	82 00 7f ff 	add  %g1, -1, %g1
+    6940:	10 80 00 03 	b  694c <report+0x38>
+    6944:	01 00 00 00 	nop 
+    6948:	82 10 3f ff 	mov  -1, %g1	! ffffffff <BOOT_RELEASE_FLAG+0xd3ff>
+    694c:	c2 27 bf f8 	st  %g1, [ %fp + -8 ]
+    6950:	c4 07 a0 44 	ld  [ %fp + 0x44 ], %g2
+    6954:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
+    6958:	82 18 80 01 	xor  %g2, %g1, %g1
+    695c:	80 a0 00 01 	cmp  %g0, %g1
+    6960:	82 60 3f ff 	subx  %g0, -1, %g1
+    6964:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
+    6968:	d0 07 bf fc 	ld  [ %fp + -4 ], %o0
+    696c:	d2 07 a0 44 	ld  [ %fp + 0x44 ], %o1
+    6970:	7f ff fd 33 	call  5e3c <omp_end_program>
+    6974:	01 00 00 00 	nop 
+    6978:	81 e8 00 00 	restore 
+    697c:	81 c3 e0 08 	retl 
+    6980:	01 00 00 00 	nop 
+
+00006984 <build_context>:
+    6984:	9d e3 bf 60 	save  %sp, -160, %sp
+    6988:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
+    698c:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
+    6990:	c4 07 a0 44 	ld  [ %fp + 0x44 ], %g2
+    6994:	87 28 a0 08 	sll  %g2, 8, %g3
+    6998:	05 00 00 28 	sethi  %hi(0xa000), %g2
+    699c:	84 10 a0 00 	mov  %g2, %g2	! a000 <l3_tables>
+    69a0:	84 00 c0 02 	add  %g3, %g2, %g2
+    69a4:	c4 27 bf c4 	st  %g2, [ %fp + -60 ]
+    69a8:	c4 07 bf c4 	ld  [ %fp + -60 ], %g2
+    69ac:	c4 27 bf c8 	st  %g2, [ %fp + -56 ]
+    69b0:	c4 07 bf c8 	ld  [ %fp + -56 ], %g2
+    69b4:	85 30 a0 06 	srl  %g2, 6, %g2
+    69b8:	85 28 a0 02 	sll  %g2, 2, %g2
+    69bc:	84 10 a0 01 	or  %g2, 1, %g2
+    69c0:	86 10 00 02 	mov  %g2, %g3
+    69c4:	05 00 00 27 	sethi  %hi(0x9c00), %g2
+    69c8:	84 10 a0 00 	mov  %g2, %g2	! 9c00 <l2_tables>
+    69cc:	83 28 60 08 	sll  %g1, 8, %g1
+    69d0:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
+    69d4:	03 00 00 23 	sethi  %hi(0x8c00), %g1
+    69d8:	84 10 60 00 	mov  %g1, %g2	! 8c00 <l1_tables>
+    69dc:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
+    69e0:	83 28 60 0a 	sll  %g1, 0xa, %g1
+    69e4:	84 00 80 01 	add  %g2, %g1, %g2
+    69e8:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
+    69ec:	87 28 60 08 	sll  %g1, 8, %g3
+    69f0:	03 00 00 27 	sethi  %hi(0x9c00), %g1
+    69f4:	82 10 60 00 	mov  %g1, %g1	! 9c00 <l2_tables>
+    69f8:	82 00 c0 01 	add  %g3, %g1, %g1
+    69fc:	c2 27 bf cc 	st  %g1, [ %fp + -52 ]
+    6a00:	c2 07 bf cc 	ld  [ %fp + -52 ], %g1
+    6a04:	c2 27 bf d0 	st  %g1, [ %fp + -48 ]
+    6a08:	c2 07 bf d0 	ld  [ %fp + -48 ], %g1
+    6a0c:	83 30 60 06 	srl  %g1, 6, %g1
+    6a10:	83 28 60 02 	sll  %g1, 2, %g1
+    6a14:	82 10 60 01 	or  %g1, 1, %g1
+    6a18:	c4 27 bf d8 	st  %g2, [ %fp + -40 ]
+    6a1c:	c2 27 bf d4 	st  %g1, [ %fp + -44 ]
+    6a20:	c0 27 bf dc 	clr  [ %fp + -36 ]
+    6a24:	10 80 00 0a 	b  6a4c <build_context+0xc8>
     6a28:	01 00 00 00 	nop 
-
-00006a2c <map_page>:
-    6a2c:	9d e3 bf 90 	save  %sp, -112, %sp
-    6a30:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
-    6a34:	f2 27 a0 48 	st  %i1, [ %fp + 0x48 ]
-    6a38:	f4 27 a0 4c 	st  %i2, [ %fp + 0x4c ]
-    6a3c:	f6 27 a0 50 	st  %i3, [ %fp + 0x50 ]
-    6a40:	da 07 a0 44 	ld  [ %fp + 0x44 ], %o5
-    6a44:	c2 07 a0 48 	ld  [ %fp + 0x48 ], %g1
-    6a48:	83 30 60 0c 	srl  %g1, 0xc, %g1
-    6a4c:	88 08 60 3f 	and  %g1, 0x3f, %g4
-    6a50:	c2 07 a0 4c 	ld  [ %fp + 0x4c ], %g1
-    6a54:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
-    6a58:	c2 07 a0 50 	ld  [ %fp + 0x50 ], %g1
-    6a5c:	c2 27 bf f8 	st  %g1, [ %fp + -8 ]
-    6a60:	82 10 20 01 	mov  1, %g1
-    6a64:	c2 27 bf f4 	st  %g1, [ %fp + -12 ]
-    6a68:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
-    6a6c:	83 30 60 0c 	srl  %g1, 0xc, %g1
-    6a70:	85 28 60 08 	sll  %g1, 8, %g2
-    6a74:	c2 07 bf f4 	ld  [ %fp + -12 ], %g1
-    6a78:	80 a0 60 00 	cmp  %g1, 0
-    6a7c:	02 80 00 05 	be  6a90 <map_page+0x64>
-    6a80:	01 00 00 00 	nop 
-    6a84:	82 10 20 80 	mov  0x80, %g1	! 80 <__tls_align+0x7f>
-    6a88:	10 80 00 03 	b  6a94 <map_page+0x68>
-    6a8c:	01 00 00 00 	nop 
-    6a90:	82 10 20 00 	clr  %g1	! 0 <_start>
-    6a94:	84 10 80 01 	or  %g2, %g1, %g2
-    6a98:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
-    6a9c:	83 28 60 02 	sll  %g1, 2, %g1
-    6aa0:	82 10 80 01 	or  %g2, %g1, %g1
-    6aa4:	82 10 60 02 	or  %g1, 2, %g1
-    6aa8:	86 10 00 01 	mov  %g1, %g3
-    6aac:	03 00 00 25 	sethi  %hi(0x9400), %g1
-    6ab0:	84 10 60 00 	mov  %g1, %g2	! 9400 <l3_tables>
-    6ab4:	83 2b 60 06 	sll  %o5, 6, %g1
-    6ab8:	82 00 40 04 	add  %g1, %g4, %g1
-    6abc:	83 28 60 02 	sll  %g1, 2, %g1
-    6ac0:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
-    6ac4:	81 e8 00 00 	restore 
-    6ac8:	81 c3 e0 08 	retl 
-    6acc:	01 00 00 00 	nop 
-
-00006ad0 <write_pte>:
-    6ad0:	9d e3 bf 90 	save  %sp, -112, %sp
-    6ad4:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
-    6ad8:	f2 27 a0 48 	st  %i1, [ %fp + 0x48 ]
-    6adc:	f4 27 a0 4c 	st  %i2, [ %fp + 0x4c ]
-    6ae0:	f6 27 a0 50 	st  %i3, [ %fp + 0x50 ]
-    6ae4:	c2 07 a0 4c 	ld  [ %fp + 0x4c ], %g1
-    6ae8:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
-    6aec:	c2 07 a0 50 	ld  [ %fp + 0x50 ], %g1
-    6af0:	c2 27 bf f8 	st  %g1, [ %fp + -8 ]
-    6af4:	82 10 20 01 	mov  1, %g1
-    6af8:	c2 27 bf f4 	st  %g1, [ %fp + -12 ]
-    6afc:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
-    6b00:	83 30 60 0c 	srl  %g1, 0xc, %g1
-    6b04:	85 28 60 08 	sll  %g1, 8, %g2
-    6b08:	c2 07 bf f4 	ld  [ %fp + -12 ], %g1
-    6b0c:	80 a0 60 00 	cmp  %g1, 0
-    6b10:	02 80 00 05 	be  6b24 <write_pte+0x54>
-    6b14:	01 00 00 00 	nop 
-    6b18:	82 10 20 80 	mov  0x80, %g1	! 80 <__tls_align+0x7f>
-    6b1c:	10 80 00 03 	b  6b28 <write_pte+0x58>
-    6b20:	01 00 00 00 	nop 
-    6b24:	82 10 20 00 	clr  %g1	! 0 <_start>
-    6b28:	84 10 80 01 	or  %g2, %g1, %g2
-    6b2c:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
-    6b30:	83 28 60 02 	sll  %g1, 2, %g1
-    6b34:	82 10 80 01 	or  %g2, %g1, %g1
-    6b38:	82 10 60 02 	or  %g1, 2, %g1
-    6b3c:	84 10 00 01 	mov  %g1, %g2
-    6b40:	03 00 00 25 	sethi  %hi(0x9400), %g1
-    6b44:	86 10 60 00 	mov  %g1, %g3	! 9400 <l3_tables>
-    6b48:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
-    6b4c:	89 28 60 06 	sll  %g1, 6, %g4
-    6b50:	c2 07 a0 48 	ld  [ %fp + 0x48 ], %g1
-    6b54:	83 30 60 0c 	srl  %g1, 0xc, %g1
-    6b58:	82 08 60 3f 	and  %g1, 0x3f, %g1
-    6b5c:	82 01 00 01 	add  %g4, %g1, %g1
-    6b60:	83 28 60 02 	sll  %g1, 2, %g1
-    6b64:	82 00 c0 01 	add  %g3, %g1, %g1
-    6b68:	90 10 00 02 	mov  %g2, %o0
-    6b6c:	92 10 00 01 	mov  %g1, %o1
-    6b70:	7f ff f1 24 	call  3000 <__ajit_store_word_mmu_bypass__>
-    6b74:	01 00 00 00 	nop 
+    6a2c:	c2 07 bf dc 	ld  [ %fp + -36 ], %g1
+    6a30:	83 28 60 02 	sll  %g1, 2, %g1
+    6a34:	c4 07 bf d8 	ld  [ %fp + -40 ], %g2
+    6a38:	82 00 80 01 	add  %g2, %g1, %g1
+    6a3c:	c0 20 40 00 	clr  [ %g1 ]
+    6a40:	c2 07 bf dc 	ld  [ %fp + -36 ], %g1
+    6a44:	82 00 60 01 	inc  %g1
+    6a48:	c2 27 bf dc 	st  %g1, [ %fp + -36 ]
+    6a4c:	c2 07 bf dc 	ld  [ %fp + -36 ], %g1
+    6a50:	80 a0 60 ff 	cmp  %g1, 0xff
+    6a54:	04 bf ff f6 	ble  6a2c <build_context+0xa8>
+    6a58:	01 00 00 00 	nop 
+    6a5c:	c0 27 bf e8 	clr  [ %fp + -24 ]
+    6a60:	82 10 20 03 	mov  3, %g1
+    6a64:	c2 27 bf e4 	st  %g1, [ %fp + -28 ]
+    6a68:	82 10 20 01 	mov  1, %g1
+    6a6c:	c2 27 bf e0 	st  %g1, [ %fp + -32 ]
+    6a70:	c2 07 bf e8 	ld  [ %fp + -24 ], %g1
+    6a74:	83 30 60 0c 	srl  %g1, 0xc, %g1
+    6a78:	85 28 60 08 	sll  %g1, 8, %g2
+    6a7c:	c2 07 bf e0 	ld  [ %fp + -32 ], %g1
+    6a80:	80 a0 60 00 	cmp  %g1, 0
+    6a84:	02 80 00 05 	be  6a98 <build_context+0x114>
+    6a88:	01 00 00 00 	nop 
+    6a8c:	82 10 20 80 	mov  0x80, %g1	! 80 <__tls_align+0x7f>
+    6a90:	10 80 00 03 	b  6a9c <build_context+0x118>
+    6a94:	01 00 00 00 	nop 
+    6a98:	82 10 20 00 	clr  %g1	! 0 <_start>
+    6a9c:	84 10 80 01 	or  %g2, %g1, %g2
+    6aa0:	c2 07 bf e4 	ld  [ %fp + -28 ], %g1
+    6aa4:	83 28 60 02 	sll  %g1, 2, %g1
+    6aa8:	82 10 80 01 	or  %g2, %g1, %g1
+    6aac:	82 10 60 02 	or  %g1, 2, %g1
+    6ab0:	84 10 00 01 	mov  %g1, %g2
+    6ab4:	c2 07 bf d8 	ld  [ %fp + -40 ], %g1
+    6ab8:	c4 20 40 00 	st  %g2, [ %g1 ]
+    6abc:	c2 07 bf d8 	ld  [ %fp + -40 ], %g1
+    6ac0:	84 00 60 3c 	add  %g1, 0x3c, %g2
+    6ac4:	03 03 c0 00 	sethi  %hi(0xf000000), %g1
+    6ac8:	c2 27 bf f4 	st  %g1, [ %fp + -12 ]
+    6acc:	82 10 20 03 	mov  3, %g1
+    6ad0:	c2 27 bf f0 	st  %g1, [ %fp + -16 ]
+    6ad4:	82 10 20 01 	mov  1, %g1
+    6ad8:	c2 27 bf ec 	st  %g1, [ %fp + -20 ]
+    6adc:	c2 07 bf f4 	ld  [ %fp + -12 ], %g1
+    6ae0:	83 30 60 0c 	srl  %g1, 0xc, %g1
+    6ae4:	87 28 60 08 	sll  %g1, 8, %g3
+    6ae8:	c2 07 bf ec 	ld  [ %fp + -20 ], %g1
+    6aec:	80 a0 60 00 	cmp  %g1, 0
+    6af0:	02 80 00 05 	be  6b04 <build_context+0x180>
+    6af4:	01 00 00 00 	nop 
+    6af8:	82 10 20 80 	mov  0x80, %g1	! 80 <__tls_align+0x7f>
+    6afc:	10 80 00 03 	b  6b08 <build_context+0x184>
+    6b00:	01 00 00 00 	nop 
+    6b04:	82 10 20 00 	clr  %g1	! 0 <_start>
+    6b08:	86 10 c0 01 	or  %g3, %g1, %g3
+    6b0c:	c2 07 bf f0 	ld  [ %fp + -16 ], %g1
+    6b10:	83 28 60 02 	sll  %g1, 2, %g1
+    6b14:	82 10 c0 01 	or  %g3, %g1, %g1
+    6b18:	82 10 60 02 	or  %g1, 2, %g1
+    6b1c:	c2 20 80 00 	st  %g1, [ %g2 ]
+    6b20:	c2 07 bf d8 	ld  [ %fp + -40 ], %g1
+    6b24:	82 00 60 40 	add  %g1, 0x40, %g1
+    6b28:	c4 07 bf d4 	ld  [ %fp + -44 ], %g2
+    6b2c:	c4 20 40 00 	st  %g2, [ %g1 ]
+    6b30:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
+    6b34:	c4 07 a0 44 	ld  [ %fp + 0x44 ], %g2
+    6b38:	87 28 a0 0a 	sll  %g2, 0xa, %g3
+    6b3c:	05 00 00 23 	sethi  %hi(0x8c00), %g2
+    6b40:	84 10 a0 00 	mov  %g2, %g2	! 8c00 <l1_tables>
+    6b44:	84 00 c0 02 	add  %g3, %g2, %g2
+    6b48:	c4 27 bf f8 	st  %g2, [ %fp + -8 ]
+    6b4c:	c4 07 bf f8 	ld  [ %fp + -8 ], %g2
+    6b50:	c4 27 bf fc 	st  %g2, [ %fp + -4 ]
+    6b54:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
+    6b58:	85 30 a0 06 	srl  %g2, 6, %g2
+    6b5c:	85 28 a0 02 	sll  %g2, 2, %g2
+    6b60:	84 10 a0 01 	or  %g2, 1, %g2
+    6b64:	86 10 00 02 	mov  %g2, %g3
+    6b68:	05 00 00 22 	sethi  %hi(0x8800), %g2
+    6b6c:	84 10 a0 00 	mov  %g2, %g2	! 8800 <context_table>
+    6b70:	83 28 60 02 	sll  %g1, 2, %g1
+    6b74:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     6b78:	81 e8 00 00 	restore 
     6b7c:	81 c3 e0 08 	retl 
     6b80:	01 00 00 00 	nop 
 
-00006b84 <read_pte>:
-    6b84:	9d e3 bf a0 	save  %sp, -96, %sp
+00006b84 <map_page>:
+    6b84:	9d e3 bf 90 	save  %sp, -112, %sp
     6b88:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
     6b8c:	f2 27 a0 48 	st  %i1, [ %fp + 0x48 ]
-    6b90:	03 00 00 25 	sethi  %hi(0x9400), %g1
-    6b94:	84 10 60 00 	mov  %g1, %g2	! 9400 <l3_tables>
-    6b98:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
-    6b9c:	87 28 60 06 	sll  %g1, 6, %g3
-    6ba0:	c2 07 a0 48 	ld  [ %fp + 0x48 ], %g1
-    6ba4:	83 30 60 0c 	srl  %g1, 0xc, %g1
-    6ba8:	82 08 60 3f 	and  %g1, 0x3f, %g1
-    6bac:	82 00 c0 01 	add  %g3, %g1, %g1
-    6bb0:	83 28 60 02 	sll  %g1, 2, %g1
-    6bb4:	82 00 80 01 	add  %g2, %g1, %g1
-    6bb8:	90 10 00 01 	mov  %g1, %o0
-    6bbc:	7f ff f1 4c 	call  30ec <read_shared>
-    6bc0:	01 00 00 00 	nop 
-    6bc4:	82 10 00 08 	mov  %o0, %g1
-    6bc8:	b0 10 00 01 	mov  %g1, %i0
-    6bcc:	81 e8 00 00 	restore 
-    6bd0:	81 c3 e0 08 	retl 
-    6bd4:	01 00 00 00 	nop 
+    6b90:	f4 27 a0 4c 	st  %i2, [ %fp + 0x4c ]
+    6b94:	f6 27 a0 50 	st  %i3, [ %fp + 0x50 ]
+    6b98:	da 07 a0 44 	ld  [ %fp + 0x44 ], %o5
+    6b9c:	c2 07 a0 48 	ld  [ %fp + 0x48 ], %g1
+    6ba0:	83 30 60 0c 	srl  %g1, 0xc, %g1
+    6ba4:	88 08 60 3f 	and  %g1, 0x3f, %g4
+    6ba8:	c2 07 a0 4c 	ld  [ %fp + 0x4c ], %g1
+    6bac:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
+    6bb0:	c2 07 a0 50 	ld  [ %fp + 0x50 ], %g1
+    6bb4:	c2 27 bf f8 	st  %g1, [ %fp + -8 ]
+    6bb8:	82 10 20 01 	mov  1, %g1
+    6bbc:	c2 27 bf f4 	st  %g1, [ %fp + -12 ]
+    6bc0:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
+    6bc4:	83 30 60 0c 	srl  %g1, 0xc, %g1
+    6bc8:	85 28 60 08 	sll  %g1, 8, %g2
+    6bcc:	c2 07 bf f4 	ld  [ %fp + -12 ], %g1
+    6bd0:	80 a0 60 00 	cmp  %g1, 0
+    6bd4:	02 80 00 05 	be  6be8 <map_page+0x64>
+    6bd8:	01 00 00 00 	nop 
+    6bdc:	82 10 20 80 	mov  0x80, %g1	! 80 <__tls_align+0x7f>
+    6be0:	10 80 00 03 	b  6bec <map_page+0x68>
+    6be4:	01 00 00 00 	nop 
+    6be8:	82 10 20 00 	clr  %g1	! 0 <_start>
+    6bec:	84 10 80 01 	or  %g2, %g1, %g2
+    6bf0:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
+    6bf4:	83 28 60 02 	sll  %g1, 2, %g1
+    6bf8:	82 10 80 01 	or  %g2, %g1, %g1
+    6bfc:	82 10 60 02 	or  %g1, 2, %g1
+    6c00:	86 10 00 01 	mov  %g1, %g3
+    6c04:	03 00 00 28 	sethi  %hi(0xa000), %g1
+    6c08:	84 10 60 00 	mov  %g1, %g2	! a000 <l3_tables>
+    6c0c:	83 2b 60 06 	sll  %o5, 6, %g1
+    6c10:	82 00 40 04 	add  %g1, %g4, %g1
+    6c14:	83 28 60 02 	sll  %g1, 2, %g1
+    6c18:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
+    6c1c:	81 e8 00 00 	restore 
+    6c20:	81 c3 e0 08 	retl 
+    6c24:	01 00 00 00 	nop 
 
-00006bd8 <start_mmu_on_every_core>:
-    6bd8:	9d e3 bf 90 	save  %sp, -112, %sp
-    6bdc:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
-    6be0:	f2 27 a0 48 	st  %i1, [ %fp + 0x48 ]
-    6be4:	82 10 20 01 	mov  1, %g1
-    6be8:	c2 27 bf f0 	st  %g1, [ %fp + -16 ]
-    6bec:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
-    6bf0:	80 a0 60 00 	cmp  %g1, 0
-    6bf4:	12 80 00 05 	bne  6c08 <start_mmu_on_every_core+0x30>
-    6bf8:	01 00 00 00 	nop 
-    6bfc:	90 10 20 00 	clr  %o0	! 0 <_start>
-    6c00:	7f ff ff 0b 	call  682c <build_context>
-    6c04:	01 00 00 00 	nop 
-    6c08:	7f ff fb 20 	call  5888 <omp_get_num_procs>
-    6c0c:	01 00 00 00 	nop 
-    6c10:	82 10 00 08 	mov  %o0, %g1
-    6c14:	c4 07 a0 44 	ld  [ %fp + 0x44 ], %g2
-    6c18:	c4 27 bf f4 	st  %g2, [ %fp + -12 ]
-    6c1c:	c4 07 a0 48 	ld  [ %fp + 0x48 ], %g2
-    6c20:	c4 27 bf f8 	st  %g2, [ %fp + -8 ]
-    6c24:	c4 07 bf f0 	ld  [ %fp + -16 ], %g2
-    6c28:	c4 27 bf fc 	st  %g2, [ %fp + -4 ]
-    6c2c:	84 07 bf f4 	add  %fp, -12, %g2
-    6c30:	07 00 00 1b 	sethi  %hi(0x6c00), %g3
-    6c34:	90 10 e1 c0 	or  %g3, 0x1c0, %o0	! 6dc0 <start_mmu_on_every_core.omp_fn.1>
-    6c38:	92 10 00 02 	mov  %g2, %o1
-    6c3c:	94 10 00 01 	mov  %g1, %o2
-    6c40:	7f ff f7 67 	call  49dc <GOMP_parallel_start>
-    6c44:	01 00 00 00 	nop 
-    6c48:	82 07 bf f4 	add  %fp, -12, %g1
-    6c4c:	90 10 00 01 	mov  %g1, %o0
-    6c50:	40 00 00 5c 	call  6dc0 <start_mmu_on_every_core.omp_fn.1>
-    6c54:	01 00 00 00 	nop 
-    6c58:	7f ff f7 74 	call  4a28 <GOMP_parallel_end>
-    6c5c:	01 00 00 00 	nop 
+00006c28 <write_pte>:
+    6c28:	9d e3 bf 90 	save  %sp, -112, %sp
+    6c2c:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
+    6c30:	f2 27 a0 48 	st  %i1, [ %fp + 0x48 ]
+    6c34:	f4 27 a0 4c 	st  %i2, [ %fp + 0x4c ]
+    6c38:	f6 27 a0 50 	st  %i3, [ %fp + 0x50 ]
+    6c3c:	c2 07 a0 4c 	ld  [ %fp + 0x4c ], %g1
+    6c40:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
+    6c44:	c2 07 a0 50 	ld  [ %fp + 0x50 ], %g1
+    6c48:	c2 27 bf f8 	st  %g1, [ %fp + -8 ]
+    6c4c:	82 10 20 01 	mov  1, %g1
+    6c50:	c2 27 bf f4 	st  %g1, [ %fp + -12 ]
+    6c54:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
+    6c58:	83 30 60 0c 	srl  %g1, 0xc, %g1
+    6c5c:	85 28 60 08 	sll  %g1, 8, %g2
     6c60:	c2 07 bf f4 	ld  [ %fp + -12 ], %g1
-    6c64:	c2 27 a0 44 	st  %g1, [ %fp + 0x44 ]
-    6c68:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
-    6c6c:	c2 27 a0 48 	st  %g1, [ %fp + 0x48 ]
-    6c70:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
-    6c74:	c2 27 bf f0 	st  %g1, [ %fp + -16 ]
-    6c78:	c2 07 bf f0 	ld  [ %fp + -16 ], %g1
-    6c7c:	80 a0 60 00 	cmp  %g1, 0
-    6c80:	12 80 00 07 	bne  6c9c <start_mmu_on_every_core+0xc4>
-    6c84:	01 00 00 00 	nop 
-    6c88:	03 2e b4 2a 	sethi  %hi(0xbad0a800), %g1
-    6c8c:	90 10 62 01 	or  %g1, 0x201, %o0	! bad0aa01 <STACK_TOP+0xaad0aa61>
-    6c90:	92 10 20 00 	clr  %o1
-    6c94:	7f ff fc 6a 	call  5e3c <omp_end_program>
-    6c98:	01 00 00 00 	nop 
-    6c9c:	81 e8 00 00 	restore 
-    6ca0:	81 c3 e0 08 	retl 
-    6ca4:	01 00 00 00 	nop 
+    6c64:	80 a0 60 00 	cmp  %g1, 0
+    6c68:	02 80 00 05 	be  6c7c <write_pte+0x54>
+    6c6c:	01 00 00 00 	nop 
+    6c70:	82 10 20 80 	mov  0x80, %g1	! 80 <__tls_align+0x7f>
+    6c74:	10 80 00 03 	b  6c80 <write_pte+0x58>
+    6c78:	01 00 00 00 	nop 
+    6c7c:	82 10 20 00 	clr  %g1	! 0 <_start>
+    6c80:	84 10 80 01 	or  %g2, %g1, %g2
+    6c84:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
+    6c88:	83 28 60 02 	sll  %g1, 2, %g1
+    6c8c:	82 10 80 01 	or  %g2, %g1, %g1
+    6c90:	82 10 60 02 	or  %g1, 2, %g1
+    6c94:	84 10 00 01 	mov  %g1, %g2
+    6c98:	03 00 00 28 	sethi  %hi(0xa000), %g1
+    6c9c:	86 10 60 00 	mov  %g1, %g3	! a000 <l3_tables>
+    6ca0:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
+    6ca4:	89 28 60 06 	sll  %g1, 6, %g4
+    6ca8:	c2 07 a0 48 	ld  [ %fp + 0x48 ], %g1
+    6cac:	83 30 60 0c 	srl  %g1, 0xc, %g1
+    6cb0:	82 08 60 3f 	and  %g1, 0x3f, %g1
+    6cb4:	82 01 00 01 	add  %g4, %g1, %g1
+    6cb8:	83 28 60 02 	sll  %g1, 2, %g1
+    6cbc:	82 00 c0 01 	add  %g3, %g1, %g1
+    6cc0:	90 10 00 02 	mov  %g2, %o0
+    6cc4:	92 10 00 01 	mov  %g1, %o1
+    6cc8:	7f ff f0 ce 	call  3000 <__ajit_store_word_mmu_bypass__>
+    6ccc:	01 00 00 00 	nop 
+    6cd0:	81 e8 00 00 	restore 
+    6cd4:	81 c3 e0 08 	retl 
+    6cd8:	01 00 00 00 	nop 
 
-00006ca8 <descend>:
-    6ca8:	9d e3 bf 90 	save  %sp, -112, %sp
-    6cac:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
-    6cb0:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
-    6cb4:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
-    6cb8:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
-    6cbc:	c2 27 bf f4 	st  %g1, [ %fp + -12 ]
-    6cc0:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
-    6cc4:	c2 27 bf f8 	st  %g1, [ %fp + -8 ]
-    6cc8:	82 07 bf f4 	add  %fp, -12, %g1
-    6ccc:	05 00 00 1b 	sethi  %hi(0x6c00), %g2
-    6cd0:	90 10 a1 74 	or  %g2, 0x174, %o0	! 6d74 <descend.omp_fn.0>
-    6cd4:	92 10 00 01 	mov  %g1, %o1
-    6cd8:	94 10 20 01 	mov  1, %o2
-    6cdc:	7f ff f7 40 	call  49dc <GOMP_parallel_start>
-    6ce0:	01 00 00 00 	nop 
-    6ce4:	82 07 bf f4 	add  %fp, -12, %g1
-    6ce8:	90 10 00 01 	mov  %g1, %o0
-    6cec:	40 00 00 22 	call  6d74 <descend.omp_fn.0>
-    6cf0:	01 00 00 00 	nop 
-    6cf4:	7f ff f7 4d 	call  4a28 <GOMP_parallel_end>
-    6cf8:	01 00 00 00 	nop 
-    6cfc:	c2 07 bf f4 	ld  [ %fp + -12 ], %g1
-    6d00:	c2 27 a0 44 	st  %g1, [ %fp + 0x44 ]
-    6d04:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
-    6d08:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
-    6d0c:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
-    6d10:	b0 10 00 01 	mov  %g1, %i0
-    6d14:	81 e8 00 00 	restore 
-    6d18:	81 c3 e0 08 	retl 
-    6d1c:	01 00 00 00 	nop 
-
-00006d20 <openmp_test_main>:
-    6d20:	9d e3 bf a0 	save  %sp, -96, %sp
-    6d24:	90 10 20 00 	clr  %o0
-    6d28:	7f ff ff e0 	call  6ca8 <descend>
+00006cdc <read_pte>:
+    6cdc:	9d e3 bf a0 	save  %sp, -96, %sp
+    6ce0:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
+    6ce4:	f2 27 a0 48 	st  %i1, [ %fp + 0x48 ]
+    6ce8:	03 00 00 28 	sethi  %hi(0xa000), %g1
+    6cec:	84 10 60 00 	mov  %g1, %g2	! a000 <l3_tables>
+    6cf0:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
+    6cf4:	87 28 60 06 	sll  %g1, 6, %g3
+    6cf8:	c2 07 a0 48 	ld  [ %fp + 0x48 ], %g1
+    6cfc:	83 30 60 0c 	srl  %g1, 0xc, %g1
+    6d00:	82 08 60 3f 	and  %g1, 0x3f, %g1
+    6d04:	82 00 c0 01 	add  %g3, %g1, %g1
+    6d08:	83 28 60 02 	sll  %g1, 2, %g1
+    6d0c:	82 00 80 01 	add  %g2, %g1, %g1
+    6d10:	90 10 00 01 	mov  %g1, %o0
+    6d14:	7f ff f0 f6 	call  30ec <read_shared>
+    6d18:	01 00 00 00 	nop 
+    6d1c:	82 10 00 08 	mov  %o0, %g1
+    6d20:	b0 10 00 01 	mov  %g1, %i0
+    6d24:	81 e8 00 00 	restore 
+    6d28:	81 c3 e0 08 	retl 
     6d2c:	01 00 00 00 	nop 
-    6d30:	82 10 20 01 	mov  1, %g1	! 1 <__tls_align>
-    6d34:	b0 10 00 01 	mov  %g1, %i0
-    6d38:	81 e8 00 00 	restore 
-    6d3c:	81 c3 e0 08 	retl 
-    6d40:	01 00 00 00 	nop 
 
-00006d44 <omp_program_main>:
-    6d44:	9d e3 bf a0 	save  %sp, -96, %sp
-    6d48:	90 10 20 00 	clr  %o0
-    6d4c:	92 10 20 00 	clr  %o1
-    6d50:	7f ff ff a2 	call  6bd8 <start_mmu_on_every_core>
-    6d54:	01 00 00 00 	nop 
-    6d58:	7f ff ff f2 	call  6d20 <openmp_test_main>
+00006d30 <start_mmu_on_every_core>:
+    6d30:	9d e3 bf 90 	save  %sp, -112, %sp
+    6d34:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
+    6d38:	f2 27 a0 48 	st  %i1, [ %fp + 0x48 ]
+    6d3c:	82 10 20 01 	mov  1, %g1
+    6d40:	c2 27 bf f0 	st  %g1, [ %fp + -16 ]
+    6d44:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
+    6d48:	80 a0 60 00 	cmp  %g1, 0
+    6d4c:	12 80 00 05 	bne  6d60 <start_mmu_on_every_core+0x30>
+    6d50:	01 00 00 00 	nop 
+    6d54:	90 10 20 00 	clr  %o0	! 0 <_start>
+    6d58:	7f ff ff 0b 	call  6984 <build_context>
     6d5c:	01 00 00 00 	nop 
-    6d60:	82 10 00 08 	mov  %o0, %g1
-    6d64:	b0 10 00 01 	mov  %g1, %i0
-    6d68:	81 e8 00 00 	restore 
-    6d6c:	81 c3 e0 08 	retl 
-    6d70:	01 00 00 00 	nop 
+    6d60:	7f ff fa ca 	call  5888 <omp_get_num_procs>
+    6d64:	01 00 00 00 	nop 
+    6d68:	82 10 00 08 	mov  %o0, %g1
+    6d6c:	c4 07 a0 44 	ld  [ %fp + 0x44 ], %g2
+    6d70:	c4 27 bf f4 	st  %g2, [ %fp + -12 ]
+    6d74:	c4 07 a0 48 	ld  [ %fp + 0x48 ], %g2
+    6d78:	c4 27 bf f8 	st  %g2, [ %fp + -8 ]
+    6d7c:	c4 07 bf f0 	ld  [ %fp + -16 ], %g2
+    6d80:	c4 27 bf fc 	st  %g2, [ %fp + -4 ]
+    6d84:	84 07 bf f4 	add  %fp, -12, %g2
+    6d88:	07 00 00 1b 	sethi  %hi(0x6c00), %g3
+    6d8c:	90 10 e3 18 	or  %g3, 0x318, %o0	! 6f18 <start_mmu_on_every_core.omp_fn.1>
+    6d90:	92 10 00 02 	mov  %g2, %o1
+    6d94:	94 10 00 01 	mov  %g1, %o2
+    6d98:	7f ff f7 11 	call  49dc <GOMP_parallel_start>
+    6d9c:	01 00 00 00 	nop 
+    6da0:	82 07 bf f4 	add  %fp, -12, %g1
+    6da4:	90 10 00 01 	mov  %g1, %o0
+    6da8:	40 00 00 5c 	call  6f18 <start_mmu_on_every_core.omp_fn.1>
+    6dac:	01 00 00 00 	nop 
+    6db0:	7f ff f7 1e 	call  4a28 <GOMP_parallel_end>
+    6db4:	01 00 00 00 	nop 
+    6db8:	c2 07 bf f4 	ld  [ %fp + -12 ], %g1
+    6dbc:	c2 27 a0 44 	st  %g1, [ %fp + 0x44 ]
+    6dc0:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
+    6dc4:	c2 27 a0 48 	st  %g1, [ %fp + 0x48 ]
+    6dc8:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
+    6dcc:	c2 27 bf f0 	st  %g1, [ %fp + -16 ]
+    6dd0:	c2 07 bf f0 	ld  [ %fp + -16 ], %g1
+    6dd4:	80 a0 60 00 	cmp  %g1, 0
+    6dd8:	12 80 00 07 	bne  6df4 <start_mmu_on_every_core+0xc4>
+    6ddc:	01 00 00 00 	nop 
+    6de0:	03 2e b4 2a 	sethi  %hi(0xbad0a800), %g1
+    6de4:	90 10 62 01 	or  %g1, 0x201, %o0	! bad0aa01 <STACK_TOP+0xaad0aa61>
+    6de8:	92 10 20 00 	clr  %o1
+    6dec:	7f ff fc 14 	call  5e3c <omp_end_program>
+    6df0:	01 00 00 00 	nop 
+    6df4:	81 e8 00 00 	restore 
+    6df8:	81 c3 e0 08 	retl 
+    6dfc:	01 00 00 00 	nop 
 
-00006d74 <descend.omp_fn.0>:
-    6d74:	9d e3 bf a0 	save  %sp, -96, %sp
-    6d78:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
-    6d7c:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
-    6d80:	c2 00 40 00 	ld  [ %g1 ], %g1
-    6d84:	80 a0 60 07 	cmp  %g1, 7
-    6d88:	14 80 00 0b 	bg  6db4 <descend.omp_fn.0+0x40>
-    6d8c:	01 00 00 00 	nop 
-    6d90:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
-    6d94:	c2 00 40 00 	ld  [ %g1 ], %g1
-    6d98:	82 00 60 01 	inc  %g1
-    6d9c:	90 10 00 01 	mov  %g1, %o0
-    6da0:	7f ff ff c2 	call  6ca8 <descend>
-    6da4:	01 00 00 00 	nop 
-    6da8:	84 10 00 08 	mov  %o0, %g2
-    6dac:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
-    6db0:	c4 20 60 04 	st  %g2, [ %g1 + 4 ]
-    6db4:	81 e8 00 00 	restore 
-    6db8:	81 c3 e0 08 	retl 
-    6dbc:	01 00 00 00 	nop 
+00006e00 <descend>:
+    6e00:	9d e3 bf 90 	save  %sp, -112, %sp
+    6e04:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
+    6e08:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
+    6e0c:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
+    6e10:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
+    6e14:	c2 27 bf f4 	st  %g1, [ %fp + -12 ]
+    6e18:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
+    6e1c:	c2 27 bf f8 	st  %g1, [ %fp + -8 ]
+    6e20:	82 07 bf f4 	add  %fp, -12, %g1
+    6e24:	05 00 00 1b 	sethi  %hi(0x6c00), %g2
+    6e28:	90 10 a2 cc 	or  %g2, 0x2cc, %o0	! 6ecc <descend.omp_fn.0>
+    6e2c:	92 10 00 01 	mov  %g1, %o1
+    6e30:	94 10 20 01 	mov  1, %o2
+    6e34:	7f ff f6 ea 	call  49dc <GOMP_parallel_start>
+    6e38:	01 00 00 00 	nop 
+    6e3c:	82 07 bf f4 	add  %fp, -12, %g1
+    6e40:	90 10 00 01 	mov  %g1, %o0
+    6e44:	40 00 00 22 	call  6ecc <descend.omp_fn.0>
+    6e48:	01 00 00 00 	nop 
+    6e4c:	7f ff f6 f7 	call  4a28 <GOMP_parallel_end>
+    6e50:	01 00 00 00 	nop 
+    6e54:	c2 07 bf f4 	ld  [ %fp + -12 ], %g1
+    6e58:	c2 27 a0 44 	st  %g1, [ %fp + 0x44 ]
+    6e5c:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
+    6e60:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
+    6e64:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
+    6e68:	b0 10 00 01 	mov  %g1, %i0
+    6e6c:	81 e8 00 00 	restore 
+    6e70:	81 c3 e0 08 	retl 
+    6e74:	01 00 00 00 	nop 
 
-00006dc0 <start_mmu_on_every_core.omp_fn.1>:
-    6dc0:	9d e3 bf 78 	save  %sp, -136, %sp
-    6dc4:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
-    6dc8:	03 00 00 1f 	sethi  %hi(0x7c00), %g1
-    6dcc:	82 10 60 00 	mov  %g1, %g1	! 7c00 <context_table>
-    6dd0:	c2 27 bf d8 	st  %g1, [ %fp + -40 ]
-    6dd4:	c2 07 bf d8 	ld  [ %fp + -40 ], %g1
-    6dd8:	c2 27 bf dc 	st  %g1, [ %fp + -36 ]
-    6ddc:	c2 07 bf dc 	ld  [ %fp + -36 ], %g1
-    6de0:	83 30 60 06 	srl  %g1, 6, %g1
-    6de4:	83 28 60 02 	sll  %g1, 2, %g1
-    6de8:	82 10 60 01 	or  %g1, 1, %g1
-    6dec:	c2 27 bf e4 	st  %g1, [ %fp + -28 ]
-    6df0:	82 10 21 00 	mov  0x100, %g1
-    6df4:	c2 27 bf e0 	st  %g1, [ %fp + -32 ]
-    6df8:	c2 07 bf e4 	ld  [ %fp + -28 ], %g1
-    6dfc:	c4 07 bf e0 	ld  [ %fp + -32 ], %g2
-    6e00:	c2 a0 80 80 	sta  %g1, [ %g2 ] #ASI_N
-    6e04:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
-    6e08:	c2 00 40 00 	ld  [ %g1 ], %g1
-    6e0c:	80 a0 60 00 	cmp  %g1, 0
-    6e10:	12 80 00 29 	bne  6eb4 <start_mmu_on_every_core.omp_fn.1+0xf4>
-    6e14:	01 00 00 00 	nop 
-    6e18:	10 80 00 24 	b  6ea8 <start_mmu_on_every_core.omp_fn.1+0xe8>
-    6e1c:	01 00 00 00 	nop 
-    6e20:	c2 27 bf ec 	st  %g1, [ %fp + -20 ]
-    6e24:	82 10 22 00 	mov  0x200, %g1
-    6e28:	c2 27 bf e8 	st  %g1, [ %fp + -24 ]
-    6e2c:	c2 07 bf ec 	ld  [ %fp + -20 ], %g1
-    6e30:	c4 07 bf e8 	ld  [ %fp + -24 ], %g2
-    6e34:	c2 a0 80 80 	sta  %g1, [ %g2 ] #ASI_N
-    6e38:	82 10 20 01 	mov  1, %g1
-    6e3c:	c2 27 bf f4 	st  %g1, [ %fp + -12 ]
-    6e40:	c0 27 bf f0 	clr  [ %fp + -16 ]
-    6e44:	c2 07 bf f4 	ld  [ %fp + -12 ], %g1
-    6e48:	c4 07 bf f0 	ld  [ %fp + -16 ], %g2
-    6e4c:	c2 a0 80 80 	sta  %g1, [ %g2 ] #ASI_N
-    6e50:	c0 27 bf f8 	clr  [ %fp + -8 ]
-    6e54:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
-    6e58:	c2 80 40 80 	lda  [ %g1 ] #ASI_N, %g1
-    6e5c:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
-    6e60:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
-    6e64:	82 08 60 01 	and  %g1, 1, %g1
-    6e68:	80 a0 60 00 	cmp  %g1, 0
-    6e6c:	02 80 00 0b 	be  6e98 <start_mmu_on_every_core.omp_fn.1+0xd8>
-    6e70:	01 00 00 00 	nop 
-    6e74:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
-    6e78:	c2 00 60 04 	ld  [ %g1 + 4 ], %g1
-    6e7c:	80 a0 60 00 	cmp  %g1, 0
-    6e80:	02 80 00 17 	be  6edc <start_mmu_on_every_core.omp_fn.1+0x11c>
+00006e78 <openmp_test_main>:
+    6e78:	9d e3 bf a0 	save  %sp, -96, %sp
+    6e7c:	90 10 20 00 	clr  %o0
+    6e80:	7f ff ff e0 	call  6e00 <descend>
     6e84:	01 00 00 00 	nop 
-    6e88:	7f ff fe 45 	call  679c <tlb_shootdown_start_on_this_core>
-    6e8c:	01 00 00 00 	nop 
-    6e90:	10 80 00 13 	b  6edc <start_mmu_on_every_core.omp_fn.1+0x11c>
-    6e94:	01 00 00 00 	nop 
-    6e98:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
-    6e9c:	c0 20 60 08 	clr  [ %g1 + 8 ]
-    6ea0:	10 bf ff f5 	b  6e74 <start_mmu_on_every_core.omp_fn.1+0xb4>
-    6ea4:	01 00 00 00 	nop 
-    6ea8:	82 10 20 00 	clr  %g1	! 0 <_start>
-    6eac:	10 bf ff dd 	b  6e20 <start_mmu_on_every_core.omp_fn.1+0x60>
-    6eb0:	01 00 00 00 	nop 
-    6eb4:	7f ff fa 69 	call  5858 <omp_get_thread_num>
-    6eb8:	01 00 00 00 	nop 
-    6ebc:	82 10 00 08 	mov  %o0, %g1
-    6ec0:	83 28 60 02 	sll  %g1, 2, %g1
-    6ec4:	c4 07 a0 44 	ld  [ %fp + 0x44 ], %g2
-    6ec8:	c4 00 80 00 	ld  [ %g2 ], %g2
-    6ecc:	82 00 80 01 	add  %g2, %g1, %g1
-    6ed0:	c2 00 40 00 	ld  [ %g1 ], %g1
-    6ed4:	10 bf ff d3 	b  6e20 <start_mmu_on_every_core.omp_fn.1+0x60>
-    6ed8:	01 00 00 00 	nop 
-    6edc:	81 e8 00 00 	restore 
-    6ee0:	81 c3 e0 08 	retl 
-    6ee4:	01 00 00 00 	nop 
+    6e88:	82 10 20 01 	mov  1, %g1	! 1 <__tls_align>
+    6e8c:	b0 10 00 01 	mov  %g1, %i0
+    6e90:	81 e8 00 00 	restore 
+    6e94:	81 c3 e0 08 	retl 
+    6e98:	01 00 00 00 	nop 
 
-00006ee8 <memcpy>:
-    6ee8:	9d e3 bf 90 	save  %sp, -112, %sp
-    6eec:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
-    6ef0:	f2 27 a0 48 	st  %i1, [ %fp + 0x48 ]
-    6ef4:	f4 27 a0 4c 	st  %i2, [ %fp + 0x4c ]
-    6ef8:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
-    6efc:	c2 27 bf f4 	st  %g1, [ %fp + -12 ]
-    6f00:	c2 07 a0 48 	ld  [ %fp + 0x48 ], %g1
-    6f04:	c2 27 bf f8 	st  %g1, [ %fp + -8 ]
-    6f08:	c0 27 bf fc 	clr  [ %fp + -4 ]
-    6f0c:	10 80 00 0d 	b  6f40 <memcpy+0x58>
-    6f10:	01 00 00 00 	nop 
-    6f14:	c4 07 bf f4 	ld  [ %fp + -12 ], %g2
-    6f18:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
-    6f1c:	82 00 80 01 	add  %g2, %g1, %g1
-    6f20:	c6 07 bf f8 	ld  [ %fp + -8 ], %g3
-    6f24:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
-    6f28:	84 00 c0 02 	add  %g3, %g2, %g2
-    6f2c:	c4 08 80 00 	ldub  [ %g2 ], %g2
-    6f30:	c4 28 40 00 	stb  %g2, [ %g1 ]
-    6f34:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
-    6f38:	82 00 60 01 	inc  %g1
-    6f3c:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
-    6f40:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
-    6f44:	c2 07 a0 4c 	ld  [ %fp + 0x4c ], %g1
-    6f48:	80 a0 80 01 	cmp  %g2, %g1
-    6f4c:	0a bf ff f2 	bcs  6f14 <memcpy+0x2c>
-    6f50:	01 00 00 00 	nop 
-    6f54:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
-    6f58:	b0 10 00 01 	mov  %g1, %i0
-    6f5c:	81 e8 00 00 	restore 
-    6f60:	81 c3 e0 08 	retl 
-    6f64:	01 00 00 00 	nop 
+00006e9c <omp_program_main>:
+    6e9c:	9d e3 bf a0 	save  %sp, -96, %sp
+    6ea0:	90 10 20 00 	clr  %o0
+    6ea4:	92 10 20 00 	clr  %o1
+    6ea8:	7f ff ff a2 	call  6d30 <start_mmu_on_every_core>
+    6eac:	01 00 00 00 	nop 
+    6eb0:	7f ff ff f2 	call  6e78 <openmp_test_main>
+    6eb4:	01 00 00 00 	nop 
+    6eb8:	82 10 00 08 	mov  %o0, %g1
+    6ebc:	b0 10 00 01 	mov  %g1, %i0
+    6ec0:	81 e8 00 00 	restore 
+    6ec4:	81 c3 e0 08 	retl 
+    6ec8:	01 00 00 00 	nop 
+
+00006ecc <descend.omp_fn.0>:
+    6ecc:	9d e3 bf a0 	save  %sp, -96, %sp
+    6ed0:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
+    6ed4:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
+    6ed8:	c2 00 40 00 	ld  [ %g1 ], %g1
+    6edc:	80 a0 60 07 	cmp  %g1, 7
+    6ee0:	14 80 00 0b 	bg  6f0c <descend.omp_fn.0+0x40>
+    6ee4:	01 00 00 00 	nop 
+    6ee8:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
+    6eec:	c2 00 40 00 	ld  [ %g1 ], %g1
+    6ef0:	82 00 60 01 	inc  %g1
+    6ef4:	90 10 00 01 	mov  %g1, %o0
+    6ef8:	7f ff ff c2 	call  6e00 <descend>
+    6efc:	01 00 00 00 	nop 
+    6f00:	84 10 00 08 	mov  %o0, %g2
+    6f04:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
+    6f08:	c4 20 60 04 	st  %g2, [ %g1 + 4 ]
+    6f0c:	81 e8 00 00 	restore 
+    6f10:	81 c3 e0 08 	retl 
+    6f14:	01 00 00 00 	nop 
+
+00006f18 <start_mmu_on_every_core.omp_fn.1>:
+    6f18:	9d e3 bf 78 	save  %sp, -136, %sp
+    6f1c:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
+    6f20:	03 00 00 22 	sethi  %hi(0x8800), %g1
+    6f24:	82 10 60 00 	mov  %g1, %g1	! 8800 <context_table>
+    6f28:	c2 27 bf d8 	st  %g1, [ %fp + -40 ]
+    6f2c:	c2 07 bf d8 	ld  [ %fp + -40 ], %g1
+    6f30:	c2 27 bf dc 	st  %g1, [ %fp + -36 ]
+    6f34:	c2 07 bf dc 	ld  [ %fp + -36 ], %g1
+    6f38:	83 30 60 06 	srl  %g1, 6, %g1
+    6f3c:	83 28 60 02 	sll  %g1, 2, %g1
+    6f40:	82 10 60 01 	or  %g1, 1, %g1
+    6f44:	c2 27 bf e4 	st  %g1, [ %fp + -28 ]
+    6f48:	82 10 21 00 	mov  0x100, %g1
+    6f4c:	c2 27 bf e0 	st  %g1, [ %fp + -32 ]
+    6f50:	c2 07 bf e4 	ld  [ %fp + -28 ], %g1
+    6f54:	c4 07 bf e0 	ld  [ %fp + -32 ], %g2
+    6f58:	c2 a0 80 80 	sta  %g1, [ %g2 ] #ASI_N
+    6f5c:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
+    6f60:	c2 00 40 00 	ld  [ %g1 ], %g1
+    6f64:	80 a0 60 00 	cmp  %g1, 0
+    6f68:	12 80 00 29 	bne  700c <start_mmu_on_every_core.omp_fn.1+0xf4>
+    6f6c:	01 00 00 00 	nop 
+    6f70:	10 80 00 24 	b  7000 <start_mmu_on_every_core.omp_fn.1+0xe8>
+    6f74:	01 00 00 00 	nop 
+    6f78:	c2 27 bf ec 	st  %g1, [ %fp + -20 ]
+    6f7c:	82 10 22 00 	mov  0x200, %g1
+    6f80:	c2 27 bf e8 	st  %g1, [ %fp + -24 ]
+    6f84:	c2 07 bf ec 	ld  [ %fp + -20 ], %g1
+    6f88:	c4 07 bf e8 	ld  [ %fp + -24 ], %g2
+    6f8c:	c2 a0 80 80 	sta  %g1, [ %g2 ] #ASI_N
+    6f90:	82 10 20 01 	mov  1, %g1
+    6f94:	c2 27 bf f4 	st  %g1, [ %fp + -12 ]
+    6f98:	c0 27 bf f0 	clr  [ %fp + -16 ]
+    6f9c:	c2 07 bf f4 	ld  [ %fp + -12 ], %g1
+    6fa0:	c4 07 bf f0 	ld  [ %fp + -16 ], %g2
+    6fa4:	c2 a0 80 80 	sta  %g1, [ %g2 ] #ASI_N
+    6fa8:	c0 27 bf f8 	clr  [ %fp + -8 ]
+    6fac:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
+    6fb0:	c2 80 40 80 	lda  [ %g1 ] #ASI_N, %g1
+    6fb4:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
+    6fb8:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
+    6fbc:	82 08 60 01 	and  %g1, 1, %g1
+    6fc0:	80 a0 60 00 	cmp  %g1, 0
+    6fc4:	02 80 00 0b 	be  6ff0 <start_mmu_on_every_core.omp_fn.1+0xd8>
+    6fc8:	01 00 00 00 	nop 
+    6fcc:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
+    6fd0:	c2 00 60 04 	ld  [ %g1 + 4 ], %g1
+    6fd4:	80 a0 60 00 	cmp  %g1, 0
+    6fd8:	02 80 00 17 	be  7034 <start_mmu_on_every_core.omp_fn.1+0x11c>
+    6fdc:	01 00 00 00 	nop 
+    6fe0:	7f ff fe 0c 	call  6810 <tlb_shootdown_start_on_this_core>
+    6fe4:	01 00 00 00 	nop 
+    6fe8:	10 80 00 13 	b  7034 <start_mmu_on_every_core.omp_fn.1+0x11c>
+    6fec:	01 00 00 00 	nop 
+    6ff0:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
+    6ff4:	c0 20 60 08 	clr  [ %g1 + 8 ]
+    6ff8:	10 bf ff f5 	b  6fcc <start_mmu_on_every_core.omp_fn.1+0xb4>
+    6ffc:	01 00 00 00 	nop 
+    7000:	82 10 20 00 	clr  %g1	! 0 <_start>
+    7004:	10 bf ff dd 	b  6f78 <start_mmu_on_every_core.omp_fn.1+0x60>
+    7008:	01 00 00 00 	nop 
+    700c:	7f ff fa 13 	call  5858 <omp_get_thread_num>
+    7010:	01 00 00 00 	nop 
+    7014:	82 10 00 08 	mov  %o0, %g1
+    7018:	83 28 60 02 	sll  %g1, 2, %g1
+    701c:	c4 07 a0 44 	ld  [ %fp + 0x44 ], %g2
+    7020:	c4 00 80 00 	ld  [ %g2 ], %g2
+    7024:	82 00 80 01 	add  %g2, %g1, %g1
+    7028:	c2 00 40 00 	ld  [ %g1 ], %g1
+    702c:	10 bf ff d3 	b  6f78 <start_mmu_on_every_core.omp_fn.1+0x60>
+    7030:	01 00 00 00 	nop 
+    7034:	81 e8 00 00 	restore 
+    7038:	81 c3 e0 08 	retl 
+    703c:	01 00 00 00 	nop 
+
+00007040 <memcpy>:
+    7040:	9d e3 bf 90 	save  %sp, -112, %sp
+    7044:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
+    7048:	f2 27 a0 48 	st  %i1, [ %fp + 0x48 ]
+    704c:	f4 27 a0 4c 	st  %i2, [ %fp + 0x4c ]
+    7050:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
+    7054:	c2 27 bf f4 	st  %g1, [ %fp + -12 ]
+    7058:	c2 07 a0 48 	ld  [ %fp + 0x48 ], %g1
+    705c:	c2 27 bf f8 	st  %g1, [ %fp + -8 ]
+    7060:	c0 27 bf fc 	clr  [ %fp + -4 ]
+    7064:	10 80 00 0d 	b  7098 <memcpy+0x58>
+    7068:	01 00 00 00 	nop 
+    706c:	c4 07 bf f4 	ld  [ %fp + -12 ], %g2
+    7070:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
+    7074:	82 00 80 01 	add  %g2, %g1, %g1
+    7078:	c6 07 bf f8 	ld  [ %fp + -8 ], %g3
+    707c:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
+    7080:	84 00 c0 02 	add  %g3, %g2, %g2
+    7084:	c4 08 80 00 	ldub  [ %g2 ], %g2
+    7088:	c4 28 40 00 	stb  %g2, [ %g1 ]
+    708c:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
+    7090:	82 00 60 01 	inc  %g1
+    7094:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
+    7098:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
+    709c:	c2 07 a0 4c 	ld  [ %fp + 0x4c ], %g1
+    70a0:	80 a0 80 01 	cmp  %g2, %g1
+    70a4:	0a bf ff f2 	bcs  706c <memcpy+0x2c>
+    70a8:	01 00 00 00 	nop 
+    70ac:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
+    70b0:	b0 10 00 01 	mov  %g1, %i0
+    70b4:	81 e8 00 00 	restore 
+    70b8:	81 c3 e0 08 	retl 
+    70bc:	01 00 00 00 	nop 
 
 Symbol table:
 
 
-Symbol table '.symtab' contains 458 entries:
+Symbol table '.symtab' contains 464 entries:
    Num:    Value  Size Type    Bind   Vis      Ndx Name
      0: 00000000     0 NOTYPE  LOCAL  DEFAULT  UND 
      1: 00000000     0 SECTION LOCAL  DEFAULT    1 
-     2: 00006f68     0 SECTION LOCAL  DEFAULT    2 
-     3: 00007000     0 SECTION LOCAL  DEFAULT    3 
+     2: 000070c0     0 SECTION LOCAL  DEFAULT    2 
+     3: 00007400     0 SECTION LOCAL  DEFAULT    3 
      4: 0fffffa0     0 NOTYPE  LOCAL  DEFAULT  ABS STACK_TOP
      5: 00100000     0 NOTYPE  LOCAL  DEFAULT  ABS STACK_BYTES_PER_CORE
      6: ffff2c00     0 NOTYPE  LOCAL  DEFAULT  ABS BOOT_RELEASE_FLAG
@@ -8253,187 +8345,193 @@ Symbol table '.symtab' contains 458 entries:
    271: 00001fd0     0 NOTYPE  LOCAL  DEFAULT    1 SW_trap_0xfd
    272: 00001fe0     0 NOTYPE  LOCAL  DEFAULT    1 SW_trap_0xfe
    273: 00002110     0 NOTYPE  LOCAL  DEFAULT    1 interrupt_window_ok
-   274: 000021c4     0 NOTYPE  LOCAL  DEFAULT    1 interrupt_return
-   275: 00000000     0 FILE    LOCAL  DEFAULT  ABS nested_too_deep.c
-   276: 00003000    36 FUNC    LOCAL  DEFAULT    1 __ajit_store_word_mmu_byp
-   277: 00003024    40 FUNC    LOCAL  DEFAULT    1 __ajit_load_word_mmu_bypa
-   278: 0000304c    32 FUNC    LOCAL  DEFAULT    1 __ajit_read_core_thread_i
-   279: 0000306c    76 FUNC    LOCAL  DEFAULT    1 ajit_get_core_and_thread_
-   280: 000030b8    52 FUNC    LOCAL  DEFAULT    1 this_core_id
-   281: 000030ec    44 FUNC    LOCAL  DEFAULT    1 read_shared
-   282: 00003118    40 FUNC    LOCAL  DEFAULT    1 read_shared_byte
-   283: 00003140    40 FUNC    LOCAL  DEFAULT    1 atomic_ldstub
-   284: 00003168    48 FUNC    LOCAL  DEFAULT    1 atomic_swap
-   285: 00003198    20 FUNC    LOCAL  DEFAULT    1 memory_fence
-   286: 000031ac   100 FUNC    LOCAL  DEFAULT    1 acquire_mutex_using_ldstu
-   287: 00003210    36 FUNC    LOCAL  DEFAULT    1 release_mutex_using_ldstu
-   288: 00003234    96 FUNC    LOCAL  DEFAULT    1 acquire_mutex_using_swap
-   289: 00003294    36 FUNC    LOCAL  DEFAULT    1 release_mutex_using_swap
-   290: 000032b8   112 FUNC    LOCAL  DEFAULT    1 atomic_fetch_and_add
-   291: 00003328    64 FUNC    LOCAL  DEFAULT    1 ajitInterruptControlRegis
-   292: 00003368    64 FUNC    LOCAL  DEFAULT    1 readInterruptControlRegis
-   293: 000033a8    64 FUNC    LOCAL  DEFAULT    1 writeInterruptControlRegi
-   294: 000033e8    40 FUNC    LOCAL  DEFAULT    1 ajitInterruptControlWrita
-   295: 00003410    92 FUNC    LOCAL  DEFAULT    1 enableInterruptController
-   296: 0000346c    92 FUNC    LOCAL  DEFAULT    1 disableInterruptControlle
-   297: 00007000   424 OBJECT  LOCAL  DEFAULT    3 omp_team
-   298: 000071a8  2576 OBJECT  LOCAL  DEFAULT    3 omp_threads
-   299: 00007bb8    16 OBJECT  LOCAL  DEFAULT    3 omp_go
-   300: 00007bc8    16 OBJECT  LOCAL  DEFAULT    3 omp_core_online
-   301: 00006f68     4 OBJECT  LOCAL  DEFAULT    2 omp_num_procs
-   302: 00007bd8     4 OBJECT  LOCAL  DEFAULT    3 omp_critical_lock
-   303: 00007bdc     4 OBJECT  LOCAL  DEFAULT    3 omp_atomic_lock
-   304: 00003648    48 FUNC    LOCAL  DEFAULT    1 omp_this_thread
-   305: 00003678    44 FUNC    LOCAL  DEFAULT    1 omp_read
-   306: 000036a4    80 FUNC    LOCAL  DEFAULT    1 omp_in_shared_team
-   307: 000036f4    72 FUNC    LOCAL  DEFAULT    1 omp_current_team_size
-   308: 0000373c    72 FUNC    LOCAL  DEFAULT    1 omp_current_thread_num
-   309: 00003784    40 FUNC    LOCAL  DEFAULT    1 omp_halt_this_core
-   310: 000037ac    96 FUNC    LOCAL  DEFAULT    1 omp_stop_workers
-   311: 0000380c    44 FUNC    LOCAL  DEFAULT    1 omp_fatal
-   312: 00003838   220 FUNC    LOCAL  DEFAULT    1 omp_barrier
-   313: 00003914    56 FUNC    LOCAL  DEFAULT    1 omp_context
-   314: 0000394c   152 FUNC    LOCAL  DEFAULT    1 omp_current_work_share
-   315: 000039e4   508 FUNC    LOCAL  DEFAULT    1 omp_enter_work_share
-   316: 00003be0   120 FUNC    LOCAL  DEFAULT    1 omp_release_ordered_turn
-   317: 00003c58   168 FUNC    LOCAL  DEFAULT    1 omp_leave_work_share
-   318: 00003d00   200 FUNC    LOCAL  DEFAULT    1 omp_fill_in_loop
-   319: 00003dc8   160 FUNC    LOCAL  DEFAULT    1 omp_iterations_between
-   320: 00003e68   640 FUNC    LOCAL  DEFAULT    1 omp_take_static_chunk
-   321: 000040e8   456 FUNC    LOCAL  DEFAULT    1 omp_take_shared_chunk
-   322: 000042b0   296 FUNC    LOCAL  DEFAULT    1 omp_take_chunk
-   323: 000043d8   188 FUNC    LOCAL  DEFAULT    1 omp_start_loop
-   324: 00004494    64 FUNC    LOCAL  DEFAULT    1 omp_next_chunk
-   325: 000044d4   856 FUNC    LOCAL  DEFAULT    1 omp_start_region
-   326: 0000482c   432 FUNC    LOCAL  DEFAULT    1 omp_worker_loop
-   327: 000053c8    76 FUNC    LOCAL  DEFAULT    1 omp_next_section
-   328: 00005c68    36 FUNC    LOCAL  DEFAULT    1 omp_nest_owner_id
-   329: 00005e6c   204 FUNC    LOCAL  DEFAULT    1 omp_take_census
-   330: 00005f38    60 FUNC    LOCAL  DEFAULT    1 omp_enable_fpu
-   331: 00005f74    76 FUNC    LOCAL  DEFAULT    1 omp_thread_local_bytes
-   332: 00005fc0   192 FUNC    LOCAL  DEFAULT    1 omp_set_up_thread_local_v
-   333: 000061c0    72 FUNC    LOCAL  DEFAULT    1 ajitIpiDestinationBit
-   334: 00006208    88 FUNC    LOCAL  DEFAULT    1 ajitIpiMessageAddress
-   335: 00006260   192 FUNC    LOCAL  DEFAULT    1 __ajit_clear_ipi_interrup
-   336: 00006320   168 FUNC    LOCAL  DEFAULT    1 __ajit_enable_ipi_interru
-   337: 000063c8    64 FUNC    LOCAL  DEFAULT    1 interrupts_off
-   338: 00006408    60 FUNC    LOCAL  DEFAULT    1 interrupts_restore
-   339: 00006444    60 FUNC    LOCAL  DEFAULT    1 platform_lock
-   340: 00006480    52 FUNC    LOCAL  DEFAULT    1 platform_unlock
-   341: 00007be0     1 OBJECT  LOCAL  DEFAULT    3 console_lock
-   342: 00007be1     1 OBJECT  LOCAL  DEFAULT    3 ipi_lock
-   343: 000064b4   180 FUNC    LOCAL  DEFAULT    1 ipi_start_on_this_core
-   344: 00006568   240 FUNC    LOCAL  DEFAULT    1 ipi_receive
-   345: 00006658    36 FUNC    LOCAL  DEFAULT    1 mmu_context
-   346: 0000667c    32 FUNC    LOCAL  DEFAULT    1 mmu_set_context
-   347: 0000669c   104 FUNC    LOCAL  DEFAULT    1 tlb_flush_page
-   348: 00007be2     1 OBJECT  LOCAL  DEFAULT    3 shootdown_lock
-   349: 00007be4     4 OBJECT  LOCAL  DEFAULT    3 shootdown_va
-   350: 00007be8     4 OBJECT  LOCAL  DEFAULT    3 shootdown_context
-   351: 00007bec     4 OBJECT  LOCAL  DEFAULT    3 shootdown_number
-   352: 00007bf0    16 OBJECT  LOCAL  DEFAULT    3 shootdown_done
-   353: 00006704   152 FUNC    LOCAL  DEFAULT    1 tlb_shootdown_ipi_handler
-   354: 0000679c    32 FUNC    LOCAL  DEFAULT    1 tlb_shootdown_start_on_th
-   355: 000067bc   112 FUNC    LOCAL  DEFAULT    1 report
-   356: 00007c00  1024 OBJECT  LOCAL  DEFAULT    3 context_table
-   357: 00008000  4096 OBJECT  LOCAL  DEFAULT    3 l1_tables
-   358: 00009000  1024 OBJECT  LOCAL  DEFAULT    3 l2_tables
-   359: 00009400  1024 OBJECT  LOCAL  DEFAULT    3 l3_tables
-   360: 0000682c   512 FUNC    LOCAL  DEFAULT    1 build_context
-   361: 00006a2c   164 FUNC    LOCAL  DEFAULT    1 map_page
-   362: 00006ad0   180 FUNC    LOCAL  DEFAULT    1 write_pte
-   363: 00006b84    84 FUNC    LOCAL  DEFAULT    1 read_pte
-   364: 00006bd8   208 FUNC    LOCAL  DEFAULT    1 start_mmu_on_every_core
-   365: 00006dc0   296 FUNC    LOCAL  DEFAULT    1 start_mmu_on_every_core.o
-   366: 00006ca8   120 FUNC    LOCAL  DEFAULT    1 descend
-   367: 00006d74    76 FUNC    LOCAL  DEFAULT    1 descend.omp_fn.0
-   368: 00000000     0 FILE    LOCAL  DEFAULT  ABS freestanding_stubs.c
-   369: 000058a8    36 FUNC    GLOBAL DEFAULT    1 omp_in_parallel
-   370: 0000528c    96 FUNC    GLOBAL DEFAULT    1 GOMP_parallel_loop_dynami
-   371: 00004f60   140 FUNC    GLOBAL DEFAULT    1 GOMP_loop_ordered_runtime
-   372: 00004d24   108 FUNC    GLOBAL DEFAULT    1 GOMP_loop_guided_start
-   373: 00005064    60 FUNC    GLOBAL DEFAULT    1 GOMP_loop_guided_next
-   374: 00005028    60 FUNC    GLOBAL DEFAULT    1 GOMP_loop_dynamic_next
-   375: 00005e3c    48 FUNC    GLOBAL DEFAULT    1 omp_end_program
-   376: 00005b90    20 FUNC    GLOBAL DEFAULT    1 omp_destroy_lock
-   377: 00003554   244 FUNC    GLOBAL DEFAULT    1 ajit_generic_interrupt_ha
-   378: 00005924    64 FUNC    GLOBAL DEFAULT    1 omp_set_schedule
-   379: 00005414   156 FUNC    GLOBAL DEFAULT    1 GOMP_sections_start
-   380: 000052ec    96 FUNC    GLOBAL DEFAULT    1 GOMP_parallel_loop_guided
-   381: 000055c8   164 FUNC    GLOBAL DEFAULT    1 GOMP_single_copy_start
-   382: 00004c4c   108 FUNC    GLOBAL DEFAULT    1 GOMP_loop_static_start
-   383: 000057e0    48 FUNC    GLOBAL DEFAULT    1 omp_get_num_threads
-   384: 000049dc    76 FUNC    GLOBAL DEFAULT    1 GOMP_parallel_start
-   385: 00006ee8   128 FUNC    GLOBAL DEFAULT    1 memcpy
-   386: 00005204    40 FUNC    GLOBAL DEFAULT    1 GOMP_loop_end_nowait
-   387: 00004fec    60 FUNC    GLOBAL DEFAULT    1 GOMP_loop_static_next
-   388: 00005a20    36 FUNC    GLOBAL DEFAULT    1 omp_get_active_level
-   389: 00004d90   140 FUNC    GLOBAL DEFAULT    1 GOMP_loop_runtime_start
-   390: 00005bc8    36 FUNC    GLOBAL DEFAULT    1 omp_unset_lock
-   391: 00000001     0 NOTYPE  GLOBAL DEFAULT  ABS __tls_align
-   392: 000054d0    24 FUNC    GLOBAL DEFAULT    1 GOMP_sections_end
-   393: 0000534c   124 FUNC    GLOBAL DEFAULT    1 GOMP_parallel_loop_runtim
-   394: 00005154    60 FUNC    GLOBAL DEFAULT    1 GOMP_loop_ordered_guided_
-   395: 000058f8    20 FUNC    GLOBAL DEFAULT    1 omp_set_nested
-   396: 00004a28   140 FUNC    GLOBAL DEFAULT    1 GOMP_parallel_end
-   397: 000051cc    56 FUNC    GLOBAL DEFAULT    1 GOMP_loop_end
-   398: 000058e0    24 FUNC    GLOBAL DEFAULT    1 omp_get_dynamic
-   399: 00005c8c   140 FUNC    GLOBAL DEFAULT    1 omp_set_nest_lock
-   400: 00004c3c    16 FUNC    GLOBAL DEFAULT    1 GOMP_ordered_end
-   401: 00004bb4   136 FUNC    GLOBAL DEFAULT    1 GOMP_ordered_start
-   402: 00009800    64 OBJECT  GLOBAL DEFAULT    3 ajit_global_interrupt_han
-   403: 00009840     0 NOTYPE  GLOBAL DEFAULT    3 __bss_end
-   404: 000056c0   216 FUNC    GLOBAL DEFAULT    1 GOMP_task
-   405: 00006f6c     0 NOTYPE  GLOBAL DEFAULT    2 __tbss_start
-   406: 00004b90    36 FUNC    GLOBAL DEFAULT    1 GOMP_atomic_end
-   407: 000059b0    32 FUNC    GLOBAL DEFAULT    1 omp_get_thread_limit
-   408: 0000522c    96 FUNC    GLOBAL DEFAULT    1 GOMP_parallel_loop_static
-   409: 00005118    60 FUNC    GLOBAL DEFAULT    1 GOMP_loop_ordered_dynamic
-   410: 00004b6c    36 FUNC    GLOBAL DEFAULT    1 GOMP_atomic_start
-   411: 0000590c    24 FUNC    GLOBAL DEFAULT    1 omp_get_nested
-   412: 00005858    48 FUNC    GLOBAL DEFAULT    1 omp_get_thread_num
-   413: 000054e8    24 FUNC    GLOBAL DEFAULT    1 GOMP_sections_end_nowait
-   414: 00006d44    48 FUNC    GLOBAL DEFAULT    1 omp_program_main
-   415: 00005c54    20 FUNC    GLOBAL DEFAULT    1 omp_destroy_nest_lock
-   416: 00005798    16 FUNC    GLOBAL DEFAULT    1 GOMP_taskwait
-   417: 00005888    32 FUNC    GLOBAL DEFAULT    1 omp_get_num_procs
-   418: 00005d18   104 FUNC    GLOBAL DEFAULT    1 omp_unset_nest_lock
-   419: 00000000     0 NOTYPE  GLOBAL DEFAULT    1 _start
-   420: 000057a8    56 FUNC    GLOBAL DEFAULT    1 omp_set_num_threads
-   421: 00004e1c   108 FUNC    GLOBAL DEFAULT    1 GOMP_loop_ordered_static_
-   422: 000050a0    60 FUNC    GLOBAL DEFAULT    1 GOMP_loop_runtime_next
-   423: 000059fc    36 FUNC    GLOBAL DEFAULT    1 omp_get_level
-   424: 00005c28    44 FUNC    GLOBAL DEFAULT    1 omp_init_nest_lock
-   425: 00005500    92 FUNC    GLOBAL DEFAULT    1 GOMP_parallel_sections_st
-   426: 000050dc    60 FUNC    GLOBAL DEFAULT    1 GOMP_loop_ordered_static_
-   427: 00004b24    36 FUNC    GLOBAL DEFAULT    1 GOMP_critical_name_start
-   428: 0000555c   108 FUNC    GLOBAL DEFAULT    1 GOMP_single_start
-   429: 00007000     0 NOTYPE  GLOBAL DEFAULT    3 __bss_start
-   430: 00006f6c     0 NOTYPE  GLOBAL DEFAULT    2 __tdata_start
-   431: 00006f6c     0 NOTYPE  GLOBAL DEFAULT    2 __tdata_end
-   432: 00006080   320 FUNC    GLOBAL DEFAULT    1 main
-   433: 00005b74    28 FUNC    GLOBAL DEFAULT    1 omp_init_lock
-   434: 000059d0    20 FUNC    GLOBAL DEFAULT    1 omp_set_max_active_levels
-   435: 000058cc    20 FUNC    GLOBAL DEFAULT    1 omp_set_dynamic
-   436: 00004b00    36 FUNC    GLOBAL DEFAULT    1 GOMP_critical_end
-   437: 00004ef4   108 FUNC    GLOBAL DEFAULT    1 GOMP_loop_ordered_guided_
-   438: 000059e4    24 FUNC    GLOBAL DEFAULT    1 omp_get_max_active_levels
-   439: 00005190    60 FUNC    GLOBAL DEFAULT    1 GOMP_loop_ordered_runtime
-   440: 00004cb8   108 FUNC    GLOBAL DEFAULT    1 GOMP_loop_dynamic_start
-   441: 00004ab4    40 FUNC    GLOBAL DEFAULT    1 GOMP_barrier
-   442: 00004adc    36 FUNC    GLOBAL DEFAULT    1 GOMP_critical_start
-   443: 00004b48    36 FUNC    GLOBAL DEFAULT    1 GOMP_critical_name_end
-   444: 000034c8    76 FUNC    GLOBAL DEFAULT    1 ajit_initialize_interrupt
-   445: 000054b0    32 FUNC    GLOBAL DEFAULT    1 GOMP_sections_next
-   446: 00006d20    36 FUNC    GLOBAL DEFAULT    1 openmp_test_main
-   447: 00004e88   108 FUNC    GLOBAL DEFAULT    1 GOMP_loop_ordered_dynamic
-   448: 00005adc   152 FUNC    GLOBAL DEFAULT    1 omp_get_team_size
-   449: 00006f6c     0 NOTYPE  GLOBAL DEFAULT    2 __tbss_end
-   450: 00005d80   188 FUNC    GLOBAL DEFAULT    1 omp_test_nest_lock
-   451: 00005bec    60 FUNC    GLOBAL DEFAULT    1 omp_test_lock
-   452: 0000566c    84 FUNC    GLOBAL DEFAULT    1 GOMP_single_copy_end
-   453: 00005964    76 FUNC    GLOBAL DEFAULT    1 omp_get_schedule
-   454: 00003514    64 FUNC    GLOBAL DEFAULT    1 ajit_set_interrupt_handle
-   455: 00005810    72 FUNC    GLOBAL DEFAULT    1 omp_get_max_threads
-   456: 00005ba4    36 FUNC    GLOBAL DEFAULT    1 omp_set_lock
-   457: 00005a44   152 FUNC    GLOBAL DEFAULT    1 omp_get_ancestor_thread_n
+   274: 00002178     0 NOTYPE  LOCAL  DEFAULT    1 interrupt_no_hook
+   275: 000021f0     0 NOTYPE  LOCAL  DEFAULT    1 interrupt_return
+   276: 00000000     0 FILE    LOCAL  DEFAULT  ABS nested_too_deep.c
+   277: 00003000    36 FUNC    LOCAL  DEFAULT    1 __ajit_store_word_mmu_byp
+   278: 00003024    40 FUNC    LOCAL  DEFAULT    1 __ajit_load_word_mmu_bypa
+   279: 0000304c    32 FUNC    LOCAL  DEFAULT    1 __ajit_read_core_thread_i
+   280: 0000306c    76 FUNC    LOCAL  DEFAULT    1 ajit_get_core_and_thread_
+   281: 000030b8    52 FUNC    LOCAL  DEFAULT    1 this_core_id
+   282: 000030ec    44 FUNC    LOCAL  DEFAULT    1 read_shared
+   283: 00003118    40 FUNC    LOCAL  DEFAULT    1 read_shared_byte
+   284: 00003140    40 FUNC    LOCAL  DEFAULT    1 atomic_ldstub
+   285: 00003168    48 FUNC    LOCAL  DEFAULT    1 atomic_swap
+   286: 00003198    20 FUNC    LOCAL  DEFAULT    1 memory_fence
+   287: 000031ac   100 FUNC    LOCAL  DEFAULT    1 acquire_mutex_using_ldstu
+   288: 00003210    36 FUNC    LOCAL  DEFAULT    1 release_mutex_using_ldstu
+   289: 00003234    96 FUNC    LOCAL  DEFAULT    1 acquire_mutex_using_swap
+   290: 00003294    36 FUNC    LOCAL  DEFAULT    1 release_mutex_using_swap
+   291: 000032b8   112 FUNC    LOCAL  DEFAULT    1 atomic_fetch_and_add
+   292: 00003328    64 FUNC    LOCAL  DEFAULT    1 ajitInterruptControlRegis
+   293: 00003368    64 FUNC    LOCAL  DEFAULT    1 readInterruptControlRegis
+   294: 000033a8    64 FUNC    LOCAL  DEFAULT    1 writeInterruptControlRegi
+   295: 000033e8    40 FUNC    LOCAL  DEFAULT    1 ajitInterruptControlWrita
+   296: 00003410    92 FUNC    LOCAL  DEFAULT    1 enableInterruptController
+   297: 0000346c    92 FUNC    LOCAL  DEFAULT    1 disableInterruptControlle
+   298: 00007800   424 OBJECT  LOCAL  DEFAULT    3 omp_team
+   299: 000079a8  2576 OBJECT  LOCAL  DEFAULT    3 omp_threads
+   300: 000083b8    16 OBJECT  LOCAL  DEFAULT    3 omp_go
+   301: 000083c8    16 OBJECT  LOCAL  DEFAULT    3 omp_core_online
+   302: 000070c0     4 OBJECT  LOCAL  DEFAULT    2 omp_num_procs
+   303: 000083d8     4 OBJECT  LOCAL  DEFAULT    3 omp_critical_lock
+   304: 000083dc     4 OBJECT  LOCAL  DEFAULT    3 omp_atomic_lock
+   305: 00003648    48 FUNC    LOCAL  DEFAULT    1 omp_this_thread
+   306: 00003678    44 FUNC    LOCAL  DEFAULT    1 omp_read
+   307: 000036a4    80 FUNC    LOCAL  DEFAULT    1 omp_in_shared_team
+   308: 000036f4    72 FUNC    LOCAL  DEFAULT    1 omp_current_team_size
+   309: 0000373c    72 FUNC    LOCAL  DEFAULT    1 omp_current_thread_num
+   310: 00003784    40 FUNC    LOCAL  DEFAULT    1 omp_halt_this_core
+   311: 000037ac    96 FUNC    LOCAL  DEFAULT    1 omp_stop_workers
+   312: 0000380c    44 FUNC    LOCAL  DEFAULT    1 omp_fatal
+   313: 00003838   220 FUNC    LOCAL  DEFAULT    1 omp_barrier
+   314: 00003914    56 FUNC    LOCAL  DEFAULT    1 omp_context
+   315: 0000394c   152 FUNC    LOCAL  DEFAULT    1 omp_current_work_share
+   316: 000039e4   508 FUNC    LOCAL  DEFAULT    1 omp_enter_work_share
+   317: 00003be0   120 FUNC    LOCAL  DEFAULT    1 omp_release_ordered_turn
+   318: 00003c58   168 FUNC    LOCAL  DEFAULT    1 omp_leave_work_share
+   319: 00003d00   200 FUNC    LOCAL  DEFAULT    1 omp_fill_in_loop
+   320: 00003dc8   160 FUNC    LOCAL  DEFAULT    1 omp_iterations_between
+   321: 00003e68   640 FUNC    LOCAL  DEFAULT    1 omp_take_static_chunk
+   322: 000040e8   456 FUNC    LOCAL  DEFAULT    1 omp_take_shared_chunk
+   323: 000042b0   296 FUNC    LOCAL  DEFAULT    1 omp_take_chunk
+   324: 000043d8   188 FUNC    LOCAL  DEFAULT    1 omp_start_loop
+   325: 00004494    64 FUNC    LOCAL  DEFAULT    1 omp_next_chunk
+   326: 000044d4   856 FUNC    LOCAL  DEFAULT    1 omp_start_region
+   327: 0000482c   432 FUNC    LOCAL  DEFAULT    1 omp_worker_loop
+   328: 000053c8    76 FUNC    LOCAL  DEFAULT    1 omp_next_section
+   329: 00005c68    36 FUNC    LOCAL  DEFAULT    1 omp_nest_owner_id
+   330: 00005e6c   204 FUNC    LOCAL  DEFAULT    1 omp_take_census
+   331: 00005f38    60 FUNC    LOCAL  DEFAULT    1 omp_enable_fpu
+   332: 00005f74    76 FUNC    LOCAL  DEFAULT    1 omp_thread_local_bytes
+   333: 00005fc0   192 FUNC    LOCAL  DEFAULT    1 omp_set_up_thread_local_v
+   334: 000061c0    72 FUNC    LOCAL  DEFAULT    1 ajitIpiDestinationBit
+   335: 00006208    88 FUNC    LOCAL  DEFAULT    1 ajitIpiMessageAddress
+   336: 00006260   192 FUNC    LOCAL  DEFAULT    1 __ajit_clear_ipi_interrup
+   337: 00006320   168 FUNC    LOCAL  DEFAULT    1 __ajit_enable_ipi_interru
+   338: 000063c8    64 FUNC    LOCAL  DEFAULT    1 interrupts_off
+   339: 00006408    60 FUNC    LOCAL  DEFAULT    1 interrupts_restore
+   340: 00006444    60 FUNC    LOCAL  DEFAULT    1 platform_lock
+   341: 00006480    52 FUNC    LOCAL  DEFAULT    1 platform_unlock
+   342: 000083e0     1 OBJECT  LOCAL  DEFAULT    3 console_lock
+   343: 000083e1     1 OBJECT  LOCAL  DEFAULT    3 ipi_lock
+   344: 000083e4     4 OBJECT  LOCAL  DEFAULT    3 ipi_program_handler
+   345: 000083e8     4 OBJECT  LOCAL  DEFAULT    3 ipi_tick_handler
+   346: 000064b4   216 FUNC    LOCAL  DEFAULT    1 ipi_start_on_this_core
+   347: 0000682c   232 FUNC    LOCAL  DEFAULT    1 platform_ipi_handler
+   348: 0000658c    92 FUNC    LOCAL  DEFAULT    1 ipi_peek
+   349: 000065e8   240 FUNC    LOCAL  DEFAULT    1 ipi_receive
+   350: 000066d8    36 FUNC    LOCAL  DEFAULT    1 mmu_context
+   351: 000066fc    32 FUNC    LOCAL  DEFAULT    1 mmu_set_context
+   352: 0000671c   104 FUNC    LOCAL  DEFAULT    1 tlb_flush_page
+   353: 000083ec     1 OBJECT  LOCAL  DEFAULT    3 shootdown_lock
+   354: 000083f0     4 OBJECT  LOCAL  DEFAULT    3 shootdown_va
+   355: 000083f4     4 OBJECT  LOCAL  DEFAULT    3 shootdown_context
+   356: 000083f8     4 OBJECT  LOCAL  DEFAULT    3 shootdown_number
+   357: 000083fc    16 OBJECT  LOCAL  DEFAULT    3 shootdown_done
+   358: 00006784   140 FUNC    LOCAL  DEFAULT    1 tlb_shootdown_answer
+   359: 00006810    28 FUNC    LOCAL  DEFAULT    1 tlb_shootdown_start_on_th
+   360: 00006914   112 FUNC    LOCAL  DEFAULT    1 report
+   361: 00008800  1024 OBJECT  LOCAL  DEFAULT    3 context_table
+   362: 00008c00  4096 OBJECT  LOCAL  DEFAULT    3 l1_tables
+   363: 00009c00  1024 OBJECT  LOCAL  DEFAULT    3 l2_tables
+   364: 0000a000  1024 OBJECT  LOCAL  DEFAULT    3 l3_tables
+   365: 00006984   512 FUNC    LOCAL  DEFAULT    1 build_context
+   366: 00006b84   164 FUNC    LOCAL  DEFAULT    1 map_page
+   367: 00006c28   180 FUNC    LOCAL  DEFAULT    1 write_pte
+   368: 00006cdc    84 FUNC    LOCAL  DEFAULT    1 read_pte
+   369: 00006d30   208 FUNC    LOCAL  DEFAULT    1 start_mmu_on_every_core
+   370: 00006f18   296 FUNC    LOCAL  DEFAULT    1 start_mmu_on_every_core.o
+   371: 00006e00   120 FUNC    LOCAL  DEFAULT    1 descend
+   372: 00006ecc    76 FUNC    LOCAL  DEFAULT    1 descend.omp_fn.0
+   373: 00000000     0 FILE    LOCAL  DEFAULT  ABS freestanding_stubs.c
+   374: 000058a8    36 FUNC    GLOBAL DEFAULT    1 omp_in_parallel
+   375: 0000528c    96 FUNC    GLOBAL DEFAULT    1 GOMP_parallel_loop_dynami
+   376: 00004f60   140 FUNC    GLOBAL DEFAULT    1 GOMP_loop_ordered_runtime
+   377: 00004d24   108 FUNC    GLOBAL DEFAULT    1 GOMP_loop_guided_start
+   378: 00005064    60 FUNC    GLOBAL DEFAULT    1 GOMP_loop_guided_next
+   379: 00005028    60 FUNC    GLOBAL DEFAULT    1 GOMP_loop_dynamic_next
+   380: 00005e3c    48 FUNC    GLOBAL DEFAULT    1 omp_end_program
+   381: 00005b90    20 FUNC    GLOBAL DEFAULT    1 omp_destroy_lock
+   382: 00003554   244 FUNC    GLOBAL DEFAULT    1 ajit_generic_interrupt_ha
+   383: 00005924    64 FUNC    GLOBAL DEFAULT    1 omp_set_schedule
+   384: 00005414   156 FUNC    GLOBAL DEFAULT    1 GOMP_sections_start
+   385: 000052ec    96 FUNC    GLOBAL DEFAULT    1 GOMP_parallel_loop_guided
+   386: 000055c8   164 FUNC    GLOBAL DEFAULT    1 GOMP_single_copy_start
+   387: 00004c4c   108 FUNC    GLOBAL DEFAULT    1 GOMP_loop_static_start
+   388: 000057e0    48 FUNC    GLOBAL DEFAULT    1 omp_get_num_threads
+   389: 000049dc    76 FUNC    GLOBAL DEFAULT    1 GOMP_parallel_start
+   390: 00007040   128 FUNC    GLOBAL DEFAULT    1 memcpy
+   391: 00005204    40 FUNC    GLOBAL DEFAULT    1 GOMP_loop_end_nowait
+   392: 00004fec    60 FUNC    GLOBAL DEFAULT    1 GOMP_loop_static_next
+   393: 00005a20    36 FUNC    GLOBAL DEFAULT    1 omp_get_active_level
+   394: 00004d90   140 FUNC    GLOBAL DEFAULT    1 GOMP_loop_runtime_start
+   395: 00005bc8    36 FUNC    GLOBAL DEFAULT    1 omp_unset_lock
+   396: 00000001     0 NOTYPE  GLOBAL DEFAULT  ABS __tls_align
+   397: 000054d0    24 FUNC    GLOBAL DEFAULT    1 GOMP_sections_end
+   398: 0000534c   124 FUNC    GLOBAL DEFAULT    1 GOMP_parallel_loop_runtim
+   399: 00005154    60 FUNC    GLOBAL DEFAULT    1 GOMP_loop_ordered_guided_
+   400: 000058f8    20 FUNC    GLOBAL DEFAULT    1 omp_set_nested
+   401: 00004a28   140 FUNC    GLOBAL DEFAULT    1 GOMP_parallel_end
+   402: 000051cc    56 FUNC    GLOBAL DEFAULT    1 GOMP_loop_end
+   403: 000058e0    24 FUNC    GLOBAL DEFAULT    1 omp_get_dynamic
+   404: 00005c8c   140 FUNC    GLOBAL DEFAULT    1 omp_set_nest_lock
+   405: 00004c3c    16 FUNC    GLOBAL DEFAULT    1 GOMP_ordered_end
+   406: 00004bb4   136 FUNC    GLOBAL DEFAULT    1 GOMP_ordered_start
+   407: 0000a400    64 OBJECT  GLOBAL DEFAULT    3 ajit_global_interrupt_han
+   408: 0000a440     0 NOTYPE  GLOBAL DEFAULT    3 __bss_end
+   409: 000056c0   216 FUNC    GLOBAL DEFAULT    1 GOMP_task
+   410: 000070c4     0 NOTYPE  GLOBAL DEFAULT    2 __tbss_start
+   411: 00004b90    36 FUNC    GLOBAL DEFAULT    1 GOMP_atomic_end
+   412: 000059b0    32 FUNC    GLOBAL DEFAULT    1 omp_get_thread_limit
+   413: 0000522c    96 FUNC    GLOBAL DEFAULT    1 GOMP_parallel_loop_static
+   414: 00005118    60 FUNC    GLOBAL DEFAULT    1 GOMP_loop_ordered_dynamic
+   415: 00004b6c    36 FUNC    GLOBAL DEFAULT    1 GOMP_atomic_start
+   416: 0000590c    24 FUNC    GLOBAL DEFAULT    1 omp_get_nested
+   417: 00005858    48 FUNC    GLOBAL DEFAULT    1 omp_get_thread_num
+   418: 000054e8    24 FUNC    GLOBAL DEFAULT    1 GOMP_sections_end_nowait
+   419: 00006e9c    48 FUNC    GLOBAL DEFAULT    1 omp_program_main
+   420: 00005c54    20 FUNC    GLOBAL DEFAULT    1 omp_destroy_nest_lock
+   421: 00005798    16 FUNC    GLOBAL DEFAULT    1 GOMP_taskwait
+   422: 00005888    32 FUNC    GLOBAL DEFAULT    1 omp_get_num_procs
+   423: 00005d18   104 FUNC    GLOBAL DEFAULT    1 omp_unset_nest_lock
+   424: 00000000     0 NOTYPE  GLOBAL DEFAULT    1 _start
+   425: 000057a8    56 FUNC    GLOBAL DEFAULT    1 omp_set_num_threads
+   426: 00004e1c   108 FUNC    GLOBAL DEFAULT    1 GOMP_loop_ordered_static_
+   427: 000050a0    60 FUNC    GLOBAL DEFAULT    1 GOMP_loop_runtime_next
+   428: 000059fc    36 FUNC    GLOBAL DEFAULT    1 omp_get_level
+   429: 00005c28    44 FUNC    GLOBAL DEFAULT    1 omp_init_nest_lock
+   430: 00005500    92 FUNC    GLOBAL DEFAULT    1 GOMP_parallel_sections_st
+   431: 000050dc    60 FUNC    GLOBAL DEFAULT    1 GOMP_loop_ordered_static_
+   432: 00004b24    36 FUNC    GLOBAL DEFAULT    1 GOMP_critical_name_start
+   433: 0000555c   108 FUNC    GLOBAL DEFAULT    1 GOMP_single_start
+   434: 00007400     0 NOTYPE  GLOBAL DEFAULT    3 __bss_start
+   435: 000070c4     0 NOTYPE  GLOBAL DEFAULT    2 __tdata_start
+   436: 000070c4     0 NOTYPE  GLOBAL DEFAULT    2 __tdata_end
+   437: 00006080   320 FUNC    GLOBAL DEFAULT    1 main
+   438: 00005b74    28 FUNC    GLOBAL DEFAULT    1 omp_init_lock
+   439: 000059d0    20 FUNC    GLOBAL DEFAULT    1 omp_set_max_active_levels
+   440: 000058cc    20 FUNC    GLOBAL DEFAULT    1 omp_set_dynamic
+   441: 00004b00    36 FUNC    GLOBAL DEFAULT    1 GOMP_critical_end
+   442: 00004ef4   108 FUNC    GLOBAL DEFAULT    1 GOMP_loop_ordered_guided_
+   443: 000059e4    24 FUNC    GLOBAL DEFAULT    1 omp_get_max_active_levels
+   444: 00005190    60 FUNC    GLOBAL DEFAULT    1 GOMP_loop_ordered_runtime
+   445: 00004cb8   108 FUNC    GLOBAL DEFAULT    1 GOMP_loop_dynamic_start
+   446: 00004ab4    40 FUNC    GLOBAL DEFAULT    1 GOMP_barrier
+   447: 00004adc    36 FUNC    GLOBAL DEFAULT    1 GOMP_critical_start
+   448: 00004b48    36 FUNC    GLOBAL DEFAULT    1 GOMP_critical_name_end
+   449: 00007400     0 NOTYPE  GLOBAL DEFAULT    3 thread_preempt_hook
+   450: 000034c8    76 FUNC    GLOBAL DEFAULT    1 ajit_initialize_interrupt
+   451: 000054b0    32 FUNC    GLOBAL DEFAULT    1 GOMP_sections_next
+   452: 00006e78    36 FUNC    GLOBAL DEFAULT    1 openmp_test_main
+   453: 00004e88   108 FUNC    GLOBAL DEFAULT    1 GOMP_loop_ordered_dynamic
+   454: 00005adc   152 FUNC    GLOBAL DEFAULT    1 omp_get_team_size
+   455: 000070c4     0 NOTYPE  GLOBAL DEFAULT    2 __tbss_end
+   456: 00005d80   188 FUNC    GLOBAL DEFAULT    1 omp_test_nest_lock
+   457: 00005bec    60 FUNC    GLOBAL DEFAULT    1 omp_test_lock
+   458: 0000566c    84 FUNC    GLOBAL DEFAULT    1 GOMP_single_copy_end
+   459: 00005964    76 FUNC    GLOBAL DEFAULT    1 omp_get_schedule
+   460: 00003514    64 FUNC    GLOBAL DEFAULT    1 ajit_set_interrupt_handle
+   461: 00005810    72 FUNC    GLOBAL DEFAULT    1 omp_get_max_threads
+   462: 00005ba4    36 FUNC    GLOBAL DEFAULT    1 omp_set_lock
+   463: 00005a44   152 FUNC    GLOBAL DEFAULT    1 omp_get_ancestor_thread_n

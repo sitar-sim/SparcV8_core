@@ -4208,7 +4208,7 @@ __ajit_enable_ipi_interrupt__:
 interrupts_off:
 	save	%sp, -104, %sp
 	mov	3840, %g3
-! 35 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_platform.h" 1
+! 37 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_platform.h" 1
 	rd %psr, %g2
 	or %g2, %g3, %g1
 	wr %g1, %psr
@@ -4233,7 +4233,7 @@ interrupts_restore:
 	st	%i0, [%fp+68]
 	ld	[%fp+68], %g2
 	mov	3840, %g3
-! 50 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_platform.h" 1
+! 52 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_platform.h" 1
 	rd %psr, %g1
 	andn %g1, %g3, %g1
 	or %g1, %g2, %g1
@@ -4289,6 +4289,10 @@ platform_unlock:
 	.common	console_lock,1,1
 	.local	ipi_lock
 	.common	ipi_lock,1,1
+	.local	ipi_program_handler
+	.common	ipi_program_handler,4,4
+	.local	ipi_tick_handler
+	.common	ipi_tick_handler,4,4
 	.align 4
 	.type	ipi_start_on_this_core, #function
 	.proc	020
@@ -4305,8 +4309,18 @@ ipi_start_on_this_core:
 	 nop
 	mov	%o0, %g1
 	st	%g1, [%fp-4]
+	ld	[%fp+68], %g1
+	cmp	%g1, 0
+	be	.LL386
+	 nop
+	sethi	%hi(ipi_program_handler), %g1
+	or	%g1, %lo(ipi_program_handler), %g1
+	ld	[%fp+68], %g2
+	st	%g2, [%g1]
+.LL386:
 	mov	11, %o0
-	ld	[%fp+68], %o1
+	sethi	%hi(platform_ipi_handler), %g1
+	or	%g1, %lo(platform_ipi_handler), %o1
 	call	ajit_set_interrupt_handler, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -4339,6 +4353,34 @@ ipi_start_on_this_core:
 	jmp	%o7+8
 	 nop
 	.size	ipi_start_on_this_core, .-ipi_start_on_this_core
+	.align 4
+	.type	ipi_peek, #function
+	.proc	0120
+ipi_peek:
+	save	%sp, -104, %sp
+	call	this_core_id, 0
+	 nop
+	mov	%o0, %g1
+	and	%g1, 0xff, %g1
+	sethi	%hi(-53248), %g2
+	or	%g2, 128, %o0
+	mov	%g1, %o1
+	mov	0, %o2
+	call	ajitIpiMessageAddress, 0
+	 nop
+	mov	%o0, %g1
+	st	%g1, [%fp-4]
+	ld	[%fp-4], %g1
+	add	%g1, 4, %g1
+	mov	%g1, %o0
+	call	__ajit_load_word_mmu_bypass__, 0
+	 nop
+	mov	%o0, %g1
+	mov	%g1, %i0
+	restore
+	jmp	%o7+8
+	 nop
+	.size	ipi_peek, .-ipi_peek
 	.align 4
 	.type	ipi_receive, #function
 	.proc	0120
@@ -4392,13 +4434,13 @@ ipi_receive:
 	 nop
 	ld	[%fp+68], %g1
 	cmp	%g1, 0
-	be	.LL388
+	be	.LL391
 	 nop
 	ld	[%fp-12], %g1
 	srl	%g1, 24, %g2
 	ld	[%fp+68], %g1
 	st	%g2, [%g1]
-.LL388:
+.LL391:
 	ld	[%fp-8], %g1
 	mov	%g1, %i0
 	restore
@@ -4411,7 +4453,7 @@ ipi_receive:
 mmu_context:
 	save	%sp, -104, %sp
 	mov	512, %g1
-! 179 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_platform.h" 1
+! 202 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_platform.h" 1
 	lda [%g1] 0x04, %g1
 ! 0 "" 2
 	st	%g1, [%fp-4]
@@ -4429,7 +4471,7 @@ mmu_set_context:
 	st	%i0, [%fp+68]
 	ld	[%fp+68], %g1
 	mov	512, %g2
-! 185 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_platform.h" 1
+! 208 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_platform.h" 1
 	sta %g1, [%g2] 0x04
 ! 0 "" 2
 	restore
@@ -4456,7 +4498,7 @@ tlb_flush_page:
 	 nop
 	ld	[%fp+68], %g1
 	and	%g1, -4096, %g1
-! 200 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_platform.h" 1
+! 223 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_platform.h" 1
 	sta %g0, [%g1] 0x03
 ! 0 "" 2
 	ld	[%fp-4], %o0
@@ -4480,13 +4522,10 @@ tlb_flush_page:
 	.local	shootdown_done
 	.common	shootdown_done,16,4
 	.align 4
-	.type	tlb_shootdown_ipi_handler, #function
+	.type	tlb_shootdown_answer, #function
 	.proc	020
-tlb_shootdown_ipi_handler:
+tlb_shootdown_answer:
 	save	%sp, -104, %sp
-	mov	0, %o0
-	call	ipi_receive, 0
-	 nop
 	sethi	%hi(shootdown_va), %g1
 	or	%g1, %lo(shootdown_va), %o0
 	call	read_shared, 0
@@ -4521,20 +4560,87 @@ tlb_shootdown_ipi_handler:
 	restore
 	jmp	%o7+8
 	 nop
-	.size	tlb_shootdown_ipi_handler, .-tlb_shootdown_ipi_handler
+	.size	tlb_shootdown_answer, .-tlb_shootdown_answer
 	.align 4
 	.type	tlb_shootdown_start_on_this_core, #function
 	.proc	020
 tlb_shootdown_start_on_this_core:
 	save	%sp, -96, %sp
-	sethi	%hi(tlb_shootdown_ipi_handler), %g1
-	or	%g1, %lo(tlb_shootdown_ipi_handler), %o0
+	mov	0, %o0
 	call	ipi_start_on_this_core, 0
 	 nop
 	restore
 	jmp	%o7+8
 	 nop
 	.size	tlb_shootdown_start_on_this_core, .-tlb_shootdown_start_on_this_core
+	.align 4
+	.type	platform_ipi_handler, #function
+	.proc	020
+platform_ipi_handler:
+	save	%sp, -104, %sp
+	call	ipi_peek, 0
+	 nop
+	mov	%o0, %g1
+	st	%g1, [%fp-4]
+	ld	[%fp-4], %g1
+	cmp	%g1, -16
+	bne	.LL404
+	 nop
+	mov	0, %o0
+	call	ipi_receive, 0
+	 nop
+	call	tlb_shootdown_answer, 0
+	 nop
+	b	.LL409
+	 nop
+.LL404:
+	ld	[%fp-4], %g1
+	cmp	%g1, -15
+	bne	.LL406
+	 nop
+	mov	0, %o0
+	call	ipi_receive, 0
+	 nop
+	sethi	%hi(ipi_tick_handler), %g1
+	or	%g1, %lo(ipi_tick_handler), %g1
+	ld	[%g1], %g1
+	cmp	%g1, 0
+	be	.LL410
+	 nop
+	sethi	%hi(ipi_tick_handler), %g1
+	or	%g1, %lo(ipi_tick_handler), %g1
+	ld	[%g1], %g1
+	call	%g1, 0
+	 nop
+	b	.LL409
+	 nop
+.LL406:
+	sethi	%hi(ipi_program_handler), %g1
+	or	%g1, %lo(ipi_program_handler), %g1
+	ld	[%g1], %g1
+	cmp	%g1, 0
+	be	.LL408
+	 nop
+	sethi	%hi(ipi_program_handler), %g1
+	or	%g1, %lo(ipi_program_handler), %g1
+	ld	[%g1], %g1
+	call	%g1, 0
+	 nop
+	b	.LL409
+	 nop
+.LL408:
+	mov	0, %o0
+	call	ipi_receive, 0
+	 nop
+	b	.LL409
+	 nop
+.LL410:
+	nop
+.LL409:
+	restore
+	jmp	%o7+8
+	 nop
+	.size	platform_ipi_handler, .-platform_ipi_handler
 	.align 4
 	.type	report, #function
 	.proc	020
@@ -4544,17 +4650,17 @@ report:
 	st	%i1, [%fp+72]
 	ld	[%fp+72], %g1
 	cmp	%g1, 31
-	bgu	.LL401
+	bgu	.LL412
 	 nop
 	ld	[%fp+72], %g1
 	mov	1, %g2
 	sll	%g2, %g1, %g1
 	add	%g1, -1, %g1
-	b	.LL402
+	b	.LL413
 	 nop
-.LL401:
+.LL412:
 	mov	-1, %g1
-.LL402:
+.LL413:
 	st	%g1, [%fp-8]
 	ld	[%fp+68], %g2
 	ld	[%fp-8], %g1
@@ -4622,9 +4728,9 @@ build_context:
 	st	%g2, [%fp-40]
 	st	%g1, [%fp-44]
 	st	%g0, [%fp-36]
-	b	.LL405
+	b	.LL416
 	 nop
-.LL406:
+.LL417:
 	ld	[%fp-36], %g1
 	sll	%g1, 2, %g1
 	ld	[%fp-40], %g2
@@ -4633,10 +4739,10 @@ build_context:
 	ld	[%fp-36], %g1
 	add	%g1, 1, %g1
 	st	%g1, [%fp-36]
-.LL405:
+.LL416:
 	ld	[%fp-36], %g1
 	cmp	%g1, 255
-	ble	.LL406
+	ble	.LL417
 	 nop
 	st	%g0, [%fp-24]
 	mov	3, %g1
@@ -4648,14 +4754,14 @@ build_context:
 	sll	%g1, 8, %g2
 	ld	[%fp-32], %g1
 	cmp	%g1, 0
-	be	.LL407
+	be	.LL418
 	 nop
 	mov	128, %g1
-	b	.LL408
+	b	.LL419
 	 nop
-.LL407:
+.LL418:
 	mov	0, %g1
-.LL408:
+.LL419:
 	or	%g2, %g1, %g2
 	ld	[%fp-28], %g1
 	sll	%g1, 2, %g1
@@ -4677,14 +4783,14 @@ build_context:
 	sll	%g1, 8, %g3
 	ld	[%fp-20], %g1
 	cmp	%g1, 0
-	be	.LL409
+	be	.LL420
 	 nop
 	mov	128, %g1
-	b	.LL410
+	b	.LL421
 	 nop
-.LL409:
+.LL420:
 	mov	0, %g1
-.LL410:
+.LL421:
 	or	%g3, %g1, %g3
 	ld	[%fp-16], %g1
 	sll	%g1, 2, %g1
@@ -4741,14 +4847,14 @@ map_page:
 	sll	%g1, 8, %g2
 	ld	[%fp-12], %g1
 	cmp	%g1, 0
-	be	.LL413
+	be	.LL424
 	 nop
 	mov	128, %g1
-	b	.LL414
+	b	.LL425
 	 nop
-.LL413:
+.LL424:
 	mov	0, %g1
-.LL414:
+.LL425:
 	or	%g2, %g1, %g2
 	ld	[%fp-8], %g1
 	sll	%g1, 2, %g1
@@ -4785,14 +4891,14 @@ write_pte:
 	sll	%g1, 8, %g2
 	ld	[%fp-12], %g1
 	cmp	%g1, 0
-	be	.LL417
+	be	.LL428
 	 nop
 	mov	128, %g1
-	b	.LL418
+	b	.LL429
 	 nop
-.LL417:
+.LL428:
 	mov	0, %g1
-.LL418:
+.LL429:
 	or	%g2, %g1, %g2
 	ld	[%fp-8], %g1
 	sll	%g1, 2, %g1
@@ -4854,12 +4960,12 @@ start_mmu_on_every_core:
 	st	%g1, [%fp-16]
 	ld	[%fp+68], %g1
 	cmp	%g1, 0
-	bne	.LL423
+	bne	.LL434
 	 nop
 	mov	0, %o0
 	call	build_context, 0
 	 nop
-.LL423:
+.LL434:
 	call	omp_get_num_procs, 0
 	 nop
 	mov	%o0, %g1
@@ -4890,14 +4996,14 @@ start_mmu_on_every_core:
 	st	%g1, [%fp-16]
 	ld	[%fp-16], %g1
 	cmp	%g1, 0
-	bne	.LL425
+	bne	.LL436
 	 nop
 	sethi	%hi(-1160730624), %g1
 	or	%g1, 513, %o0
 	mov	0, %o1
 	call	omp_end_program, 0
 	 nop
-.LL425:
+.LL436:
 	restore
 	jmp	%o7+8
 	 nop
@@ -4910,9 +5016,9 @@ start_mmu_on_every_core:
 clear_count:
 	save	%sp, -104, %sp
 	st	%g0, [%fp-4]
-	b	.LL427
+	b	.LL438
 	 nop
-.LL428:
+.LL439:
 	ld	[%fp-4], %g1
 	sethi	%hi(count), %g2
 	or	%g2, %lo(count), %g2
@@ -4921,10 +5027,10 @@ clear_count:
 	ld	[%fp-4], %g1
 	add	%g1, 1, %g1
 	st	%g1, [%fp-4]
-.LL427:
+.LL438:
 	ld	[%fp-4], %g1
 	cmp	%g1, 64
-	ble	.LL428
+	ble	.LL439
 	 nop
 	restore
 	jmp	%o7+8
@@ -4941,23 +5047,23 @@ ran_once:
 	mov	1, %g1
 	st	%g1, [%fp-8]
 	st	%g0, [%fp-12]
-	b	.LL431
+	b	.LL442
 	 nop
-.LL435:
+.LL446:
 	st	%g0, [%fp-4]
 	ld	[%fp+76], %g1
 	cmp	%g1, 0
-	ble	.LL432
+	ble	.LL443
 	 nop
 	ld	[%fp-12], %g2
 	ld	[%fp+68], %g1
 	cmp	%g2, %g1
-	bl	.LL432
+	bl	.LL443
 	 nop
 	ld	[%fp-12], %g2
 	ld	[%fp+72], %g1
 	cmp	%g2, %g1
-	bge	.LL432
+	bge	.LL443
 	 nop
 	ld	[%fp-12], %g2
 	ld	[%fp+68], %g1
@@ -4972,24 +5078,24 @@ ran_once:
 	smul	%g3, %g2, %g2
 	sub	%g1, %g2, %g1
 	cmp	%g1, 0
-	bne	.LL432
+	bne	.LL443
 	 nop
 	mov	1, %g1
 	st	%g1, [%fp-4]
-.LL432:
+.LL443:
 	ld	[%fp+76], %g1
 	cmp	%g1, 0
-	bge	.LL433
+	bge	.LL444
 	 nop
 	ld	[%fp-12], %g2
 	ld	[%fp+68], %g1
 	cmp	%g2, %g1
-	bg	.LL433
+	bg	.LL444
 	 nop
 	ld	[%fp-12], %g2
 	ld	[%fp+72], %g1
 	cmp	%g2, %g1
-	ble	.LL433
+	ble	.LL444
 	 nop
 	ld	[%fp+68], %g2
 	ld	[%fp-12], %g1
@@ -5004,11 +5110,11 @@ ran_once:
 	smul	%g3, %g2, %g2
 	sub	%g1, %g2, %g1
 	cmp	%g1, 0
-	bne	.LL433
+	bne	.LL444
 	 nop
 	mov	1, %g1
 	st	%g1, [%fp-4]
-.LL433:
+.LL444:
 	ld	[%fp-12], %g1
 	sethi	%hi(count), %g2
 	or	%g2, %lo(count), %g2
@@ -5016,17 +5122,17 @@ ran_once:
 	ld	[%g2+%g1], %g2
 	ld	[%fp-4], %g1
 	cmp	%g2, %g1
-	be	.LL434
+	be	.LL445
 	 nop
 	st	%g0, [%fp-8]
-.LL434:
+.LL445:
 	ld	[%fp-12], %g1
 	add	%g1, 1, %g1
 	st	%g1, [%fp-12]
-.LL431:
+.LL442:
 	ld	[%fp-12], %g1
 	cmp	%g1, 64
-	ble	.LL435
+	ble	.LL446
 	 nop
 	ld	[%fp-8], %g1
 	mov	%g1, %i0
@@ -5063,10 +5169,10 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL438
+	bne	.LL449
 	 nop
 	st	%g0, [%fp-1180]
-.LL438:
+.LL449:
 	call	clear_count, 0
 	 nop
 	sethi	%hi(openmp_test_main.omp_fn.1), %g1
@@ -5087,10 +5193,10 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL439
+	bne	.LL450
 	 nop
 	st	%g0, [%fp-1180]
-.LL439:
+.LL450:
 	call	clear_count, 0
 	 nop
 	sethi	%hi(openmp_test_main.omp_fn.2), %g1
@@ -5111,10 +5217,10 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL440
+	bne	.LL451
 	 nop
 	st	%g0, [%fp-1180]
-.LL440:
+.LL451:
 	call	clear_count, 0
 	 nop
 	sethi	%hi(openmp_test_main.omp_fn.3), %g1
@@ -5135,10 +5241,10 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL441
+	bne	.LL452
 	 nop
 	st	%g0, [%fp-1180]
-.LL441:
+.LL452:
 	call	clear_count, 0
 	 nop
 	sethi	%hi(openmp_test_main.omp_fn.4), %g1
@@ -5159,10 +5265,10 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL442
+	bne	.LL453
 	 nop
 	st	%g0, [%fp-1180]
-.LL442:
+.LL453:
 	call	clear_count, 0
 	 nop
 	sethi	%hi(openmp_test_main.omp_fn.5), %g1
@@ -5183,18 +5289,18 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL443
+	bne	.LL454
 	 nop
 	st	%g0, [%fp-1180]
-.LL443:
+.LL454:
 	ld	[%fp-1180], %g1
 	cmp	%g1, 0
-	be	.LL444
+	be	.LL455
 	 nop
 	ld	[%fp-1184], %g1
 	or	%g1, 1, %g1
 	st	%g1, [%fp-1184]
-.LL444:
+.LL455:
 	mov	1, %g1
 	st	%g1, [%fp-1180]
 	call	clear_count, 0
@@ -5217,10 +5323,10 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL445
+	bne	.LL456
 	 nop
 	st	%g0, [%fp-1180]
-.LL445:
+.LL456:
 	call	clear_count, 0
 	 nop
 	sethi	%hi(openmp_test_main.omp_fn.7), %g1
@@ -5241,10 +5347,10 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL446
+	bne	.LL457
 	 nop
 	st	%g0, [%fp-1180]
-.LL446:
+.LL457:
 	call	clear_count, 0
 	 nop
 	sethi	%hi(openmp_test_main.omp_fn.8), %g1
@@ -5265,10 +5371,10 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL447
+	bne	.LL458
 	 nop
 	st	%g0, [%fp-1180]
-.LL447:
+.LL458:
 	call	clear_count, 0
 	 nop
 	sethi	%hi(openmp_test_main.omp_fn.9), %g1
@@ -5289,10 +5395,10 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL448
+	bne	.LL459
 	 nop
 	st	%g0, [%fp-1180]
-.LL448:
+.LL459:
 	call	clear_count, 0
 	 nop
 	sethi	%hi(openmp_test_main.omp_fn.10), %g1
@@ -5313,10 +5419,10 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL449
+	bne	.LL460
 	 nop
 	st	%g0, [%fp-1180]
-.LL449:
+.LL460:
 	call	clear_count, 0
 	 nop
 	sethi	%hi(openmp_test_main.omp_fn.11), %g1
@@ -5337,18 +5443,18 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL450
+	bne	.LL461
 	 nop
 	st	%g0, [%fp-1180]
-.LL450:
+.LL461:
 	ld	[%fp-1180], %g1
 	cmp	%g1, 0
-	be	.LL451
+	be	.LL462
 	 nop
 	ld	[%fp-1184], %g1
 	or	%g1, 2, %g1
 	st	%g1, [%fp-1184]
-.LL451:
+.LL462:
 	mov	1, %g1
 	st	%g1, [%fp-1180]
 	call	clear_count, 0
@@ -5376,10 +5482,10 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL452
+	bne	.LL463
 	 nop
 	st	%g0, [%fp-1180]
-.LL452:
+.LL463:
 	call	clear_count, 0
 	 nop
 	mov	1, %g1
@@ -5405,10 +5511,10 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL453
+	bne	.LL464
 	 nop
 	st	%g0, [%fp-1180]
-.LL453:
+.LL464:
 	call	clear_count, 0
 	 nop
 	mov	1, %g1
@@ -5434,10 +5540,10 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL454
+	bne	.LL465
 	 nop
 	st	%g0, [%fp-1180]
-.LL454:
+.LL465:
 	call	clear_count, 0
 	 nop
 	mov	1, %g1
@@ -5463,10 +5569,10 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL455
+	bne	.LL466
 	 nop
 	st	%g0, [%fp-1180]
-.LL455:
+.LL466:
 	call	clear_count, 0
 	 nop
 	mov	1, %g1
@@ -5492,10 +5598,10 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL456
+	bne	.LL467
 	 nop
 	st	%g0, [%fp-1180]
-.LL456:
+.LL467:
 	call	clear_count, 0
 	 nop
 	mov	1, %g1
@@ -5521,18 +5627,18 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL457
+	bne	.LL468
 	 nop
 	st	%g0, [%fp-1180]
-.LL457:
+.LL468:
 	ld	[%fp-1180], %g1
 	cmp	%g1, 0
-	be	.LL458
+	be	.LL469
 	 nop
 	ld	[%fp-1184], %g1
 	or	%g1, 4, %g1
 	st	%g1, [%fp-1184]
-.LL458:
+.LL469:
 	mov	1, %g1
 	st	%g1, [%fp-1180]
 	call	clear_count, 0
@@ -5560,10 +5666,10 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL459
+	bne	.LL470
 	 nop
 	st	%g0, [%fp-1180]
-.LL459:
+.LL470:
 	call	clear_count, 0
 	 nop
 	mov	5, %g1
@@ -5589,10 +5695,10 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL460
+	bne	.LL471
 	 nop
 	st	%g0, [%fp-1180]
-.LL460:
+.LL471:
 	call	clear_count, 0
 	 nop
 	mov	5, %g1
@@ -5618,10 +5724,10 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL461
+	bne	.LL472
 	 nop
 	st	%g0, [%fp-1180]
-.LL461:
+.LL472:
 	call	clear_count, 0
 	 nop
 	mov	5, %g1
@@ -5647,10 +5753,10 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL462
+	bne	.LL473
 	 nop
 	st	%g0, [%fp-1180]
-.LL462:
+.LL473:
 	call	clear_count, 0
 	 nop
 	mov	5, %g1
@@ -5676,10 +5782,10 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL463
+	bne	.LL474
 	 nop
 	st	%g0, [%fp-1180]
-.LL463:
+.LL474:
 	call	clear_count, 0
 	 nop
 	mov	5, %g1
@@ -5705,18 +5811,18 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL464
+	bne	.LL475
 	 nop
 	st	%g0, [%fp-1180]
-.LL464:
+.LL475:
 	ld	[%fp-1180], %g1
 	cmp	%g1, 0
-	be	.LL465
+	be	.LL476
 	 nop
 	ld	[%fp-1184], %g1
 	or	%g1, 8, %g1
 	st	%g1, [%fp-1184]
-.LL465:
+.LL476:
 	mov	1, %g1
 	st	%g1, [%fp-1180]
 	call	clear_count, 0
@@ -5744,10 +5850,10 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL466
+	bne	.LL477
 	 nop
 	st	%g0, [%fp-1180]
-.LL466:
+.LL477:
 	call	clear_count, 0
 	 nop
 	mov	1, %g1
@@ -5773,10 +5879,10 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL467
+	bne	.LL478
 	 nop
 	st	%g0, [%fp-1180]
-.LL467:
+.LL478:
 	call	clear_count, 0
 	 nop
 	mov	1, %g1
@@ -5802,10 +5908,10 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL468
+	bne	.LL479
 	 nop
 	st	%g0, [%fp-1180]
-.LL468:
+.LL479:
 	call	clear_count, 0
 	 nop
 	mov	1, %g1
@@ -5831,10 +5937,10 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL469
+	bne	.LL480
 	 nop
 	st	%g0, [%fp-1180]
-.LL469:
+.LL480:
 	call	clear_count, 0
 	 nop
 	mov	1, %g1
@@ -5860,10 +5966,10 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL470
+	bne	.LL481
 	 nop
 	st	%g0, [%fp-1180]
-.LL470:
+.LL481:
 	call	clear_count, 0
 	 nop
 	mov	1, %g1
@@ -5889,18 +5995,18 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL471
+	bne	.LL482
 	 nop
 	st	%g0, [%fp-1180]
-.LL471:
+.LL482:
 	ld	[%fp-1180], %g1
 	cmp	%g1, 0
-	be	.LL472
+	be	.LL483
 	 nop
 	ld	[%fp-1184], %g1
 	or	%g1, 16, %g1
 	st	%g1, [%fp-1184]
-.LL472:
+.LL483:
 	mov	1, %g1
 	st	%g1, [%fp-1180]
 	call	clear_count, 0
@@ -5928,10 +6034,10 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL473
+	bne	.LL484
 	 nop
 	st	%g0, [%fp-1180]
-.LL473:
+.LL484:
 	call	clear_count, 0
 	 nop
 	mov	2, %g1
@@ -5957,10 +6063,10 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL474
+	bne	.LL485
 	 nop
 	st	%g0, [%fp-1180]
-.LL474:
+.LL485:
 	call	clear_count, 0
 	 nop
 	mov	2, %g1
@@ -5986,10 +6092,10 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL475
+	bne	.LL486
 	 nop
 	st	%g0, [%fp-1180]
-.LL475:
+.LL486:
 	call	clear_count, 0
 	 nop
 	mov	2, %g1
@@ -6015,10 +6121,10 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL476
+	bne	.LL487
 	 nop
 	st	%g0, [%fp-1180]
-.LL476:
+.LL487:
 	call	clear_count, 0
 	 nop
 	mov	2, %g1
@@ -6044,10 +6150,10 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL477
+	bne	.LL488
 	 nop
 	st	%g0, [%fp-1180]
-.LL477:
+.LL488:
 	call	clear_count, 0
 	 nop
 	mov	2, %g1
@@ -6073,18 +6179,18 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL478
+	bne	.LL489
 	 nop
 	st	%g0, [%fp-1180]
-.LL478:
+.LL489:
 	ld	[%fp-1180], %g1
 	cmp	%g1, 0
-	be	.LL479
+	be	.LL490
 	 nop
 	ld	[%fp-1184], %g1
 	or	%g1, 32, %g1
 	st	%g1, [%fp-1184]
-.LL479:
+.LL490:
 	mov	1, %g1
 	st	%g1, [%fp-860]
 	mov	1, %o0
@@ -6099,15 +6205,15 @@ openmp_test_main:
 	 nop
 	ld	[%fp-1204], %g1
 	cmp	%g1, 1
-	bne	.LL480
+	bne	.LL491
 	 nop
 	ld	[%fp-1208], %g1
 	cmp	%g1, 4
-	be	.LL481
+	be	.LL492
 	 nop
-.LL480:
+.LL491:
 	st	%g0, [%fp-860]
-.LL481:
+.LL492:
 	mov	1, %g1
 	st	%g1, [%fp-1180]
 	call	clear_count, 0
@@ -6133,10 +6239,10 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL482
+	bne	.LL493
 	 nop
 	st	%g0, [%fp-1180]
-.LL482:
+.LL493:
 	call	clear_count, 0
 	 nop
 	sethi	%hi(openmp_test_main.omp_fn.37), %g1
@@ -6160,10 +6266,10 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL483
+	bne	.LL494
 	 nop
 	st	%g0, [%fp-1180]
-.LL483:
+.LL494:
 	call	clear_count, 0
 	 nop
 	sethi	%hi(openmp_test_main.omp_fn.38), %g1
@@ -6187,10 +6293,10 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL484
+	bne	.LL495
 	 nop
 	st	%g0, [%fp-1180]
-.LL484:
+.LL495:
 	call	clear_count, 0
 	 nop
 	sethi	%hi(openmp_test_main.omp_fn.39), %g1
@@ -6214,10 +6320,10 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL485
+	bne	.LL496
 	 nop
 	st	%g0, [%fp-1180]
-.LL485:
+.LL496:
 	call	clear_count, 0
 	 nop
 	sethi	%hi(openmp_test_main.omp_fn.40), %g1
@@ -6241,10 +6347,10 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL486
+	bne	.LL497
 	 nop
 	st	%g0, [%fp-1180]
-.LL486:
+.LL497:
 	call	clear_count, 0
 	 nop
 	sethi	%hi(openmp_test_main.omp_fn.41), %g1
@@ -6268,16 +6374,16 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL487
+	bne	.LL498
 	 nop
 	st	%g0, [%fp-1180]
-.LL487:
+.LL498:
 	ld	[%fp-1180], %g1
 	cmp	%g1, 0
-	bne	.LL488
+	bne	.LL499
 	 nop
 	st	%g0, [%fp-860]
-.LL488:
+.LL499:
 	mov	1, %o0
 	mov	0, %o1
 	call	omp_set_schedule, 0
@@ -6307,10 +6413,10 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL489
+	bne	.LL500
 	 nop
 	st	%g0, [%fp-1180]
-.LL489:
+.LL500:
 	call	clear_count, 0
 	 nop
 	sethi	%hi(openmp_test_main.omp_fn.43), %g1
@@ -6334,10 +6440,10 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL490
+	bne	.LL501
 	 nop
 	st	%g0, [%fp-1180]
-.LL490:
+.LL501:
 	call	clear_count, 0
 	 nop
 	sethi	%hi(openmp_test_main.omp_fn.44), %g1
@@ -6361,10 +6467,10 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL491
+	bne	.LL502
 	 nop
 	st	%g0, [%fp-1180]
-.LL491:
+.LL502:
 	call	clear_count, 0
 	 nop
 	sethi	%hi(openmp_test_main.omp_fn.45), %g1
@@ -6388,10 +6494,10 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL492
+	bne	.LL503
 	 nop
 	st	%g0, [%fp-1180]
-.LL492:
+.LL503:
 	call	clear_count, 0
 	 nop
 	sethi	%hi(openmp_test_main.omp_fn.46), %g1
@@ -6415,10 +6521,10 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL493
+	bne	.LL504
 	 nop
 	st	%g0, [%fp-1180]
-.LL493:
+.LL504:
 	call	clear_count, 0
 	 nop
 	sethi	%hi(openmp_test_main.omp_fn.47), %g1
@@ -6442,16 +6548,16 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL494
+	bne	.LL505
 	 nop
 	st	%g0, [%fp-1180]
-.LL494:
+.LL505:
 	ld	[%fp-1180], %g1
 	cmp	%g1, 0
-	bne	.LL495
+	bne	.LL506
 	 nop
 	st	%g0, [%fp-860]
-.LL495:
+.LL506:
 	mov	2, %o0
 	mov	3, %o1
 	call	omp_set_schedule, 0
@@ -6481,10 +6587,10 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL496
+	bne	.LL507
 	 nop
 	st	%g0, [%fp-1180]
-.LL496:
+.LL507:
 	call	clear_count, 0
 	 nop
 	sethi	%hi(openmp_test_main.omp_fn.49), %g1
@@ -6508,10 +6614,10 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL497
+	bne	.LL508
 	 nop
 	st	%g0, [%fp-1180]
-.LL497:
+.LL508:
 	call	clear_count, 0
 	 nop
 	sethi	%hi(openmp_test_main.omp_fn.50), %g1
@@ -6535,10 +6641,10 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL498
+	bne	.LL509
 	 nop
 	st	%g0, [%fp-1180]
-.LL498:
+.LL509:
 	call	clear_count, 0
 	 nop
 	sethi	%hi(openmp_test_main.omp_fn.51), %g1
@@ -6562,10 +6668,10 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL499
+	bne	.LL510
 	 nop
 	st	%g0, [%fp-1180]
-.LL499:
+.LL510:
 	call	clear_count, 0
 	 nop
 	sethi	%hi(openmp_test_main.omp_fn.52), %g1
@@ -6589,10 +6695,10 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL500
+	bne	.LL511
 	 nop
 	st	%g0, [%fp-1180]
-.LL500:
+.LL511:
 	call	clear_count, 0
 	 nop
 	sethi	%hi(openmp_test_main.omp_fn.53), %g1
@@ -6616,16 +6722,16 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL501
+	bne	.LL512
 	 nop
 	st	%g0, [%fp-1180]
-.LL501:
+.LL512:
 	ld	[%fp-1180], %g1
 	cmp	%g1, 0
-	bne	.LL502
+	bne	.LL513
 	 nop
 	st	%g0, [%fp-860]
-.LL502:
+.LL513:
 	mov	3, %o0
 	mov	2, %o1
 	call	omp_set_schedule, 0
@@ -6655,10 +6761,10 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL503
+	bne	.LL514
 	 nop
 	st	%g0, [%fp-1180]
-.LL503:
+.LL514:
 	call	clear_count, 0
 	 nop
 	sethi	%hi(openmp_test_main.omp_fn.55), %g1
@@ -6682,10 +6788,10 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL504
+	bne	.LL515
 	 nop
 	st	%g0, [%fp-1180]
-.LL504:
+.LL515:
 	call	clear_count, 0
 	 nop
 	sethi	%hi(openmp_test_main.omp_fn.56), %g1
@@ -6709,10 +6815,10 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL505
+	bne	.LL516
 	 nop
 	st	%g0, [%fp-1180]
-.LL505:
+.LL516:
 	call	clear_count, 0
 	 nop
 	sethi	%hi(openmp_test_main.omp_fn.57), %g1
@@ -6736,10 +6842,10 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL506
+	bne	.LL517
 	 nop
 	st	%g0, [%fp-1180]
-.LL506:
+.LL517:
 	call	clear_count, 0
 	 nop
 	sethi	%hi(openmp_test_main.omp_fn.58), %g1
@@ -6763,10 +6869,10 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL507
+	bne	.LL518
 	 nop
 	st	%g0, [%fp-1180]
-.LL507:
+.LL518:
 	call	clear_count, 0
 	 nop
 	sethi	%hi(openmp_test_main.omp_fn.59), %g1
@@ -6790,24 +6896,24 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL508
+	bne	.LL519
 	 nop
 	st	%g0, [%fp-1180]
-.LL508:
+.LL519:
 	ld	[%fp-1180], %g1
 	cmp	%g1, 0
-	bne	.LL509
+	bne	.LL520
 	 nop
 	st	%g0, [%fp-860]
-.LL509:
+.LL520:
 	ld	[%fp-860], %g1
 	cmp	%g1, 0
-	be	.LL510
+	be	.LL521
 	 nop
 	ld	[%fp-1184], %g1
 	or	%g1, 64, %g1
 	st	%g1, [%fp-1184]
-.LL510:
+.LL521:
 	mov	1, %g1
 	st	%g1, [%fp-648]
 	call	clear_count, 0
@@ -6835,10 +6941,10 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL511
+	bne	.LL522
 	 nop
 	st	%g0, [%fp-648]
-.LL511:
+.LL522:
 	call	clear_count, 0
 	 nop
 	mov	1, %g1
@@ -6864,10 +6970,10 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL512
+	bne	.LL523
 	 nop
 	st	%g0, [%fp-648]
-.LL512:
+.LL523:
 	mov	1, %o0
 	mov	2, %o1
 	call	omp_set_schedule, 0
@@ -6895,10 +7001,10 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL513
+	bne	.LL524
 	 nop
 	st	%g0, [%fp-648]
-.LL513:
+.LL524:
 	call	clear_count, 0
 	 nop
 	mov	1, %g1
@@ -6924,10 +7030,10 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL514
+	bne	.LL525
 	 nop
 	st	%g0, [%fp-648]
-.LL514:
+.LL525:
 	call	clear_count, 0
 	 nop
 	mov	3, %g1
@@ -6953,10 +7059,10 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL515
+	bne	.LL526
 	 nop
 	st	%g0, [%fp-648]
-.LL515:
+.LL526:
 	call	clear_count, 0
 	 nop
 	mov	1, %g1
@@ -6982,18 +7088,18 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL516
+	bne	.LL527
 	 nop
 	st	%g0, [%fp-648]
-.LL516:
+.LL527:
 	ld	[%fp-648], %g1
 	cmp	%g1, 0
-	be	.LL517
+	be	.LL528
 	 nop
 	ld	[%fp-1184], %g1
 	or	%g1, 128, %g1
 	st	%g1, [%fp-1184]
-.LL517:
+.LL528:
 	mov	1, %g1
 	st	%g1, [%fp-596]
 	sethi	%hi(openmp_test_main.omp_fn.66), %g1
@@ -7009,67 +7115,67 @@ openmp_test_main:
 	 nop
 	st	%g0, [%fp-588]
 	st	%g0, [%fp-584]
-	sethi	%hi(owner.3177), %g1
-	or	%g1, %lo(owner.3177), %g1
+	sethi	%hi(owner.3216), %g1
+	or	%g1, %lo(owner.3216), %g1
 	ld	[%g1], %g1
 	cmp	%g1, 0
-	be	.LL518
+	be	.LL529
 	 nop
 	st	%g0, [%fp-596]
-.LL518:
+.LL529:
 	st	%g0, [%fp-1176]
-	b	.LL519
+	b	.LL530
 	 nop
-.LL524:
+.LL535:
 	ld	[%fp-1176], %g1
-	sethi	%hi(owner.3177), %g2
-	or	%g2, %lo(owner.3177), %g2
+	sethi	%hi(owner.3216), %g2
+	or	%g2, %lo(owner.3216), %g2
 	sll	%g1, 2, %g1
 	ld	[%g2+%g1], %g2
 	ld	[%fp-584], %g1
 	cmp	%g2, %g1
-	bne	.LL520
+	bne	.LL531
 	 nop
 	ld	[%fp-588], %g1
 	add	%g1, 1, %g1
 	st	%g1, [%fp-588]
-	b	.LL521
+	b	.LL532
 	 nop
-.LL520:
+.LL531:
 	ld	[%fp-1176], %g1
-	sethi	%hi(owner.3177), %g2
-	or	%g2, %lo(owner.3177), %g2
+	sethi	%hi(owner.3216), %g2
+	or	%g2, %lo(owner.3216), %g2
 	sll	%g1, 2, %g1
 	ld	[%g2+%g1], %g2
 	ld	[%fp-584], %g1
 	add	%g1, 1, %g1
 	cmp	%g2, %g1
-	be	.LL522
+	be	.LL533
 	 nop
 	st	%g0, [%fp-596]
-.LL522:
+.LL533:
 	ld	[%fp-1176], %g1
-	sethi	%hi(owner.3177), %g2
-	or	%g2, %lo(owner.3177), %g2
+	sethi	%hi(owner.3216), %g2
+	or	%g2, %lo(owner.3216), %g2
 	sll	%g1, 2, %g1
 	ld	[%g2+%g1], %g1
 	st	%g1, [%fp-584]
 	mov	1, %g1
 	st	%g1, [%fp-588]
-.LL521:
+.LL532:
 	ld	[%fp-588], %g1
 	cmp	%g1, 3
-	ble	.LL523
+	ble	.LL534
 	 nop
 	st	%g0, [%fp-596]
-.LL523:
+.LL534:
 	ld	[%fp-1176], %g1
 	add	%g1, 1, %g1
 	st	%g1, [%fp-1176]
-.LL519:
+.LL530:
 	ld	[%fp-1176], %g1
 	cmp	%g1, 9
-	ble	.LL524
+	ble	.LL535
 	 nop
 	sethi	%hi(openmp_test_main.omp_fn.67), %g1
 	or	%g1, %lo(openmp_test_main.omp_fn.67), %o0
@@ -7083,12 +7189,12 @@ openmp_test_main:
 	call	GOMP_parallel_end, 0
 	 nop
 	st	%g0, [%fp-1176]
-	b	.LL525
+	b	.LL536
 	 nop
-.LL527:
+.LL538:
 	ld	[%fp-1176], %g1
-	sethi	%hi(owner.3177), %g2
-	or	%g2, %lo(owner.3177), %g2
+	sethi	%hi(owner.3216), %g2
+	or	%g2, %lo(owner.3216), %g2
 	sll	%g1, 2, %g1
 	ld	[%g2+%g1], %g3
 	ld	[%fp-1176], %g1
@@ -7102,26 +7208,26 @@ openmp_test_main:
 	and	%g2, 3, %g2
 	sub	%g2, %g1, %g1
 	cmp	%g3, %g1
-	be	.LL526
+	be	.LL537
 	 nop
 	st	%g0, [%fp-596]
-.LL526:
+.LL537:
 	ld	[%fp-1176], %g1
 	add	%g1, 1, %g1
 	st	%g1, [%fp-1176]
-.LL525:
+.LL536:
 	ld	[%fp-1176], %g1
 	cmp	%g1, 9
-	ble	.LL527
+	ble	.LL538
 	 nop
 	ld	[%fp-596], %g1
 	cmp	%g1, 0
-	be	.LL528
+	be	.LL539
 	 nop
 	ld	[%fp-1184], %g1
 	or	%g1, 256, %g1
 	st	%g1, [%fp-1184]
-.LL528:
+.LL539:
 	st	%g0, [%fp-576]
 	ld	[%fp-576], %g1
 	st	%g1, [%fp-1200]
@@ -7144,12 +7250,12 @@ openmp_test_main:
 	sethi	%hi(4096), %g1
 	or	%g1, 954, %g1
 	cmp	%g2, %g1
-	bne	.LL529
+	bne	.LL540
 	 nop
 	ld	[%fp-1184], %g1
 	or	%g1, 512, %g1
 	st	%g1, [%fp-1184]
-.LL529:
+.LL540:
 	mov	5, %g1
 	st	%g1, [%fp-1212]
 	mov	2, %g1
@@ -7182,12 +7288,12 @@ openmp_test_main:
 	st	%g1, [%fp-1220]
 	ld	[%fp-1220], %g1
 	cmp	%g1, 0
-	bne	.LL530
+	bne	.LL541
 	 nop
 	ld	[%fp-1184], %g1
 	or	%g1, 1024, %g1
 	st	%g1, [%fp-1184]
-.LL530:
+.LL541:
 	mov	1, %g1
 	st	%g1, [%fp-540]
 	mov	1, %g1
@@ -7208,38 +7314,38 @@ openmp_test_main:
 	 nop
 	mov	1, %g1
 	st	%g1, [%fp-1176]
-	b	.LL531
+	b	.LL542
 	 nop
-.LL533:
+.LL544:
 	ld	[%fp-1176], %g1
-	sethi	%hi(owner.3191), %g2
-	or	%g2, %lo(owner.3191), %g2
+	sethi	%hi(owner.3230), %g2
+	or	%g2, %lo(owner.3230), %g2
 	sll	%g1, 2, %g1
 	ld	[%g2+%g1], %g2
-	sethi	%hi(owner.3191), %g1
-	or	%g1, %lo(owner.3191), %g1
+	sethi	%hi(owner.3230), %g1
+	or	%g1, %lo(owner.3230), %g1
 	ld	[%g1], %g1
 	cmp	%g2, %g1
-	be	.LL532
+	be	.LL543
 	 nop
 	st	%g0, [%fp-540]
-.LL532:
+.LL543:
 	ld	[%fp-1176], %g1
 	add	%g1, 1, %g1
 	st	%g1, [%fp-1176]
-.LL531:
+.LL542:
 	ld	[%fp-1176], %g1
 	cmp	%g1, 9
-	ble	.LL533
+	ble	.LL544
 	 nop
 	ld	[%fp-540], %g1
 	cmp	%g1, 0
-	be	.LL534
+	be	.LL545
 	 nop
 	ld	[%fp-1184], %g1
 	or	%g1, 2048, %g1
 	st	%g1, [%fp-1184]
-.LL534:
+.LL545:
 	mov	1, %g1
 	st	%g1, [%fp-520]
 	sethi	%hi(openmp_test_main.omp_fn.71), %g1
@@ -7286,17 +7392,17 @@ openmp_test_main:
 	call	GOMP_parallel_end, 0
 	 nop
 	st	%g0, [%fp-1176]
-	b	.LL535
+	b	.LL546
 	 nop
-.LL539:
+.LL550:
 	st	%g0, [%fp-524]
-	b	.LL536
+	b	.LL547
 	 nop
-.LL538:
+.LL549:
 	ld	[%fp-1176], %g2
 	ld	[%fp-524], %g4
-	sethi	%hi(cell.3200), %g1
-	or	%g1, %lo(cell.3200), %g3
+	sethi	%hi(cell.3239), %g1
+	or	%g1, %lo(cell.3239), %g3
 	mov	%g2, %g1
 	sll	%g1, 2, %g1
 	add	%g1, %g2, %g1
@@ -7304,35 +7410,35 @@ openmp_test_main:
 	sll	%g1, 2, %g1
 	ld	[%g3+%g1], %g1
 	cmp	%g1, 3
-	be	.LL537
+	be	.LL548
 	 nop
 	st	%g0, [%fp-520]
-.LL537:
+.LL548:
 	ld	[%fp-524], %g1
 	add	%g1, 1, %g1
 	st	%g1, [%fp-524]
-.LL536:
+.LL547:
 	ld	[%fp-524], %g1
 	cmp	%g1, 4
-	ble	.LL538
+	ble	.LL549
 	 nop
 	ld	[%fp-1176], %g1
 	add	%g1, 1, %g1
 	st	%g1, [%fp-1176]
-.LL535:
+.LL546:
 	ld	[%fp-1176], %g1
 	cmp	%g1, 5
-	ble	.LL539
+	ble	.LL550
 	 nop
 	ld	[%fp-520], %g1
 	cmp	%g1, 0
-	be	.LL540
+	be	.LL551
 	 nop
 	ld	[%fp-1184], %g2
 	sethi	%hi(4096), %g1
 	or	%g2, %g1, %g1
 	st	%g1, [%fp-1184]
-.LL540:
+.LL551:
 	ld	[%fp-1184], %o0
 	mov	13, %o1
 	call	report, 0
@@ -7389,15 +7495,15 @@ openmp_test_main.omp_fn.0:
 	add	%g1, %g2, %g2
 	mov	%g2, %l0
 	cmp	%l0, 64
-	ble	.LL545
+	ble	.LL556
 	 nop
 	mov	64, %l0
-.LL545:
+.LL556:
 	cmp	%g1, %l0
-	bge	.LL548
+	bge	.LL559
 	 nop
 	st	%g1, [%fp-8]
-.LL547:
+.LL558:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -7420,9 +7526,9 @@ openmp_test_main.omp_fn.0:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l0
-	bl	.LL547
+	bl	.LL558
 	 nop
-.LL548:
+.LL559:
 	restore
 	jmp	%o7+8
 	 nop
@@ -7454,12 +7560,12 @@ openmp_test_main.omp_fn.1:
 	smul	%g1, %g2, %g2
 	add	%g2, %g1, %g1
 	cmp	%g1, 22
-	ble	.LL550
+	ble	.LL561
 	 nop
 	mov	22, %g1
-.LL550:
+.LL561:
 	cmp	%g2, %g1
-	bge	.LL551
+	bge	.LL562
 	 nop
 	mov	%g2, %g3
 	add	%g3, %g3, %g3
@@ -7468,7 +7574,7 @@ openmp_test_main.omp_fn.1:
 	mov	%g1, %g2
 	add	%g2, %g2, %g2
 	add	%g2, %g1, %l0
-.LL552:
+.LL563:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -7491,9 +7597,9 @@ openmp_test_main.omp_fn.1:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l0
-	bl	.LL552
+	bl	.LL563
 	 nop
-.LL551:
+.LL562:
 	call	GOMP_barrier, 0
 	 nop
 	restore
@@ -7527,12 +7633,12 @@ openmp_test_main.omp_fn.2:
 	smul	%g1, %g2, %g2
 	add	%g2, %g1, %g1
 	cmp	%g1, 32
-	ble	.LL555
+	ble	.LL566
 	 nop
 	mov	32, %g1
-.LL555:
+.LL566:
 	cmp	%g2, %g1
-	bge	.LL556
+	bge	.LL567
 	 nop
 	mov	32, %g3
 	sub	%g3, %g2, %g2
@@ -7542,7 +7648,7 @@ openmp_test_main.omp_fn.2:
 	sub	%g2, %g1, %g1
 	add	%g1, %g1, %g1
 	mov	%g1, %l0
-.LL557:
+.LL568:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -7565,9 +7671,9 @@ openmp_test_main.omp_fn.2:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l0
-	bg	.LL557
+	bg	.LL568
 	 nop
-.LL556:
+.LL567:
 	call	GOMP_barrier, 0
 	 nop
 	restore
@@ -7601,17 +7707,17 @@ openmp_test_main.omp_fn.3:
 	smul	%g1, %g2, %g2
 	add	%g2, %g1, %g1
 	cmp	%g1, 3
-	ble	.LL560
+	ble	.LL571
 	 nop
 	mov	3, %g1
-.LL560:
+.LL571:
 	cmp	%g2, %g1
-	bge	.LL561
+	bge	.LL572
 	 nop
 	add	%g2, 10, %g2
 	st	%g2, [%fp-8]
 	add	%g1, 10, %l0
-.LL562:
+.LL573:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -7634,9 +7740,9 @@ openmp_test_main.omp_fn.3:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l0
-	bl	.LL562
+	bl	.LL573
 	 nop
-.LL561:
+.LL572:
 	call	GOMP_barrier, 0
 	 nop
 	restore
@@ -7670,17 +7776,17 @@ openmp_test_main.omp_fn.4:
 	smul	%g1, %g2, %g2
 	add	%g2, %g1, %g1
 	cmp	%g1, 0
-	ble	.LL565
+	ble	.LL576
 	 nop
 	mov	1, %g1
-.LL565:
+.LL576:
 	cmp	%g2, %g1
-	bge	.LL566
+	bge	.LL577
 	 nop
 	add	%g2, 7, %g2
 	st	%g2, [%fp-8]
 	add	%g1, 7, %l0
-.LL567:
+.LL578:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -7703,9 +7809,9 @@ openmp_test_main.omp_fn.4:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l0
-	bl	.LL567
+	bl	.LL578
 	 nop
-.LL566:
+.LL577:
 	call	GOMP_barrier, 0
 	 nop
 	restore
@@ -7739,17 +7845,17 @@ openmp_test_main.omp_fn.5:
 	smul	%g1, %g2, %g2
 	add	%g2, %g1, %g1
 	cmp	%g1, 0
-	ble	.LL570
+	ble	.LL581
 	 nop
 	mov	0, %g1
-.LL570:
+.LL581:
 	cmp	%g2, %g1
-	bge	.LL571
+	bge	.LL582
 	 nop
 	add	%g2, 8, %g2
 	st	%g2, [%fp-8]
 	add	%g1, 8, %l0
-.LL572:
+.LL583:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -7772,9 +7878,9 @@ openmp_test_main.omp_fn.5:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l0
-	bl	.LL572
+	bl	.LL583
 	 nop
-.LL571:
+.LL582:
 	call	GOMP_barrier, 0
 	 nop
 	restore
@@ -7794,7 +7900,7 @@ openmp_test_main.omp_fn.6:
 	 nop
 	mov	%o0, %l2
 	mov	0, %l0
-.LL578:
+.LL589:
 	smul	%l0, %l3, %g1
 	add	%g1, %l2, %g1
 	mov	%g1, %g2
@@ -7803,15 +7909,15 @@ openmp_test_main.omp_fn.6:
 	add	%g1, 3, %g2
 	mov	%g2, %l1
 	cmp	%l1, 64
-	ble	.LL575
+	ble	.LL586
 	 nop
 	mov	64, %l1
-.LL575:
+.LL586:
 	cmp	%g1, 64
-	bge	.LL579
+	bge	.LL590
 	 nop
 	st	%g1, [%fp-8]
-.LL577:
+.LL588:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -7834,12 +7940,12 @@ openmp_test_main.omp_fn.6:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l1
-	bl	.LL577
+	bl	.LL588
 	 nop
 	add	%l0, 1, %l0
-	b	.LL578
+	b	.LL589
 	 nop
-.LL579:
+.LL590:
 	restore
 	jmp	%o7+8
 	 nop
@@ -7857,7 +7963,7 @@ openmp_test_main.omp_fn.7:
 	 nop
 	mov	%o0, %l1
 	mov	0, %l0
-.LL584:
+.LL595:
 	smul	%l0, %l2, %g1
 	add	%g1, %l1, %g1
 	mov	%g1, %g2
@@ -7865,12 +7971,12 @@ openmp_test_main.omp_fn.7:
 	add	%g2, %g1, %g2
 	add	%g2, 3, %g1
 	cmp	%g1, 22
-	ble	.LL581
+	ble	.LL592
 	 nop
 	mov	22, %g1
-.LL581:
+.LL592:
 	cmp	%g2, 22
-	bge	.LL582
+	bge	.LL593
 	 nop
 	mov	%g2, %g3
 	add	%g3, %g3, %g3
@@ -7879,7 +7985,7 @@ openmp_test_main.omp_fn.7:
 	mov	%g1, %g2
 	add	%g2, %g2, %g2
 	add	%g2, %g1, %l3
-.LL583:
+.LL594:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -7902,12 +8008,12 @@ openmp_test_main.omp_fn.7:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l3
-	bl	.LL583
+	bl	.LL594
 	 nop
 	add	%l0, 1, %l0
-	b	.LL584
+	b	.LL595
 	 nop
-.LL582:
+.LL593:
 	call	GOMP_barrier, 0
 	 nop
 	restore
@@ -7927,7 +8033,7 @@ openmp_test_main.omp_fn.8:
 	 nop
 	mov	%o0, %l1
 	mov	0, %l0
-.LL590:
+.LL601:
 	smul	%l0, %l2, %g1
 	add	%g1, %l1, %g1
 	mov	%g1, %g2
@@ -7935,12 +8041,12 @@ openmp_test_main.omp_fn.8:
 	add	%g2, %g1, %g2
 	add	%g2, 3, %g1
 	cmp	%g1, 32
-	ble	.LL587
+	ble	.LL598
 	 nop
 	mov	32, %g1
-.LL587:
+.LL598:
 	cmp	%g2, 32
-	bge	.LL588
+	bge	.LL599
 	 nop
 	mov	32, %g3
 	sub	%g3, %g2, %g2
@@ -7950,7 +8056,7 @@ openmp_test_main.omp_fn.8:
 	sub	%g2, %g1, %g1
 	add	%g1, %g1, %g1
 	mov	%g1, %l3
-.LL589:
+.LL600:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -7973,12 +8079,12 @@ openmp_test_main.omp_fn.8:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l3
-	bg	.LL589
+	bg	.LL600
 	 nop
 	add	%l0, 1, %l0
-	b	.LL590
+	b	.LL601
 	 nop
-.LL588:
+.LL599:
 	call	GOMP_barrier, 0
 	 nop
 	restore
@@ -7998,7 +8104,7 @@ openmp_test_main.omp_fn.9:
 	 nop
 	mov	%o0, %l1
 	mov	0, %l0
-.LL596:
+.LL607:
 	smul	%l0, %l2, %g1
 	add	%g1, %l1, %g1
 	mov	%g1, %g2
@@ -8006,17 +8112,17 @@ openmp_test_main.omp_fn.9:
 	add	%g2, %g1, %g2
 	add	%g2, 3, %g1
 	cmp	%g1, 3
-	ble	.LL593
+	ble	.LL604
 	 nop
 	mov	3, %g1
-.LL593:
+.LL604:
 	cmp	%g2, 3
-	bge	.LL594
+	bge	.LL605
 	 nop
 	add	%g2, 10, %g2
 	st	%g2, [%fp-8]
 	add	%g1, 10, %l3
-.LL595:
+.LL606:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -8039,12 +8145,12 @@ openmp_test_main.omp_fn.9:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l3
-	bl	.LL595
+	bl	.LL606
 	 nop
 	add	%l0, 1, %l0
-	b	.LL596
+	b	.LL607
 	 nop
-.LL594:
+.LL605:
 	call	GOMP_barrier, 0
 	 nop
 	restore
@@ -8064,7 +8170,7 @@ openmp_test_main.omp_fn.10:
 	 nop
 	mov	%o0, %l1
 	mov	0, %l0
-.LL602:
+.LL613:
 	smul	%l0, %l2, %g1
 	add	%g1, %l1, %g1
 	mov	%g1, %g2
@@ -8072,138 +8178,16 @@ openmp_test_main.omp_fn.10:
 	add	%g2, %g1, %g2
 	add	%g2, 3, %g1
 	cmp	%g1, 0
-	ble	.LL599
+	ble	.LL610
 	 nop
 	mov	1, %g1
-.LL599:
+.LL610:
 	cmp	%g2, 0
-	bg	.LL600
+	bg	.LL611
 	 nop
 	add	%g2, 7, %g2
 	st	%g2, [%fp-8]
 	add	%g1, 7, %l3
-.LL601:
-	call	GOMP_critical_start, 0
-	 nop
-	ld	[%fp-8], %g1
-	sethi	%hi(count), %g2
-	or	%g2, %lo(count), %g2
-	sll	%g1, 2, %g1
-	ld	[%g2+%g1], %g1
-	st	%g1, [%fp-4]
-	ld	[%fp-8], %g1
-	ld	[%fp-4], %g2
-	add	%g2, 1, %g3
-	sethi	%hi(count), %g2
-	or	%g2, %lo(count), %g2
-	sll	%g1, 2, %g1
-	st	%g3, [%g2+%g1]
-	call	GOMP_critical_end, 0
-	 nop
-	ld	[%fp-8], %g1
-	add	%g1, 1, %g1
-	st	%g1, [%fp-8]
-	ld	[%fp-8], %g1
-	cmp	%g1, %l3
-	bl	.LL601
-	 nop
-	add	%l0, 1, %l0
-	b	.LL602
-	 nop
-.LL600:
-	call	GOMP_barrier, 0
-	 nop
-	restore
-	jmp	%o7+8
-	 nop
-	.size	openmp_test_main.omp_fn.10, .-openmp_test_main.omp_fn.10
-	.align 4
-	.type	openmp_test_main.omp_fn.11, #function
-	.proc	020
-openmp_test_main.omp_fn.11:
-	save	%sp, -104, %sp
-	st	%i0, [%fp+68]
-	call	omp_get_num_threads, 0
-	 nop
-	mov	%o0, %l2
-	call	omp_get_thread_num, 0
-	 nop
-	mov	%o0, %l1
-	mov	0, %l0
-.LL608:
-	smul	%l0, %l2, %g1
-	add	%g1, %l1, %g1
-	mov	%g1, %g2
-	add	%g2, %g2, %g2
-	add	%g2, %g1, %g2
-	add	%g2, 3, %g1
-	cmp	%g1, 0
-	ble	.LL605
-	 nop
-	mov	0, %g1
-.LL605:
-	cmp	%g2, 0
-	bge	.LL606
-	 nop
-	add	%g2, 8, %g2
-	st	%g2, [%fp-8]
-	add	%g1, 8, %l3
-.LL607:
-	call	GOMP_critical_start, 0
-	 nop
-	ld	[%fp-8], %g1
-	sethi	%hi(count), %g2
-	or	%g2, %lo(count), %g2
-	sll	%g1, 2, %g1
-	ld	[%g2+%g1], %g1
-	st	%g1, [%fp-4]
-	ld	[%fp-8], %g1
-	ld	[%fp-4], %g2
-	add	%g2, 1, %g3
-	sethi	%hi(count), %g2
-	or	%g2, %lo(count), %g2
-	sll	%g1, 2, %g1
-	st	%g3, [%g2+%g1]
-	call	GOMP_critical_end, 0
-	 nop
-	ld	[%fp-8], %g1
-	add	%g1, 1, %g1
-	st	%g1, [%fp-8]
-	ld	[%fp-8], %g1
-	cmp	%g1, %l3
-	bl	.LL607
-	 nop
-	add	%l0, 1, %l0
-	b	.LL608
-	 nop
-.LL606:
-	call	GOMP_barrier, 0
-	 nop
-	restore
-	jmp	%o7+8
-	 nop
-	.size	openmp_test_main.omp_fn.11, .-openmp_test_main.omp_fn.11
-	.align 4
-	.type	openmp_test_main.omp_fn.12, #function
-	.proc	020
-openmp_test_main.omp_fn.12:
-	save	%sp, -112, %sp
-	st	%i0, [%fp+68]
-	add	%fp, -16, %g2
-	add	%fp, -12, %g1
-	mov	%g2, %o0
-	mov	%g1, %o1
-	call	GOMP_loop_dynamic_next, 0
-	 nop
-	mov	%o0, %g1
-	and	%g1, 0xff, %g1
-	cmp	%g1, 0
-	be	.LL611
-	 nop
-.LL613:
-	ld	[%fp-16], %g1
-	st	%g1, [%fp-8]
-	ld	[%fp-12], %l0
 .LL612:
 	call	GOMP_critical_start, 0
 	 nop
@@ -8226,8 +8210,130 @@ openmp_test_main.omp_fn.12:
 	add	%g1, 1, %g1
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
-	cmp	%g1, %l0
+	cmp	%g1, %l3
 	bl	.LL612
+	 nop
+	add	%l0, 1, %l0
+	b	.LL613
+	 nop
+.LL611:
+	call	GOMP_barrier, 0
+	 nop
+	restore
+	jmp	%o7+8
+	 nop
+	.size	openmp_test_main.omp_fn.10, .-openmp_test_main.omp_fn.10
+	.align 4
+	.type	openmp_test_main.omp_fn.11, #function
+	.proc	020
+openmp_test_main.omp_fn.11:
+	save	%sp, -104, %sp
+	st	%i0, [%fp+68]
+	call	omp_get_num_threads, 0
+	 nop
+	mov	%o0, %l2
+	call	omp_get_thread_num, 0
+	 nop
+	mov	%o0, %l1
+	mov	0, %l0
+.LL619:
+	smul	%l0, %l2, %g1
+	add	%g1, %l1, %g1
+	mov	%g1, %g2
+	add	%g2, %g2, %g2
+	add	%g2, %g1, %g2
+	add	%g2, 3, %g1
+	cmp	%g1, 0
+	ble	.LL616
+	 nop
+	mov	0, %g1
+.LL616:
+	cmp	%g2, 0
+	bge	.LL617
+	 nop
+	add	%g2, 8, %g2
+	st	%g2, [%fp-8]
+	add	%g1, 8, %l3
+.LL618:
+	call	GOMP_critical_start, 0
+	 nop
+	ld	[%fp-8], %g1
+	sethi	%hi(count), %g2
+	or	%g2, %lo(count), %g2
+	sll	%g1, 2, %g1
+	ld	[%g2+%g1], %g1
+	st	%g1, [%fp-4]
+	ld	[%fp-8], %g1
+	ld	[%fp-4], %g2
+	add	%g2, 1, %g3
+	sethi	%hi(count), %g2
+	or	%g2, %lo(count), %g2
+	sll	%g1, 2, %g1
+	st	%g3, [%g2+%g1]
+	call	GOMP_critical_end, 0
+	 nop
+	ld	[%fp-8], %g1
+	add	%g1, 1, %g1
+	st	%g1, [%fp-8]
+	ld	[%fp-8], %g1
+	cmp	%g1, %l3
+	bl	.LL618
+	 nop
+	add	%l0, 1, %l0
+	b	.LL619
+	 nop
+.LL617:
+	call	GOMP_barrier, 0
+	 nop
+	restore
+	jmp	%o7+8
+	 nop
+	.size	openmp_test_main.omp_fn.11, .-openmp_test_main.omp_fn.11
+	.align 4
+	.type	openmp_test_main.omp_fn.12, #function
+	.proc	020
+openmp_test_main.omp_fn.12:
+	save	%sp, -112, %sp
+	st	%i0, [%fp+68]
+	add	%fp, -16, %g2
+	add	%fp, -12, %g1
+	mov	%g2, %o0
+	mov	%g1, %o1
+	call	GOMP_loop_dynamic_next, 0
+	 nop
+	mov	%o0, %g1
+	and	%g1, 0xff, %g1
+	cmp	%g1, 0
+	be	.LL622
+	 nop
+.LL624:
+	ld	[%fp-16], %g1
+	st	%g1, [%fp-8]
+	ld	[%fp-12], %l0
+.LL623:
+	call	GOMP_critical_start, 0
+	 nop
+	ld	[%fp-8], %g1
+	sethi	%hi(count), %g2
+	or	%g2, %lo(count), %g2
+	sll	%g1, 2, %g1
+	ld	[%g2+%g1], %g1
+	st	%g1, [%fp-4]
+	ld	[%fp-8], %g1
+	ld	[%fp-4], %g2
+	add	%g2, 1, %g3
+	sethi	%hi(count), %g2
+	or	%g2, %lo(count), %g2
+	sll	%g1, 2, %g1
+	st	%g3, [%g2+%g1]
+	call	GOMP_critical_end, 0
+	 nop
+	ld	[%fp-8], %g1
+	add	%g1, 1, %g1
+	st	%g1, [%fp-8]
+	ld	[%fp-8], %g1
+	cmp	%g1, %l0
+	bl	.LL623
 	 nop
 	add	%fp, -16, %g2
 	add	%fp, -12, %g1
@@ -8238,9 +8344,9 @@ openmp_test_main.omp_fn.12:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL613
+	bne	.LL624
 	 nop
-.LL611:
+.LL622:
 	call	GOMP_loop_end_nowait, 0
 	 nop
 	restore
@@ -8262,13 +8368,13 @@ openmp_test_main.omp_fn.13:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL616
+	be	.LL627
 	 nop
-.LL618:
+.LL629:
 	ld	[%fp-16], %g1
 	st	%g1, [%fp-8]
 	ld	[%fp-12], %l0
-.LL617:
+.LL628:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -8291,7 +8397,7 @@ openmp_test_main.omp_fn.13:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l0
-	bl	.LL617
+	bl	.LL628
 	 nop
 	add	%fp, -16, %g2
 	add	%fp, -12, %g1
@@ -8302,9 +8408,9 @@ openmp_test_main.omp_fn.13:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL618
+	bne	.LL629
 	 nop
-.LL616:
+.LL627:
 	call	GOMP_loop_end, 0
 	 nop
 	restore
@@ -8326,13 +8432,13 @@ openmp_test_main.omp_fn.14:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL621
+	be	.LL632
 	 nop
-.LL623:
+.LL634:
 	ld	[%fp-16], %g1
 	st	%g1, [%fp-8]
 	ld	[%fp-12], %l0
-.LL622:
+.LL633:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -8355,7 +8461,7 @@ openmp_test_main.omp_fn.14:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l0
-	bg	.LL622
+	bg	.LL633
 	 nop
 	add	%fp, -16, %g2
 	add	%fp, -12, %g1
@@ -8366,9 +8472,9 @@ openmp_test_main.omp_fn.14:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL623
+	bne	.LL634
 	 nop
-.LL621:
+.LL632:
 	call	GOMP_loop_end, 0
 	 nop
 	restore
@@ -8390,13 +8496,13 @@ openmp_test_main.omp_fn.15:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL626
+	be	.LL637
 	 nop
-.LL628:
+.LL639:
 	ld	[%fp-16], %g1
 	st	%g1, [%fp-8]
 	ld	[%fp-12], %l0
-.LL627:
+.LL638:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -8419,7 +8525,7 @@ openmp_test_main.omp_fn.15:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l0
-	bl	.LL627
+	bl	.LL638
 	 nop
 	add	%fp, -16, %g2
 	add	%fp, -12, %g1
@@ -8430,9 +8536,9 @@ openmp_test_main.omp_fn.15:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL628
+	bne	.LL639
 	 nop
-.LL626:
+.LL637:
 	call	GOMP_loop_end, 0
 	 nop
 	restore
@@ -8454,13 +8560,13 @@ openmp_test_main.omp_fn.16:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL631
+	be	.LL642
 	 nop
-.LL633:
+.LL644:
 	ld	[%fp-16], %g1
 	st	%g1, [%fp-8]
 	ld	[%fp-12], %l0
-.LL632:
+.LL643:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -8483,7 +8589,7 @@ openmp_test_main.omp_fn.16:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l0
-	bl	.LL632
+	bl	.LL643
 	 nop
 	add	%fp, -16, %g2
 	add	%fp, -12, %g1
@@ -8494,9 +8600,9 @@ openmp_test_main.omp_fn.16:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL633
+	bne	.LL644
 	 nop
-.LL631:
+.LL642:
 	call	GOMP_loop_end, 0
 	 nop
 	restore
@@ -8518,13 +8624,13 @@ openmp_test_main.omp_fn.17:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL636
+	be	.LL647
 	 nop
-.LL638:
+.LL649:
 	ld	[%fp-16], %g1
 	st	%g1, [%fp-8]
 	ld	[%fp-12], %l0
-.LL637:
+.LL648:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -8547,7 +8653,7 @@ openmp_test_main.omp_fn.17:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l0
-	bl	.LL637
+	bl	.LL648
 	 nop
 	add	%fp, -16, %g2
 	add	%fp, -12, %g1
@@ -8558,9 +8664,9 @@ openmp_test_main.omp_fn.17:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL638
+	bne	.LL649
 	 nop
-.LL636:
+.LL647:
 	call	GOMP_loop_end, 0
 	 nop
 	restore
@@ -8582,13 +8688,13 @@ openmp_test_main.omp_fn.18:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL641
+	be	.LL652
 	 nop
-.LL643:
+.LL654:
 	ld	[%fp-16], %g1
 	st	%g1, [%fp-8]
 	ld	[%fp-12], %l0
-.LL642:
+.LL653:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -8611,7 +8717,7 @@ openmp_test_main.omp_fn.18:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l0
-	bl	.LL642
+	bl	.LL653
 	 nop
 	add	%fp, -16, %g2
 	add	%fp, -12, %g1
@@ -8622,9 +8728,9 @@ openmp_test_main.omp_fn.18:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL643
+	bne	.LL654
 	 nop
-.LL641:
+.LL652:
 	call	GOMP_loop_end_nowait, 0
 	 nop
 	restore
@@ -8646,13 +8752,13 @@ openmp_test_main.omp_fn.19:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL646
+	be	.LL657
 	 nop
-.LL648:
+.LL659:
 	ld	[%fp-16], %g1
 	st	%g1, [%fp-8]
 	ld	[%fp-12], %l0
-.LL647:
+.LL658:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -8675,7 +8781,7 @@ openmp_test_main.omp_fn.19:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l0
-	bl	.LL647
+	bl	.LL658
 	 nop
 	add	%fp, -16, %g2
 	add	%fp, -12, %g1
@@ -8686,9 +8792,9 @@ openmp_test_main.omp_fn.19:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL648
+	bne	.LL659
 	 nop
-.LL646:
+.LL657:
 	call	GOMP_loop_end, 0
 	 nop
 	restore
@@ -8710,13 +8816,13 @@ openmp_test_main.omp_fn.20:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL651
+	be	.LL662
 	 nop
-.LL653:
+.LL664:
 	ld	[%fp-16], %g1
 	st	%g1, [%fp-8]
 	ld	[%fp-12], %l0
-.LL652:
+.LL663:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -8739,7 +8845,7 @@ openmp_test_main.omp_fn.20:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l0
-	bg	.LL652
+	bg	.LL663
 	 nop
 	add	%fp, -16, %g2
 	add	%fp, -12, %g1
@@ -8750,9 +8856,9 @@ openmp_test_main.omp_fn.20:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL653
+	bne	.LL664
 	 nop
-.LL651:
+.LL662:
 	call	GOMP_loop_end, 0
 	 nop
 	restore
@@ -8774,13 +8880,13 @@ openmp_test_main.omp_fn.21:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL656
+	be	.LL667
 	 nop
-.LL658:
+.LL669:
 	ld	[%fp-16], %g1
 	st	%g1, [%fp-8]
 	ld	[%fp-12], %l0
-.LL657:
+.LL668:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -8803,7 +8909,7 @@ openmp_test_main.omp_fn.21:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l0
-	bl	.LL657
+	bl	.LL668
 	 nop
 	add	%fp, -16, %g2
 	add	%fp, -12, %g1
@@ -8814,9 +8920,9 @@ openmp_test_main.omp_fn.21:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL658
+	bne	.LL669
 	 nop
-.LL656:
+.LL667:
 	call	GOMP_loop_end, 0
 	 nop
 	restore
@@ -8838,13 +8944,13 @@ openmp_test_main.omp_fn.22:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL661
+	be	.LL672
 	 nop
-.LL663:
+.LL674:
 	ld	[%fp-16], %g1
 	st	%g1, [%fp-8]
 	ld	[%fp-12], %l0
-.LL662:
+.LL673:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -8867,7 +8973,7 @@ openmp_test_main.omp_fn.22:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l0
-	bl	.LL662
+	bl	.LL673
 	 nop
 	add	%fp, -16, %g2
 	add	%fp, -12, %g1
@@ -8878,9 +8984,9 @@ openmp_test_main.omp_fn.22:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL663
+	bne	.LL674
 	 nop
-.LL661:
+.LL672:
 	call	GOMP_loop_end, 0
 	 nop
 	restore
@@ -8902,13 +9008,13 @@ openmp_test_main.omp_fn.23:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL666
+	be	.LL677
 	 nop
-.LL668:
+.LL679:
 	ld	[%fp-16], %g1
 	st	%g1, [%fp-8]
 	ld	[%fp-12], %l0
-.LL667:
+.LL678:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -8931,7 +9037,7 @@ openmp_test_main.omp_fn.23:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l0
-	bl	.LL667
+	bl	.LL678
 	 nop
 	add	%fp, -16, %g2
 	add	%fp, -12, %g1
@@ -8942,9 +9048,9 @@ openmp_test_main.omp_fn.23:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL668
+	bne	.LL679
 	 nop
-.LL666:
+.LL677:
 	call	GOMP_loop_end, 0
 	 nop
 	restore
@@ -8966,13 +9072,13 @@ openmp_test_main.omp_fn.24:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL671
+	be	.LL682
 	 nop
-.LL673:
+.LL684:
 	ld	[%fp-16], %g1
 	st	%g1, [%fp-8]
 	ld	[%fp-12], %l0
-.LL672:
+.LL683:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -8995,7 +9101,7 @@ openmp_test_main.omp_fn.24:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l0
-	bl	.LL672
+	bl	.LL683
 	 nop
 	add	%fp, -16, %g2
 	add	%fp, -12, %g1
@@ -9006,9 +9112,9 @@ openmp_test_main.omp_fn.24:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL673
+	bne	.LL684
 	 nop
-.LL671:
+.LL682:
 	call	GOMP_loop_end_nowait, 0
 	 nop
 	restore
@@ -9030,13 +9136,13 @@ openmp_test_main.omp_fn.25:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL676
+	be	.LL687
 	 nop
-.LL678:
+.LL689:
 	ld	[%fp-16], %g1
 	st	%g1, [%fp-8]
 	ld	[%fp-12], %l0
-.LL677:
+.LL688:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -9059,7 +9165,7 @@ openmp_test_main.omp_fn.25:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l0
-	bl	.LL677
+	bl	.LL688
 	 nop
 	add	%fp, -16, %g2
 	add	%fp, -12, %g1
@@ -9070,9 +9176,9 @@ openmp_test_main.omp_fn.25:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL678
+	bne	.LL689
 	 nop
-.LL676:
+.LL687:
 	call	GOMP_loop_end, 0
 	 nop
 	restore
@@ -9094,13 +9200,13 @@ openmp_test_main.omp_fn.26:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL681
+	be	.LL692
 	 nop
-.LL683:
+.LL694:
 	ld	[%fp-16], %g1
 	st	%g1, [%fp-8]
 	ld	[%fp-12], %l0
-.LL682:
+.LL693:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -9123,7 +9229,7 @@ openmp_test_main.omp_fn.26:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l0
-	bg	.LL682
+	bg	.LL693
 	 nop
 	add	%fp, -16, %g2
 	add	%fp, -12, %g1
@@ -9134,9 +9240,9 @@ openmp_test_main.omp_fn.26:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL683
+	bne	.LL694
 	 nop
-.LL681:
+.LL692:
 	call	GOMP_loop_end, 0
 	 nop
 	restore
@@ -9158,13 +9264,13 @@ openmp_test_main.omp_fn.27:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL686
+	be	.LL697
 	 nop
-.LL688:
+.LL699:
 	ld	[%fp-16], %g1
 	st	%g1, [%fp-8]
 	ld	[%fp-12], %l0
-.LL687:
+.LL698:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -9187,7 +9293,7 @@ openmp_test_main.omp_fn.27:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l0
-	bl	.LL687
+	bl	.LL698
 	 nop
 	add	%fp, -16, %g2
 	add	%fp, -12, %g1
@@ -9198,9 +9304,9 @@ openmp_test_main.omp_fn.27:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL688
+	bne	.LL699
 	 nop
-.LL686:
+.LL697:
 	call	GOMP_loop_end, 0
 	 nop
 	restore
@@ -9222,13 +9328,13 @@ openmp_test_main.omp_fn.28:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL691
+	be	.LL702
 	 nop
-.LL693:
+.LL704:
 	ld	[%fp-16], %g1
 	st	%g1, [%fp-8]
 	ld	[%fp-12], %l0
-.LL692:
+.LL703:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -9251,7 +9357,7 @@ openmp_test_main.omp_fn.28:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l0
-	bl	.LL692
+	bl	.LL703
 	 nop
 	add	%fp, -16, %g2
 	add	%fp, -12, %g1
@@ -9262,9 +9368,9 @@ openmp_test_main.omp_fn.28:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL693
+	bne	.LL704
 	 nop
-.LL691:
+.LL702:
 	call	GOMP_loop_end, 0
 	 nop
 	restore
@@ -9286,13 +9392,13 @@ openmp_test_main.omp_fn.29:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL696
+	be	.LL707
 	 nop
-.LL698:
+.LL709:
 	ld	[%fp-16], %g1
 	st	%g1, [%fp-8]
 	ld	[%fp-12], %l0
-.LL697:
+.LL708:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -9315,7 +9421,7 @@ openmp_test_main.omp_fn.29:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l0
-	bl	.LL697
+	bl	.LL708
 	 nop
 	add	%fp, -16, %g2
 	add	%fp, -12, %g1
@@ -9326,9 +9432,9 @@ openmp_test_main.omp_fn.29:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL698
+	bne	.LL709
 	 nop
-.LL696:
+.LL707:
 	call	GOMP_loop_end, 0
 	 nop
 	restore
@@ -9350,13 +9456,13 @@ openmp_test_main.omp_fn.30:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL701
+	be	.LL712
 	 nop
-.LL703:
+.LL714:
 	ld	[%fp-16], %g1
 	st	%g1, [%fp-8]
 	ld	[%fp-12], %l0
-.LL702:
+.LL713:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -9379,7 +9485,7 @@ openmp_test_main.omp_fn.30:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l0
-	bl	.LL702
+	bl	.LL713
 	 nop
 	add	%fp, -16, %g2
 	add	%fp, -12, %g1
@@ -9390,9 +9496,9 @@ openmp_test_main.omp_fn.30:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL703
+	bne	.LL714
 	 nop
-.LL701:
+.LL712:
 	call	GOMP_loop_end_nowait, 0
 	 nop
 	restore
@@ -9414,13 +9520,13 @@ openmp_test_main.omp_fn.31:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL706
+	be	.LL717
 	 nop
-.LL708:
+.LL719:
 	ld	[%fp-16], %g1
 	st	%g1, [%fp-8]
 	ld	[%fp-12], %l0
-.LL707:
+.LL718:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -9443,7 +9549,7 @@ openmp_test_main.omp_fn.31:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l0
-	bl	.LL707
+	bl	.LL718
 	 nop
 	add	%fp, -16, %g2
 	add	%fp, -12, %g1
@@ -9454,9 +9560,9 @@ openmp_test_main.omp_fn.31:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL708
+	bne	.LL719
 	 nop
-.LL706:
+.LL717:
 	call	GOMP_loop_end, 0
 	 nop
 	restore
@@ -9478,13 +9584,13 @@ openmp_test_main.omp_fn.32:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL711
+	be	.LL722
 	 nop
-.LL713:
+.LL724:
 	ld	[%fp-16], %g1
 	st	%g1, [%fp-8]
 	ld	[%fp-12], %l0
-.LL712:
+.LL723:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -9507,7 +9613,7 @@ openmp_test_main.omp_fn.32:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l0
-	bg	.LL712
+	bg	.LL723
 	 nop
 	add	%fp, -16, %g2
 	add	%fp, -12, %g1
@@ -9518,9 +9624,9 @@ openmp_test_main.omp_fn.32:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL713
+	bne	.LL724
 	 nop
-.LL711:
+.LL722:
 	call	GOMP_loop_end, 0
 	 nop
 	restore
@@ -9542,13 +9648,13 @@ openmp_test_main.omp_fn.33:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL716
+	be	.LL727
 	 nop
-.LL718:
+.LL729:
 	ld	[%fp-16], %g1
 	st	%g1, [%fp-8]
 	ld	[%fp-12], %l0
-.LL717:
+.LL728:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -9571,7 +9677,7 @@ openmp_test_main.omp_fn.33:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l0
-	bl	.LL717
+	bl	.LL728
 	 nop
 	add	%fp, -16, %g2
 	add	%fp, -12, %g1
@@ -9582,9 +9688,9 @@ openmp_test_main.omp_fn.33:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL718
+	bne	.LL729
 	 nop
-.LL716:
+.LL727:
 	call	GOMP_loop_end, 0
 	 nop
 	restore
@@ -9606,13 +9712,13 @@ openmp_test_main.omp_fn.34:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL721
+	be	.LL732
 	 nop
-.LL723:
+.LL734:
 	ld	[%fp-16], %g1
 	st	%g1, [%fp-8]
 	ld	[%fp-12], %l0
-.LL722:
+.LL733:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -9635,7 +9741,7 @@ openmp_test_main.omp_fn.34:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l0
-	bl	.LL722
+	bl	.LL733
 	 nop
 	add	%fp, -16, %g2
 	add	%fp, -12, %g1
@@ -9646,9 +9752,9 @@ openmp_test_main.omp_fn.34:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL723
+	bne	.LL734
 	 nop
-.LL721:
+.LL732:
 	call	GOMP_loop_end, 0
 	 nop
 	restore
@@ -9670,13 +9776,13 @@ openmp_test_main.omp_fn.35:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL726
+	be	.LL737
 	 nop
-.LL728:
+.LL739:
 	ld	[%fp-16], %g1
 	st	%g1, [%fp-8]
 	ld	[%fp-12], %l0
-.LL727:
+.LL738:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -9699,7 +9805,7 @@ openmp_test_main.omp_fn.35:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l0
-	bl	.LL727
+	bl	.LL738
 	 nop
 	add	%fp, -16, %g2
 	add	%fp, -12, %g1
@@ -9710,9 +9816,9 @@ openmp_test_main.omp_fn.35:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL728
+	bne	.LL739
 	 nop
-.LL726:
+.LL737:
 	call	GOMP_loop_end, 0
 	 nop
 	restore
@@ -9734,13 +9840,13 @@ openmp_test_main.omp_fn.36:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL731
+	be	.LL742
 	 nop
-.LL733:
+.LL744:
 	ld	[%fp-16], %g1
 	st	%g1, [%fp-8]
 	ld	[%fp-12], %l0
-.LL732:
+.LL743:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -9763,7 +9869,7 @@ openmp_test_main.omp_fn.36:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l0
-	bl	.LL732
+	bl	.LL743
 	 nop
 	add	%fp, -16, %g2
 	add	%fp, -12, %g1
@@ -9774,9 +9880,9 @@ openmp_test_main.omp_fn.36:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL733
+	bne	.LL744
 	 nop
-.LL731:
+.LL742:
 	call	GOMP_loop_end_nowait, 0
 	 nop
 	restore
@@ -9798,13 +9904,13 @@ openmp_test_main.omp_fn.37:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL736
+	be	.LL747
 	 nop
-.LL738:
+.LL749:
 	ld	[%fp-16], %g1
 	st	%g1, [%fp-8]
 	ld	[%fp-12], %l0
-.LL737:
+.LL748:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -9827,7 +9933,7 @@ openmp_test_main.omp_fn.37:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l0
-	bl	.LL737
+	bl	.LL748
 	 nop
 	add	%fp, -16, %g2
 	add	%fp, -12, %g1
@@ -9838,9 +9944,9 @@ openmp_test_main.omp_fn.37:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL738
+	bne	.LL749
 	 nop
-.LL736:
+.LL747:
 	call	GOMP_loop_end, 0
 	 nop
 	restore
@@ -9862,13 +9968,13 @@ openmp_test_main.omp_fn.38:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL741
+	be	.LL752
 	 nop
-.LL743:
+.LL754:
 	ld	[%fp-16], %g1
 	st	%g1, [%fp-8]
 	ld	[%fp-12], %l0
-.LL742:
+.LL753:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -9891,7 +9997,7 @@ openmp_test_main.omp_fn.38:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l0
-	bg	.LL742
+	bg	.LL753
 	 nop
 	add	%fp, -16, %g2
 	add	%fp, -12, %g1
@@ -9902,9 +10008,9 @@ openmp_test_main.omp_fn.38:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL743
+	bne	.LL754
 	 nop
-.LL741:
+.LL752:
 	call	GOMP_loop_end, 0
 	 nop
 	restore
@@ -9926,13 +10032,13 @@ openmp_test_main.omp_fn.39:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL746
+	be	.LL757
 	 nop
-.LL748:
+.LL759:
 	ld	[%fp-16], %g1
 	st	%g1, [%fp-8]
 	ld	[%fp-12], %l0
-.LL747:
+.LL758:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -9955,7 +10061,7 @@ openmp_test_main.omp_fn.39:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l0
-	bl	.LL747
+	bl	.LL758
 	 nop
 	add	%fp, -16, %g2
 	add	%fp, -12, %g1
@@ -9966,9 +10072,9 @@ openmp_test_main.omp_fn.39:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL748
+	bne	.LL759
 	 nop
-.LL746:
+.LL757:
 	call	GOMP_loop_end, 0
 	 nop
 	restore
@@ -9990,13 +10096,13 @@ openmp_test_main.omp_fn.40:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL751
+	be	.LL762
 	 nop
-.LL753:
+.LL764:
 	ld	[%fp-16], %g1
 	st	%g1, [%fp-8]
 	ld	[%fp-12], %l0
-.LL752:
+.LL763:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -10019,7 +10125,7 @@ openmp_test_main.omp_fn.40:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l0
-	bl	.LL752
+	bl	.LL763
 	 nop
 	add	%fp, -16, %g2
 	add	%fp, -12, %g1
@@ -10030,9 +10136,9 @@ openmp_test_main.omp_fn.40:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL753
+	bne	.LL764
 	 nop
-.LL751:
+.LL762:
 	call	GOMP_loop_end, 0
 	 nop
 	restore
@@ -10054,13 +10160,13 @@ openmp_test_main.omp_fn.41:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL756
+	be	.LL767
 	 nop
-.LL758:
+.LL769:
 	ld	[%fp-16], %g1
 	st	%g1, [%fp-8]
 	ld	[%fp-12], %l0
-.LL757:
+.LL768:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -10083,7 +10189,7 @@ openmp_test_main.omp_fn.41:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l0
-	bl	.LL757
+	bl	.LL768
 	 nop
 	add	%fp, -16, %g2
 	add	%fp, -12, %g1
@@ -10094,9 +10200,9 @@ openmp_test_main.omp_fn.41:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL758
+	bne	.LL769
 	 nop
-.LL756:
+.LL767:
 	call	GOMP_loop_end, 0
 	 nop
 	restore
@@ -10118,13 +10224,13 @@ openmp_test_main.omp_fn.42:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL761
+	be	.LL772
 	 nop
-.LL763:
+.LL774:
 	ld	[%fp-16], %g1
 	st	%g1, [%fp-8]
 	ld	[%fp-12], %l0
-.LL762:
+.LL773:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -10147,7 +10253,7 @@ openmp_test_main.omp_fn.42:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l0
-	bl	.LL762
+	bl	.LL773
 	 nop
 	add	%fp, -16, %g2
 	add	%fp, -12, %g1
@@ -10158,9 +10264,9 @@ openmp_test_main.omp_fn.42:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL763
+	bne	.LL774
 	 nop
-.LL761:
+.LL772:
 	call	GOMP_loop_end_nowait, 0
 	 nop
 	restore
@@ -10182,13 +10288,13 @@ openmp_test_main.omp_fn.43:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL766
+	be	.LL777
 	 nop
-.LL768:
+.LL779:
 	ld	[%fp-16], %g1
 	st	%g1, [%fp-8]
 	ld	[%fp-12], %l0
-.LL767:
+.LL778:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -10211,7 +10317,7 @@ openmp_test_main.omp_fn.43:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l0
-	bl	.LL767
+	bl	.LL778
 	 nop
 	add	%fp, -16, %g2
 	add	%fp, -12, %g1
@@ -10222,9 +10328,9 @@ openmp_test_main.omp_fn.43:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL768
+	bne	.LL779
 	 nop
-.LL766:
+.LL777:
 	call	GOMP_loop_end, 0
 	 nop
 	restore
@@ -10246,13 +10352,13 @@ openmp_test_main.omp_fn.44:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL771
+	be	.LL782
 	 nop
-.LL773:
+.LL784:
 	ld	[%fp-16], %g1
 	st	%g1, [%fp-8]
 	ld	[%fp-12], %l0
-.LL772:
+.LL783:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -10275,7 +10381,7 @@ openmp_test_main.omp_fn.44:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l0
-	bg	.LL772
+	bg	.LL783
 	 nop
 	add	%fp, -16, %g2
 	add	%fp, -12, %g1
@@ -10286,9 +10392,9 @@ openmp_test_main.omp_fn.44:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL773
+	bne	.LL784
 	 nop
-.LL771:
+.LL782:
 	call	GOMP_loop_end, 0
 	 nop
 	restore
@@ -10310,13 +10416,13 @@ openmp_test_main.omp_fn.45:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL776
+	be	.LL787
 	 nop
-.LL778:
+.LL789:
 	ld	[%fp-16], %g1
 	st	%g1, [%fp-8]
 	ld	[%fp-12], %l0
-.LL777:
+.LL788:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -10339,7 +10445,7 @@ openmp_test_main.omp_fn.45:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l0
-	bl	.LL777
+	bl	.LL788
 	 nop
 	add	%fp, -16, %g2
 	add	%fp, -12, %g1
@@ -10350,9 +10456,9 @@ openmp_test_main.omp_fn.45:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL778
+	bne	.LL789
 	 nop
-.LL776:
+.LL787:
 	call	GOMP_loop_end, 0
 	 nop
 	restore
@@ -10374,13 +10480,13 @@ openmp_test_main.omp_fn.46:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL781
+	be	.LL792
 	 nop
-.LL783:
+.LL794:
 	ld	[%fp-16], %g1
 	st	%g1, [%fp-8]
 	ld	[%fp-12], %l0
-.LL782:
+.LL793:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -10403,7 +10509,7 @@ openmp_test_main.omp_fn.46:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l0
-	bl	.LL782
+	bl	.LL793
 	 nop
 	add	%fp, -16, %g2
 	add	%fp, -12, %g1
@@ -10414,9 +10520,9 @@ openmp_test_main.omp_fn.46:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL783
+	bne	.LL794
 	 nop
-.LL781:
+.LL792:
 	call	GOMP_loop_end, 0
 	 nop
 	restore
@@ -10438,13 +10544,13 @@ openmp_test_main.omp_fn.47:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL786
+	be	.LL797
 	 nop
-.LL788:
+.LL799:
 	ld	[%fp-16], %g1
 	st	%g1, [%fp-8]
 	ld	[%fp-12], %l0
-.LL787:
+.LL798:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -10467,7 +10573,7 @@ openmp_test_main.omp_fn.47:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l0
-	bl	.LL787
+	bl	.LL798
 	 nop
 	add	%fp, -16, %g2
 	add	%fp, -12, %g1
@@ -10478,9 +10584,9 @@ openmp_test_main.omp_fn.47:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL788
+	bne	.LL799
 	 nop
-.LL786:
+.LL797:
 	call	GOMP_loop_end, 0
 	 nop
 	restore
@@ -10502,13 +10608,13 @@ openmp_test_main.omp_fn.48:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL791
+	be	.LL802
 	 nop
-.LL793:
+.LL804:
 	ld	[%fp-16], %g1
 	st	%g1, [%fp-8]
 	ld	[%fp-12], %l0
-.LL792:
+.LL803:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -10531,7 +10637,7 @@ openmp_test_main.omp_fn.48:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l0
-	bl	.LL792
+	bl	.LL803
 	 nop
 	add	%fp, -16, %g2
 	add	%fp, -12, %g1
@@ -10542,9 +10648,9 @@ openmp_test_main.omp_fn.48:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL793
+	bne	.LL804
 	 nop
-.LL791:
+.LL802:
 	call	GOMP_loop_end_nowait, 0
 	 nop
 	restore
@@ -10566,13 +10672,13 @@ openmp_test_main.omp_fn.49:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL796
+	be	.LL807
 	 nop
-.LL798:
+.LL809:
 	ld	[%fp-16], %g1
 	st	%g1, [%fp-8]
 	ld	[%fp-12], %l0
-.LL797:
+.LL808:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -10595,7 +10701,7 @@ openmp_test_main.omp_fn.49:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l0
-	bl	.LL797
+	bl	.LL808
 	 nop
 	add	%fp, -16, %g2
 	add	%fp, -12, %g1
@@ -10606,9 +10712,9 @@ openmp_test_main.omp_fn.49:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL798
+	bne	.LL809
 	 nop
-.LL796:
+.LL807:
 	call	GOMP_loop_end, 0
 	 nop
 	restore
@@ -10630,13 +10736,13 @@ openmp_test_main.omp_fn.50:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL801
+	be	.LL812
 	 nop
-.LL803:
+.LL814:
 	ld	[%fp-16], %g1
 	st	%g1, [%fp-8]
 	ld	[%fp-12], %l0
-.LL802:
+.LL813:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -10659,7 +10765,7 @@ openmp_test_main.omp_fn.50:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l0
-	bg	.LL802
+	bg	.LL813
 	 nop
 	add	%fp, -16, %g2
 	add	%fp, -12, %g1
@@ -10670,9 +10776,9 @@ openmp_test_main.omp_fn.50:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL803
+	bne	.LL814
 	 nop
-.LL801:
+.LL812:
 	call	GOMP_loop_end, 0
 	 nop
 	restore
@@ -10694,13 +10800,13 @@ openmp_test_main.omp_fn.51:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL806
+	be	.LL817
 	 nop
-.LL808:
+.LL819:
 	ld	[%fp-16], %g1
 	st	%g1, [%fp-8]
 	ld	[%fp-12], %l0
-.LL807:
+.LL818:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -10723,7 +10829,7 @@ openmp_test_main.omp_fn.51:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l0
-	bl	.LL807
+	bl	.LL818
 	 nop
 	add	%fp, -16, %g2
 	add	%fp, -12, %g1
@@ -10734,9 +10840,9 @@ openmp_test_main.omp_fn.51:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL808
+	bne	.LL819
 	 nop
-.LL806:
+.LL817:
 	call	GOMP_loop_end, 0
 	 nop
 	restore
@@ -10758,13 +10864,13 @@ openmp_test_main.omp_fn.52:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL811
+	be	.LL822
 	 nop
-.LL813:
+.LL824:
 	ld	[%fp-16], %g1
 	st	%g1, [%fp-8]
 	ld	[%fp-12], %l0
-.LL812:
+.LL823:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -10787,7 +10893,7 @@ openmp_test_main.omp_fn.52:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l0
-	bl	.LL812
+	bl	.LL823
 	 nop
 	add	%fp, -16, %g2
 	add	%fp, -12, %g1
@@ -10798,9 +10904,9 @@ openmp_test_main.omp_fn.52:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL813
+	bne	.LL824
 	 nop
-.LL811:
+.LL822:
 	call	GOMP_loop_end, 0
 	 nop
 	restore
@@ -10822,13 +10928,13 @@ openmp_test_main.omp_fn.53:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL816
+	be	.LL827
 	 nop
-.LL818:
+.LL829:
 	ld	[%fp-16], %g1
 	st	%g1, [%fp-8]
 	ld	[%fp-12], %l0
-.LL817:
+.LL828:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -10851,7 +10957,7 @@ openmp_test_main.omp_fn.53:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l0
-	bl	.LL817
+	bl	.LL828
 	 nop
 	add	%fp, -16, %g2
 	add	%fp, -12, %g1
@@ -10862,9 +10968,9 @@ openmp_test_main.omp_fn.53:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL818
+	bne	.LL829
 	 nop
-.LL816:
+.LL827:
 	call	GOMP_loop_end, 0
 	 nop
 	restore
@@ -10886,13 +10992,13 @@ openmp_test_main.omp_fn.54:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL821
+	be	.LL832
 	 nop
-.LL823:
+.LL834:
 	ld	[%fp-16], %g1
 	st	%g1, [%fp-8]
 	ld	[%fp-12], %l0
-.LL822:
+.LL833:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -10915,7 +11021,7 @@ openmp_test_main.omp_fn.54:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l0
-	bl	.LL822
+	bl	.LL833
 	 nop
 	add	%fp, -16, %g2
 	add	%fp, -12, %g1
@@ -10926,9 +11032,9 @@ openmp_test_main.omp_fn.54:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL823
+	bne	.LL834
 	 nop
-.LL821:
+.LL832:
 	call	GOMP_loop_end_nowait, 0
 	 nop
 	restore
@@ -10950,13 +11056,13 @@ openmp_test_main.omp_fn.55:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL826
+	be	.LL837
 	 nop
-.LL828:
+.LL839:
 	ld	[%fp-16], %g1
 	st	%g1, [%fp-8]
 	ld	[%fp-12], %l0
-.LL827:
+.LL838:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -10979,7 +11085,7 @@ openmp_test_main.omp_fn.55:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l0
-	bl	.LL827
+	bl	.LL838
 	 nop
 	add	%fp, -16, %g2
 	add	%fp, -12, %g1
@@ -10990,9 +11096,9 @@ openmp_test_main.omp_fn.55:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL828
+	bne	.LL839
 	 nop
-.LL826:
+.LL837:
 	call	GOMP_loop_end, 0
 	 nop
 	restore
@@ -11014,13 +11120,13 @@ openmp_test_main.omp_fn.56:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL831
+	be	.LL842
 	 nop
-.LL833:
+.LL844:
 	ld	[%fp-16], %g1
 	st	%g1, [%fp-8]
 	ld	[%fp-12], %l0
-.LL832:
+.LL843:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -11043,7 +11149,7 @@ openmp_test_main.omp_fn.56:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l0
-	bg	.LL832
+	bg	.LL843
 	 nop
 	add	%fp, -16, %g2
 	add	%fp, -12, %g1
@@ -11054,9 +11160,9 @@ openmp_test_main.omp_fn.56:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL833
+	bne	.LL844
 	 nop
-.LL831:
+.LL842:
 	call	GOMP_loop_end, 0
 	 nop
 	restore
@@ -11078,13 +11184,13 @@ openmp_test_main.omp_fn.57:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL836
+	be	.LL847
 	 nop
-.LL838:
+.LL849:
 	ld	[%fp-16], %g1
 	st	%g1, [%fp-8]
 	ld	[%fp-12], %l0
-.LL837:
+.LL848:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -11107,7 +11213,7 @@ openmp_test_main.omp_fn.57:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l0
-	bl	.LL837
+	bl	.LL848
 	 nop
 	add	%fp, -16, %g2
 	add	%fp, -12, %g1
@@ -11118,9 +11224,9 @@ openmp_test_main.omp_fn.57:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL838
+	bne	.LL849
 	 nop
-.LL836:
+.LL847:
 	call	GOMP_loop_end, 0
 	 nop
 	restore
@@ -11142,13 +11248,13 @@ openmp_test_main.omp_fn.58:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL841
+	be	.LL852
 	 nop
-.LL843:
+.LL854:
 	ld	[%fp-16], %g1
 	st	%g1, [%fp-8]
 	ld	[%fp-12], %l0
-.LL842:
+.LL853:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -11171,7 +11277,7 @@ openmp_test_main.omp_fn.58:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l0
-	bl	.LL842
+	bl	.LL853
 	 nop
 	add	%fp, -16, %g2
 	add	%fp, -12, %g1
@@ -11182,9 +11288,9 @@ openmp_test_main.omp_fn.58:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL843
+	bne	.LL854
 	 nop
-.LL841:
+.LL852:
 	call	GOMP_loop_end, 0
 	 nop
 	restore
@@ -11206,13 +11312,13 @@ openmp_test_main.omp_fn.59:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL846
+	be	.LL857
 	 nop
-.LL848:
+.LL859:
 	ld	[%fp-16], %g1
 	st	%g1, [%fp-8]
 	ld	[%fp-12], %l0
-.LL847:
+.LL858:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -11235,7 +11341,7 @@ openmp_test_main.omp_fn.59:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l0
-	bl	.LL847
+	bl	.LL858
 	 nop
 	add	%fp, -16, %g2
 	add	%fp, -12, %g1
@@ -11246,9 +11352,9 @@ openmp_test_main.omp_fn.59:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL848
+	bne	.LL859
 	 nop
-.LL846:
+.LL857:
 	call	GOMP_loop_end, 0
 	 nop
 	restore
@@ -11270,13 +11376,13 @@ openmp_test_main.omp_fn.60:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL851
+	be	.LL862
 	 nop
-.LL853:
+.LL864:
 	ld	[%fp-16], %g1
 	st	%g1, [%fp-8]
 	ld	[%fp-12], %l0
-.LL852:
+.LL863:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -11299,7 +11405,7 @@ openmp_test_main.omp_fn.60:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l0
-	bl	.LL852
+	bl	.LL863
 	 nop
 	add	%fp, -16, %g2
 	add	%fp, -12, %g1
@@ -11310,9 +11416,9 @@ openmp_test_main.omp_fn.60:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL853
+	bne	.LL864
 	 nop
-.LL851:
+.LL862:
 	call	GOMP_loop_end_nowait, 0
 	 nop
 	restore
@@ -11334,13 +11440,13 @@ openmp_test_main.omp_fn.61:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL856
+	be	.LL867
 	 nop
-.LL858:
+.LL869:
 	ld	[%fp-16], %g1
 	st	%g1, [%fp-8]
 	ld	[%fp-12], %l0
-.LL857:
+.LL868:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -11363,7 +11469,7 @@ openmp_test_main.omp_fn.61:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l0
-	bl	.LL857
+	bl	.LL868
 	 nop
 	add	%fp, -16, %g2
 	add	%fp, -12, %g1
@@ -11374,9 +11480,9 @@ openmp_test_main.omp_fn.61:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL858
+	bne	.LL869
 	 nop
-.LL856:
+.LL867:
 	call	GOMP_loop_end_nowait, 0
 	 nop
 	restore
@@ -11398,13 +11504,13 @@ openmp_test_main.omp_fn.62:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL861
+	be	.LL872
 	 nop
-.LL863:
+.LL874:
 	ld	[%fp-16], %g1
 	st	%g1, [%fp-8]
 	ld	[%fp-12], %l0
-.LL862:
+.LL873:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -11427,7 +11533,7 @@ openmp_test_main.omp_fn.62:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l0
-	bl	.LL862
+	bl	.LL873
 	 nop
 	add	%fp, -16, %g2
 	add	%fp, -12, %g1
@@ -11438,9 +11544,9 @@ openmp_test_main.omp_fn.62:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL863
+	bne	.LL874
 	 nop
-.LL861:
+.LL872:
 	call	GOMP_loop_end_nowait, 0
 	 nop
 	restore
@@ -11462,13 +11568,13 @@ openmp_test_main.omp_fn.63:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL866
+	be	.LL877
 	 nop
-.LL868:
+.LL879:
 	ld	[%fp-16], %g1
 	st	%g1, [%fp-8]
 	ld	[%fp-12], %l0
-.LL867:
+.LL878:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -11491,7 +11597,7 @@ openmp_test_main.omp_fn.63:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l0
-	bl	.LL867
+	bl	.LL878
 	 nop
 	add	%fp, -16, %g2
 	add	%fp, -12, %g1
@@ -11502,9 +11608,9 @@ openmp_test_main.omp_fn.63:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL868
+	bne	.LL879
 	 nop
-.LL866:
+.LL877:
 	call	GOMP_loop_end_nowait, 0
 	 nop
 	restore
@@ -11526,13 +11632,13 @@ openmp_test_main.omp_fn.64:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL871
+	be	.LL882
 	 nop
-.LL873:
+.LL884:
 	ld	[%fp-16], %g1
 	st	%g1, [%fp-8]
 	ld	[%fp-12], %l0
-.LL872:
+.LL883:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -11555,7 +11661,7 @@ openmp_test_main.omp_fn.64:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l0
-	bl	.LL872
+	bl	.LL883
 	 nop
 	add	%fp, -16, %g2
 	add	%fp, -12, %g1
@@ -11566,9 +11672,9 @@ openmp_test_main.omp_fn.64:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL873
+	bne	.LL884
 	 nop
-.LL871:
+.LL882:
 	call	GOMP_loop_end_nowait, 0
 	 nop
 	restore
@@ -11590,13 +11696,13 @@ openmp_test_main.omp_fn.65:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL876
+	be	.LL887
 	 nop
-.LL878:
+.LL889:
 	ld	[%fp-16], %g1
 	st	%g1, [%fp-8]
 	ld	[%fp-12], %l0
-.LL877:
+.LL888:
 	call	GOMP_critical_start, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -11619,7 +11725,7 @@ openmp_test_main.omp_fn.65:
 	st	%g1, [%fp-8]
 	ld	[%fp-8], %g1
 	cmp	%g1, %l0
-	bl	.LL877
+	bl	.LL888
 	 nop
 	add	%fp, -16, %g2
 	add	%fp, -12, %g1
@@ -11630,9 +11736,9 @@ openmp_test_main.omp_fn.65:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL878
+	bne	.LL889
 	 nop
-.LL876:
+.LL887:
 	call	GOMP_loop_end_nowait, 0
 	 nop
 	restore
@@ -11667,21 +11773,21 @@ openmp_test_main.omp_fn.66:
 	add	%g1, %g2, %g2
 	mov	%g2, %l0
 	cmp	%l0, 10
-	ble	.LL881
+	ble	.LL892
 	 nop
 	mov	10, %l0
-.LL881:
+.LL892:
 	cmp	%g1, %l0
-	bge	.LL884
+	bge	.LL895
 	 nop
 	st	%g1, [%fp-4]
-.LL883:
+.LL894:
 	ld	[%fp-4], %l1
 	call	omp_get_thread_num, 0
 	 nop
 	mov	%o0, %g3
-	sethi	%hi(owner.3177), %g1
-	or	%g1, %lo(owner.3177), %g2
+	sethi	%hi(owner.3216), %g1
+	or	%g1, %lo(owner.3216), %g2
 	sll	%l1, 2, %g1
 	st	%g3, [%g2+%g1]
 	ld	[%fp-4], %g1
@@ -11689,15 +11795,15 @@ openmp_test_main.omp_fn.66:
 	st	%g1, [%fp-4]
 	ld	[%fp-4], %g1
 	cmp	%g1, %l0
-	bl	.LL883
+	bl	.LL894
 	 nop
-.LL884:
+.LL895:
 	restore
 	jmp	%o7+8
 	 nop
 	.size	openmp_test_main.omp_fn.66, .-openmp_test_main.omp_fn.66
-	.local	owner.3177
-	.common	owner.3177,40,4
+	.local	owner.3216
+	.common	owner.3216,40,4
 	.align 4
 	.type	openmp_test_main.omp_fn.67, #function
 	.proc	020
@@ -11711,28 +11817,28 @@ openmp_test_main.omp_fn.67:
 	 nop
 	mov	%o0, %l2
 	mov	0, %l0
-.LL889:
+.LL900:
 	smul	%l0, %l3, %g1
 	add	%g1, %l2, %g1
 	add	%g1, %g1, %g1
 	add	%g1, 2, %g2
 	mov	%g2, %l1
 	cmp	%l1, 10
-	ble	.LL886
+	ble	.LL897
 	 nop
 	mov	10, %l1
-.LL886:
+.LL897:
 	cmp	%g1, 10
-	bge	.LL890
+	bge	.LL901
 	 nop
 	st	%g1, [%fp-4]
-.LL888:
+.LL899:
 	ld	[%fp-4], %l4
 	call	omp_get_thread_num, 0
 	 nop
 	mov	%o0, %g3
-	sethi	%hi(owner.3177), %g1
-	or	%g1, %lo(owner.3177), %g2
+	sethi	%hi(owner.3216), %g1
+	or	%g1, %lo(owner.3216), %g2
 	sll	%l4, 2, %g1
 	st	%g3, [%g2+%g1]
 	ld	[%fp-4], %g1
@@ -11740,12 +11846,12 @@ openmp_test_main.omp_fn.67:
 	st	%g1, [%fp-4]
 	ld	[%fp-4], %g1
 	cmp	%g1, %l1
-	bl	.LL888
+	bl	.LL899
 	 nop
 	add	%l0, 1, %l0
-	b	.LL889
+	b	.LL900
 	 nop
-.LL890:
+.LL901:
 	restore
 	jmp	%o7+8
 	 nop
@@ -11770,13 +11876,13 @@ openmp_test_main.omp_fn.68:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL892
+	be	.LL903
 	 nop
-.LL894:
+.LL905:
 	ld	[%fp-12], %g1
 	st	%g1, [%fp-4]
 	ld	[%fp-8], %g1
-.LL893:
+.LL904:
 	ld	[%fp-16], %g3
 	ld	[%fp-4], %g2
 	add	%g3, %g2, %g2
@@ -11786,7 +11892,7 @@ openmp_test_main.omp_fn.68:
 	st	%g2, [%fp-4]
 	ld	[%fp-4], %g2
 	cmp	%g2, %g1
-	bl	.LL893
+	bl	.LL904
 	 nop
 	add	%fp, -12, %g2
 	add	%fp, -8, %g1
@@ -11797,9 +11903,9 @@ openmp_test_main.omp_fn.68:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL894
+	bne	.LL905
 	 nop
-.LL892:
+.LL903:
 	call	GOMP_loop_end_nowait, 0
 	 nop
 	ld	[%fp+68], %l0
@@ -11848,17 +11954,17 @@ openmp_test_main.omp_fn.69:
 	smul	%g1, %g3, %g3
 	add	%g3, %g1, %g1
 	cmp	%g1, %g2
-	ble	.LL897
+	ble	.LL908
 	 nop
 	mov	%g2, %g1
-.LL897:
+.LL908:
 	cmp	%g3, %g1
-	bge	.LL898
+	bge	.LL909
 	 nop
 	add	%g3, %l0, %g2
 	st	%g2, [%fp-60]
 	add	%g1, %l0, %g1
-.LL899:
+.LL910:
 	ld	[%fp+68], %g2
 	mov	1, %g3
 	st	%g3, [%g2+8]
@@ -11867,9 +11973,9 @@ openmp_test_main.omp_fn.69:
 	st	%g2, [%fp-60]
 	ld	[%fp-60], %g2
 	cmp	%g2, %g1
-	bl	.LL899
+	bl	.LL910
 	 nop
-.LL898:
+.LL909:
 	call	GOMP_barrier, 0
 	 nop
 	ld	[%fp+68], %g1
@@ -11886,24 +11992,24 @@ openmp_test_main.omp_fn.69:
 	mov	%o0, %o5
 	sub	%l2, %l0, %g2
 	mov	0, %g1
-.LL903:
+.LL914:
 	smul	%g1, %l1, %g3
 	add	%g3, %o5, %g3
 	add	%g3, %g3, %g3
 	mov	%g3, %g4
 	add	%g4, 2, %g3
 	cmp	%g3, %g2
-	ble	.LL900
+	ble	.LL911
 	 nop
 	mov	%g2, %g3
-.LL900:
+.LL911:
 	cmp	%g4, %g2
-	bge	.LL901
+	bge	.LL912
 	 nop
 	add	%g4, %l0, %g4
 	st	%g4, [%fp-56]
 	add	%g3, %l0, %g3
-.LL902:
+.LL913:
 	ld	[%fp+68], %g4
 	mov	1, %o4
 	st	%o4, [%g4+8]
@@ -11912,12 +12018,12 @@ openmp_test_main.omp_fn.69:
 	st	%g4, [%fp-56]
 	ld	[%fp-56], %g4
 	cmp	%g4, %g3
-	bl	.LL902
+	bl	.LL913
 	 nop
 	add	%g1, 1, %g1
-	b	.LL903
+	b	.LL914
 	 nop
-.LL901:
+.LL912:
 	call	GOMP_barrier, 0
 	 nop
 	ld	[%fp+68], %g1
@@ -11939,13 +12045,13 @@ openmp_test_main.omp_fn.69:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL904
+	be	.LL915
 	 nop
-.LL906:
+.LL917:
 	ld	[%fp-52], %g1
 	st	%g1, [%fp-44]
 	ld	[%fp-48], %g1
-.LL905:
+.LL916:
 	ld	[%fp+68], %g2
 	mov	1, %g3
 	st	%g3, [%g2+8]
@@ -11954,7 +12060,7 @@ openmp_test_main.omp_fn.69:
 	st	%g2, [%fp-44]
 	ld	[%fp-44], %g2
 	cmp	%g2, %g1
-	bl	.LL905
+	bl	.LL916
 	 nop
 	add	%fp, -52, %g2
 	add	%fp, -48, %g1
@@ -11965,9 +12071,9 @@ openmp_test_main.omp_fn.69:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL906
+	bne	.LL917
 	 nop
-.LL904:
+.LL915:
 	call	GOMP_loop_end, 0
 	 nop
 	ld	[%fp+68], %g1
@@ -11989,13 +12095,13 @@ openmp_test_main.omp_fn.69:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL907
+	be	.LL918
 	 nop
-.LL909:
+.LL920:
 	ld	[%fp-40], %g1
 	st	%g1, [%fp-32]
 	ld	[%fp-36], %g1
-.LL908:
+.LL919:
 	ld	[%fp+68], %g2
 	mov	1, %g3
 	st	%g3, [%g2+8]
@@ -12004,7 +12110,7 @@ openmp_test_main.omp_fn.69:
 	st	%g2, [%fp-32]
 	ld	[%fp-32], %g2
 	cmp	%g2, %g1
-	bl	.LL908
+	bl	.LL919
 	 nop
 	add	%fp, -40, %g2
 	add	%fp, -36, %g1
@@ -12015,9 +12121,9 @@ openmp_test_main.omp_fn.69:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL909
+	bne	.LL920
 	 nop
-.LL907:
+.LL918:
 	call	GOMP_loop_end, 0
 	 nop
 	ld	[%fp+68], %g1
@@ -12034,24 +12140,24 @@ openmp_test_main.omp_fn.69:
 	mov	%o0, %o5
 	sub	%l0, %l2, %g2
 	mov	0, %g1
-.LL913:
+.LL924:
 	smul	%g1, %l1, %g3
 	add	%g3, %o5, %g3
 	add	%g3, %g3, %g3
 	mov	%g3, %g4
 	add	%g4, 2, %g3
 	cmp	%g3, %g2
-	ble	.LL910
+	ble	.LL921
 	 nop
 	mov	%g2, %g3
-.LL910:
+.LL921:
 	cmp	%g4, %g2
-	bge	.LL911
+	bge	.LL922
 	 nop
 	sub	%l0, %g4, %g4
 	st	%g4, [%fp-28]
 	sub	%l0, %g3, %g3
-.LL912:
+.LL923:
 	ld	[%fp+68], %g4
 	mov	1, %o4
 	st	%o4, [%g4+8]
@@ -12060,12 +12166,12 @@ openmp_test_main.omp_fn.69:
 	st	%g4, [%fp-28]
 	ld	[%fp-28], %g4
 	cmp	%g4, %g3
-	bg	.LL912
+	bg	.LL923
 	 nop
 	add	%g1, 1, %g1
-	b	.LL913
+	b	.LL924
 	 nop
-.LL911:
+.LL922:
 	call	GOMP_barrier, 0
 	 nop
 	ld	[%fp+68], %g1
@@ -12087,13 +12193,13 @@ openmp_test_main.omp_fn.69:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL914
+	be	.LL925
 	 nop
-.LL916:
+.LL927:
 	ld	[%fp-24], %g1
 	st	%g1, [%fp-16]
 	ld	[%fp-20], %g1
-.LL915:
+.LL926:
 	ld	[%fp+68], %g2
 	mov	1, %g3
 	st	%g3, [%g2+8]
@@ -12102,7 +12208,7 @@ openmp_test_main.omp_fn.69:
 	st	%g2, [%fp-16]
 	ld	[%fp-16], %g2
 	cmp	%g2, %g1
-	bg	.LL915
+	bg	.LL926
 	 nop
 	add	%fp, -24, %g2
 	add	%fp, -20, %g1
@@ -12113,9 +12219,9 @@ openmp_test_main.omp_fn.69:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL916
+	bne	.LL927
 	 nop
-.LL914:
+.LL925:
 	call	GOMP_loop_end, 0
 	 nop
 	ld	[%fp+68], %g1
@@ -12137,13 +12243,13 @@ openmp_test_main.omp_fn.69:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL917
+	be	.LL928
 	 nop
-.LL919:
+.LL930:
 	ld	[%fp-12], %g1
 	st	%g1, [%fp-4]
 	ld	[%fp-8], %g1
-.LL918:
+.LL929:
 	ld	[%fp+68], %g2
 	mov	1, %g3
 	st	%g3, [%g2+8]
@@ -12152,7 +12258,7 @@ openmp_test_main.omp_fn.69:
 	st	%g2, [%fp-4]
 	ld	[%fp-4], %g2
 	cmp	%g2, %g1
-	bl	.LL918
+	bl	.LL929
 	 nop
 	add	%fp, -12, %g2
 	add	%fp, -8, %g1
@@ -12163,9 +12269,9 @@ openmp_test_main.omp_fn.69:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL919
+	bne	.LL930
 	 nop
-.LL917:
+.LL928:
 	call	GOMP_loop_end, 0
 	 nop
 	restore
@@ -12187,24 +12293,24 @@ openmp_test_main.omp_fn.70:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL922
+	be	.LL933
 	 nop
-.LL925:
+.LL936:
 	ld	[%fp-12], %g1
 	st	%g1, [%fp-4]
 	ld	[%fp-8], %l0
-.LL924:
+.LL935:
 	ld	[%fp-4], %g1
 	cmp	%g1, 0
-	be	.LL923
+	be	.LL934
 	 nop
-.LL926:
+.LL937:
 	ld	[%fp-4], %l1
 	call	omp_get_thread_num, 0
 	 nop
 	mov	%o0, %g3
-	sethi	%hi(owner.3191), %g1
-	or	%g1, %lo(owner.3191), %g2
+	sethi	%hi(owner.3230), %g1
+	or	%g1, %lo(owner.3230), %g2
 	sll	%l1, 2, %g1
 	st	%g3, [%g2+%g1]
 	ld	[%fp-4], %g1
@@ -12212,7 +12318,7 @@ openmp_test_main.omp_fn.70:
 	st	%g1, [%fp-4]
 	ld	[%fp-4], %g1
 	cmp	%g1, %l0
-	bl	.LL924
+	bl	.LL935
 	 nop
 	add	%fp, -12, %g2
 	add	%fp, -8, %g1
@@ -12223,31 +12329,31 @@ openmp_test_main.omp_fn.70:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL925
+	bne	.LL936
 	 nop
-	b	.LL922
+	b	.LL933
 	 nop
-.LL923:
+.LL934:
 	st	%g0, [%fp-16]
-.LL927:
+.LL938:
 	ld	[%fp-16], %g1
 	cmp	%g1, 499
-	bg	.LL926
+	bg	.LL937
 	 nop
 	ld	[%fp-16], %g1
 	add	%g1, 1, %g1
 	st	%g1, [%fp-16]
-	b	.LL927
+	b	.LL938
 	 nop
-.LL922:
+.LL933:
 	call	GOMP_loop_end_nowait, 0
 	 nop
 	restore
 	jmp	%o7+8
 	 nop
 	.size	openmp_test_main.omp_fn.70, .-openmp_test_main.omp_fn.70
-	.local	owner.3191
-	.common	owner.3191,160,4
+	.local	owner.3230
+	.common	owner.3230,160,4
 	.align 4
 	.type	openmp_test_main.omp_fn.71, #function
 	.proc	020
@@ -12267,9 +12373,9 @@ openmp_test_main.omp_fn.71:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL930
+	be	.LL941
 	 nop
-.LL932:
+.LL943:
 	ld	[%fp-16], %g1
 	ld	[%fp-12], %o5
 	mov	%g1, %g2
@@ -12302,11 +12408,11 @@ openmp_test_main.omp_fn.71:
 	add	%g2, %g2, %g2
 	sub	%g3, %g2, %g2
 	st	%g2, [%fp-4]
-.LL933:
+.LL944:
 	ld	[%fp-4], %g3
 	ld	[%fp-8], %o4
-	sethi	%hi(cell.3200), %g2
-	or	%g2, %lo(cell.3200), %g4
+	sethi	%hi(cell.3239), %g2
+	or	%g2, %lo(cell.3239), %g4
 	mov	%g3, %g2
 	sll	%g2, 2, %g2
 	add	%g2, %g3, %g2
@@ -12316,7 +12422,7 @@ openmp_test_main.omp_fn.71:
 	st	%g3, [%g4+%g2]
 	add	%g1, 1, %g1
 	cmp	%g1, %o5
-	bl	.LL931
+	bl	.LL942
 	 nop
 	add	%fp, -16, %g2
 	add	%fp, -12, %g1
@@ -12327,33 +12433,33 @@ openmp_test_main.omp_fn.71:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL932
+	bne	.LL943
 	 nop
-	b	.LL930
+	b	.LL941
 	 nop
-.LL931:
+.LL942:
 	ld	[%fp-8], %g2
 	add	%g2, 1, %g2
 	st	%g2, [%fp-8]
 	ld	[%fp-8], %g2
 	cmp	%g2, 4
-	ble	.LL933
+	ble	.LL944
 	 nop
 	st	%g0, [%fp-8]
 	ld	[%fp-4], %g2
 	add	%g2, 1, %g2
 	st	%g2, [%fp-4]
-	b	.LL933
+	b	.LL944
 	 nop
-.LL930:
+.LL941:
 	call	GOMP_loop_end_nowait, 0
 	 nop
 	restore
 	jmp	%o7+8
 	 nop
 	.size	openmp_test_main.omp_fn.71, .-openmp_test_main.omp_fn.71
-	.local	cell.3200
-	.common	cell.3200,120,4
+	.local	cell.3239
+	.common	cell.3239,120,4
 	.align 4
 	.type	openmp_test_main.omp_fn.72, #function
 	.proc	020
@@ -12369,9 +12475,9 @@ openmp_test_main.omp_fn.72:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL936
+	be	.LL947
 	 nop
-.LL938:
+.LL949:
 	ld	[%fp-16], %g1
 	ld	[%fp-12], %o5
 	mov	%g1, %g2
@@ -12404,13 +12510,13 @@ openmp_test_main.omp_fn.72:
 	add	%g2, %g2, %g2
 	sub	%g3, %g2, %g2
 	st	%g2, [%fp-4]
-.LL939:
+.LL950:
 	ld	[%fp-4], %g3
 	ld	[%fp-8], %o3
 	ld	[%fp-4], %g4
 	ld	[%fp-8], %o2
-	sethi	%hi(cell.3200), %g2
-	or	%g2, %lo(cell.3200), %o4
+	sethi	%hi(cell.3239), %g2
+	or	%g2, %lo(cell.3239), %o4
 	mov	%g4, %g2
 	sll	%g2, 2, %g2
 	add	%g2, %g4, %g2
@@ -12418,8 +12524,8 @@ openmp_test_main.omp_fn.72:
 	sll	%g2, 2, %g2
 	ld	[%o4+%g2], %g2
 	add	%g2, 1, %o4
-	sethi	%hi(cell.3200), %g2
-	or	%g2, %lo(cell.3200), %g4
+	sethi	%hi(cell.3239), %g2
+	or	%g2, %lo(cell.3239), %g4
 	mov	%g3, %g2
 	sll	%g2, 2, %g2
 	add	%g2, %g3, %g2
@@ -12428,7 +12534,7 @@ openmp_test_main.omp_fn.72:
 	st	%o4, [%g4+%g2]
 	add	%g1, 1, %g1
 	cmp	%g1, %o5
-	bl	.LL937
+	bl	.LL948
 	 nop
 	add	%fp, -16, %g2
 	add	%fp, -12, %g1
@@ -12439,25 +12545,25 @@ openmp_test_main.omp_fn.72:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL938
+	bne	.LL949
 	 nop
-	b	.LL936
+	b	.LL947
 	 nop
-.LL937:
+.LL948:
 	ld	[%fp-8], %g2
 	add	%g2, 1, %g2
 	st	%g2, [%fp-8]
 	ld	[%fp-8], %g2
 	cmp	%g2, 4
-	ble	.LL939
+	ble	.LL950
 	 nop
 	st	%g0, [%fp-8]
 	ld	[%fp-4], %g2
 	add	%g2, 1, %g2
 	st	%g2, [%fp-4]
-	b	.LL939
+	b	.LL950
 	 nop
-.LL936:
+.LL947:
 	call	GOMP_loop_end_nowait, 0
 	 nop
 	restore
@@ -12479,9 +12585,9 @@ openmp_test_main.omp_fn.73:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL942
+	be	.LL953
 	 nop
-.LL944:
+.LL955:
 	ld	[%fp-16], %g1
 	ld	[%fp-12], %o5
 	mov	%g1, %g2
@@ -12514,13 +12620,13 @@ openmp_test_main.omp_fn.73:
 	add	%g2, %g2, %g2
 	sub	%g3, %g2, %g2
 	st	%g2, [%fp-4]
-.LL945:
+.LL956:
 	ld	[%fp-4], %g3
 	ld	[%fp-8], %o3
 	ld	[%fp-4], %g4
 	ld	[%fp-8], %o2
-	sethi	%hi(cell.3200), %g2
-	or	%g2, %lo(cell.3200), %o4
+	sethi	%hi(cell.3239), %g2
+	or	%g2, %lo(cell.3239), %o4
 	mov	%g4, %g2
 	sll	%g2, 2, %g2
 	add	%g2, %g4, %g2
@@ -12528,8 +12634,8 @@ openmp_test_main.omp_fn.73:
 	sll	%g2, 2, %g2
 	ld	[%o4+%g2], %g2
 	add	%g2, 1, %o4
-	sethi	%hi(cell.3200), %g2
-	or	%g2, %lo(cell.3200), %g4
+	sethi	%hi(cell.3239), %g2
+	or	%g2, %lo(cell.3239), %g4
 	mov	%g3, %g2
 	sll	%g2, 2, %g2
 	add	%g2, %g3, %g2
@@ -12538,7 +12644,7 @@ openmp_test_main.omp_fn.73:
 	st	%o4, [%g4+%g2]
 	add	%g1, 1, %g1
 	cmp	%g1, %o5
-	bl	.LL943
+	bl	.LL954
 	 nop
 	add	%fp, -16, %g2
 	add	%fp, -12, %g1
@@ -12549,25 +12655,25 @@ openmp_test_main.omp_fn.73:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL944
+	bne	.LL955
 	 nop
-	b	.LL942
+	b	.LL953
 	 nop
-.LL943:
+.LL954:
 	ld	[%fp-8], %g2
 	add	%g2, 1, %g2
 	st	%g2, [%fp-8]
 	ld	[%fp-8], %g2
 	cmp	%g2, 4
-	ble	.LL945
+	ble	.LL956
 	 nop
 	st	%g0, [%fp-8]
 	ld	[%fp-4], %g2
 	add	%g2, 1, %g2
 	st	%g2, [%fp-4]
-	b	.LL945
+	b	.LL956
 	 nop
-.LL942:
+.LL953:
 	call	GOMP_loop_end_nowait, 0
 	 nop
 	restore
@@ -12600,11 +12706,11 @@ start_mmu_on_every_core.omp_fn.74:
 	ld	[%fp+68], %g1
 	ld	[%g1], %g1
 	cmp	%g1, 0
-	bne	.LL948
+	bne	.LL959
 	 nop
-	b	.LL956
+	b	.LL967
 	 nop
-.LL954:
+.LL965:
 	st	%g1, [%fp-20]
 	mov	512, %g1
 	st	%g1, [%fp-24]
@@ -12630,29 +12736,29 @@ start_mmu_on_every_core.omp_fn.74:
 	ld	[%fp-4], %g1
 	and	%g1, 1, %g1
 	cmp	%g1, 0
-	be	.LL950
+	be	.LL961
 	 nop
-.LL953:
+.LL964:
 	ld	[%fp+68], %g1
 	ld	[%g1+4], %g1
 	cmp	%g1, 0
-	be	.LL955
+	be	.LL966
 	 nop
-.LL951:
+.LL962:
 	call	tlb_shootdown_start_on_this_core, 0
 	 nop
-	b	.LL955
+	b	.LL966
 	 nop
-.LL950:
+.LL961:
 	ld	[%fp+68], %g1
 	st	%g0, [%g1+8]
-	b	.LL953
+	b	.LL964
 	 nop
-.LL956:
+.LL967:
 	mov	0, %g1
-	b	.LL954
+	b	.LL965
 	 nop
-.LL948:
+.LL959:
 	call	omp_get_thread_num, 0
 	 nop
 	mov	%o0, %g1
@@ -12661,9 +12767,9 @@ start_mmu_on_every_core.omp_fn.74:
 	ld	[%g2], %g2
 	add	%g2, %g1, %g1
 	ld	[%g1], %g1
-	b	.LL954
+	b	.LL965
 	 nop
-.LL955:
+.LL966:
 	restore
 	jmp	%o7+8
 	 nop

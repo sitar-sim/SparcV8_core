@@ -40,7 +40,7 @@ Disassembly of section .text:
   70:	01 00 00 00 	nop 
 
 00000074 <writer>:
-  74:	ac 10 20 04 	mov  4, %l6	! 4 <main+0x4>
+  74:	ac 10 20 04 	mov  4, %l6	! 4 <__tls_align+0x3>
 
 00000078 <wait_for_reader>:
   78:	e8 04 c0 16 	ld  [ %l3 + %l6 ], %l4
@@ -59,7 +59,7 @@ Disassembly of section .text:
   ac:	01 00 00 00 	nop 
 
 000000b0 <pass>:
-  b0:	90 10 20 01 	mov  1, %o0	! 1 <main+0x1>
+  b0:	90 10 20 01 	mov  1, %o0	! 1 <__tls_align>
   b4:	91 d0 20 00 	ta  0
   b8:	01 00 00 00 	nop 
 
@@ -71,7 +71,7 @@ Disassembly of section .text:
 Symbol table:
 
 
-Symbol table '.symtab' contains 14 entries:
+Symbol table '.symtab' contains 19 entries:
    Num:    Value  Size Type    Bind   Vis      Ndx Name
      0: 00000000     0 NOTYPE  LOCAL  DEFAULT  UND 
      1: 00000000     0 SECTION LOCAL  DEFAULT    1 
@@ -84,6 +84,11 @@ Symbol table '.symtab' contains 14 entries:
      8: 000000bc     0 NOTYPE  LOCAL  DEFAULT    1 fail
      9: 000000b0     0 NOTYPE  LOCAL  DEFAULT    1 pass
     10: 00000078     0 NOTYPE  LOCAL  DEFAULT    1 wait_for_reader
-    11: 000000c8     0 NOTYPE  GLOBAL DEFAULT    1 __bss_end
-    12: 000000c8     0 NOTYPE  GLOBAL DEFAULT    1 __bss_start
-    13: 00000000     0 NOTYPE  GLOBAL DEFAULT    1 main
+    11: 00000001     0 NOTYPE  GLOBAL DEFAULT  ABS __tls_align
+    12: 000000c8     0 NOTYPE  GLOBAL DEFAULT    1 __bss_end
+    13: 000000c8     0 NOTYPE  GLOBAL DEFAULT    1 __tbss_start
+    14: 000000c8     0 NOTYPE  GLOBAL DEFAULT    1 __bss_start
+    15: 000000c8     0 NOTYPE  GLOBAL DEFAULT    1 __tdata_start
+    16: 000000c8     0 NOTYPE  GLOBAL DEFAULT    1 __tdata_end
+    17: 00000000     0 NOTYPE  GLOBAL DEFAULT    1 main
+    18: 000000c8     0 NOTYPE  GLOBAL DEFAULT    1 __tbss_end

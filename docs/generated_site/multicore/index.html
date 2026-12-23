@@ -1602,6 +1602,34 @@
   
   
     <li class="md-nav__item">
+      <a href="threads.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Threads and Preemption
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="examples.html" class="md-nav__link">
         
   
@@ -2434,6 +2462,8 @@ that design is known.</p>
   semaphores</a> is built on them.</li>
 <li><strong>OpenMP.</strong> C programs can use <a href="openmp.html">real OpenMP pragmas</a>, on a
   runtime written for this system.</li>
+<li><strong>Threads.</strong> Each core can also run <a href="threads.html">several threads of its own</a>,
+  switching at <code>thread_yield()</code> or, with preemption on, at every tick of the Timer.</li>
 <li><strong>Memory and devices.</strong> One main memory and one set of devices
   (Timer, Serial, Interrupt Controller, <a href="../peripheral_devices_scratch_pad.html">Scratch-pad</a>),
   shared by every core. The Interrupt Controller has a slot for each
@@ -2481,8 +2511,8 @@ that design is known.</p>
 </tr>
 <tr>
 <td>6</td>
-<td>Context switching and a scheduler on each core</td>
-<td>Planned</td>
+<td><a href="threads.html">Context switching, a scheduler on each core, and preemption</a></td>
+<td>Done, with long runs and deliberate mistakes in the library still to do</td>
 </tr>
 <tr>
 <td>7</td>
@@ -2613,6 +2643,8 @@ Settings</a>.</p>
   shared devices, and the routines provided.</li>
 <li><strong><a href="openmp.html">OpenMP Programs</a></strong> covers programs that use OpenMP's
   pragmas, and what the runtime supports.</li>
+<li><strong><a href="threads.html">Threads and Preemption</a></strong> covers several threads on each
+  core, the scheduler, MMU contexts for threads, and preemption by the Timer.</li>
 <li><strong><a href="examples.html">Example Programs</a></strong> walks through a parallel array
   sum and a parallel matrix multiply.</li>
 <li><strong><a href="debugging.html">Logging and Debugging</a></strong> covers per-core traces,

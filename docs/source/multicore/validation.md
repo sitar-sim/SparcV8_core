@@ -54,6 +54,7 @@ synchronization library also include `multicore_sync.h`.
 | `devices/scratch_pad_across_cores` | A write by one core is seen by the others, also through the alias, and byte stores by different cores to one word all take effect. |
 | `examples/parallel_sum` | The [parallel array sum](examples.md#parallel-array-sum) example. Checks each core's partial sum and the total. |
 | `examples/parallel_matmul` | The [parallel matrix multiply](examples.md#parallel-matrix-multiply) example. Checks every element of the product. |
+| `examples/threads_sum` | The [threads example](threads.md#a-first-program), three preempted threads on each core. Checks each core's sum and the total. |
 
 ### Atomic instructions
 
@@ -213,6 +214,34 @@ Four more test what the MMU adds.
 | `openmp_mmu/private_page_per_core` | Each core runs in its own context, in which one virtual address reaches a private page. Other pages are shared, at one address or at a different one in each context. Threads also switch context inside a region. |
 | `openmp_mmu/shootdown_in_dynamic_loop` | Whichever thread takes an iteration may move a page with a TLB shootdown, while others read it. No thread that has seen a page's published version may read an older one. |
 | `openmp_mmu/shootdown_while_others_wait` | A shootdown while the others are idle between regions, or wait at a barrier, for `critical`, for a lock, in `ordered`, or to enter a work-share. Every wait must let the interrupt in. Also a shootdown that takes away write permission. |
+
+### Threads
+
+`threads/` tests the [threads library](threads.md) and the preemption hook of the startup file.
+Each core runs threads of its own, and checks them itself. The first test uses the context switch
+alone, the next four the cooperative scheduler, the two after them an MMU context for each thread,
+and the last five preemption.
+
+| Test | Checks |
+|---|---|
+| `threads/context_ping_pong` | Two contexts take turns with `thread_context_switch()`, one of them from the bottom of a call chain deeper than the register windows. Each keeps its own interrupt level and FPU enable. |
+| `threads/round_robin` | Three threads and the main thread take turns at `thread_yield()`, in the order they became ready, and new threads run on the stacks of finished ones. |
+| `threads/join_across_cores` | Each core joins a thread of another core, and reads the result it left. |
+| `threads/exit_and_reuse` | 40 short threads on each core, on four stacks used again and again, ending in each of the ways a thread can end. |
+| `threads/thread_mutex` | Threads on every core add to one count under `thread_mutex_lock()`, and yield while they hold it. |
+| `threads/mmu_context_per_thread` | Threads in different MMU contexts see their own page at the same virtual address, and a thread that changes its own context keeps it. |
+| `threads/mmu_context_preempted` | The same, with preemption, and threads that never yield. |
+| `threads/preemption_round_robin` | Threads that never yield each run in several slices, on every core. |
+| `threads/preemption_keeps_registers` | An assembly loop in each thread checks every integer register a function may use, `%y` and the condition codes, while ticks preempt it. |
+| `threads/preemption_keeps_fpu` | The same for the FPU's registers and `%fsr`, with a thread with the FPU off between those with it on. |
+| `threads/ipi_messages_together` | Ticks, TLB shootdowns and the program's own IPIs at once, through the one IPI handler. |
+| `threads/spin_lock_needs_preemption` | Threads spin on a plain mutex that never yields, so only a tick lets a holder on the same core run again. |
+
+One of these found a mistake in a test, not in the library. In an early `join_across_cores`, a core
+went on to the final barrier after joining the other core's thread, without joining its own. Its own
+thread then never ran again, and the core joining it waited for ever. Without preemption a core's
+threads run only while the code on it yields. It showed only on the sitar_model with coherent
+caches, whose timing finished the other core's thread first.
 
 ### Long runs of random work
 
@@ -412,6 +441,9 @@ The tests are thorough in what they check, but some things have not been tested.
 - **Runs longer than these.** The programs of `soak/` have had 288 runs of the script above, about
   7.6 billion cycles in all, and none failed. The longest single run took about 157 million cycles,
   and a rarer interleaving could still be waiting beyond that.
+- **The threads library under long runs and deliberate mistakes.** The threads library is not
+  yet in `soak/` or `check_mutants.py`. Its tests have run in every mode above and on every core
+  count.
 - **Fairness.** Only the ticket lock's order is checked. No test measures whether a core can be
   held off by the others under a plain mutex.
 - **The cpp_model against the sitar_model.** Each is checked against a test's expected results.

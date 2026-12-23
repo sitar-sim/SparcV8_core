@@ -8,8 +8,10 @@
 // addresses, so with the MMU on the program's data must be identity-mapped. A shootdown
 // waits for every other core, so those cores must have called
 // tlb_shootdown_start_on_this_core(), must not be halted, and must not hold their interrupts
-// off for long. The shootdown installs its own IPI handler, so a program cannot use it
-// alongside IPIs of its own. A handler must not send IPIs or start a shootdown.
+// off for long. A handler must not send IPIs or start a shootdown. One IPI handler here takes
+// every IPI, and passes on the program's own to the handler the program gave, so the
+// shootdown, the threads library's ticks and a program's own IPIs can be used together. IPI
+// messages from IPI_MESSAGE_RESERVED up are the library's own.
 
 #ifndef MULTICORE_PLATFORM_H
 #define MULTICORE_PLATFORM_H
@@ -108,12 +110,26 @@ static volatile uint8_t ipi_lock;
 
 #define PLATFORM_IPI_BASE ADDR_INTERRUPT_CONTROLLER_IPI_BASE
 
-// Each core calls this once, before any core sends it an IPI.
+// Messages the library sends for itself. A program's own messages must stay below these.
+#define IPI_MESSAGE_RESERVED  0xFFFFFFF0u
+#define IPI_MESSAGE_SHOOTDOWN 0xFFFFFFF0u
+#define IPI_MESSAGE_TICK      0xFFFFFFF1u
+
+// The handlers the library's one IPI handler passes messages on to. The table of interrupt
+// handlers is shared by every core, and so are these.
+static void (*ipi_program_handler)(void);
+static void (*ipi_tick_handler)(void);
+static void platform_ipi_handler(void);
+
+// Each core calls this once, before any core sends it an IPI. The handler takes the program's
+// own IPIs, and gets each one with ipi_receive(). It may be 0 if the program sends none.
 static inline void ipi_start_on_this_core(void (*handler)(void))
 {
 	uint32_t id = this_core_id();
 	uint32_t level = platform_lock(&ipi_lock);
-	ajit_set_interrupt_handler(IPI_IRL, handler);
+	if (handler)
+		ipi_program_handler = handler;
+	ajit_set_interrupt_handler(IPI_IRL, platform_ipi_handler);
 	__ajit_enable_ipi_interrupt__(PLATFORM_IPI_BASE, id, 0);
 	platform_unlock(&ipi_lock, level);
 	writeInterruptControlRegister(id, 0, readInterruptControlRegister(id, 0) | (1u << IPI_IRL) | 1u);
@@ -147,6 +163,13 @@ static inline void ipi_send(uint32_t destination_core, void* pointer)
 		while (ipi_pending(destination_core))
 			;
 	} while (ipi_try_send(destination_core, pointer));
+}
+
+// In a handler: returns the sender's pointer, without clearing the IPI.
+static inline void* ipi_peek(void)
+{
+	uint32_t msg = ajitIpiMessageAddress(PLATFORM_IPI_BASE, this_core_id(), 0);
+	return (void*) __ajit_load_word_mmu_bypass__(msg + 4);
 }
 
 // In a handler: returns the sender's pointer, sets *source_core if it is not null, and clears
@@ -220,19 +243,20 @@ static volatile uint32_t shootdown_context;
 static volatile uint32_t shootdown_number;
 static volatile uint32_t shootdown_done[MULTICORE_MAX_CORES];
 
-static void tlb_shootdown_ipi_handler(void)
+// Called by the IPI handler, once it has taken a shootdown's IPI.
+static void tlb_shootdown_answer(void)
 {
 	uint32_t number;
-	ipi_receive(0);
 	tlb_flush_page(read_shared(&shootdown_va), read_shared(&shootdown_context));
 	number = read_shared(&shootdown_number);
 	__ajit_store_word_mmu_bypass__(number, (uint32_t) &shootdown_done[this_core_id()]);
 }
 
-// Each core calls this once, before any core starts a shootdown.
+// Each core calls this once, before any core starts a shootdown. A program that also sends
+// IPIs of its own calls ipi_start_on_this_core() with its handler as well, in either order.
 static inline void tlb_shootdown_start_on_this_core(void)
 {
-	ipi_start_on_this_core(tlb_shootdown_ipi_handler);
+	ipi_start_on_this_core(0);
 }
 
 // Sends a shootdown's IPI. A core still holding an earlier IPI may never take it, so this gives
@@ -241,7 +265,7 @@ static inline int tlb_shootdown_send_ipi(uint32_t destination_core)
 {
 	uint32_t tries;
 	for (tries = 0; tries < SHOOTDOWN_WAIT_LIMIT; tries++)
-		if (!ipi_pending(destination_core) && !ipi_try_send(destination_core, 0))
+		if (!ipi_pending(destination_core) && !ipi_try_send(destination_core, (void*) IPI_MESSAGE_SHOOTDOWN))
 			return 1;
 	return 0;
 }
@@ -283,6 +307,33 @@ static inline uint32_t tlb_shootdown_page(uint32_t va, uint32_t context, uint32_
 	}
 	release_mutex_using_ldstub((int) &shootdown_lock);
 	return unanswered;
+}
+
+//---------------------------------------------------------------------
+// The one IPI handler
+//---------------------------------------------------------------------
+// Reads the message first, without clearing the IPI. The library's own messages it takes
+// itself. A program's own it leaves for the program's handler, which takes it with
+// ipi_receive(), as it did when it was the IPI handler itself.
+
+static void platform_ipi_handler(void)
+{
+	uint32_t message = (uint32_t) ipi_peek();
+	if (message == IPI_MESSAGE_SHOOTDOWN)
+	{
+		ipi_receive(0);
+		tlb_shootdown_answer();
+	}
+	else if (message == IPI_MESSAGE_TICK)
+	{
+		ipi_receive(0);
+		if (ipi_tick_handler)
+			ipi_tick_handler();
+	}
+	else if (ipi_program_handler)
+		ipi_program_handler();
+	else
+		ipi_receive(0);
 }
 
 #endif

@@ -1730,6 +1730,34 @@
   
   
     <li class="md-nav__item">
+      <a href="threads.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Threads and Preemption
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="examples.html" class="md-nav__link">
         
   
@@ -2669,7 +2697,8 @@ caches, how each core takes its own interrupts, and the routines this
 project provides for all of this. <a href="examples.html">Example Programs</a> puts
 these pieces together in two complete programs. A program can instead
 leave the division of work to OpenMP's pragmas, as <a href="openmp.html">OpenMP
-Programs</a> describes.</p>
+Programs</a> describes, or run several threads on each core, as
+<a href="threads.html">Threads and Preemption</a> describes.</p>
 <hr />
 <h2 id="the-startup-file">The startup file<a class="headerlink" href="#the-startup-file" title="Permanent link">&para;</a></h2>
 <p>C programs for the <code>multicore</code> configuration start from
@@ -2680,7 +2709,7 @@ selected with a <code>STARTUP</code> line in the program's <code>.vprj</code>.</
 </span></code></pre></div>
 <p>It is <code>crt0_interrupts.s</code> (see <a href="../writing_and_running_c_programs.html#taking-interrupts">Writing and Running C
 Programs</a>) with
-three additions.</p>
+four additions.</p>
 <ol>
 <li><strong>A stack for each core.</strong> Core <code>i</code>'s stack starts at
    <code>0x0fffffa0 - i * 0x100000</code>, so each core has 1 MB of stack of its
@@ -2691,6 +2720,11 @@ three additions.</p>
 <li><strong>A release flag.</strong> When it has finished, core 0 writes 1 to word 0
    of the <a href="../peripheral_devices_scratch_pad.html">Scratch-pad</a>. The
    other cores wait for that value before calling <code>main()</code>.</li>
+<li><strong>A preemption hook.</strong> After the C interrupt handler returns, the
+   interrupt entry calls the word <code>thread_preempt_hook</code> if it is not 0.
+   The <a href="threads.html#preemption">threads library</a> sets it, to switch
+   threads at a tick. In a program without threads it stays 0, and the
+   interrupt entry runs as in <code>crt0_interrupts.s</code>.</li>
 </ol>
 <p>The scratch-pad holds the flag because it is a device, and devices are
 never cached. Every core therefore sees core 0's write at once, whatever
@@ -2988,6 +3022,12 @@ lock too, so a core holds it only with its interrupts off, using <code>interrupt
 lock, and wait for it for ever. A sender whose destination has not yet taken its last
 IPI waits without the lock, since the destination's handler needs the lock in order to
 clear that IPI.</p>
+<p>The library has one IPI handler of its own, which takes every IPI. It reads the message
+first. The library's own messages, a TLB shootdown and the threads library's tick, it
+handles itself, and any other it passes on to the handler the program gave
+<code>ipi_start_on_this_core()</code>. The shootdown, the ticks and a program's own IPIs can
+therefore be used together. A program's messages must stay below <code>IPI_MESSAGE_RESERVED</code>,
+<code>0xFFFFFFF0</code>, since the messages from there up are the library's.</p>
 <h3 id="tlb-shootdown">TLB shootdown<a class="headerlink" href="#tlb-shootdown" title="Permanent link">&para;</a></h3>
 <p>Each core's TLB is its own, and a core goes on using its TLB's copy of a page table
 entry after another core has changed the entry in memory. Emptying the caches does not
@@ -3010,9 +3050,10 @@ L1 caches. A cached line of the old page therefore goes as well, even with coher
 off.</p>
 <h3 id="limits-of-these-routines">Limits of these routines<a class="headerlink" href="#limits-of-these-routines" title="Permanent link">&para;</a></h3>
 <p>The locks and the shootdown's shared words are reached at their physical addresses, so
-with the MMU on they must be identity-mapped. A program's other data need not be. The shootdown installs its
-own IPI handler, so a program cannot use it alongside IPIs of its own. A handler must
-not send IPIs or start a shootdown.</p>
+with the MMU on they must be identity-mapped. A program's other data need not be. A
+program's handler must not send IPIs or start a shootdown. The threads library's Timer
+handler does send its ticks, but it never waits to send, so it cannot wait for a core that
+is waiting for it.</p>
 <hr />
 <h2 id="routines-provided">Routines provided<a class="headerlink" href="#routines-provided" title="Permanent link">&para;</a></h2>
 <table>
@@ -3093,6 +3134,11 @@ not send IPIs or start a shootdown.</p>
 <td><code>tlb_shootdown_start_on_this_core()</code>, <code>tlb_shootdown_page()</code></td>
 <td><code>compiler/sparc_common_routines/multicore_platform.h</code></td>
 <td>See <a href="#tlb-shootdown">TLB shootdown</a>.</td>
+</tr>
+<tr>
+<td><code>threads_start_on_this_core()</code>, <code>thread_create()</code>, <code>thread_yield()</code>, <code>thread_join()</code>, <code>threads_start_preemption()</code>, and others</td>
+<td><code>compiler/sparc_common_routines/multicore_threads.h</code></td>
+<td>See <a href="threads.html">Threads and Preemption</a>.</td>
 </tr>
 <tr>
 <td>OpenMP's <code>omp_</code> routines, and the runtime behind its pragmas</td>

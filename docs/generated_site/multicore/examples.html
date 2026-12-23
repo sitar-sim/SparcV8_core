@@ -13,7 +13,7 @@
       
       
       
-        <link rel="prev" href="openmp.html">
+        <link rel="prev" href="threads.html">
       
       
         <link rel="next" href="debugging.html">
@@ -1475,6 +1475,34 @@
                 
   
   
+  
+  
+    <li class="md-nav__item">
+      <a href="threads.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Threads and Preemption
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
     
   
   
@@ -2320,7 +2348,9 @@
 System</a> at work. Both are bare-metal C programs, with
 no operating system and no runtime library beyond the startup file. A
 third, on the <a href="openmp.html#a-worked-example">OpenMP Programs</a> page, does
-the work of the second with one pragma.
+the work of the second with one pragma, and a fourth, on the <a href="threads.html#a-first-program">Threads and
+Preemption</a> page, sums numbers with several
+preempted threads on each core.
 All are also tests in the validation suite, in
 <code>validation/multicore/examples/</code>, so they are known to run on both
 models, under every cpp scheduling strategy, with the caches in use or

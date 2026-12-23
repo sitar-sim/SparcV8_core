@@ -30,7 +30,7 @@ Disassembly of section .text:
 Symbol table:
 
 
-Symbol table '.symtab' contains 10 entries:
+Symbol table '.symtab' contains 15 entries:
    Num:    Value  Size Type    Bind   Vis      Ndx Name
      0: 00000000     0 NOTYPE  LOCAL  DEFAULT  UND 
      1: 00000000     0 SECTION LOCAL  DEFAULT    1 
@@ -39,6 +39,11 @@ Symbol table '.symtab' contains 10 entries:
      4: 00008010     0 NOTYPE  LOCAL  DEFAULT  ABS COUNTER
      5: 00000010     0 NOTYPE  LOCAL  DEFAULT    1 next_iteration
      6: 00000010     0 NOTYPE  LOCAL  DEFAULT    1 try_lock
-     7: 0000004c     0 NOTYPE  GLOBAL DEFAULT    1 __bss_end
-     8: 0000004c     0 NOTYPE  GLOBAL DEFAULT    1 __bss_start
-     9: 00000000     0 NOTYPE  GLOBAL DEFAULT    1 main
+     7: 00000001     0 NOTYPE  GLOBAL DEFAULT  ABS __tls_align
+     8: 0000004c     0 NOTYPE  GLOBAL DEFAULT    1 __bss_end
+     9: 0000004c     0 NOTYPE  GLOBAL DEFAULT    1 __tbss_start
+    10: 0000004c     0 NOTYPE  GLOBAL DEFAULT    1 __bss_start
+    11: 0000004c     0 NOTYPE  GLOBAL DEFAULT    1 __tdata_start
+    12: 0000004c     0 NOTYPE  GLOBAL DEFAULT    1 __tdata_end
+    13: 00000000     0 NOTYPE  GLOBAL DEFAULT    1 main
+    14: 0000004c     0 NOTYPE  GLOBAL DEFAULT    1 __tbss_end

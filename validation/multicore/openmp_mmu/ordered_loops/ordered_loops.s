@@ -4208,7 +4208,7 @@ __ajit_enable_ipi_interrupt__:
 interrupts_off:
 	save	%sp, -104, %sp
 	mov	3840, %g3
-! 35 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_platform.h" 1
+! 37 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_platform.h" 1
 	rd %psr, %g2
 	or %g2, %g3, %g1
 	wr %g1, %psr
@@ -4233,7 +4233,7 @@ interrupts_restore:
 	st	%i0, [%fp+68]
 	ld	[%fp+68], %g2
 	mov	3840, %g3
-! 50 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_platform.h" 1
+! 52 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_platform.h" 1
 	rd %psr, %g1
 	andn %g1, %g3, %g1
 	or %g1, %g2, %g1
@@ -4289,6 +4289,10 @@ platform_unlock:
 	.common	console_lock,1,1
 	.local	ipi_lock
 	.common	ipi_lock,1,1
+	.local	ipi_program_handler
+	.common	ipi_program_handler,4,4
+	.local	ipi_tick_handler
+	.common	ipi_tick_handler,4,4
 	.align 4
 	.type	ipi_start_on_this_core, #function
 	.proc	020
@@ -4305,8 +4309,18 @@ ipi_start_on_this_core:
 	 nop
 	mov	%o0, %g1
 	st	%g1, [%fp-4]
+	ld	[%fp+68], %g1
+	cmp	%g1, 0
+	be	.LL386
+	 nop
+	sethi	%hi(ipi_program_handler), %g1
+	or	%g1, %lo(ipi_program_handler), %g1
+	ld	[%fp+68], %g2
+	st	%g2, [%g1]
+.LL386:
 	mov	11, %o0
-	ld	[%fp+68], %o1
+	sethi	%hi(platform_ipi_handler), %g1
+	or	%g1, %lo(platform_ipi_handler), %o1
 	call	ajit_set_interrupt_handler, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -4339,6 +4353,34 @@ ipi_start_on_this_core:
 	jmp	%o7+8
 	 nop
 	.size	ipi_start_on_this_core, .-ipi_start_on_this_core
+	.align 4
+	.type	ipi_peek, #function
+	.proc	0120
+ipi_peek:
+	save	%sp, -104, %sp
+	call	this_core_id, 0
+	 nop
+	mov	%o0, %g1
+	and	%g1, 0xff, %g1
+	sethi	%hi(-53248), %g2
+	or	%g2, 128, %o0
+	mov	%g1, %o1
+	mov	0, %o2
+	call	ajitIpiMessageAddress, 0
+	 nop
+	mov	%o0, %g1
+	st	%g1, [%fp-4]
+	ld	[%fp-4], %g1
+	add	%g1, 4, %g1
+	mov	%g1, %o0
+	call	__ajit_load_word_mmu_bypass__, 0
+	 nop
+	mov	%o0, %g1
+	mov	%g1, %i0
+	restore
+	jmp	%o7+8
+	 nop
+	.size	ipi_peek, .-ipi_peek
 	.align 4
 	.type	ipi_receive, #function
 	.proc	0120
@@ -4392,13 +4434,13 @@ ipi_receive:
 	 nop
 	ld	[%fp+68], %g1
 	cmp	%g1, 0
-	be	.LL388
+	be	.LL391
 	 nop
 	ld	[%fp-12], %g1
 	srl	%g1, 24, %g2
 	ld	[%fp+68], %g1
 	st	%g2, [%g1]
-.LL388:
+.LL391:
 	ld	[%fp-8], %g1
 	mov	%g1, %i0
 	restore
@@ -4411,7 +4453,7 @@ ipi_receive:
 mmu_context:
 	save	%sp, -104, %sp
 	mov	512, %g1
-! 179 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_platform.h" 1
+! 202 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_platform.h" 1
 	lda [%g1] 0x04, %g1
 ! 0 "" 2
 	st	%g1, [%fp-4]
@@ -4429,7 +4471,7 @@ mmu_set_context:
 	st	%i0, [%fp+68]
 	ld	[%fp+68], %g1
 	mov	512, %g2
-! 185 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_platform.h" 1
+! 208 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_platform.h" 1
 	sta %g1, [%g2] 0x04
 ! 0 "" 2
 	restore
@@ -4456,7 +4498,7 @@ tlb_flush_page:
 	 nop
 	ld	[%fp+68], %g1
 	and	%g1, -4096, %g1
-! 200 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_platform.h" 1
+! 223 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_platform.h" 1
 	sta %g0, [%g1] 0x03
 ! 0 "" 2
 	ld	[%fp-4], %o0
@@ -4480,13 +4522,10 @@ tlb_flush_page:
 	.local	shootdown_done
 	.common	shootdown_done,16,4
 	.align 4
-	.type	tlb_shootdown_ipi_handler, #function
+	.type	tlb_shootdown_answer, #function
 	.proc	020
-tlb_shootdown_ipi_handler:
+tlb_shootdown_answer:
 	save	%sp, -104, %sp
-	mov	0, %o0
-	call	ipi_receive, 0
-	 nop
 	sethi	%hi(shootdown_va), %g1
 	or	%g1, %lo(shootdown_va), %o0
 	call	read_shared, 0
@@ -4521,20 +4560,87 @@ tlb_shootdown_ipi_handler:
 	restore
 	jmp	%o7+8
 	 nop
-	.size	tlb_shootdown_ipi_handler, .-tlb_shootdown_ipi_handler
+	.size	tlb_shootdown_answer, .-tlb_shootdown_answer
 	.align 4
 	.type	tlb_shootdown_start_on_this_core, #function
 	.proc	020
 tlb_shootdown_start_on_this_core:
 	save	%sp, -96, %sp
-	sethi	%hi(tlb_shootdown_ipi_handler), %g1
-	or	%g1, %lo(tlb_shootdown_ipi_handler), %o0
+	mov	0, %o0
 	call	ipi_start_on_this_core, 0
 	 nop
 	restore
 	jmp	%o7+8
 	 nop
 	.size	tlb_shootdown_start_on_this_core, .-tlb_shootdown_start_on_this_core
+	.align 4
+	.type	platform_ipi_handler, #function
+	.proc	020
+platform_ipi_handler:
+	save	%sp, -104, %sp
+	call	ipi_peek, 0
+	 nop
+	mov	%o0, %g1
+	st	%g1, [%fp-4]
+	ld	[%fp-4], %g1
+	cmp	%g1, -16
+	bne	.LL404
+	 nop
+	mov	0, %o0
+	call	ipi_receive, 0
+	 nop
+	call	tlb_shootdown_answer, 0
+	 nop
+	b	.LL409
+	 nop
+.LL404:
+	ld	[%fp-4], %g1
+	cmp	%g1, -15
+	bne	.LL406
+	 nop
+	mov	0, %o0
+	call	ipi_receive, 0
+	 nop
+	sethi	%hi(ipi_tick_handler), %g1
+	or	%g1, %lo(ipi_tick_handler), %g1
+	ld	[%g1], %g1
+	cmp	%g1, 0
+	be	.LL410
+	 nop
+	sethi	%hi(ipi_tick_handler), %g1
+	or	%g1, %lo(ipi_tick_handler), %g1
+	ld	[%g1], %g1
+	call	%g1, 0
+	 nop
+	b	.LL409
+	 nop
+.LL406:
+	sethi	%hi(ipi_program_handler), %g1
+	or	%g1, %lo(ipi_program_handler), %g1
+	ld	[%g1], %g1
+	cmp	%g1, 0
+	be	.LL408
+	 nop
+	sethi	%hi(ipi_program_handler), %g1
+	or	%g1, %lo(ipi_program_handler), %g1
+	ld	[%g1], %g1
+	call	%g1, 0
+	 nop
+	b	.LL409
+	 nop
+.LL408:
+	mov	0, %o0
+	call	ipi_receive, 0
+	 nop
+	b	.LL409
+	 nop
+.LL410:
+	nop
+.LL409:
+	restore
+	jmp	%o7+8
+	 nop
+	.size	platform_ipi_handler, .-platform_ipi_handler
 	.align 4
 	.type	report, #function
 	.proc	020
@@ -4544,17 +4650,17 @@ report:
 	st	%i1, [%fp+72]
 	ld	[%fp+72], %g1
 	cmp	%g1, 31
-	bgu	.LL401
+	bgu	.LL412
 	 nop
 	ld	[%fp+72], %g1
 	mov	1, %g2
 	sll	%g2, %g1, %g1
 	add	%g1, -1, %g1
-	b	.LL402
+	b	.LL413
 	 nop
-.LL401:
+.LL412:
 	mov	-1, %g1
-.LL402:
+.LL413:
 	st	%g1, [%fp-8]
 	ld	[%fp+68], %g2
 	ld	[%fp-8], %g1
@@ -4622,9 +4728,9 @@ build_context:
 	st	%g2, [%fp-40]
 	st	%g1, [%fp-44]
 	st	%g0, [%fp-36]
-	b	.LL405
+	b	.LL416
 	 nop
-.LL406:
+.LL417:
 	ld	[%fp-36], %g1
 	sll	%g1, 2, %g1
 	ld	[%fp-40], %g2
@@ -4633,10 +4739,10 @@ build_context:
 	ld	[%fp-36], %g1
 	add	%g1, 1, %g1
 	st	%g1, [%fp-36]
-.LL405:
+.LL416:
 	ld	[%fp-36], %g1
 	cmp	%g1, 255
-	ble	.LL406
+	ble	.LL417
 	 nop
 	st	%g0, [%fp-24]
 	mov	3, %g1
@@ -4648,14 +4754,14 @@ build_context:
 	sll	%g1, 8, %g2
 	ld	[%fp-32], %g1
 	cmp	%g1, 0
-	be	.LL407
+	be	.LL418
 	 nop
 	mov	128, %g1
-	b	.LL408
+	b	.LL419
 	 nop
-.LL407:
+.LL418:
 	mov	0, %g1
-.LL408:
+.LL419:
 	or	%g2, %g1, %g2
 	ld	[%fp-28], %g1
 	sll	%g1, 2, %g1
@@ -4677,14 +4783,14 @@ build_context:
 	sll	%g1, 8, %g3
 	ld	[%fp-20], %g1
 	cmp	%g1, 0
-	be	.LL409
+	be	.LL420
 	 nop
 	mov	128, %g1
-	b	.LL410
+	b	.LL421
 	 nop
-.LL409:
+.LL420:
 	mov	0, %g1
-.LL410:
+.LL421:
 	or	%g3, %g1, %g3
 	ld	[%fp-16], %g1
 	sll	%g1, 2, %g1
@@ -4741,14 +4847,14 @@ map_page:
 	sll	%g1, 8, %g2
 	ld	[%fp-12], %g1
 	cmp	%g1, 0
-	be	.LL413
+	be	.LL424
 	 nop
 	mov	128, %g1
-	b	.LL414
+	b	.LL425
 	 nop
-.LL413:
+.LL424:
 	mov	0, %g1
-.LL414:
+.LL425:
 	or	%g2, %g1, %g2
 	ld	[%fp-8], %g1
 	sll	%g1, 2, %g1
@@ -4785,14 +4891,14 @@ write_pte:
 	sll	%g1, 8, %g2
 	ld	[%fp-12], %g1
 	cmp	%g1, 0
-	be	.LL417
+	be	.LL428
 	 nop
 	mov	128, %g1
-	b	.LL418
+	b	.LL429
 	 nop
-.LL417:
+.LL428:
 	mov	0, %g1
-.LL418:
+.LL429:
 	or	%g2, %g1, %g2
 	ld	[%fp-8], %g1
 	sll	%g1, 2, %g1
@@ -4854,12 +4960,12 @@ start_mmu_on_every_core:
 	st	%g1, [%fp-16]
 	ld	[%fp+68], %g1
 	cmp	%g1, 0
-	bne	.LL423
+	bne	.LL434
 	 nop
 	mov	0, %o0
 	call	build_context, 0
 	 nop
-.LL423:
+.LL434:
 	call	omp_get_num_procs, 0
 	 nop
 	mov	%o0, %g1
@@ -4890,14 +4996,14 @@ start_mmu_on_every_core:
 	st	%g1, [%fp-16]
 	ld	[%fp-16], %g1
 	cmp	%g1, 0
-	bne	.LL425
+	bne	.LL436
 	 nop
 	sethi	%hi(-1160730624), %g1
 	or	%g1, 513, %o0
 	mov	0, %o1
 	call	omp_end_program, 0
 	 nop
-.LL425:
+.LL436:
 	restore
 	jmp	%o7+8
 	 nop
@@ -4912,9 +5018,9 @@ start_mmu_on_every_core:
 clear_sequence:
 	save	%sp, -104, %sp
 	st	%g0, [%fp-4]
-	b	.LL427
+	b	.LL438
 	 nop
-.LL428:
+.LL439:
 	ld	[%fp-4], %g1
 	sethi	%hi(sequence), %g2
 	or	%g2, %lo(sequence), %g2
@@ -4924,10 +5030,10 @@ clear_sequence:
 	ld	[%fp-4], %g1
 	add	%g1, 1, %g1
 	st	%g1, [%fp-4]
-.LL427:
+.LL438:
 	ld	[%fp-4], %g1
 	cmp	%g1, 23
-	ble	.LL428
+	ble	.LL439
 	 nop
 	sethi	%hi(filled), %g1
 	or	%g1, %lo(filled), %g1
@@ -4951,9 +5057,9 @@ in_order:
 	subx	%g0, -1, %g1
 	st	%g1, [%fp-4]
 	st	%g0, [%fp-8]
-	b	.LL431
+	b	.LL442
 	 nop
-.LL433:
+.LL444:
 	ld	[%fp-8], %g1
 	sethi	%hi(sequence), %g2
 	or	%g2, %lo(sequence), %g2
@@ -4961,18 +5067,18 @@ in_order:
 	ld	[%g2+%g1], %g2
 	ld	[%fp-8], %g1
 	cmp	%g2, %g1
-	be	.LL432
+	be	.LL443
 	 nop
 	st	%g0, [%fp-4]
-.LL432:
+.LL443:
 	ld	[%fp-8], %g1
 	add	%g1, 1, %g1
 	st	%g1, [%fp-8]
-.LL431:
+.LL442:
 	ld	[%fp-8], %g2
 	ld	[%fp+68], %g1
 	cmp	%g2, %g1
-	bl	.LL433
+	bl	.LL444
 	 nop
 	ld	[%fp-4], %g1
 	mov	%g1, %i0
@@ -5005,12 +5111,12 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	be	.LL436
+	be	.LL447
 	 nop
 	ld	[%fp-164], %g1
 	or	%g1, 1, %g1
 	st	%g1, [%fp-164]
-.LL436:
+.LL447:
 	call	clear_sequence, 0
 	 nop
 	sethi	%hi(openmp_test_main.omp_fn.1), %g1
@@ -5029,12 +5135,12 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	be	.LL437
+	be	.LL448
 	 nop
 	ld	[%fp-164], %g1
 	or	%g1, 2, %g1
 	st	%g1, [%fp-164]
-.LL437:
+.LL448:
 	call	clear_sequence, 0
 	 nop
 	sethi	%hi(openmp_test_main.omp_fn.2), %g1
@@ -5053,12 +5159,12 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	be	.LL438
+	be	.LL449
 	 nop
 	ld	[%fp-164], %g1
 	or	%g1, 4, %g1
 	st	%g1, [%fp-164]
-.LL438:
+.LL449:
 	call	clear_sequence, 0
 	 nop
 	sethi	%hi(openmp_test_main.omp_fn.3), %g1
@@ -5077,12 +5183,12 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	be	.LL439
+	be	.LL450
 	 nop
 	ld	[%fp-164], %g1
 	or	%g1, 8, %g1
 	st	%g1, [%fp-164]
-.LL439:
+.LL450:
 	call	clear_sequence, 0
 	 nop
 	sethi	%hi(openmp_test_main.omp_fn.4), %g1
@@ -5101,12 +5207,12 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	be	.LL440
+	be	.LL451
 	 nop
 	ld	[%fp-164], %g1
 	or	%g1, 16, %g1
 	st	%g1, [%fp-164]
-.LL440:
+.LL451:
 	mov	2, %o0
 	mov	2, %o1
 	call	omp_set_schedule, 0
@@ -5129,12 +5235,12 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	be	.LL441
+	be	.LL452
 	 nop
 	ld	[%fp-164], %g1
 	or	%g1, 32, %g1
 	st	%g1, [%fp-164]
-.LL441:
+.LL452:
 	call	clear_sequence, 0
 	 nop
 	sethi	%hi(openmp_test_main.omp_fn.6), %g1
@@ -5153,12 +5259,12 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	be	.LL442
+	be	.LL453
 	 nop
 	ld	[%fp-164], %g1
 	or	%g1, 64, %g1
 	st	%g1, [%fp-164]
-.LL442:
+.LL453:
 	call	clear_sequence, 0
 	 nop
 	sethi	%hi(openmp_test_main.omp_fn.7), %g1
@@ -5177,18 +5283,18 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	be	.LL443
+	be	.LL454
 	 nop
 	ld	[%fp-164], %g1
 	or	%g1, 128, %g1
 	st	%g1, [%fp-164]
-.LL443:
+.LL454:
 	mov	1, %g1
 	st	%g1, [%fp-96]
 	st	%g0, [%fp-100]
-	b	.LL444
+	b	.LL455
 	 nop
-.LL445:
+.LL456:
 	ld	[%fp-100], %g1
 	sll	%g1, 2, %g1
 	add	%fp, %g1, %g1
@@ -5196,10 +5302,10 @@ openmp_test_main:
 	ld	[%fp-100], %g1
 	add	%g1, 1, %g1
 	st	%g1, [%fp-100]
-.LL444:
+.LL455:
 	ld	[%fp-100], %g1
 	cmp	%g1, 3
-	ble	.LL445
+	ble	.LL456
 	 nop
 	add	%fp, -184, %g1
 	st	%g1, [%fp-168]
@@ -5217,34 +5323,34 @@ openmp_test_main:
 	call	GOMP_parallel_end, 0
 	 nop
 	st	%g0, [%fp-100]
-	b	.LL446
+	b	.LL457
 	 nop
-.LL448:
+.LL459:
 	ld	[%fp-100], %g1
 	sll	%g1, 2, %g1
 	add	%fp, %g1, %g1
 	ld	[%g1-184], %g1
 	cmp	%g1, 0
-	bne	.LL447
+	bne	.LL458
 	 nop
 	st	%g0, [%fp-96]
-.LL447:
+.LL458:
 	ld	[%fp-100], %g1
 	add	%g1, 1, %g1
 	st	%g1, [%fp-100]
-.LL446:
+.LL457:
 	ld	[%fp-100], %g1
 	cmp	%g1, 3
-	ble	.LL448
+	ble	.LL459
 	 nop
 	ld	[%fp-96], %g1
 	cmp	%g1, 0
-	be	.LL449
+	be	.LL460
 	 nop
 	ld	[%fp-164], %g1
 	or	%g1, 256, %g1
 	st	%g1, [%fp-164]
-.LL449:
+.LL460:
 	call	clear_sequence, 0
 	 nop
 	sethi	%hi(openmp_test_main.omp_fn.9), %g1
@@ -5263,12 +5369,12 @@ openmp_test_main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	be	.LL450
+	be	.LL461
 	 nop
 	ld	[%fp-164], %g1
 	or	%g1, 512, %g1
 	st	%g1, [%fp-164]
-.LL450:
+.LL461:
 	ld	[%fp-164], %o0
 	mov	10, %o1
 	call	report, 0
@@ -5316,13 +5422,13 @@ openmp_test_main.omp_fn.0:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL455
+	be	.LL466
 	 nop
-.LL457:
+.LL468:
 	ld	[%fp-12], %g1
 	st	%g1, [%fp-4]
 	ld	[%fp-8], %l0
-.LL456:
+.LL467:
 	call	GOMP_ordered_start, 0
 	 nop
 	sethi	%hi(filled), %g1
@@ -5347,7 +5453,7 @@ openmp_test_main.omp_fn.0:
 	st	%g1, [%fp-4]
 	ld	[%fp-4], %g1
 	cmp	%g1, %l0
-	bl	.LL456
+	bl	.LL467
 	 nop
 	add	%fp, -12, %g2
 	add	%fp, -8, %g1
@@ -5358,9 +5464,9 @@ openmp_test_main.omp_fn.0:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL457
+	bne	.LL468
 	 nop
-.LL455:
+.LL466:
 	call	GOMP_loop_end, 0
 	 nop
 	restore
@@ -5386,13 +5492,13 @@ openmp_test_main.omp_fn.1:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL460
+	be	.LL471
 	 nop
-.LL462:
+.LL473:
 	ld	[%fp-12], %g1
 	st	%g1, [%fp-4]
 	ld	[%fp-8], %l0
-.LL461:
+.LL472:
 	call	GOMP_ordered_start, 0
 	 nop
 	sethi	%hi(filled), %g1
@@ -5417,7 +5523,7 @@ openmp_test_main.omp_fn.1:
 	st	%g1, [%fp-4]
 	ld	[%fp-4], %g1
 	cmp	%g1, %l0
-	bl	.LL461
+	bl	.LL472
 	 nop
 	add	%fp, -12, %g2
 	add	%fp, -8, %g1
@@ -5428,9 +5534,9 @@ openmp_test_main.omp_fn.1:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL462
+	bne	.LL473
 	 nop
-.LL460:
+.LL471:
 	call	GOMP_loop_end, 0
 	 nop
 	restore
@@ -5456,13 +5562,13 @@ openmp_test_main.omp_fn.2:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL465
+	be	.LL476
 	 nop
-.LL467:
+.LL478:
 	ld	[%fp-12], %g1
 	st	%g1, [%fp-4]
 	ld	[%fp-8], %l0
-.LL466:
+.LL477:
 	call	GOMP_ordered_start, 0
 	 nop
 	sethi	%hi(filled), %g1
@@ -5487,7 +5593,7 @@ openmp_test_main.omp_fn.2:
 	st	%g1, [%fp-4]
 	ld	[%fp-4], %g1
 	cmp	%g1, %l0
-	bl	.LL466
+	bl	.LL477
 	 nop
 	add	%fp, -12, %g2
 	add	%fp, -8, %g1
@@ -5498,9 +5604,9 @@ openmp_test_main.omp_fn.2:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL467
+	bne	.LL478
 	 nop
-.LL465:
+.LL476:
 	call	GOMP_loop_end, 0
 	 nop
 	restore
@@ -5526,13 +5632,13 @@ openmp_test_main.omp_fn.3:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL470
+	be	.LL481
 	 nop
-.LL472:
+.LL483:
 	ld	[%fp-12], %g1
 	st	%g1, [%fp-4]
 	ld	[%fp-8], %l0
-.LL471:
+.LL482:
 	call	GOMP_ordered_start, 0
 	 nop
 	sethi	%hi(filled), %g1
@@ -5557,7 +5663,7 @@ openmp_test_main.omp_fn.3:
 	st	%g1, [%fp-4]
 	ld	[%fp-4], %g1
 	cmp	%g1, %l0
-	bl	.LL471
+	bl	.LL482
 	 nop
 	add	%fp, -12, %g2
 	add	%fp, -8, %g1
@@ -5568,9 +5674,9 @@ openmp_test_main.omp_fn.3:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL472
+	bne	.LL483
 	 nop
-.LL470:
+.LL481:
 	call	GOMP_loop_end, 0
 	 nop
 	restore
@@ -5596,13 +5702,13 @@ openmp_test_main.omp_fn.4:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL475
+	be	.LL486
 	 nop
-.LL477:
+.LL488:
 	ld	[%fp-12], %g1
 	st	%g1, [%fp-4]
 	ld	[%fp-8], %l0
-.LL476:
+.LL487:
 	call	GOMP_ordered_start, 0
 	 nop
 	sethi	%hi(filled), %g1
@@ -5627,7 +5733,7 @@ openmp_test_main.omp_fn.4:
 	st	%g1, [%fp-4]
 	ld	[%fp-4], %g1
 	cmp	%g1, %l0
-	bl	.LL476
+	bl	.LL487
 	 nop
 	add	%fp, -12, %g2
 	add	%fp, -8, %g1
@@ -5638,9 +5744,9 @@ openmp_test_main.omp_fn.4:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL477
+	bne	.LL488
 	 nop
-.LL475:
+.LL486:
 	call	GOMP_loop_end, 0
 	 nop
 	restore
@@ -5665,13 +5771,13 @@ openmp_test_main.omp_fn.5:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL480
+	be	.LL491
 	 nop
-.LL482:
+.LL493:
 	ld	[%fp-12], %g1
 	st	%g1, [%fp-4]
 	ld	[%fp-8], %l0
-.LL481:
+.LL492:
 	call	GOMP_ordered_start, 0
 	 nop
 	sethi	%hi(filled), %g1
@@ -5696,7 +5802,7 @@ openmp_test_main.omp_fn.5:
 	st	%g1, [%fp-4]
 	ld	[%fp-4], %g1
 	cmp	%g1, %l0
-	bl	.LL481
+	bl	.LL492
 	 nop
 	add	%fp, -12, %g2
 	add	%fp, -8, %g1
@@ -5707,9 +5813,9 @@ openmp_test_main.omp_fn.5:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL482
+	bne	.LL493
 	 nop
-.LL480:
+.LL491:
 	call	GOMP_loop_end, 0
 	 nop
 	restore
@@ -5735,13 +5841,13 @@ openmp_test_main.omp_fn.6:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL485
+	be	.LL496
 	 nop
-.LL487:
+.LL498:
 	ld	[%fp-12], %g1
 	st	%g1, [%fp-4]
 	ld	[%fp-8], %l0
-.LL486:
+.LL497:
 	call	GOMP_ordered_start, 0
 	 nop
 	sethi	%hi(filled), %g1
@@ -5768,7 +5874,7 @@ openmp_test_main.omp_fn.6:
 	st	%g1, [%fp-4]
 	ld	[%fp-4], %g1
 	cmp	%g1, %l0
-	bg	.LL486
+	bg	.LL497
 	 nop
 	add	%fp, -12, %g2
 	add	%fp, -8, %g1
@@ -5779,9 +5885,9 @@ openmp_test_main.omp_fn.6:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL487
+	bne	.LL498
 	 nop
-.LL485:
+.LL496:
 	call	GOMP_loop_end, 0
 	 nop
 	restore
@@ -5807,13 +5913,13 @@ openmp_test_main.omp_fn.7:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL490
+	be	.LL501
 	 nop
-.LL493:
+.LL504:
 	ld	[%fp-12], %g1
 	st	%g1, [%fp-4]
 	ld	[%fp-8], %l0
-.LL492:
+.LL503:
 	ld	[%fp-4], %g2
 	sra	%g2, 31, %g1
 	wr	%g1, 0, %y
@@ -5826,15 +5932,15 @@ openmp_test_main.omp_fn.7:
 	add	%g1, %g3, %g1
 	sub	%g2, %g1, %g1
 	cmp	%g1, 0
-	be	.LL491
+	be	.LL502
 	 nop
-.LL494:
+.LL505:
 	ld	[%fp-4], %g1
 	add	%g1, 1, %g1
 	st	%g1, [%fp-4]
 	ld	[%fp-4], %g1
 	cmp	%g1, %l0
-	bl	.LL492
+	bl	.LL503
 	 nop
 	add	%fp, -12, %g2
 	add	%fp, -8, %g1
@@ -5845,11 +5951,11 @@ openmp_test_main.omp_fn.7:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL493
+	bne	.LL504
 	 nop
-	b	.LL490
+	b	.LL501
 	 nop
-.LL491:
+.LL502:
 	call	GOMP_ordered_start, 0
 	 nop
 	sethi	%hi(filled), %g1
@@ -5875,9 +5981,9 @@ openmp_test_main.omp_fn.7:
 	st	%g2, [%g1]
 	call	GOMP_ordered_end, 0
 	 nop
-	b	.LL494
+	b	.LL505
 	 nop
-.LL490:
+.LL501:
 	call	GOMP_loop_end, 0
 	 nop
 	restore
@@ -5903,13 +6009,13 @@ openmp_test_main.omp_fn.8:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL497
+	be	.LL508
 	 nop
-.LL499:
+.LL510:
 	ld	[%fp-12], %g1
 	st	%g1, [%fp-4]
 	ld	[%fp-8], %l0
-.LL498:
+.LL509:
 	call	omp_get_thread_num, 0
 	 nop
 	mov	%o0, %g1
@@ -5933,7 +6039,7 @@ openmp_test_main.omp_fn.8:
 	st	%g1, [%fp-4]
 	ld	[%fp-4], %g1
 	cmp	%g1, %l0
-	bl	.LL498
+	bl	.LL509
 	 nop
 	add	%fp, -12, %g2
 	add	%fp, -8, %g1
@@ -5944,9 +6050,9 @@ openmp_test_main.omp_fn.8:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL499
+	bne	.LL510
 	 nop
-.LL497:
+.LL508:
 	call	GOMP_loop_end, 0
 	 nop
 	restore
@@ -5972,31 +6078,31 @@ openmp_test_main.omp_fn.9:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	be	.LL502
+	be	.LL513
 	 nop
-.LL507:
+.LL518:
 	ld	[%fp-12], %g1
 	st	%g1, [%fp-4]
 	ld	[%fp-8], %l0
-.LL506:
+.LL517:
 	ld	[%fp-4], %g1
 	cmp	%g1, 0
-	be	.LL503
+	be	.LL514
 	 nop
-.LL512:
+.LL523:
 	ld	[%fp-4], %g1
 	cmp	%g1, 1
-	be	.LL504
+	be	.LL515
 	 nop
-	b	.LL515
+	b	.LL526
 	 nop
-.LL510:
+.LL521:
 	ld	[%fp-4], %g1
 	add	%g1, 1, %g1
 	st	%g1, [%fp-4]
 	ld	[%fp-4], %g1
 	cmp	%g1, %l0
-	bl	.LL506
+	bl	.LL517
 	 nop
 	add	%fp, -12, %g2
 	add	%fp, -8, %g1
@@ -6007,11 +6113,11 @@ openmp_test_main.omp_fn.9:
 	mov	%o0, %g1
 	and	%g1, 0xff, %g1
 	cmp	%g1, 0
-	bne	.LL507
+	bne	.LL518
 	 nop
-	b	.LL502
+	b	.LL513
 	 nop
-.LL515:
+.LL526:
 	call	GOMP_ordered_start, 0
 	 nop
 	sethi	%hi(filled), %g1
@@ -6019,11 +6125,11 @@ openmp_test_main.omp_fn.9:
 	ld	[%g1], %g2
 	ld	[%fp-4], %g1
 	cmp	%g1, 0
-	bne	.LL508
+	bne	.LL519
 	 nop
-	b	.LL516
+	b	.LL527
 	 nop
-.LL511:
+.LL522:
 	sethi	%hi(sequence), %g3
 	or	%g3, %lo(sequence), %g3
 	sll	%g2, 2, %g2
@@ -6037,51 +6143,51 @@ openmp_test_main.omp_fn.9:
 	st	%g2, [%g1]
 	call	GOMP_ordered_end, 0
 	 nop
-	b	.LL510
+	b	.LL521
 	 nop
-.LL516:
+.LL527:
 	mov	0, %g1
-	b	.LL511
+	b	.LL522
 	 nop
-.LL508:
+.LL519:
 	ld	[%fp-4], %g1
 	add	%g1, -1, %g1
-	b	.LL511
+	b	.LL522
 	 nop
-.LL504:
-	sethi	%hi(skipped.3090), %g1
-	or	%g1, %lo(skipped.3090), %g1
+.LL515:
+	sethi	%hi(skipped.3129), %g1
+	or	%g1, %lo(skipped.3129), %g1
 	mov	1, %g2
 	st	%g2, [%g1]
-	b	.LL510
+	b	.LL521
 	 nop
-.LL503:
-	sethi	%hi(skipped.3090), %g1
-	or	%g1, %lo(skipped.3090), %g1
+.LL514:
+	sethi	%hi(skipped.3129), %g1
+	or	%g1, %lo(skipped.3129), %g1
 	ld	[%g1], %g1
 	cmp	%g1, 0
-	be	.LL503
+	be	.LL514
 	 nop
 	st	%g0, [%fp-16]
-.LL513:
+.LL524:
 	ld	[%fp-16], %g1
 	cmp	%g1, 499
-	bg	.LL512
+	bg	.LL523
 	 nop
 	ld	[%fp-16], %g1
 	add	%g1, 1, %g1
 	st	%g1, [%fp-16]
-	b	.LL513
+	b	.LL524
 	 nop
-.LL502:
+.LL513:
 	call	GOMP_loop_end_nowait, 0
 	 nop
 	restore
 	jmp	%o7+8
 	 nop
 	.size	openmp_test_main.omp_fn.9, .-openmp_test_main.omp_fn.9
-	.local	skipped.3090
-	.common	skipped.3090,4,4
+	.local	skipped.3129
+	.common	skipped.3129,4,4
 	.align 4
 	.type	start_mmu_on_every_core.omp_fn.10, #function
 	.proc	020
@@ -6108,11 +6214,11 @@ start_mmu_on_every_core.omp_fn.10:
 	ld	[%fp+68], %g1
 	ld	[%g1], %g1
 	cmp	%g1, 0
-	bne	.LL518
+	bne	.LL529
 	 nop
-	b	.LL526
+	b	.LL537
 	 nop
-.LL524:
+.LL535:
 	st	%g1, [%fp-20]
 	mov	512, %g1
 	st	%g1, [%fp-24]
@@ -6138,29 +6244,29 @@ start_mmu_on_every_core.omp_fn.10:
 	ld	[%fp-4], %g1
 	and	%g1, 1, %g1
 	cmp	%g1, 0
-	be	.LL520
+	be	.LL531
 	 nop
-.LL523:
+.LL534:
 	ld	[%fp+68], %g1
 	ld	[%g1+4], %g1
 	cmp	%g1, 0
-	be	.LL525
+	be	.LL536
 	 nop
-.LL521:
+.LL532:
 	call	tlb_shootdown_start_on_this_core, 0
 	 nop
-	b	.LL525
+	b	.LL536
 	 nop
-.LL520:
+.LL531:
 	ld	[%fp+68], %g1
 	st	%g0, [%g1+8]
-	b	.LL523
+	b	.LL534
 	 nop
-.LL526:
+.LL537:
 	mov	0, %g1
-	b	.LL524
+	b	.LL535
 	 nop
-.LL518:
+.LL529:
 	call	omp_get_thread_num, 0
 	 nop
 	mov	%o0, %g1
@@ -6169,9 +6275,9 @@ start_mmu_on_every_core.omp_fn.10:
 	ld	[%g2], %g2
 	add	%g2, %g1, %g1
 	ld	[%g1], %g1
-	b	.LL524
+	b	.LL535
 	 nop
-.LL525:
+.LL536:
 	restore
 	jmp	%o7+8
 	 nop

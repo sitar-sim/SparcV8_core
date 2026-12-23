@@ -12,7 +12,7 @@ Disassembly of section .text:
   10:	80 a4 20 00 	cmp  %l0, 0
   14:	12 80 00 06 	bne  2c <wait_for_release>
   18:	01 00 00 00 	nop 
-  1c:	a4 10 20 01 	mov  1, %l2	! 1 <main+0x1>
+  1c:	a4 10 20 01 	mov  1, %l2	! 1 <__tls_align>
   20:	e4 a4 44 00 	sta  %l2, [ %l1 ] #ASI_SCRATCHPAD
   24:	10 80 00 06 	b  3c <work>
   28:	01 00 00 00 	nop 
@@ -34,12 +34,17 @@ Disassembly of section .text:
 Symbol table:
 
 
-Symbol table '.symtab' contains 7 entries:
+Symbol table '.symtab' contains 12 entries:
    Num:    Value  Size Type    Bind   Vis      Ndx Name
      0: 00000000     0 NOTYPE  LOCAL  DEFAULT  UND 
      1: 00000000     0 SECTION LOCAL  DEFAULT    1 
      2: 0000002c     0 NOTYPE  LOCAL  DEFAULT    1 wait_for_release
      3: 0000003c     0 NOTYPE  LOCAL  DEFAULT    1 work
-     4: 00000054     0 NOTYPE  GLOBAL DEFAULT    1 __bss_end
-     5: 00000054     0 NOTYPE  GLOBAL DEFAULT    1 __bss_start
-     6: 00000000     0 NOTYPE  GLOBAL DEFAULT    1 main
+     4: 00000001     0 NOTYPE  GLOBAL DEFAULT  ABS __tls_align
+     5: 00000054     0 NOTYPE  GLOBAL DEFAULT    1 __bss_end
+     6: 00000054     0 NOTYPE  GLOBAL DEFAULT    1 __tbss_start
+     7: 00000054     0 NOTYPE  GLOBAL DEFAULT    1 __bss_start
+     8: 00000054     0 NOTYPE  GLOBAL DEFAULT    1 __tdata_start
+     9: 00000054     0 NOTYPE  GLOBAL DEFAULT    1 __tdata_end
+    10: 00000000     0 NOTYPE  GLOBAL DEFAULT    1 main
+    11: 00000054     0 NOTYPE  GLOBAL DEFAULT    1 __tbss_end

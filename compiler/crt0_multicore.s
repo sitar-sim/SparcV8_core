@@ -4,7 +4,7 @@
 ! Every core starts here, at PC 0. Based on crt0_interrupts.s (read that
 ! file's own header comment, and crt0.s's, first): the same trap table,
 ! window overflow/underflow handling and interrupt dispatch, so every
-! core can take interrupts. The differences are all in _start:
+! core can take interrupts. Three of the differences are in _start:
 !
 ! 1. Each core gets its own stack. The core ID comes from ASR29
 !    (0x5052 in bits [31:16], core ID in [15:8]), and core i's stack
@@ -21,6 +21,17 @@
 !    whatever its own cache and MMU state (Ref the Scratch-pad docs
 !    page). Programs using this file should leave word 0 alone.
 !
+! One more difference is in the interrupt entry. After the C handler
+! returns, it calls the word thread_preempt_hook if that is not 0, with
+! the PSR at the interrupt. The threads library sets it (Ref
+! sparc_common_routines/multicore_threads.h), and the hook may run other
+! threads before it returns. Every register of the interrupted thread is
+! then in its own trap window or on its own stack, so nothing else in the
+! entry changes, except that the return takes CWP from the PSR it returns
+! in, since a resumed thread may be in another window. Without the threads
+! library the word stays 0, and the entry runs as it does in
+! crt0_interrupts.s.
+!
 ! Every core then calls the same main(), which reads its core ID
 ! (ajit_get_core_and_thread_id()) to decide what to do, and must end in
 ! a halt (ta 0) as on a single core. A test selects this file with a
@@ -29,6 +40,15 @@
 
 .global _start
 .global main
+.global thread_preempt_hook
+
+! The preemption hook. In .bss, so core 0 clears it, and it stays 0
+! unless the threads library sets it.
+	.section ".bss"
+	.align 4
+thread_preempt_hook:
+	.skip 4
+	.section ".text"
 
 ! STACK_TOP leaves 96 bytes above the first frame. A register window spilled by a
 ! window overflow is written at %sp and upward, 64 bytes of it, so a stack pointer
@@ -511,6 +531,24 @@ interrupt_window_ok:
 	rd	%tbr, %o0
 	call	ajit_generic_interrupt_handler
 	nop
+
+	! The preemption hook (Ref this file's header comment). It is 0 unless a
+	! program uses the threads library, and then this is all it costs.
+	sethi	%hi(thread_preempt_hook), %g1
+	ld	[%g1 + %lo(thread_preempt_hook)], %g1
+	tst	%g1
+	be	interrupt_no_hook
+	nop
+	call	%g1			! hook(PSR at the interrupt)
+	mov	%l0, %o0
+	! The hook may have run other threads, and this thread may have been
+	! resumed in another window. Keep this window's CWP in %l0, so that
+	! the rest of this path works on this window, not the one it trapped in.
+	rd	%psr, %g1
+	and	%g1, 0x1f, %g1
+	andn	%l0, 0x1f, %l0
+	or	%l0, %g1, %l0
+interrupt_no_hook:
 
 	wr	%l0, %psr		! traps off again (ET=0, original PIL)
 	nop

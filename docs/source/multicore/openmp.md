@@ -169,10 +169,10 @@ last column is for a copy of the program with that check taken out.
 
 | Threads | Whole program | Without the check | Speedup, without the check |
 |---|---|---|---|
-| 1 | 3,338,310 | 1,848,091 | 1.00 |
-| 2 | 2,489,576 | 1,060,430 | 1.74 |
-| 3 | 2,210,160 | 760,176 | 2.43 |
-| 4 | 2,098,131 | 666,029 | 2.77 |
+| 1 | 3,338,383 | 1,848,161 | 1.00 |
+| 2 | 2,552,229 | 1,059,256 | 1.74 |
+| 3 | 2,249,319 | 762,655 | 2.42 |
+| 4 | 2,099,322 | 671,257 | 2.75 |
 
 The whole program gains far less, since about half of its single-thread run is the check, which
 no number of threads can shorten. Without the check, the speedup still falls short of the number

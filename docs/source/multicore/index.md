@@ -33,6 +33,8 @@ that design is known.
   semaphores](programming.md#locks-and-synchronization) is built on them.
 - **OpenMP.** C programs can use [real OpenMP pragmas](openmp.md), on a
   runtime written for this system.
+- **Threads.** Each core can also run [several threads of its own](threads.md),
+  switching at `thread_yield()` or, with preemption on, at every tick of the Timer.
 - **Memory and devices.** One main memory and one set of devices
   (Timer, Serial, Interrupt Controller, [Scratch-pad](../peripheral_devices_scratch_pad.md)),
   shared by every core. The Interrupt Controller has a slot for each
@@ -54,7 +56,7 @@ The configuration is being built in stages.
 | 3 | Write-invalidate cache coherence, the `--coherent` option | Done |
 | 4 | Shared devices from several cores (a console under a lock, TLB shootdown through IPIs) | Done |
 | 5 | [OpenMP programs](openmp.md), with a bare-metal OpenMP runtime | Done |
-| 6 | Context switching and a scheduler on each core | Planned |
+| 6 | [Context switching, a scheduler on each core, and preemption](threads.md) | Done, with long runs and deliberate mistakes in the library still to do |
 | 7 | Parallel simulation of the sitar_model on several host threads | Done, with speedup measurements on a larger host to follow |
 
 These pages describe what is done, and grow with each stage.
@@ -81,7 +83,7 @@ each core under its own heading, and then the length of the run.
 === core 0 ===
 PROCESSOR STATE: ERROR
 ...
-Simulation halted after 3085726 cycles (all 4 cores halted).
+Simulation halted after 3086077 cycles (all 4 cores halted).
 ```
 
 As on a single core, `PROCESSOR STATE: ERROR` is how a program ends (see
@@ -164,6 +166,8 @@ To write programs for the system:
   shared devices, and the routines provided.
 - **[OpenMP Programs](openmp.md)** covers programs that use OpenMP's
   pragmas, and what the runtime supports.
+- **[Threads and Preemption](threads.md)** covers several threads on each
+  core, the scheduler, MMU contexts for threads, and preemption by the Timer.
 - **[Example Programs](examples.md)** walks through a parallel array
   sum and a parallel matrix multiply.
 - **[Logging and Debugging](debugging.md)** covers per-core traces,

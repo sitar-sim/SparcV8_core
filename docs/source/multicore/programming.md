@@ -9,7 +9,8 @@ caches, how each core takes its own interrupts, and the routines this
 project provides for all of this. [Example Programs](examples.md) puts
 these pieces together in two complete programs. A program can instead
 leave the division of work to OpenMP's pragmas, as [OpenMP
-Programs](openmp.md) describes.
+Programs](openmp.md) describes, or run several threads on each core, as
+[Threads and Preemption](threads.md) describes.
 
 ---
 
@@ -26,7 +27,7 @@ STARTUP = crt0_multicore.s
 
 It is `crt0_interrupts.s` (see [Writing and Running C
 Programs](../writing_and_running_c_programs.md#taking-interrupts)) with
-three additions.
+four additions.
 
 1. **A stack for each core.** Core `i`'s stack starts at
    `0x0fffffa0 - i * 0x100000`, so each core has 1 MB of stack of its
@@ -37,6 +38,11 @@ three additions.
 3. **A release flag.** When it has finished, core 0 writes 1 to word 0
    of the [Scratch-pad](../peripheral_devices_scratch_pad.md). The
    other cores wait for that value before calling `main()`.
+4. **A preemption hook.** After the C interrupt handler returns, the
+   interrupt entry calls the word `thread_preempt_hook` if it is not 0.
+   The [threads library](threads.md#preemption) sets it, to switch
+   threads at a tick. In a program without threads it stays 0, and the
+   interrupt entry runs as in `crt0_interrupts.s`.
 
 The scratch-pad holds the flag because it is a device, and devices are
 never cached. Every core therefore sees core 0's write at once, whatever
@@ -360,6 +366,13 @@ lock, and wait for it for ever. A sender whose destination has not yet taken its
 IPI waits without the lock, since the destination's handler needs the lock in order to
 clear that IPI.
 
+The library has one IPI handler of its own, which takes every IPI. It reads the message
+first. The library's own messages, a TLB shootdown and the threads library's tick, it
+handles itself, and any other it passes on to the handler the program gave
+`ipi_start_on_this_core()`. The shootdown, the ticks and a program's own IPIs can
+therefore be used together. A program's messages must stay below `IPI_MESSAGE_RESERVED`,
+`0xFFFFFFF0`, since the messages from there up are the library's.
+
 ### TLB shootdown
 
 Each core's TLB is its own, and a core goes on using its TLB's copy of a page table
@@ -389,9 +402,10 @@ off.
 ### Limits of these routines
 
 The locks and the shootdown's shared words are reached at their physical addresses, so
-with the MMU on they must be identity-mapped. A program's other data need not be. The shootdown installs its
-own IPI handler, so a program cannot use it alongside IPIs of its own. A handler must
-not send IPIs or start a shootdown.
+with the MMU on they must be identity-mapped. A program's other data need not be. A
+program's handler must not send IPIs or start a shootdown. The threads library's Timer
+handler does send its ticks, but it never waits to send, so it cannot wait for a core that
+is waiting for it.
 
 ---
 
@@ -413,6 +427,7 @@ not send IPIs or start a shootdown.
 | `interrupts_off()`, `interrupts_restore()` | `compiler/sparc_common_routines/multicore_platform.h` | Hold this core's maskable interrupts off, and let them back on. |
 | `mmu_context()`, `mmu_set_context()`, `tlb_flush_page()`, `tlb_flush_entire()` | `compiler/sparc_common_routines/multicore_platform.h` | Read or change this core's MMU context, and drop its own translations. |
 | `tlb_shootdown_start_on_this_core()`, `tlb_shootdown_page()` | `compiler/sparc_common_routines/multicore_platform.h` | See [TLB shootdown](#tlb-shootdown). |
+| `threads_start_on_this_core()`, `thread_create()`, `thread_yield()`, `thread_join()`, `threads_start_preemption()`, and others | `compiler/sparc_common_routines/multicore_threads.h` | See [Threads and Preemption](threads.md). |
 | OpenMP's `omp_` routines, and the runtime behind its pragmas | `compiler/sparc_common_routines/omp.h` | See [OpenMP Programs](openmp.md). |
 | `report_and_halt()` | `validation/multicore/multicore_common.h` | Reports this core's checks in `%o0` and `%o1`, and halts. |
 | `finish_and_wait_for_all()` | `validation/multicore/multicore_common.h` | Marks this core finished in a word of its own and waits for the others, so that every core can check a final result. |

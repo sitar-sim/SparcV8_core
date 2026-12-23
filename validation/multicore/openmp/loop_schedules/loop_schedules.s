@@ -689,7 +689,7 @@ omp_halt_this_core:
 	st	%i1, [%fp+72]
 	ld	[%fp+68], %g1
 	ld	[%fp+72], %g2
-! 223 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/omp.h" 1
+! 225 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/omp.h" 1
 	mov %g1, %o0
 	mov %g2, %o1
 	ta 0
@@ -3861,7 +3861,7 @@ omp_take_census:
 	.proc	020
 omp_enable_fpu:
 	save	%sp, -104, %sp
-! 1065 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/omp.h" 1
+! 1067 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/omp.h" 1
 	rd %psr, %g1
 ! 0 "" 2
 	st	%g1, [%fp-4]
@@ -3870,7 +3870,7 @@ omp_enable_fpu:
 	or	%g2, %g1, %g1
 	st	%g1, [%fp-4]
 	ld	[%fp-4], %g1
-! 1067 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/omp.h" 1
+! 1069 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/omp.h" 1
 	wr %g1, %psr
 	nop
 	nop
@@ -3956,7 +3956,7 @@ omp_set_up_thread_local_variables:
 	blu	.LL362
 	 nop
 	ld	[%fp-4], %g1
-! 1089 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/omp.h" 1
+! 1091 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/omp.h" 1
 	mov %g1, %g7
 ! 0 "" 2
 	restore
@@ -6192,8 +6192,8 @@ omp_program_main:
 	 nop
 	st	%g0, [%fp-588]
 	st	%g0, [%fp-584]
-	sethi	%hi(owner.2666), %g1
-	or	%g1, %lo(owner.2666), %g1
+	sethi	%hi(owner.2671), %g1
+	or	%g1, %lo(owner.2671), %g1
 	ld	[%g1], %g1
 	cmp	%g1, 0
 	be	.LL463
@@ -6205,8 +6205,8 @@ omp_program_main:
 	 nop
 .LL469:
 	ld	[%fp-1176], %g1
-	sethi	%hi(owner.2666), %g2
-	or	%g2, %lo(owner.2666), %g2
+	sethi	%hi(owner.2671), %g2
+	or	%g2, %lo(owner.2671), %g2
 	sll	%g1, 2, %g1
 	ld	[%g2+%g1], %g2
 	ld	[%fp-584], %g1
@@ -6220,8 +6220,8 @@ omp_program_main:
 	 nop
 .LL465:
 	ld	[%fp-1176], %g1
-	sethi	%hi(owner.2666), %g2
-	or	%g2, %lo(owner.2666), %g2
+	sethi	%hi(owner.2671), %g2
+	or	%g2, %lo(owner.2671), %g2
 	sll	%g1, 2, %g1
 	ld	[%g2+%g1], %g2
 	ld	[%fp-584], %g1
@@ -6232,8 +6232,8 @@ omp_program_main:
 	st	%g0, [%fp-596]
 .LL467:
 	ld	[%fp-1176], %g1
-	sethi	%hi(owner.2666), %g2
-	or	%g2, %lo(owner.2666), %g2
+	sethi	%hi(owner.2671), %g2
+	or	%g2, %lo(owner.2671), %g2
 	sll	%g1, 2, %g1
 	ld	[%g2+%g1], %g1
 	st	%g1, [%fp-584]
@@ -6270,8 +6270,8 @@ omp_program_main:
 	 nop
 .LL472:
 	ld	[%fp-1176], %g1
-	sethi	%hi(owner.2666), %g2
-	or	%g2, %lo(owner.2666), %g2
+	sethi	%hi(owner.2671), %g2
+	or	%g2, %lo(owner.2671), %g2
 	sll	%g1, 2, %g1
 	ld	[%g2+%g1], %g3
 	ld	[%fp-1176], %g1
@@ -6395,12 +6395,12 @@ omp_program_main:
 	 nop
 .LL478:
 	ld	[%fp-1176], %g1
-	sethi	%hi(owner.2680), %g2
-	or	%g2, %lo(owner.2680), %g2
+	sethi	%hi(owner.2685), %g2
+	or	%g2, %lo(owner.2685), %g2
 	sll	%g1, 2, %g1
 	ld	[%g2+%g1], %g2
-	sethi	%hi(owner.2680), %g1
-	or	%g1, %lo(owner.2680), %g1
+	sethi	%hi(owner.2685), %g1
+	or	%g1, %lo(owner.2685), %g1
 	ld	[%g1], %g1
 	cmp	%g2, %g1
 	be	.LL477
@@ -6478,8 +6478,8 @@ omp_program_main:
 .LL483:
 	ld	[%fp-1176], %g2
 	ld	[%fp-524], %g4
-	sethi	%hi(cell.2689), %g1
-	or	%g1, %lo(cell.2689), %g3
+	sethi	%hi(cell.2694), %g1
+	or	%g1, %lo(cell.2694), %g3
 	mov	%g2, %g1
 	sll	%g1, 2, %g1
 	add	%g1, %g2, %g1
@@ -10845,8 +10845,8 @@ omp_program_main.omp_fn.66:
 	call	omp_get_thread_num, 0
 	 nop
 	mov	%o0, %g3
-	sethi	%hi(owner.2666), %g1
-	or	%g1, %lo(owner.2666), %g2
+	sethi	%hi(owner.2671), %g1
+	or	%g1, %lo(owner.2671), %g2
 	sll	%l1, 2, %g1
 	st	%g3, [%g2+%g1]
 	ld	[%fp-4], %g1
@@ -10861,8 +10861,8 @@ omp_program_main.omp_fn.66:
 	jmp	%o7+8
 	 nop
 	.size	omp_program_main.omp_fn.66, .-omp_program_main.omp_fn.66
-	.local	owner.2666
-	.common	owner.2666,40,4
+	.local	owner.2671
+	.common	owner.2671,40,4
 	.align 4
 	.type	omp_program_main.omp_fn.67, #function
 	.proc	020
@@ -10896,8 +10896,8 @@ omp_program_main.omp_fn.67:
 	call	omp_get_thread_num, 0
 	 nop
 	mov	%o0, %g3
-	sethi	%hi(owner.2666), %g1
-	or	%g1, %lo(owner.2666), %g2
+	sethi	%hi(owner.2671), %g1
+	or	%g1, %lo(owner.2671), %g2
 	sll	%l4, 2, %g1
 	st	%g3, [%g2+%g1]
 	ld	[%fp-4], %g1
@@ -11368,8 +11368,8 @@ omp_program_main.omp_fn.70:
 	call	omp_get_thread_num, 0
 	 nop
 	mov	%o0, %g3
-	sethi	%hi(owner.2680), %g1
-	or	%g1, %lo(owner.2680), %g2
+	sethi	%hi(owner.2685), %g1
+	or	%g1, %lo(owner.2685), %g2
 	sll	%l1, 2, %g1
 	st	%g3, [%g2+%g1]
 	ld	[%fp-4], %g1
@@ -11411,8 +11411,8 @@ omp_program_main.omp_fn.70:
 	jmp	%o7+8
 	 nop
 	.size	omp_program_main.omp_fn.70, .-omp_program_main.omp_fn.70
-	.local	owner.2680
-	.common	owner.2680,160,4
+	.local	owner.2685
+	.common	owner.2685,160,4
 	.align 4
 	.type	omp_program_main.omp_fn.71, #function
 	.proc	020
@@ -11470,8 +11470,8 @@ omp_program_main.omp_fn.71:
 .LL876:
 	ld	[%fp-4], %g3
 	ld	[%fp-8], %o4
-	sethi	%hi(cell.2689), %g2
-	or	%g2, %lo(cell.2689), %g4
+	sethi	%hi(cell.2694), %g2
+	or	%g2, %lo(cell.2694), %g4
 	mov	%g3, %g2
 	sll	%g2, 2, %g2
 	add	%g2, %g3, %g2
@@ -11517,8 +11517,8 @@ omp_program_main.omp_fn.71:
 	jmp	%o7+8
 	 nop
 	.size	omp_program_main.omp_fn.71, .-omp_program_main.omp_fn.71
-	.local	cell.2689
-	.common	cell.2689,120,4
+	.local	cell.2694
+	.common	cell.2694,120,4
 	.align 4
 	.type	omp_program_main.omp_fn.72, #function
 	.proc	020
@@ -11574,8 +11574,8 @@ omp_program_main.omp_fn.72:
 	ld	[%fp-8], %o3
 	ld	[%fp-4], %g4
 	ld	[%fp-8], %o2
-	sethi	%hi(cell.2689), %g2
-	or	%g2, %lo(cell.2689), %o4
+	sethi	%hi(cell.2694), %g2
+	or	%g2, %lo(cell.2694), %o4
 	mov	%g4, %g2
 	sll	%g2, 2, %g2
 	add	%g2, %g4, %g2
@@ -11583,8 +11583,8 @@ omp_program_main.omp_fn.72:
 	sll	%g2, 2, %g2
 	ld	[%o4+%g2], %g2
 	add	%g2, 1, %o4
-	sethi	%hi(cell.2689), %g2
-	or	%g2, %lo(cell.2689), %g4
+	sethi	%hi(cell.2694), %g2
+	or	%g2, %lo(cell.2694), %g4
 	mov	%g3, %g2
 	sll	%g2, 2, %g2
 	add	%g2, %g3, %g2
@@ -11684,8 +11684,8 @@ omp_program_main.omp_fn.73:
 	ld	[%fp-8], %o3
 	ld	[%fp-4], %g4
 	ld	[%fp-8], %o2
-	sethi	%hi(cell.2689), %g2
-	or	%g2, %lo(cell.2689), %o4
+	sethi	%hi(cell.2694), %g2
+	or	%g2, %lo(cell.2694), %o4
 	mov	%g4, %g2
 	sll	%g2, 2, %g2
 	add	%g2, %g4, %g2
@@ -11693,8 +11693,8 @@ omp_program_main.omp_fn.73:
 	sll	%g2, 2, %g2
 	ld	[%o4+%g2], %g2
 	add	%g2, 1, %o4
-	sethi	%hi(cell.2689), %g2
-	or	%g2, %lo(cell.2689), %g4
+	sethi	%hi(cell.2694), %g2
+	or	%g2, %lo(cell.2694), %g4
 	mov	%g3, %g2
 	sll	%g2, 2, %g2
 	add	%g2, %g3, %g2

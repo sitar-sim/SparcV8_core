@@ -37,7 +37,7 @@ Disassembly of section .text:
       74:	27 00 00 33 	sethi  %hi(0xcc00), %l3
       78:	a6 14 e2 70 	or  %l3, 0x270, %l3	! ce70 <__tbss_end>
       7c:	29 00 00 37 	sethi  %hi(0xdc00), %l4
-      80:	a8 15 20 d4 	or  %l4, 0xd4, %l4	! dcd4 <__bss_end>
+      80:	a8 15 20 d8 	or  %l4, 0xd8, %l4	! dcd8 <__bss_end>
 
 00000084 <clear_bss>:
       84:	80 a4 c0 14 	cmp  %l3, %l4
@@ -66,7 +66,7 @@ Disassembly of section .text:
 
 000000c8 <not_reached>:
       c8:	03 00 00 37 	sethi  %hi(0xdc00), %g1
-      cc:	82 10 62 ad 	or  %g1, 0x2ad, %g1	! dead <__bss_end+0x1d9>
+      cc:	82 10 62 ad 	or  %g1, 0x2ad, %g1	! dead <__bss_end+0x1d5>
       d0:	91 d0 20 00 	ta  0
       d4:	01 00 00 00 	nop 
       d8:	01 00 00 00 	nop 
@@ -2664,61 +2664,63 @@ Disassembly of section .text:
     2140:	91 58 00 00 	rd  %tbr, %o0
     2144:	40 00 05 04 	call  3554 <ajit_generic_interrupt_handler>
     2148:	01 00 00 00 	nop 
-    214c:	81 8c 00 00 	mov  %l0, %psr
-    2150:	01 00 00 00 	nop 
-    2154:	01 00 00 00 	nop 
-    2158:	01 00 00 00 	nop 
-    215c:	83 50 00 00 	rd  %wim, %g1
-    2160:	84 0c 20 1f 	and  %l0, 0x1f, %g2
-    2164:	84 00 a0 01 	inc  %g2
-    2168:	84 08 a0 07 	and  %g2, 7, %g2
-    216c:	85 30 40 02 	srl  %g1, %g2, %g2
-    2170:	80 88 a0 01 	btst  1, %g2
-    2174:	02 80 00 14 	be  21c4 <interrupt_return>
-    2178:	01 00 00 00 	nop 
-    217c:	85 28 60 01 	sll  %g1, 1, %g2
-    2180:	83 30 60 07 	srl  %g1, 7, %g1
-    2184:	82 10 40 02 	or  %g1, %g2, %g1
-    2188:	82 08 60 ff 	and  %g1, 0xff, %g1
-    218c:	81 90 40 00 	mov  %g1, %wim
-    2190:	01 00 00 00 	nop 
-    2194:	01 00 00 00 	nop 
-    2198:	01 00 00 00 	nop 
-    219c:	81 e8 00 00 	restore 
-    21a0:	e0 1b a0 00 	ldd  [ %sp ], %l0
-    21a4:	e4 1b a0 08 	ldd  [ %sp + 8 ], %l2
-    21a8:	e8 1b a0 10 	ldd  [ %sp + 0x10 ], %l4
-    21ac:	ec 1b a0 18 	ldd  [ %sp + 0x18 ], %l6
-    21b0:	f0 1b a0 20 	ldd  [ %sp + 0x20 ], %i0
-    21b4:	f4 1b a0 28 	ldd  [ %sp + 0x28 ], %i2
-    21b8:	f8 1b a0 30 	ldd  [ %sp + 0x30 ], %i4
-    21bc:	fc 1b a0 38 	ldd  [ %sp + 0x38 ], %fp
-    21c0:	81 e0 00 00 	save 
+    214c:	03 00 00 33 	sethi  %hi(0xcc00), %g1
+    2150:	c2 00 62 70 	ld  [ %g1 + 0x270 ], %g1	! ce70 <__tbss_end>
+    2154:	80 90 40 00 	tst  %g1
+    2158:	02 80 00 08 	be  2178 <interrupt_no_hook>
+    215c:	01 00 00 00 	nop 
+    2160:	9f c0 40 00 	call  %g1
+    2164:	90 10 00 10 	mov  %l0, %o0
+    2168:	83 48 00 00 	rd  %psr, %g1
+    216c:	82 08 60 1f 	and  %g1, 0x1f, %g1
+    2170:	a0 2c 20 1f 	andn  %l0, 0x1f, %l0
+    2174:	a0 14 00 01 	or  %l0, %g1, %l0
 
-000021c4 <interrupt_return>:
-    21c4:	c2 03 a0 60 	ld  [ %sp + 0x60 ], %g1
-    21c8:	81 80 40 00 	mov  %g1, %y
-    21cc:	82 10 00 14 	mov  %l4, %g1
-    21d0:	84 10 00 15 	mov  %l5, %g2
-    21d4:	86 10 00 16 	mov  %l6, %g3
-    21d8:	88 10 00 17 	mov  %l7, %g4
-    21dc:	81 8c 00 00 	mov  %l0, %psr
-    21e0:	01 00 00 00 	nop 
-    21e4:	01 00 00 00 	nop 
-    21e8:	01 00 00 00 	nop 
-    21ec:	81 c4 40 00 	jmp  %l1
-    21f0:	81 cc 80 00 	rett  %l2
-    21f4:	01 00 00 00 	nop 
-    21f8:	01 00 00 00 	nop 
-    21fc:	01 00 00 00 	nop 
-    2200:	01 00 00 00 	nop 
-    2204:	01 00 00 00 	nop 
-    2208:	01 00 00 00 	nop 
+00002178 <interrupt_no_hook>:
+    2178:	81 8c 00 00 	mov  %l0, %psr
+    217c:	01 00 00 00 	nop 
+    2180:	01 00 00 00 	nop 
+    2184:	01 00 00 00 	nop 
+    2188:	83 50 00 00 	rd  %wim, %g1
+    218c:	84 0c 20 1f 	and  %l0, 0x1f, %g2
+    2190:	84 00 a0 01 	inc  %g2
+    2194:	84 08 a0 07 	and  %g2, 7, %g2
+    2198:	85 30 40 02 	srl  %g1, %g2, %g2
+    219c:	80 88 a0 01 	btst  1, %g2
+    21a0:	02 80 00 14 	be  21f0 <interrupt_return>
+    21a4:	01 00 00 00 	nop 
+    21a8:	85 28 60 01 	sll  %g1, 1, %g2
+    21ac:	83 30 60 07 	srl  %g1, 7, %g1
+    21b0:	82 10 40 02 	or  %g1, %g2, %g1
+    21b4:	82 08 60 ff 	and  %g1, 0xff, %g1
+    21b8:	81 90 40 00 	mov  %g1, %wim
+    21bc:	01 00 00 00 	nop 
+    21c0:	01 00 00 00 	nop 
+    21c4:	01 00 00 00 	nop 
+    21c8:	81 e8 00 00 	restore 
+    21cc:	e0 1b a0 00 	ldd  [ %sp ], %l0
+    21d0:	e4 1b a0 08 	ldd  [ %sp + 8 ], %l2
+    21d4:	e8 1b a0 10 	ldd  [ %sp + 0x10 ], %l4
+    21d8:	ec 1b a0 18 	ldd  [ %sp + 0x18 ], %l6
+    21dc:	f0 1b a0 20 	ldd  [ %sp + 0x20 ], %i0
+    21e0:	f4 1b a0 28 	ldd  [ %sp + 0x28 ], %i2
+    21e4:	f8 1b a0 30 	ldd  [ %sp + 0x30 ], %i4
+    21e8:	fc 1b a0 38 	ldd  [ %sp + 0x38 ], %fp
+    21ec:	81 e0 00 00 	save 
+
+000021f0 <interrupt_return>:
+    21f0:	c2 03 a0 60 	ld  [ %sp + 0x60 ], %g1
+    21f4:	81 80 40 00 	mov  %g1, %y
+    21f8:	82 10 00 14 	mov  %l4, %g1
+    21fc:	84 10 00 15 	mov  %l5, %g2
+    2200:	86 10 00 16 	mov  %l6, %g3
+    2204:	88 10 00 17 	mov  %l7, %g4
+    2208:	81 8c 00 00 	mov  %l0, %psr
     220c:	01 00 00 00 	nop 
     2210:	01 00 00 00 	nop 
     2214:	01 00 00 00 	nop 
-    2218:	01 00 00 00 	nop 
-    221c:	01 00 00 00 	nop 
+    2218:	81 c4 40 00 	jmp  %l1
+    221c:	81 cc 80 00 	rett  %l2
     2220:	01 00 00 00 	nop 
     2224:	01 00 00 00 	nop 
     2228:	01 00 00 00 	nop 
@@ -3899,7 +3901,7 @@ Disassembly of section .text:
     33ec:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
     33f0:	c4 07 a0 44 	ld  [ %fp + 0x44 ], %g2
     33f4:	03 00 00 3f 	sethi  %hi(0xfc00), %g1
-    33f8:	82 10 63 ff 	or  %g1, 0x3ff, %g1	! ffff <__bss_end+0x232b>
+    33f8:	82 10 63 ff 	or  %g1, 0x3ff, %g1	! ffff <__bss_end+0x2327>
     33fc:	82 08 80 01 	and  %g2, %g1, %g1
     3400:	b0 10 00 01 	mov  %g1, %i0
     3404:	81 e8 00 00 	restore 
@@ -3963,7 +3965,7 @@ Disassembly of section .text:
     34d4:	01 00 00 00 	nop 
     34d8:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
     34dc:	05 00 00 37 	sethi  %hi(0xdc00), %g2
-    34e0:	84 10 a0 94 	or  %g2, 0x94, %g2	! dc94 <ajit_global_interrupt_handlers>
+    34e0:	84 10 a0 98 	or  %g2, 0x98, %g2	! dc98 <ajit_global_interrupt_handlers>
     34e4:	83 28 60 02 	sll  %g1, 2, %g1
     34e8:	c0 20 80 01 	clr  [ %g2 + %g1 ]
     34ec:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
@@ -3987,7 +3989,7 @@ Disassembly of section .text:
     352c:	01 00 00 00 	nop 
     3530:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
     3534:	05 00 00 37 	sethi  %hi(0xdc00), %g2
-    3538:	84 10 a0 94 	or  %g2, 0x94, %g2	! dc94 <ajit_global_interrupt_handlers>
+    3538:	84 10 a0 98 	or  %g2, 0x98, %g2	! dc98 <ajit_global_interrupt_handlers>
     353c:	83 28 60 02 	sll  %g1, 2, %g1
     3540:	c6 07 a0 48 	ld  [ %fp + 0x48 ], %g3
     3544:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
@@ -4029,7 +4031,7 @@ Disassembly of section .text:
     35cc:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     35d0:	82 00 7f f0 	add  %g1, -16, %g1
     35d4:	05 00 00 37 	sethi  %hi(0xdc00), %g2
-    35d8:	84 10 a0 94 	or  %g2, 0x94, %g2	! dc94 <ajit_global_interrupt_handlers>
+    35d8:	84 10 a0 98 	or  %g2, 0x98, %g2	! dc98 <ajit_global_interrupt_handlers>
     35dc:	83 28 60 02 	sll  %g1, 2, %g1
     35e0:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     35e4:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -4065,7 +4067,7 @@ Disassembly of section .text:
     3654:	82 10 00 08 	mov  %o0, %g1
     3658:	84 58 62 84 	smul  %g1, 0x284, %g2
     365c:	03 00 00 34 	sethi  %hi(0xd000), %g1
-    3660:	82 10 60 18 	or  %g1, 0x18, %g1	! d018 <omp_threads>
+    3660:	82 10 60 1c 	or  %g1, 0x1c, %g1	! d01c <omp_threads>
     3664:	82 00 80 01 	add  %g2, %g1, %g1
     3668:	b0 10 00 01 	mov  %g1, %i0
     366c:	81 e8 00 00 	restore 
@@ -4167,7 +4169,7 @@ Disassembly of section .text:
     37bc:	01 00 00 00 	nop 
     37c0:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
     37c4:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    37c8:	84 10 a2 28 	or  %g2, 0x228, %g2	! da28 <omp_go>
+    37c8:	84 10 a2 2c 	or  %g2, 0x22c, %g2	! da2c <omp_go>
     37cc:	83 28 60 02 	sll  %g1, 2, %g1
     37d0:	86 10 20 02 	mov  2, %g3
     37d4:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
@@ -4211,13 +4213,13 @@ Disassembly of section .text:
     385c:	08 80 00 2a 	bleu  3904 <omp_barrier+0xcc>
     3860:	01 00 00 00 	nop 
     3864:	03 00 00 33 	sethi  %hi(0xcc00), %g1
-    3868:	90 10 62 94 	or  %g1, 0x294, %o0	! ce94 <__tbss_end+0x24>
+    3868:	90 10 62 98 	or  %g1, 0x298, %o0	! ce98 <omp_team+0x24>
     386c:	7f ff fe 20 	call  30ec <read_shared>
     3870:	01 00 00 00 	nop 
     3874:	82 10 00 08 	mov  %o0, %g1
     3878:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
     387c:	03 00 00 33 	sethi  %hi(0xcc00), %g1
-    3880:	90 10 62 8c 	or  %g1, 0x28c, %o0	! ce8c <__tbss_end+0x1c>
+    3880:	90 10 62 90 	or  %g1, 0x290, %o0	! ce90 <omp_team+0x1c>
     3884:	92 10 20 01 	mov  1, %o1
     3888:	7f ff fe 8c 	call  32b8 <atomic_fetch_and_add>
     388c:	01 00 00 00 	nop 
@@ -4228,19 +4230,19 @@ Disassembly of section .text:
     38a0:	12 80 00 0e 	bne  38d8 <omp_barrier+0xa0>
     38a4:	01 00 00 00 	nop 
     38a8:	03 00 00 33 	sethi  %hi(0xcc00), %g1
-    38ac:	82 10 62 70 	or  %g1, 0x270, %g1	! ce70 <__tbss_end>
+    38ac:	82 10 62 74 	or  %g1, 0x274, %g1	! ce74 <omp_team>
     38b0:	c0 20 60 20 	clr  [ %g1 + 0x20 ]
     38b4:	7f ff fe 39 	call  3198 <memory_fence>
     38b8:	01 00 00 00 	nop 
     38bc:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
     38c0:	84 00 60 01 	add  %g1, 1, %g2
     38c4:	03 00 00 33 	sethi  %hi(0xcc00), %g1
-    38c8:	82 10 62 70 	or  %g1, 0x270, %g1	! ce70 <__tbss_end>
+    38c8:	82 10 62 74 	or  %g1, 0x274, %g1	! ce74 <omp_team>
     38cc:	c4 20 60 24 	st  %g2, [ %g1 + 0x24 ]
     38d0:	10 80 00 0e 	b  3908 <omp_barrier+0xd0>
     38d4:	01 00 00 00 	nop 
     38d8:	03 00 00 33 	sethi  %hi(0xcc00), %g1
-    38dc:	90 10 62 94 	or  %g1, 0x294, %o0	! ce94 <__tbss_end+0x24>
+    38dc:	90 10 62 98 	or  %g1, 0x298, %o0	! ce98 <omp_team+0x24>
     38e0:	7f ff fe 03 	call  30ec <read_shared>
     38e4:	01 00 00 00 	nop 
     38e8:	84 10 00 08 	mov  %o0, %g2
@@ -4293,7 +4295,7 @@ Disassembly of section .text:
     3994:	83 28 60 04 	sll  %g1, 4, %g1
     3998:	84 10 00 01 	mov  %g1, %g2
     399c:	03 00 00 33 	sethi  %hi(0xcc00), %g1
-    39a0:	82 10 62 98 	or  %g1, 0x298, %g1	! ce98 <__tbss_end+0x28>
+    39a0:	82 10 62 9c 	or  %g1, 0x29c, %g1	! ce9c <omp_team+0x28>
     39a4:	82 00 80 01 	add  %g2, %g1, %g1
     39a8:	10 80 00 0b 	b  39d4 <omp_current_work_share+0x88>
     39ac:	01 00 00 00 	nop 
@@ -5126,38 +5128,38 @@ Disassembly of section .text:
     4640:	10 80 00 78 	b  4820 <omp_start_region+0x34c>
     4644:	01 00 00 00 	nop 
     4648:	03 00 00 33 	sethi  %hi(0xcc00), %g1
-    464c:	82 10 62 70 	or  %g1, 0x270, %g1	! ce70 <__tbss_end>
+    464c:	82 10 62 74 	or  %g1, 0x274, %g1	! ce74 <omp_team>
     4650:	c4 07 a0 44 	ld  [ %fp + 0x44 ], %g2
     4654:	c4 20 40 00 	st  %g2, [ %g1 ]
     4658:	03 00 00 33 	sethi  %hi(0xcc00), %g1
-    465c:	82 10 62 70 	or  %g1, 0x270, %g1	! ce70 <__tbss_end>
+    465c:	82 10 62 74 	or  %g1, 0x274, %g1	! ce74 <omp_team>
     4660:	c4 07 a0 48 	ld  [ %fp + 0x48 ], %g2
     4664:	c4 20 60 04 	st  %g2, [ %g1 + 4 ]
     4668:	03 00 00 33 	sethi  %hi(0xcc00), %g1
-    466c:	82 10 62 70 	or  %g1, 0x270, %g1	! ce70 <__tbss_end>
+    466c:	82 10 62 74 	or  %g1, 0x274, %g1	! ce74 <omp_team>
     4670:	c4 07 bf f8 	ld  [ %fp + -8 ], %g2
     4674:	c4 20 60 08 	st  %g2, [ %g1 + 8 ]
     4678:	c2 07 bf f0 	ld  [ %fp + -16 ], %g1
     467c:	c4 00 60 14 	ld  [ %g1 + 0x14 ], %g2
     4680:	03 00 00 33 	sethi  %hi(0xcc00), %g1
-    4684:	82 10 62 70 	or  %g1, 0x270, %g1	! ce70 <__tbss_end>
+    4684:	82 10 62 74 	or  %g1, 0x274, %g1	! ce74 <omp_team>
     4688:	c4 20 60 10 	st  %g2, [ %g1 + 0x10 ]
     468c:	c2 07 bf f0 	ld  [ %fp + -16 ], %g1
     4690:	c4 00 60 18 	ld  [ %g1 + 0x18 ], %g2
     4694:	03 00 00 33 	sethi  %hi(0xcc00), %g1
-    4698:	82 10 62 70 	or  %g1, 0x270, %g1	! ce70 <__tbss_end>
+    4698:	82 10 62 74 	or  %g1, 0x274, %g1	! ce74 <omp_team>
     469c:	c4 20 60 14 	st  %g2, [ %g1 + 0x14 ]
     46a0:	c2 07 bf f0 	ld  [ %fp + -16 ], %g1
     46a4:	c4 00 60 1c 	ld  [ %g1 + 0x1c ], %g2
     46a8:	03 00 00 33 	sethi  %hi(0xcc00), %g1
-    46ac:	82 10 62 70 	or  %g1, 0x270, %g1	! ce70 <__tbss_end>
+    46ac:	82 10 62 74 	or  %g1, 0x274, %g1	! ce74 <omp_team>
     46b0:	c4 20 60 18 	st  %g2, [ %g1 + 0x18 ]
     46b4:	c0 27 bf f4 	clr  [ %fp + -12 ]
     46b8:	10 80 00 0e 	b  46f0 <omp_start_region+0x21c>
     46bc:	01 00 00 00 	nop 
     46c0:	c4 07 bf f4 	ld  [ %fp + -12 ], %g2
     46c4:	03 00 00 33 	sethi  %hi(0xcc00), %g1
-    46c8:	86 10 62 70 	or  %g1, 0x270, %g3	! ce70 <__tbss_end>
+    46c8:	86 10 62 74 	or  %g1, 0x274, %g3	! ce74 <omp_team>
     46cc:	82 10 00 02 	mov  %g2, %g1
     46d0:	82 00 40 01 	add  %g1, %g1, %g1
     46d4:	82 00 40 02 	add  %g1, %g2, %g1
@@ -5172,7 +5174,7 @@ Disassembly of section .text:
     46f8:	08 bf ff f2 	bleu  46c0 <omp_start_region+0x1ec>
     46fc:	01 00 00 00 	nop 
     4700:	03 00 00 33 	sethi  %hi(0xcc00), %g1
-    4704:	82 10 62 70 	or  %g1, 0x270, %g1	! ce70 <__tbss_end>
+    4704:	82 10 62 74 	or  %g1, 0x274, %g1	! ce74 <omp_team>
     4708:	84 10 3f ff 	mov  -1, %g2
     470c:	c4 20 60 0c 	st  %g2, [ %g1 + 0xc ]
     4710:	c2 07 a0 50 	ld  [ %fp + 0x50 ], %g1
@@ -5182,7 +5184,7 @@ Disassembly of section .text:
     4720:	c2 07 a0 54 	ld  [ %fp + 0x54 ], %g1
     4724:	c0 23 a0 5c 	clr  [ %sp + 0x5c ]
     4728:	05 00 00 33 	sethi  %hi(0xcc00), %g2
-    472c:	90 10 a2 98 	or  %g2, 0x298, %o0	! ce98 <__tbss_end+0x28>
+    472c:	90 10 a2 9c 	or  %g2, 0x29c, %o0	! ce9c <omp_team+0x28>
     4730:	92 10 00 01 	mov  %g1, %o1
     4734:	d4 07 a0 58 	ld  [ %fp + 0x58 ], %o2
     4738:	d6 07 a0 5c 	ld  [ %fp + 0x5c ], %o3
@@ -5191,14 +5193,14 @@ Disassembly of section .text:
     4744:	7f ff fd 6f 	call  3d00 <omp_fill_in_loop>
     4748:	01 00 00 00 	nop 
     474c:	03 00 00 33 	sethi  %hi(0xcc00), %g1
-    4750:	82 10 62 70 	or  %g1, 0x270, %g1	! ce70 <__tbss_end>
+    4750:	82 10 62 74 	or  %g1, 0x274, %g1	! ce74 <omp_team>
     4754:	84 10 20 01 	mov  1, %g2
     4758:	c4 20 60 2c 	st  %g2, [ %g1 + 0x2c ]
     475c:	03 00 00 33 	sethi  %hi(0xcc00), %g1
-    4760:	82 10 62 70 	or  %g1, 0x270, %g1	! ce70 <__tbss_end>
+    4760:	82 10 62 74 	or  %g1, 0x274, %g1	! ce74 <omp_team>
     4764:	c0 20 60 30 	clr  [ %g1 + 0x30 ]
     4768:	03 00 00 33 	sethi  %hi(0xcc00), %g1
-    476c:	82 10 62 70 	or  %g1, 0x270, %g1	! ce70 <__tbss_end>
+    476c:	82 10 62 74 	or  %g1, 0x274, %g1	! ce74 <omp_team>
     4770:	c0 20 60 0c 	clr  [ %g1 + 0xc ]
     4774:	c2 07 bf f0 	ld  [ %fp + -16 ], %g1
     4778:	84 10 20 01 	mov  1, %g2
@@ -5212,7 +5214,7 @@ Disassembly of section .text:
     4798:	84 10 20 01 	mov  1, %g2
     479c:	c4 20 60 10 	st  %g2, [ %g1 + 0x10 ]
     47a0:	03 00 00 33 	sethi  %hi(0xcc00), %g1
-    47a4:	82 10 62 70 	or  %g1, 0x270, %g1	! ce70 <__tbss_end>
+    47a4:	82 10 62 74 	or  %g1, 0x274, %g1	! ce74 <omp_team>
     47a8:	c4 00 60 0c 	ld  [ %g1 + 0xc ], %g2
     47ac:	c2 07 bf f0 	ld  [ %fp + -16 ], %g1
     47b0:	c4 20 60 20 	st  %g2, [ %g1 + 0x20 ]
@@ -5228,7 +5230,7 @@ Disassembly of section .text:
     47d8:	01 00 00 00 	nop 
     47dc:	c2 07 bf f4 	ld  [ %fp + -12 ], %g1
     47e0:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    47e4:	84 10 a2 28 	or  %g2, 0x228, %g2	! da28 <omp_go>
+    47e4:	84 10 a2 2c 	or  %g2, 0x22c, %g2	! da2c <omp_go>
     47e8:	83 28 60 02 	sll  %g1, 2, %g1
     47ec:	86 10 20 01 	mov  1, %g3
     47f0:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
@@ -5253,13 +5255,13 @@ Disassembly of section .text:
     4834:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
     4838:	84 58 62 84 	smul  %g1, 0x284, %g2
     483c:	03 00 00 34 	sethi  %hi(0xd000), %g1
-    4840:	82 10 60 18 	or  %g1, 0x18, %g1	! d018 <omp_threads>
+    4840:	82 10 60 1c 	or  %g1, 0x1c, %g1	! d01c <omp_threads>
     4844:	82 00 80 01 	add  %g2, %g1, %g1
     4848:	c2 27 bf f8 	st  %g1, [ %fp + -8 ]
     484c:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
     4850:	85 28 60 02 	sll  %g1, 2, %g2
     4854:	03 00 00 36 	sethi  %hi(0xd800), %g1
-    4858:	82 10 62 28 	or  %g1, 0x228, %g1	! da28 <omp_go>
+    4858:	82 10 62 2c 	or  %g1, 0x22c, %g1	! da2c <omp_go>
     485c:	82 00 80 01 	add  %g2, %g1, %g1
     4860:	90 10 00 01 	mov  %g1, %o0
     4864:	7f ff fa 22 	call  30ec <read_shared>
@@ -5272,7 +5274,7 @@ Disassembly of section .text:
     4880:	01 00 00 00 	nop 
     4884:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
     4888:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    488c:	84 10 a2 28 	or  %g2, 0x228, %g2	! da28 <omp_go>
+    488c:	84 10 a2 2c 	or  %g2, 0x22c, %g2	! da2c <omp_go>
     4890:	83 28 60 02 	sll  %g1, 2, %g1
     4894:	c0 20 80 01 	clr  [ %g2 + %g1 ]
     4898:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
@@ -5290,7 +5292,7 @@ Disassembly of section .text:
     48c8:	c4 07 a0 44 	ld  [ %fp + 0x44 ], %g2
     48cc:	c4 20 60 04 	st  %g2, [ %g1 + 4 ]
     48d0:	03 00 00 33 	sethi  %hi(0xcc00), %g1
-    48d4:	90 10 62 78 	or  %g1, 0x278, %o0	! ce78 <__tbss_end+0x8>
+    48d4:	90 10 62 7c 	or  %g1, 0x27c, %o0	! ce7c <omp_team+0x8>
     48d8:	7f ff fa 05 	call  30ec <read_shared>
     48dc:	01 00 00 00 	nop 
     48e0:	84 10 00 08 	mov  %o0, %g2
@@ -5302,28 +5304,28 @@ Disassembly of section .text:
     48f8:	84 10 20 01 	mov  1, %g2
     48fc:	c4 20 60 10 	st  %g2, [ %g1 + 0x10 ]
     4900:	03 00 00 33 	sethi  %hi(0xcc00), %g1
-    4904:	90 10 62 80 	or  %g1, 0x280, %o0	! ce80 <__tbss_end+0x10>
+    4904:	90 10 62 84 	or  %g1, 0x284, %o0	! ce84 <omp_team+0x10>
     4908:	7f ff fb 5c 	call  3678 <omp_read>
     490c:	01 00 00 00 	nop 
     4910:	84 10 00 08 	mov  %o0, %g2
     4914:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     4918:	c4 20 60 14 	st  %g2, [ %g1 + 0x14 ]
     491c:	03 00 00 33 	sethi  %hi(0xcc00), %g1
-    4920:	90 10 62 84 	or  %g1, 0x284, %o0	! ce84 <__tbss_end+0x14>
+    4920:	90 10 62 88 	or  %g1, 0x288, %o0	! ce88 <omp_team+0x14>
     4924:	7f ff fb 55 	call  3678 <omp_read>
     4928:	01 00 00 00 	nop 
     492c:	84 10 00 08 	mov  %o0, %g2
     4930:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     4934:	c4 20 60 18 	st  %g2, [ %g1 + 0x18 ]
     4938:	03 00 00 33 	sethi  %hi(0xcc00), %g1
-    493c:	90 10 62 88 	or  %g1, 0x288, %o0	! ce88 <__tbss_end+0x18>
+    493c:	90 10 62 8c 	or  %g1, 0x28c, %o0	! ce8c <omp_team+0x18>
     4940:	7f ff fb 4e 	call  3678 <omp_read>
     4944:	01 00 00 00 	nop 
     4948:	84 10 00 08 	mov  %o0, %g2
     494c:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     4950:	c4 20 60 1c 	st  %g2, [ %g1 + 0x1c ]
     4954:	03 00 00 33 	sethi  %hi(0xcc00), %g1
-    4958:	90 10 62 7c 	or  %g1, 0x27c, %o0	! ce7c <__tbss_end+0xc>
+    4958:	90 10 62 80 	or  %g1, 0x280, %o0	! ce80 <omp_team+0xc>
     495c:	7f ff f9 e4 	call  30ec <read_shared>
     4960:	01 00 00 00 	nop 
     4964:	84 10 00 08 	mov  %o0, %g2
@@ -5334,14 +5336,14 @@ Disassembly of section .text:
     4978:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     497c:	c0 20 60 28 	clr  [ %g1 + 0x28 ]
     4980:	03 00 00 33 	sethi  %hi(0xcc00), %g1
-    4984:	82 10 62 70 	or  %g1, 0x270, %g1	! ce70 <__tbss_end>
+    4984:	82 10 62 74 	or  %g1, 0x274, %g1	! ce74 <omp_team>
     4988:	90 10 00 01 	mov  %g1, %o0
     498c:	7f ff f9 d8 	call  30ec <read_shared>
     4990:	01 00 00 00 	nop 
     4994:	82 10 00 08 	mov  %o0, %g1
     4998:	a0 10 00 01 	mov  %g1, %l0
     499c:	03 00 00 33 	sethi  %hi(0xcc00), %g1
-    49a0:	82 10 62 74 	or  %g1, 0x274, %g1	! ce74 <__tbss_end+0x4>
+    49a0:	82 10 62 78 	or  %g1, 0x278, %g1	! ce78 <omp_team+0x4>
     49a4:	90 10 00 01 	mov  %g1, %o0
     49a8:	7f ff f9 d1 	call  30ec <read_shared>
     49ac:	01 00 00 00 	nop 
@@ -5430,7 +5432,7 @@ Disassembly of section .text:
 00004adc <GOMP_critical_start>:
     4adc:	9d e3 bf a0 	save  %sp, -96, %sp
     4ae0:	03 00 00 36 	sethi  %hi(0xd800), %g1
-    4ae4:	82 10 62 48 	or  %g1, 0x248, %g1	! da48 <omp_critical_lock>
+    4ae4:	82 10 62 4c 	or  %g1, 0x24c, %g1	! da4c <omp_critical_lock>
     4ae8:	90 10 00 01 	mov  %g1, %o0
     4aec:	7f ff f9 d2 	call  3234 <acquire_mutex_using_swap>
     4af0:	01 00 00 00 	nop 
@@ -5441,7 +5443,7 @@ Disassembly of section .text:
 00004b00 <GOMP_critical_end>:
     4b00:	9d e3 bf a0 	save  %sp, -96, %sp
     4b04:	03 00 00 36 	sethi  %hi(0xd800), %g1
-    4b08:	82 10 62 48 	or  %g1, 0x248, %g1	! da48 <omp_critical_lock>
+    4b08:	82 10 62 4c 	or  %g1, 0x24c, %g1	! da4c <omp_critical_lock>
     4b0c:	90 10 00 01 	mov  %g1, %o0
     4b10:	7f ff f9 e1 	call  3294 <release_mutex_using_swap>
     4b14:	01 00 00 00 	nop 
@@ -5474,7 +5476,7 @@ Disassembly of section .text:
 00004b6c <GOMP_atomic_start>:
     4b6c:	9d e3 bf a0 	save  %sp, -96, %sp
     4b70:	03 00 00 36 	sethi  %hi(0xd800), %g1
-    4b74:	82 10 62 4c 	or  %g1, 0x24c, %g1	! da4c <omp_atomic_lock>
+    4b74:	82 10 62 50 	or  %g1, 0x250, %g1	! da50 <omp_atomic_lock>
     4b78:	90 10 00 01 	mov  %g1, %o0
     4b7c:	7f ff f9 ae 	call  3234 <acquire_mutex_using_swap>
     4b80:	01 00 00 00 	nop 
@@ -5485,7 +5487,7 @@ Disassembly of section .text:
 00004b90 <GOMP_atomic_end>:
     4b90:	9d e3 bf a0 	save  %sp, -96, %sp
     4b94:	03 00 00 36 	sethi  %hi(0xd800), %g1
-    4b98:	82 10 62 4c 	or  %g1, 0x24c, %g1	! da4c <omp_atomic_lock>
+    4b98:	82 10 62 50 	or  %g1, 0x250, %g1	! da50 <omp_atomic_lock>
     4b9c:	90 10 00 01 	mov  %g1, %o0
     4ba0:	7f ff f9 bd 	call  3294 <release_mutex_using_swap>
     4ba4:	01 00 00 00 	nop 
@@ -6848,7 +6850,7 @@ Disassembly of section .text:
     5ec0:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     5ec4:	85 28 60 02 	sll  %g1, 2, %g2
     5ec8:	03 00 00 36 	sethi  %hi(0xd800), %g1
-    5ecc:	82 10 62 38 	or  %g1, 0x238, %g1	! da38 <omp_core_online>
+    5ecc:	82 10 62 3c 	or  %g1, 0x23c, %g1	! da3c <omp_core_online>
     5ed0:	82 00 80 01 	add  %g2, %g1, %g1
     5ed4:	90 10 00 01 	mov  %g1, %o0
     5ed8:	7f ff f4 85 	call  30ec <read_shared>
@@ -6973,7 +6975,7 @@ Disassembly of section .text:
     6094:	c2 07 bf f4 	ld  [ %fp + -12 ], %g1
     6098:	84 58 62 84 	smul  %g1, 0x284, %g2
     609c:	03 00 00 34 	sethi  %hi(0xd000), %g1
-    60a0:	82 10 60 18 	or  %g1, 0x18, %g1	! d018 <omp_threads>
+    60a0:	82 10 60 1c 	or  %g1, 0x1c, %g1	! d01c <omp_threads>
     60a4:	82 00 80 01 	add  %g2, %g1, %g1
     60a8:	c2 27 bf f8 	st  %g1, [ %fp + -8 ]
     60ac:	7f ff ff b2 	call  5f74 <omp_thread_local_bytes>
@@ -7012,7 +7014,7 @@ Disassembly of section .text:
     6130:	01 00 00 00 	nop 
     6134:	c2 07 bf f4 	ld  [ %fp + -12 ], %g1
     6138:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    613c:	84 10 a2 38 	or  %g2, 0x238, %g2	! da38 <omp_core_online>
+    613c:	84 10 a2 3c 	or  %g2, 0x23c, %g2	! da3c <omp_core_online>
     6140:	83 28 60 02 	sll  %g1, 2, %g1
     6144:	86 10 20 01 	mov  1, %g3
     6148:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
@@ -7083,7 +7085,7 @@ Disassembly of section .text:
     623c:	01 00 00 00 	nop 
     6240:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
     6244:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    6248:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    6248:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     624c:	83 28 60 02 	sll  %g1, 2, %g1
     6250:	c0 20 80 01 	clr  [ %g2 + %g1 ]
     6254:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
@@ -7172,7 +7174,7 @@ Disassembly of section .text:
     6398:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
     639c:	c2 07 bf f4 	ld  [ %fp + -12 ], %g1
     63a0:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    63a4:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    63a4:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     63a8:	83 28 60 02 	sll  %g1, 2, %g1
     63ac:	c4 00 80 01 	ld  [ %g2 + %g1 ], %g2
     63b0:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
@@ -9085,7 +9087,7 @@ Disassembly of section .text:
     8174:	c0 27 bd b4 	clr  [ %fp + -588 ]
     8178:	c0 27 bd b8 	clr  [ %fp + -584 ]
     817c:	03 00 00 36 	sethi  %hi(0xd800), %g1
-    8180:	82 10 63 54 	or  %g1, 0x354, %g1	! db54 <owner.2666>
+    8180:	82 10 63 58 	or  %g1, 0x358, %g1	! db58 <owner.2671>
     8184:	c2 00 40 00 	ld  [ %g1 ], %g1
     8188:	80 a0 60 00 	cmp  %g1, 0
     818c:	02 80 00 03 	be  8198 <omp_program_main+0x1da4>
@@ -9096,7 +9098,7 @@ Disassembly of section .text:
     81a0:	01 00 00 00 	nop 
     81a4:	c2 07 bb 68 	ld  [ %fp + -1176 ], %g1
     81a8:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    81ac:	84 10 a3 54 	or  %g2, 0x354, %g2	! db54 <owner.2666>
+    81ac:	84 10 a3 58 	or  %g2, 0x358, %g2	! db58 <owner.2671>
     81b0:	83 28 60 02 	sll  %g1, 2, %g1
     81b4:	c4 00 80 01 	ld  [ %g2 + %g1 ], %g2
     81b8:	c2 07 bd b8 	ld  [ %fp + -584 ], %g1
@@ -9110,7 +9112,7 @@ Disassembly of section .text:
     81d8:	01 00 00 00 	nop 
     81dc:	c2 07 bb 68 	ld  [ %fp + -1176 ], %g1
     81e0:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    81e4:	84 10 a3 54 	or  %g2, 0x354, %g2	! db54 <owner.2666>
+    81e4:	84 10 a3 58 	or  %g2, 0x358, %g2	! db58 <owner.2671>
     81e8:	83 28 60 02 	sll  %g1, 2, %g1
     81ec:	c4 00 80 01 	ld  [ %g2 + %g1 ], %g2
     81f0:	c2 07 bd b8 	ld  [ %fp + -584 ], %g1
@@ -9121,7 +9123,7 @@ Disassembly of section .text:
     8204:	c0 27 bd ac 	clr  [ %fp + -596 ]
     8208:	c2 07 bb 68 	ld  [ %fp + -1176 ], %g1
     820c:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    8210:	84 10 a3 54 	or  %g2, 0x354, %g2	! db54 <owner.2666>
+    8210:	84 10 a3 58 	or  %g2, 0x358, %g2	! db58 <owner.2671>
     8214:	83 28 60 02 	sll  %g1, 2, %g1
     8218:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     821c:	c2 27 bd b8 	st  %g1, [ %fp + -584 ]
@@ -9155,7 +9157,7 @@ Disassembly of section .text:
     828c:	01 00 00 00 	nop 
     8290:	c2 07 bb 68 	ld  [ %fp + -1176 ], %g1
     8294:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    8298:	84 10 a3 54 	or  %g2, 0x354, %g2	! db54 <owner.2666>
+    8298:	84 10 a3 58 	or  %g2, 0x358, %g2	! db58 <owner.2671>
     829c:	83 28 60 02 	sll  %g1, 2, %g1
     82a0:	c6 00 80 01 	ld  [ %g2 + %g1 ], %g3
     82a4:	c2 07 bb 68 	ld  [ %fp + -1176 ], %g1
@@ -9274,11 +9276,11 @@ Disassembly of section .text:
     8468:	01 00 00 00 	nop 
     846c:	c2 07 bb 68 	ld  [ %fp + -1176 ], %g1
     8470:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    8474:	84 10 a3 7c 	or  %g2, 0x37c, %g2	! db7c <owner.2680>
+    8474:	84 10 a3 80 	or  %g2, 0x380, %g2	! db80 <owner.2685>
     8478:	83 28 60 02 	sll  %g1, 2, %g1
     847c:	c4 00 80 01 	ld  [ %g2 + %g1 ], %g2
     8480:	03 00 00 36 	sethi  %hi(0xd800), %g1
-    8484:	82 10 63 7c 	or  %g1, 0x37c, %g1	! db7c <owner.2680>
+    8484:	82 10 63 80 	or  %g1, 0x380, %g1	! db80 <owner.2685>
     8488:	c2 00 40 00 	ld  [ %g1 ], %g1
     848c:	80 a0 80 01 	cmp  %g2, %g1
     8490:	02 80 00 03 	be  849c <omp_program_main+0x20a8>
@@ -9352,7 +9354,7 @@ Disassembly of section .text:
     85a0:	c4 07 bb 68 	ld  [ %fp + -1176 ], %g2
     85a4:	c8 07 bd f4 	ld  [ %fp + -524 ], %g4
     85a8:	03 00 00 37 	sethi  %hi(0xdc00), %g1
-    85ac:	86 10 60 1c 	or  %g1, 0x1c, %g3	! dc1c <cell.2689>
+    85ac:	86 10 60 20 	or  %g1, 0x20, %g3	! dc20 <cell.2694>
     85b0:	82 10 00 02 	mov  %g2, %g1
     85b4:	83 28 60 02 	sll  %g1, 2, %g1
     85b8:	82 00 40 02 	add  %g1, %g2, %g1
@@ -9431,7 +9433,7 @@ Disassembly of section .text:
     86d4:	01 00 00 00 	nop 
     86d8:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     86dc:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    86e0:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    86e0:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     86e4:	83 28 60 02 	sll  %g1, 2, %g1
     86e8:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     86ec:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -9439,7 +9441,7 @@ Disassembly of section .text:
     86f4:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     86f8:	86 00 a0 01 	add  %g2, 1, %g3
     86fc:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    8700:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    8700:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     8704:	83 28 60 02 	sll  %g1, 2, %g1
     8708:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     870c:	7f ff f0 fd 	call  4b00 <GOMP_critical_end>
@@ -9496,7 +9498,7 @@ Disassembly of section .text:
     87d0:	01 00 00 00 	nop 
     87d4:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     87d8:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    87dc:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    87dc:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     87e0:	83 28 60 02 	sll  %g1, 2, %g1
     87e4:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     87e8:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -9504,7 +9506,7 @@ Disassembly of section .text:
     87f0:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     87f4:	86 00 a0 01 	add  %g2, 1, %g3
     87f8:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    87fc:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    87fc:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     8800:	83 28 60 02 	sll  %g1, 2, %g1
     8804:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     8808:	7f ff f0 be 	call  4b00 <GOMP_critical_end>
@@ -9564,7 +9566,7 @@ Disassembly of section .text:
     88d8:	01 00 00 00 	nop 
     88dc:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     88e0:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    88e4:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    88e4:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     88e8:	83 28 60 02 	sll  %g1, 2, %g1
     88ec:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     88f0:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -9572,7 +9574,7 @@ Disassembly of section .text:
     88f8:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     88fc:	86 00 a0 01 	add  %g2, 1, %g3
     8900:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    8904:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    8904:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     8908:	83 28 60 02 	sll  %g1, 2, %g1
     890c:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     8910:	7f ff f0 7c 	call  4b00 <GOMP_critical_end>
@@ -9627,7 +9629,7 @@ Disassembly of section .text:
     89cc:	01 00 00 00 	nop 
     89d0:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     89d4:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    89d8:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    89d8:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     89dc:	83 28 60 02 	sll  %g1, 2, %g1
     89e0:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     89e4:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -9635,7 +9637,7 @@ Disassembly of section .text:
     89ec:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     89f0:	86 00 a0 01 	add  %g2, 1, %g3
     89f4:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    89f8:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    89f8:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     89fc:	83 28 60 02 	sll  %g1, 2, %g1
     8a00:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     8a04:	7f ff f0 3f 	call  4b00 <GOMP_critical_end>
@@ -9690,7 +9692,7 @@ Disassembly of section .text:
     8ac0:	01 00 00 00 	nop 
     8ac4:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     8ac8:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    8acc:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    8acc:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     8ad0:	83 28 60 02 	sll  %g1, 2, %g1
     8ad4:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     8ad8:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -9698,7 +9700,7 @@ Disassembly of section .text:
     8ae0:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     8ae4:	86 00 a0 01 	add  %g2, 1, %g3
     8ae8:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    8aec:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    8aec:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     8af0:	83 28 60 02 	sll  %g1, 2, %g1
     8af4:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     8af8:	7f ff f0 02 	call  4b00 <GOMP_critical_end>
@@ -9753,7 +9755,7 @@ Disassembly of section .text:
     8bb4:	01 00 00 00 	nop 
     8bb8:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     8bbc:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    8bc0:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    8bc0:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     8bc4:	83 28 60 02 	sll  %g1, 2, %g1
     8bc8:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     8bcc:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -9761,7 +9763,7 @@ Disassembly of section .text:
     8bd4:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     8bd8:	86 00 a0 01 	add  %g2, 1, %g3
     8bdc:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    8be0:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    8be0:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     8be4:	83 28 60 02 	sll  %g1, 2, %g1
     8be8:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     8bec:	7f ff ef c5 	call  4b00 <GOMP_critical_end>
@@ -9808,7 +9810,7 @@ Disassembly of section .text:
     8c88:	01 00 00 00 	nop 
     8c8c:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     8c90:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    8c94:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    8c94:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     8c98:	83 28 60 02 	sll  %g1, 2, %g1
     8c9c:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     8ca0:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -9816,7 +9818,7 @@ Disassembly of section .text:
     8ca8:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     8cac:	86 00 a0 01 	add  %g2, 1, %g3
     8cb0:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    8cb4:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    8cb4:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     8cb8:	83 28 60 02 	sll  %g1, 2, %g1
     8cbc:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     8cc0:	7f ff ef 90 	call  4b00 <GOMP_critical_end>
@@ -9869,7 +9871,7 @@ Disassembly of section .text:
     8d74:	01 00 00 00 	nop 
     8d78:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     8d7c:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    8d80:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    8d80:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     8d84:	83 28 60 02 	sll  %g1, 2, %g1
     8d88:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     8d8c:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -9877,7 +9879,7 @@ Disassembly of section .text:
     8d94:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     8d98:	86 00 a0 01 	add  %g2, 1, %g3
     8d9c:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    8da0:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    8da0:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     8da4:	83 28 60 02 	sll  %g1, 2, %g1
     8da8:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     8dac:	7f ff ef 55 	call  4b00 <GOMP_critical_end>
@@ -9933,7 +9935,7 @@ Disassembly of section .text:
     8e6c:	01 00 00 00 	nop 
     8e70:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     8e74:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    8e78:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    8e78:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     8e7c:	83 28 60 02 	sll  %g1, 2, %g1
     8e80:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     8e84:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -9941,7 +9943,7 @@ Disassembly of section .text:
     8e8c:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     8e90:	86 00 a0 01 	add  %g2, 1, %g3
     8e94:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    8e98:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    8e98:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     8e9c:	83 28 60 02 	sll  %g1, 2, %g1
     8ea0:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     8ea4:	7f ff ef 17 	call  4b00 <GOMP_critical_end>
@@ -9992,7 +9994,7 @@ Disassembly of section .text:
     8f50:	01 00 00 00 	nop 
     8f54:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     8f58:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    8f5c:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    8f5c:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     8f60:	83 28 60 02 	sll  %g1, 2, %g1
     8f64:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     8f68:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -10000,7 +10002,7 @@ Disassembly of section .text:
     8f70:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     8f74:	86 00 a0 01 	add  %g2, 1, %g3
     8f78:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    8f7c:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    8f7c:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     8f80:	83 28 60 02 	sll  %g1, 2, %g1
     8f84:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     8f88:	7f ff ee de 	call  4b00 <GOMP_critical_end>
@@ -10051,7 +10053,7 @@ Disassembly of section .text:
     9034:	01 00 00 00 	nop 
     9038:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     903c:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    9040:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    9040:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     9044:	83 28 60 02 	sll  %g1, 2, %g1
     9048:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     904c:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -10059,7 +10061,7 @@ Disassembly of section .text:
     9054:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     9058:	86 00 a0 01 	add  %g2, 1, %g3
     905c:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    9060:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    9060:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     9064:	83 28 60 02 	sll  %g1, 2, %g1
     9068:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     906c:	7f ff ee a5 	call  4b00 <GOMP_critical_end>
@@ -10110,7 +10112,7 @@ Disassembly of section .text:
     9118:	01 00 00 00 	nop 
     911c:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     9120:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    9124:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    9124:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     9128:	83 28 60 02 	sll  %g1, 2, %g1
     912c:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     9130:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -10118,7 +10120,7 @@ Disassembly of section .text:
     9138:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     913c:	86 00 a0 01 	add  %g2, 1, %g3
     9140:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    9144:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    9144:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     9148:	83 28 60 02 	sll  %g1, 2, %g1
     914c:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     9150:	7f ff ee 6c 	call  4b00 <GOMP_critical_end>
@@ -10160,7 +10162,7 @@ Disassembly of section .text:
     91d8:	01 00 00 00 	nop 
     91dc:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     91e0:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    91e4:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    91e4:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     91e8:	83 28 60 02 	sll  %g1, 2, %g1
     91ec:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     91f0:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -10168,7 +10170,7 @@ Disassembly of section .text:
     91f8:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     91fc:	86 00 a0 01 	add  %g2, 1, %g3
     9200:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    9204:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    9204:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     9208:	83 28 60 02 	sll  %g1, 2, %g1
     920c:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     9210:	7f ff ee 3c 	call  4b00 <GOMP_critical_end>
@@ -10218,7 +10220,7 @@ Disassembly of section .text:
     92b8:	01 00 00 00 	nop 
     92bc:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     92c0:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    92c4:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    92c4:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     92c8:	83 28 60 02 	sll  %g1, 2, %g1
     92cc:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     92d0:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -10226,7 +10228,7 @@ Disassembly of section .text:
     92d8:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     92dc:	86 00 a0 01 	add  %g2, 1, %g3
     92e0:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    92e4:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    92e4:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     92e8:	83 28 60 02 	sll  %g1, 2, %g1
     92ec:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     92f0:	7f ff ee 04 	call  4b00 <GOMP_critical_end>
@@ -10276,7 +10278,7 @@ Disassembly of section .text:
     9398:	01 00 00 00 	nop 
     939c:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     93a0:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    93a4:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    93a4:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     93a8:	83 28 60 02 	sll  %g1, 2, %g1
     93ac:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     93b0:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -10284,7 +10286,7 @@ Disassembly of section .text:
     93b8:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     93bc:	86 00 a0 01 	add  %g2, 1, %g3
     93c0:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    93c4:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    93c4:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     93c8:	83 28 60 02 	sll  %g1, 2, %g1
     93cc:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     93d0:	7f ff ed cc 	call  4b00 <GOMP_critical_end>
@@ -10334,7 +10336,7 @@ Disassembly of section .text:
     9478:	01 00 00 00 	nop 
     947c:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     9480:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    9484:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    9484:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     9488:	83 28 60 02 	sll  %g1, 2, %g1
     948c:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     9490:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -10342,7 +10344,7 @@ Disassembly of section .text:
     9498:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     949c:	86 00 a0 01 	add  %g2, 1, %g3
     94a0:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    94a4:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    94a4:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     94a8:	83 28 60 02 	sll  %g1, 2, %g1
     94ac:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     94b0:	7f ff ed 94 	call  4b00 <GOMP_critical_end>
@@ -10392,7 +10394,7 @@ Disassembly of section .text:
     9558:	01 00 00 00 	nop 
     955c:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     9560:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    9564:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    9564:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     9568:	83 28 60 02 	sll  %g1, 2, %g1
     956c:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     9570:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -10400,7 +10402,7 @@ Disassembly of section .text:
     9578:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     957c:	86 00 a0 01 	add  %g2, 1, %g3
     9580:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    9584:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    9584:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     9588:	83 28 60 02 	sll  %g1, 2, %g1
     958c:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     9590:	7f ff ed 5c 	call  4b00 <GOMP_critical_end>
@@ -10450,7 +10452,7 @@ Disassembly of section .text:
     9638:	01 00 00 00 	nop 
     963c:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     9640:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    9644:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    9644:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     9648:	83 28 60 02 	sll  %g1, 2, %g1
     964c:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     9650:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -10458,7 +10460,7 @@ Disassembly of section .text:
     9658:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     965c:	86 00 a0 01 	add  %g2, 1, %g3
     9660:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    9664:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    9664:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     9668:	83 28 60 02 	sll  %g1, 2, %g1
     966c:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     9670:	7f ff ed 24 	call  4b00 <GOMP_critical_end>
@@ -10508,7 +10510,7 @@ Disassembly of section .text:
     9718:	01 00 00 00 	nop 
     971c:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     9720:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    9724:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    9724:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     9728:	83 28 60 02 	sll  %g1, 2, %g1
     972c:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     9730:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -10516,7 +10518,7 @@ Disassembly of section .text:
     9738:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     973c:	86 00 a0 01 	add  %g2, 1, %g3
     9740:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    9744:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    9744:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     9748:	83 28 60 02 	sll  %g1, 2, %g1
     974c:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     9750:	7f ff ec ec 	call  4b00 <GOMP_critical_end>
@@ -10566,7 +10568,7 @@ Disassembly of section .text:
     97f8:	01 00 00 00 	nop 
     97fc:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     9800:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    9804:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    9804:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     9808:	83 28 60 02 	sll  %g1, 2, %g1
     980c:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     9810:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -10574,7 +10576,7 @@ Disassembly of section .text:
     9818:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     981c:	86 00 a0 01 	add  %g2, 1, %g3
     9820:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    9824:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    9824:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     9828:	83 28 60 02 	sll  %g1, 2, %g1
     982c:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     9830:	7f ff ec b4 	call  4b00 <GOMP_critical_end>
@@ -10624,7 +10626,7 @@ Disassembly of section .text:
     98d8:	01 00 00 00 	nop 
     98dc:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     98e0:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    98e4:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    98e4:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     98e8:	83 28 60 02 	sll  %g1, 2, %g1
     98ec:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     98f0:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -10632,7 +10634,7 @@ Disassembly of section .text:
     98f8:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     98fc:	86 00 a0 01 	add  %g2, 1, %g3
     9900:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    9904:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    9904:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     9908:	83 28 60 02 	sll  %g1, 2, %g1
     990c:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     9910:	7f ff ec 7c 	call  4b00 <GOMP_critical_end>
@@ -10682,7 +10684,7 @@ Disassembly of section .text:
     99b8:	01 00 00 00 	nop 
     99bc:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     99c0:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    99c4:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    99c4:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     99c8:	83 28 60 02 	sll  %g1, 2, %g1
     99cc:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     99d0:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -10690,7 +10692,7 @@ Disassembly of section .text:
     99d8:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     99dc:	86 00 a0 01 	add  %g2, 1, %g3
     99e0:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    99e4:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    99e4:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     99e8:	83 28 60 02 	sll  %g1, 2, %g1
     99ec:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     99f0:	7f ff ec 44 	call  4b00 <GOMP_critical_end>
@@ -10740,7 +10742,7 @@ Disassembly of section .text:
     9a98:	01 00 00 00 	nop 
     9a9c:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     9aa0:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    9aa4:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    9aa4:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     9aa8:	83 28 60 02 	sll  %g1, 2, %g1
     9aac:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     9ab0:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -10748,7 +10750,7 @@ Disassembly of section .text:
     9ab8:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     9abc:	86 00 a0 01 	add  %g2, 1, %g3
     9ac0:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    9ac4:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    9ac4:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     9ac8:	83 28 60 02 	sll  %g1, 2, %g1
     9acc:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     9ad0:	7f ff ec 0c 	call  4b00 <GOMP_critical_end>
@@ -10798,7 +10800,7 @@ Disassembly of section .text:
     9b78:	01 00 00 00 	nop 
     9b7c:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     9b80:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    9b84:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    9b84:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     9b88:	83 28 60 02 	sll  %g1, 2, %g1
     9b8c:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     9b90:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -10806,7 +10808,7 @@ Disassembly of section .text:
     9b98:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     9b9c:	86 00 a0 01 	add  %g2, 1, %g3
     9ba0:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    9ba4:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    9ba4:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     9ba8:	83 28 60 02 	sll  %g1, 2, %g1
     9bac:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     9bb0:	7f ff eb d4 	call  4b00 <GOMP_critical_end>
@@ -10856,7 +10858,7 @@ Disassembly of section .text:
     9c58:	01 00 00 00 	nop 
     9c5c:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     9c60:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    9c64:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    9c64:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     9c68:	83 28 60 02 	sll  %g1, 2, %g1
     9c6c:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     9c70:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -10864,7 +10866,7 @@ Disassembly of section .text:
     9c78:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     9c7c:	86 00 a0 01 	add  %g2, 1, %g3
     9c80:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    9c84:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    9c84:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     9c88:	83 28 60 02 	sll  %g1, 2, %g1
     9c8c:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     9c90:	7f ff eb 9c 	call  4b00 <GOMP_critical_end>
@@ -10914,7 +10916,7 @@ Disassembly of section .text:
     9d38:	01 00 00 00 	nop 
     9d3c:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     9d40:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    9d44:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    9d44:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     9d48:	83 28 60 02 	sll  %g1, 2, %g1
     9d4c:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     9d50:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -10922,7 +10924,7 @@ Disassembly of section .text:
     9d58:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     9d5c:	86 00 a0 01 	add  %g2, 1, %g3
     9d60:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    9d64:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    9d64:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     9d68:	83 28 60 02 	sll  %g1, 2, %g1
     9d6c:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     9d70:	7f ff eb 64 	call  4b00 <GOMP_critical_end>
@@ -10972,7 +10974,7 @@ Disassembly of section .text:
     9e18:	01 00 00 00 	nop 
     9e1c:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     9e20:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    9e24:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    9e24:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     9e28:	83 28 60 02 	sll  %g1, 2, %g1
     9e2c:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     9e30:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -10980,7 +10982,7 @@ Disassembly of section .text:
     9e38:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     9e3c:	86 00 a0 01 	add  %g2, 1, %g3
     9e40:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    9e44:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    9e44:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     9e48:	83 28 60 02 	sll  %g1, 2, %g1
     9e4c:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     9e50:	7f ff eb 2c 	call  4b00 <GOMP_critical_end>
@@ -11030,7 +11032,7 @@ Disassembly of section .text:
     9ef8:	01 00 00 00 	nop 
     9efc:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     9f00:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    9f04:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    9f04:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     9f08:	83 28 60 02 	sll  %g1, 2, %g1
     9f0c:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     9f10:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -11038,7 +11040,7 @@ Disassembly of section .text:
     9f18:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     9f1c:	86 00 a0 01 	add  %g2, 1, %g3
     9f20:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    9f24:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    9f24:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     9f28:	83 28 60 02 	sll  %g1, 2, %g1
     9f2c:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     9f30:	7f ff ea f4 	call  4b00 <GOMP_critical_end>
@@ -11088,7 +11090,7 @@ Disassembly of section .text:
     9fd8:	01 00 00 00 	nop 
     9fdc:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     9fe0:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    9fe4:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    9fe4:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     9fe8:	83 28 60 02 	sll  %g1, 2, %g1
     9fec:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     9ff0:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -11096,7 +11098,7 @@ Disassembly of section .text:
     9ff8:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     9ffc:	86 00 a0 01 	add  %g2, 1, %g3
     a000:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    a004:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    a004:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     a008:	83 28 60 02 	sll  %g1, 2, %g1
     a00c:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     a010:	7f ff ea bc 	call  4b00 <GOMP_critical_end>
@@ -11146,7 +11148,7 @@ Disassembly of section .text:
     a0b8:	01 00 00 00 	nop 
     a0bc:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     a0c0:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    a0c4:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    a0c4:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     a0c8:	83 28 60 02 	sll  %g1, 2, %g1
     a0cc:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     a0d0:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -11154,7 +11156,7 @@ Disassembly of section .text:
     a0d8:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     a0dc:	86 00 a0 01 	add  %g2, 1, %g3
     a0e0:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    a0e4:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    a0e4:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     a0e8:	83 28 60 02 	sll  %g1, 2, %g1
     a0ec:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     a0f0:	7f ff ea 84 	call  4b00 <GOMP_critical_end>
@@ -11204,7 +11206,7 @@ Disassembly of section .text:
     a198:	01 00 00 00 	nop 
     a19c:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     a1a0:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    a1a4:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    a1a4:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     a1a8:	83 28 60 02 	sll  %g1, 2, %g1
     a1ac:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     a1b0:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -11212,7 +11214,7 @@ Disassembly of section .text:
     a1b8:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     a1bc:	86 00 a0 01 	add  %g2, 1, %g3
     a1c0:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    a1c4:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    a1c4:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     a1c8:	83 28 60 02 	sll  %g1, 2, %g1
     a1cc:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     a1d0:	7f ff ea 4c 	call  4b00 <GOMP_critical_end>
@@ -11262,7 +11264,7 @@ Disassembly of section .text:
     a278:	01 00 00 00 	nop 
     a27c:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     a280:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    a284:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    a284:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     a288:	83 28 60 02 	sll  %g1, 2, %g1
     a28c:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     a290:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -11270,7 +11272,7 @@ Disassembly of section .text:
     a298:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     a29c:	86 00 a0 01 	add  %g2, 1, %g3
     a2a0:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    a2a4:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    a2a4:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     a2a8:	83 28 60 02 	sll  %g1, 2, %g1
     a2ac:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     a2b0:	7f ff ea 14 	call  4b00 <GOMP_critical_end>
@@ -11320,7 +11322,7 @@ Disassembly of section .text:
     a358:	01 00 00 00 	nop 
     a35c:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     a360:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    a364:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    a364:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     a368:	83 28 60 02 	sll  %g1, 2, %g1
     a36c:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     a370:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -11328,7 +11330,7 @@ Disassembly of section .text:
     a378:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     a37c:	86 00 a0 01 	add  %g2, 1, %g3
     a380:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    a384:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    a384:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     a388:	83 28 60 02 	sll  %g1, 2, %g1
     a38c:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     a390:	7f ff e9 dc 	call  4b00 <GOMP_critical_end>
@@ -11378,7 +11380,7 @@ Disassembly of section .text:
     a438:	01 00 00 00 	nop 
     a43c:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     a440:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    a444:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    a444:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     a448:	83 28 60 02 	sll  %g1, 2, %g1
     a44c:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     a450:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -11386,7 +11388,7 @@ Disassembly of section .text:
     a458:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     a45c:	86 00 a0 01 	add  %g2, 1, %g3
     a460:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    a464:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    a464:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     a468:	83 28 60 02 	sll  %g1, 2, %g1
     a46c:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     a470:	7f ff e9 a4 	call  4b00 <GOMP_critical_end>
@@ -11436,7 +11438,7 @@ Disassembly of section .text:
     a518:	01 00 00 00 	nop 
     a51c:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     a520:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    a524:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    a524:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     a528:	83 28 60 02 	sll  %g1, 2, %g1
     a52c:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     a530:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -11444,7 +11446,7 @@ Disassembly of section .text:
     a538:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     a53c:	86 00 a0 01 	add  %g2, 1, %g3
     a540:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    a544:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    a544:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     a548:	83 28 60 02 	sll  %g1, 2, %g1
     a54c:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     a550:	7f ff e9 6c 	call  4b00 <GOMP_critical_end>
@@ -11494,7 +11496,7 @@ Disassembly of section .text:
     a5f8:	01 00 00 00 	nop 
     a5fc:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     a600:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    a604:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    a604:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     a608:	83 28 60 02 	sll  %g1, 2, %g1
     a60c:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     a610:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -11502,7 +11504,7 @@ Disassembly of section .text:
     a618:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     a61c:	86 00 a0 01 	add  %g2, 1, %g3
     a620:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    a624:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    a624:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     a628:	83 28 60 02 	sll  %g1, 2, %g1
     a62c:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     a630:	7f ff e9 34 	call  4b00 <GOMP_critical_end>
@@ -11552,7 +11554,7 @@ Disassembly of section .text:
     a6d8:	01 00 00 00 	nop 
     a6dc:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     a6e0:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    a6e4:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    a6e4:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     a6e8:	83 28 60 02 	sll  %g1, 2, %g1
     a6ec:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     a6f0:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -11560,7 +11562,7 @@ Disassembly of section .text:
     a6f8:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     a6fc:	86 00 a0 01 	add  %g2, 1, %g3
     a700:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    a704:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    a704:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     a708:	83 28 60 02 	sll  %g1, 2, %g1
     a70c:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     a710:	7f ff e8 fc 	call  4b00 <GOMP_critical_end>
@@ -11610,7 +11612,7 @@ Disassembly of section .text:
     a7b8:	01 00 00 00 	nop 
     a7bc:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     a7c0:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    a7c4:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    a7c4:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     a7c8:	83 28 60 02 	sll  %g1, 2, %g1
     a7cc:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     a7d0:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -11618,7 +11620,7 @@ Disassembly of section .text:
     a7d8:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     a7dc:	86 00 a0 01 	add  %g2, 1, %g3
     a7e0:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    a7e4:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    a7e4:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     a7e8:	83 28 60 02 	sll  %g1, 2, %g1
     a7ec:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     a7f0:	7f ff e8 c4 	call  4b00 <GOMP_critical_end>
@@ -11668,7 +11670,7 @@ Disassembly of section .text:
     a898:	01 00 00 00 	nop 
     a89c:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     a8a0:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    a8a4:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    a8a4:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     a8a8:	83 28 60 02 	sll  %g1, 2, %g1
     a8ac:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     a8b0:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -11676,7 +11678,7 @@ Disassembly of section .text:
     a8b8:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     a8bc:	86 00 a0 01 	add  %g2, 1, %g3
     a8c0:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    a8c4:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    a8c4:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     a8c8:	83 28 60 02 	sll  %g1, 2, %g1
     a8cc:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     a8d0:	7f ff e8 8c 	call  4b00 <GOMP_critical_end>
@@ -11726,7 +11728,7 @@ Disassembly of section .text:
     a978:	01 00 00 00 	nop 
     a97c:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     a980:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    a984:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    a984:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     a988:	83 28 60 02 	sll  %g1, 2, %g1
     a98c:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     a990:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -11734,7 +11736,7 @@ Disassembly of section .text:
     a998:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     a99c:	86 00 a0 01 	add  %g2, 1, %g3
     a9a0:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    a9a4:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    a9a4:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     a9a8:	83 28 60 02 	sll  %g1, 2, %g1
     a9ac:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     a9b0:	7f ff e8 54 	call  4b00 <GOMP_critical_end>
@@ -11784,7 +11786,7 @@ Disassembly of section .text:
     aa58:	01 00 00 00 	nop 
     aa5c:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     aa60:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    aa64:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    aa64:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     aa68:	83 28 60 02 	sll  %g1, 2, %g1
     aa6c:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     aa70:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -11792,7 +11794,7 @@ Disassembly of section .text:
     aa78:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     aa7c:	86 00 a0 01 	add  %g2, 1, %g3
     aa80:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    aa84:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    aa84:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     aa88:	83 28 60 02 	sll  %g1, 2, %g1
     aa8c:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     aa90:	7f ff e8 1c 	call  4b00 <GOMP_critical_end>
@@ -11842,7 +11844,7 @@ Disassembly of section .text:
     ab38:	01 00 00 00 	nop 
     ab3c:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     ab40:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    ab44:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    ab44:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     ab48:	83 28 60 02 	sll  %g1, 2, %g1
     ab4c:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     ab50:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -11850,7 +11852,7 @@ Disassembly of section .text:
     ab58:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     ab5c:	86 00 a0 01 	add  %g2, 1, %g3
     ab60:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    ab64:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    ab64:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     ab68:	83 28 60 02 	sll  %g1, 2, %g1
     ab6c:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     ab70:	7f ff e7 e4 	call  4b00 <GOMP_critical_end>
@@ -11900,7 +11902,7 @@ Disassembly of section .text:
     ac18:	01 00 00 00 	nop 
     ac1c:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     ac20:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    ac24:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    ac24:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     ac28:	83 28 60 02 	sll  %g1, 2, %g1
     ac2c:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     ac30:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -11908,7 +11910,7 @@ Disassembly of section .text:
     ac38:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     ac3c:	86 00 a0 01 	add  %g2, 1, %g3
     ac40:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    ac44:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    ac44:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     ac48:	83 28 60 02 	sll  %g1, 2, %g1
     ac4c:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     ac50:	7f ff e7 ac 	call  4b00 <GOMP_critical_end>
@@ -11958,7 +11960,7 @@ Disassembly of section .text:
     acf8:	01 00 00 00 	nop 
     acfc:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     ad00:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    ad04:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    ad04:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     ad08:	83 28 60 02 	sll  %g1, 2, %g1
     ad0c:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     ad10:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -11966,7 +11968,7 @@ Disassembly of section .text:
     ad18:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     ad1c:	86 00 a0 01 	add  %g2, 1, %g3
     ad20:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    ad24:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    ad24:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     ad28:	83 28 60 02 	sll  %g1, 2, %g1
     ad2c:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     ad30:	7f ff e7 74 	call  4b00 <GOMP_critical_end>
@@ -12016,7 +12018,7 @@ Disassembly of section .text:
     add8:	01 00 00 00 	nop 
     addc:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     ade0:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    ade4:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    ade4:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     ade8:	83 28 60 02 	sll  %g1, 2, %g1
     adec:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     adf0:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -12024,7 +12026,7 @@ Disassembly of section .text:
     adf8:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     adfc:	86 00 a0 01 	add  %g2, 1, %g3
     ae00:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    ae04:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    ae04:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     ae08:	83 28 60 02 	sll  %g1, 2, %g1
     ae0c:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     ae10:	7f ff e7 3c 	call  4b00 <GOMP_critical_end>
@@ -12074,7 +12076,7 @@ Disassembly of section .text:
     aeb8:	01 00 00 00 	nop 
     aebc:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     aec0:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    aec4:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    aec4:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     aec8:	83 28 60 02 	sll  %g1, 2, %g1
     aecc:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     aed0:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -12082,7 +12084,7 @@ Disassembly of section .text:
     aed8:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     aedc:	86 00 a0 01 	add  %g2, 1, %g3
     aee0:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    aee4:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    aee4:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     aee8:	83 28 60 02 	sll  %g1, 2, %g1
     aeec:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     aef0:	7f ff e7 04 	call  4b00 <GOMP_critical_end>
@@ -12132,7 +12134,7 @@ Disassembly of section .text:
     af98:	01 00 00 00 	nop 
     af9c:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     afa0:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    afa4:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    afa4:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     afa8:	83 28 60 02 	sll  %g1, 2, %g1
     afac:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     afb0:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -12140,7 +12142,7 @@ Disassembly of section .text:
     afb8:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     afbc:	86 00 a0 01 	add  %g2, 1, %g3
     afc0:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    afc4:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    afc4:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     afc8:	83 28 60 02 	sll  %g1, 2, %g1
     afcc:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     afd0:	7f ff e6 cc 	call  4b00 <GOMP_critical_end>
@@ -12190,7 +12192,7 @@ Disassembly of section .text:
     b078:	01 00 00 00 	nop 
     b07c:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     b080:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    b084:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    b084:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     b088:	83 28 60 02 	sll  %g1, 2, %g1
     b08c:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     b090:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -12198,7 +12200,7 @@ Disassembly of section .text:
     b098:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     b09c:	86 00 a0 01 	add  %g2, 1, %g3
     b0a0:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    b0a4:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    b0a4:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     b0a8:	83 28 60 02 	sll  %g1, 2, %g1
     b0ac:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     b0b0:	7f ff e6 94 	call  4b00 <GOMP_critical_end>
@@ -12248,7 +12250,7 @@ Disassembly of section .text:
     b158:	01 00 00 00 	nop 
     b15c:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     b160:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    b164:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    b164:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     b168:	83 28 60 02 	sll  %g1, 2, %g1
     b16c:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     b170:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -12256,7 +12258,7 @@ Disassembly of section .text:
     b178:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     b17c:	86 00 a0 01 	add  %g2, 1, %g3
     b180:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    b184:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    b184:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     b188:	83 28 60 02 	sll  %g1, 2, %g1
     b18c:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     b190:	7f ff e6 5c 	call  4b00 <GOMP_critical_end>
@@ -12306,7 +12308,7 @@ Disassembly of section .text:
     b238:	01 00 00 00 	nop 
     b23c:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     b240:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    b244:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    b244:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     b248:	83 28 60 02 	sll  %g1, 2, %g1
     b24c:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     b250:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -12314,7 +12316,7 @@ Disassembly of section .text:
     b258:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     b25c:	86 00 a0 01 	add  %g2, 1, %g3
     b260:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    b264:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    b264:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     b268:	83 28 60 02 	sll  %g1, 2, %g1
     b26c:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     b270:	7f ff e6 24 	call  4b00 <GOMP_critical_end>
@@ -12364,7 +12366,7 @@ Disassembly of section .text:
     b318:	01 00 00 00 	nop 
     b31c:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     b320:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    b324:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    b324:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     b328:	83 28 60 02 	sll  %g1, 2, %g1
     b32c:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     b330:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -12372,7 +12374,7 @@ Disassembly of section .text:
     b338:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     b33c:	86 00 a0 01 	add  %g2, 1, %g3
     b340:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    b344:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    b344:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     b348:	83 28 60 02 	sll  %g1, 2, %g1
     b34c:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     b350:	7f ff e5 ec 	call  4b00 <GOMP_critical_end>
@@ -12422,7 +12424,7 @@ Disassembly of section .text:
     b3f8:	01 00 00 00 	nop 
     b3fc:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     b400:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    b404:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    b404:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     b408:	83 28 60 02 	sll  %g1, 2, %g1
     b40c:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     b410:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -12430,7 +12432,7 @@ Disassembly of section .text:
     b418:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     b41c:	86 00 a0 01 	add  %g2, 1, %g3
     b420:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    b424:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    b424:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     b428:	83 28 60 02 	sll  %g1, 2, %g1
     b42c:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     b430:	7f ff e5 b4 	call  4b00 <GOMP_critical_end>
@@ -12480,7 +12482,7 @@ Disassembly of section .text:
     b4d8:	01 00 00 00 	nop 
     b4dc:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     b4e0:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    b4e4:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    b4e4:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     b4e8:	83 28 60 02 	sll  %g1, 2, %g1
     b4ec:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     b4f0:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -12488,7 +12490,7 @@ Disassembly of section .text:
     b4f8:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     b4fc:	86 00 a0 01 	add  %g2, 1, %g3
     b500:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    b504:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    b504:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     b508:	83 28 60 02 	sll  %g1, 2, %g1
     b50c:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     b510:	7f ff e5 7c 	call  4b00 <GOMP_critical_end>
@@ -12538,7 +12540,7 @@ Disassembly of section .text:
     b5b8:	01 00 00 00 	nop 
     b5bc:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     b5c0:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    b5c4:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    b5c4:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     b5c8:	83 28 60 02 	sll  %g1, 2, %g1
     b5cc:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     b5d0:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -12546,7 +12548,7 @@ Disassembly of section .text:
     b5d8:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     b5dc:	86 00 a0 01 	add  %g2, 1, %g3
     b5e0:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    b5e4:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    b5e4:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     b5e8:	83 28 60 02 	sll  %g1, 2, %g1
     b5ec:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     b5f0:	7f ff e5 44 	call  4b00 <GOMP_critical_end>
@@ -12596,7 +12598,7 @@ Disassembly of section .text:
     b698:	01 00 00 00 	nop 
     b69c:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     b6a0:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    b6a4:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    b6a4:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     b6a8:	83 28 60 02 	sll  %g1, 2, %g1
     b6ac:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     b6b0:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -12604,7 +12606,7 @@ Disassembly of section .text:
     b6b8:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     b6bc:	86 00 a0 01 	add  %g2, 1, %g3
     b6c0:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    b6c4:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    b6c4:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     b6c8:	83 28 60 02 	sll  %g1, 2, %g1
     b6cc:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     b6d0:	7f ff e5 0c 	call  4b00 <GOMP_critical_end>
@@ -12654,7 +12656,7 @@ Disassembly of section .text:
     b778:	01 00 00 00 	nop 
     b77c:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     b780:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    b784:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    b784:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     b788:	83 28 60 02 	sll  %g1, 2, %g1
     b78c:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     b790:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -12662,7 +12664,7 @@ Disassembly of section .text:
     b798:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     b79c:	86 00 a0 01 	add  %g2, 1, %g3
     b7a0:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    b7a4:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    b7a4:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     b7a8:	83 28 60 02 	sll  %g1, 2, %g1
     b7ac:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     b7b0:	7f ff e4 d4 	call  4b00 <GOMP_critical_end>
@@ -12712,7 +12714,7 @@ Disassembly of section .text:
     b858:	01 00 00 00 	nop 
     b85c:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     b860:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    b864:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    b864:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     b868:	83 28 60 02 	sll  %g1, 2, %g1
     b86c:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     b870:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -12720,7 +12722,7 @@ Disassembly of section .text:
     b878:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     b87c:	86 00 a0 01 	add  %g2, 1, %g3
     b880:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    b884:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    b884:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     b888:	83 28 60 02 	sll  %g1, 2, %g1
     b88c:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     b890:	7f ff e4 9c 	call  4b00 <GOMP_critical_end>
@@ -12770,7 +12772,7 @@ Disassembly of section .text:
     b938:	01 00 00 00 	nop 
     b93c:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     b940:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    b944:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    b944:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     b948:	83 28 60 02 	sll  %g1, 2, %g1
     b94c:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     b950:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -12778,7 +12780,7 @@ Disassembly of section .text:
     b958:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     b95c:	86 00 a0 01 	add  %g2, 1, %g3
     b960:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    b964:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    b964:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     b968:	83 28 60 02 	sll  %g1, 2, %g1
     b96c:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     b970:	7f ff e4 64 	call  4b00 <GOMP_critical_end>
@@ -12828,7 +12830,7 @@ Disassembly of section .text:
     ba18:	01 00 00 00 	nop 
     ba1c:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     ba20:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    ba24:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    ba24:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     ba28:	83 28 60 02 	sll  %g1, 2, %g1
     ba2c:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     ba30:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -12836,7 +12838,7 @@ Disassembly of section .text:
     ba38:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     ba3c:	86 00 a0 01 	add  %g2, 1, %g3
     ba40:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    ba44:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    ba44:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     ba48:	83 28 60 02 	sll  %g1, 2, %g1
     ba4c:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     ba50:	7f ff e4 2c 	call  4b00 <GOMP_critical_end>
@@ -12886,7 +12888,7 @@ Disassembly of section .text:
     baf8:	01 00 00 00 	nop 
     bafc:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     bb00:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    bb04:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    bb04:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     bb08:	83 28 60 02 	sll  %g1, 2, %g1
     bb0c:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     bb10:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -12894,7 +12896,7 @@ Disassembly of section .text:
     bb18:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     bb1c:	86 00 a0 01 	add  %g2, 1, %g3
     bb20:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    bb24:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    bb24:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     bb28:	83 28 60 02 	sll  %g1, 2, %g1
     bb2c:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     bb30:	7f ff e3 f4 	call  4b00 <GOMP_critical_end>
@@ -12944,7 +12946,7 @@ Disassembly of section .text:
     bbd8:	01 00 00 00 	nop 
     bbdc:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     bbe0:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    bbe4:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    bbe4:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     bbe8:	83 28 60 02 	sll  %g1, 2, %g1
     bbec:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     bbf0:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -12952,7 +12954,7 @@ Disassembly of section .text:
     bbf8:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     bbfc:	86 00 a0 01 	add  %g2, 1, %g3
     bc00:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    bc04:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    bc04:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     bc08:	83 28 60 02 	sll  %g1, 2, %g1
     bc0c:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     bc10:	7f ff e3 bc 	call  4b00 <GOMP_critical_end>
@@ -13002,7 +13004,7 @@ Disassembly of section .text:
     bcb8:	01 00 00 00 	nop 
     bcbc:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     bcc0:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    bcc4:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    bcc4:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     bcc8:	83 28 60 02 	sll  %g1, 2, %g1
     bccc:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     bcd0:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -13010,7 +13012,7 @@ Disassembly of section .text:
     bcd8:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     bcdc:	86 00 a0 01 	add  %g2, 1, %g3
     bce0:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    bce4:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    bce4:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     bce8:	83 28 60 02 	sll  %g1, 2, %g1
     bcec:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     bcf0:	7f ff e3 84 	call  4b00 <GOMP_critical_end>
@@ -13060,7 +13062,7 @@ Disassembly of section .text:
     bd98:	01 00 00 00 	nop 
     bd9c:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     bda0:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    bda4:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    bda4:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     bda8:	83 28 60 02 	sll  %g1, 2, %g1
     bdac:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     bdb0:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -13068,7 +13070,7 @@ Disassembly of section .text:
     bdb8:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     bdbc:	86 00 a0 01 	add  %g2, 1, %g3
     bdc0:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    bdc4:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    bdc4:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     bdc8:	83 28 60 02 	sll  %g1, 2, %g1
     bdcc:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     bdd0:	7f ff e3 4c 	call  4b00 <GOMP_critical_end>
@@ -13118,7 +13120,7 @@ Disassembly of section .text:
     be78:	01 00 00 00 	nop 
     be7c:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     be80:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    be84:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    be84:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     be88:	83 28 60 02 	sll  %g1, 2, %g1
     be8c:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     be90:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -13126,7 +13128,7 @@ Disassembly of section .text:
     be98:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     be9c:	86 00 a0 01 	add  %g2, 1, %g3
     bea0:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    bea4:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    bea4:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     bea8:	83 28 60 02 	sll  %g1, 2, %g1
     beac:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     beb0:	7f ff e3 14 	call  4b00 <GOMP_critical_end>
@@ -13176,7 +13178,7 @@ Disassembly of section .text:
     bf58:	01 00 00 00 	nop 
     bf5c:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     bf60:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    bf64:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    bf64:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     bf68:	83 28 60 02 	sll  %g1, 2, %g1
     bf6c:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     bf70:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -13184,7 +13186,7 @@ Disassembly of section .text:
     bf78:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     bf7c:	86 00 a0 01 	add  %g2, 1, %g3
     bf80:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    bf84:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    bf84:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     bf88:	83 28 60 02 	sll  %g1, 2, %g1
     bf8c:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     bf90:	7f ff e2 dc 	call  4b00 <GOMP_critical_end>
@@ -13234,7 +13236,7 @@ Disassembly of section .text:
     c038:	01 00 00 00 	nop 
     c03c:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     c040:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    c044:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    c044:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     c048:	83 28 60 02 	sll  %g1, 2, %g1
     c04c:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     c050:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -13242,7 +13244,7 @@ Disassembly of section .text:
     c058:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     c05c:	86 00 a0 01 	add  %g2, 1, %g3
     c060:	05 00 00 36 	sethi  %hi(0xd800), %g2
-    c064:	84 10 a2 50 	or  %g2, 0x250, %g2	! da50 <count>
+    c064:	84 10 a2 54 	or  %g2, 0x254, %g2	! da54 <count>
     c068:	83 28 60 02 	sll  %g1, 2, %g1
     c06c:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     c070:	7f ff e2 a4 	call  4b00 <GOMP_critical_end>
@@ -13308,7 +13310,7 @@ Disassembly of section .text:
     c158:	01 00 00 00 	nop 
     c15c:	86 10 00 08 	mov  %o0, %g3
     c160:	03 00 00 36 	sethi  %hi(0xd800), %g1
-    c164:	84 10 63 54 	or  %g1, 0x354, %g2	! db54 <owner.2666>
+    c164:	84 10 63 58 	or  %g1, 0x358, %g2	! db58 <owner.2671>
     c168:	83 2c 60 02 	sll  %l1, 2, %g1
     c16c:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     c170:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
@@ -13350,7 +13352,7 @@ Disassembly of section .text:
     c1f8:	01 00 00 00 	nop 
     c1fc:	86 10 00 08 	mov  %o0, %g3
     c200:	03 00 00 36 	sethi  %hi(0xd800), %g1
-    c204:	84 10 63 54 	or  %g1, 0x354, %g2	! db54 <owner.2666>
+    c204:	84 10 63 58 	or  %g1, 0x358, %g2	! db58 <owner.2671>
     c208:	83 2d 20 02 	sll  %l4, 2, %g1
     c20c:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     c210:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
@@ -13783,7 +13785,7 @@ Disassembly of section .text:
     c8a4:	01 00 00 00 	nop 
     c8a8:	86 10 00 08 	mov  %o0, %g3
     c8ac:	03 00 00 36 	sethi  %hi(0xd800), %g1
-    c8b0:	84 10 63 7c 	or  %g1, 0x37c, %g2	! db7c <owner.2680>
+    c8b0:	84 10 63 80 	or  %g1, 0x380, %g2	! db80 <owner.2685>
     c8b4:	83 2c 60 02 	sll  %l1, 2, %g1
     c8b8:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     c8bc:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
@@ -13875,7 +13877,7 @@ Disassembly of section .text:
     ca0c:	c6 07 bf fc 	ld  [ %fp + -4 ], %g3
     ca10:	d8 07 bf f8 	ld  [ %fp + -8 ], %o4
     ca14:	05 00 00 37 	sethi  %hi(0xdc00), %g2
-    ca18:	88 10 a0 1c 	or  %g2, 0x1c, %g4	! dc1c <cell.2689>
+    ca18:	88 10 a0 20 	or  %g2, 0x20, %g4	! dc20 <cell.2694>
     ca1c:	84 10 00 03 	mov  %g3, %g2
     ca20:	85 28 a0 02 	sll  %g2, 2, %g2
     ca24:	84 00 80 03 	add  %g2, %g3, %g2
@@ -13970,7 +13972,7 @@ Disassembly of section .text:
     cb80:	c8 07 bf fc 	ld  [ %fp + -4 ], %g4
     cb84:	d4 07 bf f8 	ld  [ %fp + -8 ], %o2
     cb88:	05 00 00 37 	sethi  %hi(0xdc00), %g2
-    cb8c:	98 10 a0 1c 	or  %g2, 0x1c, %o4	! dc1c <cell.2689>
+    cb8c:	98 10 a0 20 	or  %g2, 0x20, %o4	! dc20 <cell.2694>
     cb90:	84 10 00 04 	mov  %g4, %g2
     cb94:	85 28 a0 02 	sll  %g2, 2, %g2
     cb98:	84 00 80 04 	add  %g2, %g4, %g2
@@ -13979,7 +13981,7 @@ Disassembly of section .text:
     cba4:	c4 03 00 02 	ld  [ %o4 + %g2 ], %g2
     cba8:	98 00 a0 01 	add  %g2, 1, %o4
     cbac:	05 00 00 37 	sethi  %hi(0xdc00), %g2
-    cbb0:	88 10 a0 1c 	or  %g2, 0x1c, %g4	! dc1c <cell.2689>
+    cbb0:	88 10 a0 20 	or  %g2, 0x20, %g4	! dc20 <cell.2694>
     cbb4:	84 10 00 03 	mov  %g3, %g2
     cbb8:	85 28 a0 02 	sll  %g2, 2, %g2
     cbbc:	84 00 80 03 	add  %g2, %g3, %g2
@@ -14073,7 +14075,7 @@ Disassembly of section .text:
     cd14:	c8 07 bf fc 	ld  [ %fp + -4 ], %g4
     cd18:	d4 07 bf f8 	ld  [ %fp + -8 ], %o2
     cd1c:	05 00 00 37 	sethi  %hi(0xdc00), %g2
-    cd20:	98 10 a0 1c 	or  %g2, 0x1c, %o4	! dc1c <cell.2689>
+    cd20:	98 10 a0 20 	or  %g2, 0x20, %o4	! dc20 <cell.2694>
     cd24:	84 10 00 04 	mov  %g4, %g2
     cd28:	85 28 a0 02 	sll  %g2, 2, %g2
     cd2c:	84 00 80 04 	add  %g2, %g4, %g2
@@ -14082,7 +14084,7 @@ Disassembly of section .text:
     cd38:	c4 03 00 02 	ld  [ %o4 + %g2 ], %g2
     cd3c:	98 00 a0 01 	add  %g2, 1, %o4
     cd40:	05 00 00 37 	sethi  %hi(0xdc00), %g2
-    cd44:	88 10 a0 1c 	or  %g2, 0x1c, %g4	! dc1c <cell.2689>
+    cd44:	88 10 a0 20 	or  %g2, 0x20, %g4	! dc20 <cell.2694>
     cd48:	84 10 00 03 	mov  %g3, %g2
     cd4c:	85 28 a0 02 	sll  %g2, 2, %g2
     cd50:	84 00 80 03 	add  %g2, %g3, %g2
@@ -14162,7 +14164,7 @@ Disassembly of section .text:
 Symbol table:
 
 
-Symbol table '.symtab' contains 503 entries:
+Symbol table '.symtab' contains 505 entries:
    Num:    Value  Size Type    Bind   Vis      Ndx Name
      0: 00000000     0 NOTYPE  LOCAL  DEFAULT  UND 
      1: 00000000     0 SECTION LOCAL  DEFAULT    1 
@@ -14438,232 +14440,234 @@ Symbol table '.symtab' contains 503 entries:
    271: 00001fd0     0 NOTYPE  LOCAL  DEFAULT    1 SW_trap_0xfd
    272: 00001fe0     0 NOTYPE  LOCAL  DEFAULT    1 SW_trap_0xfe
    273: 00002110     0 NOTYPE  LOCAL  DEFAULT    1 interrupt_window_ok
-   274: 000021c4     0 NOTYPE  LOCAL  DEFAULT    1 interrupt_return
-   275: 00000000     0 FILE    LOCAL  DEFAULT  ABS loop_schedules.c
-   276: 00003000    36 FUNC    LOCAL  DEFAULT    1 __ajit_store_word_mmu_byp
-   277: 00003024    40 FUNC    LOCAL  DEFAULT    1 __ajit_load_word_mmu_bypa
-   278: 0000304c    32 FUNC    LOCAL  DEFAULT    1 __ajit_read_core_thread_i
-   279: 0000306c    76 FUNC    LOCAL  DEFAULT    1 ajit_get_core_and_thread_
-   280: 000030b8    52 FUNC    LOCAL  DEFAULT    1 this_core_id
-   281: 000030ec    44 FUNC    LOCAL  DEFAULT    1 read_shared
-   282: 00003118    40 FUNC    LOCAL  DEFAULT    1 read_shared_byte
-   283: 00003140    40 FUNC    LOCAL  DEFAULT    1 atomic_ldstub
-   284: 00003168    48 FUNC    LOCAL  DEFAULT    1 atomic_swap
-   285: 00003198    20 FUNC    LOCAL  DEFAULT    1 memory_fence
-   286: 000031ac   100 FUNC    LOCAL  DEFAULT    1 acquire_mutex_using_ldstu
-   287: 00003210    36 FUNC    LOCAL  DEFAULT    1 release_mutex_using_ldstu
-   288: 00003234    96 FUNC    LOCAL  DEFAULT    1 acquire_mutex_using_swap
-   289: 00003294    36 FUNC    LOCAL  DEFAULT    1 release_mutex_using_swap
-   290: 000032b8   112 FUNC    LOCAL  DEFAULT    1 atomic_fetch_and_add
-   291: 00003328    64 FUNC    LOCAL  DEFAULT    1 ajitInterruptControlRegis
-   292: 00003368    64 FUNC    LOCAL  DEFAULT    1 readInterruptControlRegis
-   293: 000033a8    64 FUNC    LOCAL  DEFAULT    1 writeInterruptControlRegi
-   294: 000033e8    40 FUNC    LOCAL  DEFAULT    1 ajitInterruptControlWrita
-   295: 00003410    92 FUNC    LOCAL  DEFAULT    1 enableInterruptController
-   296: 0000346c    92 FUNC    LOCAL  DEFAULT    1 disableInterruptControlle
-   297: 0000ce70   424 OBJECT  LOCAL  DEFAULT    3 omp_team
-   298: 0000d018  2576 OBJECT  LOCAL  DEFAULT    3 omp_threads
-   299: 0000da28    16 OBJECT  LOCAL  DEFAULT    3 omp_go
-   300: 0000da38    16 OBJECT  LOCAL  DEFAULT    3 omp_core_online
-   301: 0000ce6c     4 OBJECT  LOCAL  DEFAULT    2 omp_num_procs
-   302: 0000da48     4 OBJECT  LOCAL  DEFAULT    3 omp_critical_lock
-   303: 0000da4c     4 OBJECT  LOCAL  DEFAULT    3 omp_atomic_lock
-   304: 00003648    48 FUNC    LOCAL  DEFAULT    1 omp_this_thread
-   305: 00003678    44 FUNC    LOCAL  DEFAULT    1 omp_read
-   306: 000036a4    80 FUNC    LOCAL  DEFAULT    1 omp_in_shared_team
-   307: 000036f4    72 FUNC    LOCAL  DEFAULT    1 omp_current_team_size
-   308: 0000373c    72 FUNC    LOCAL  DEFAULT    1 omp_current_thread_num
-   309: 00003784    40 FUNC    LOCAL  DEFAULT    1 omp_halt_this_core
-   310: 000037ac    96 FUNC    LOCAL  DEFAULT    1 omp_stop_workers
-   311: 0000380c    44 FUNC    LOCAL  DEFAULT    1 omp_fatal
-   312: 00003838   220 FUNC    LOCAL  DEFAULT    1 omp_barrier
-   313: 00003914    56 FUNC    LOCAL  DEFAULT    1 omp_context
-   314: 0000394c   152 FUNC    LOCAL  DEFAULT    1 omp_current_work_share
-   315: 000039e4   508 FUNC    LOCAL  DEFAULT    1 omp_enter_work_share
-   316: 00003be0   120 FUNC    LOCAL  DEFAULT    1 omp_release_ordered_turn
-   317: 00003c58   168 FUNC    LOCAL  DEFAULT    1 omp_leave_work_share
-   318: 00003d00   200 FUNC    LOCAL  DEFAULT    1 omp_fill_in_loop
-   319: 00003dc8   160 FUNC    LOCAL  DEFAULT    1 omp_iterations_between
-   320: 00003e68   640 FUNC    LOCAL  DEFAULT    1 omp_take_static_chunk
-   321: 000040e8   456 FUNC    LOCAL  DEFAULT    1 omp_take_shared_chunk
-   322: 000042b0   296 FUNC    LOCAL  DEFAULT    1 omp_take_chunk
-   323: 000043d8   188 FUNC    LOCAL  DEFAULT    1 omp_start_loop
-   324: 00004494    64 FUNC    LOCAL  DEFAULT    1 omp_next_chunk
-   325: 000044d4   856 FUNC    LOCAL  DEFAULT    1 omp_start_region
-   326: 0000482c   432 FUNC    LOCAL  DEFAULT    1 omp_worker_loop
-   327: 000053c8    76 FUNC    LOCAL  DEFAULT    1 omp_next_section
-   328: 00005c68    36 FUNC    LOCAL  DEFAULT    1 omp_nest_owner_id
-   329: 00005e6c   204 FUNC    LOCAL  DEFAULT    1 omp_take_census
-   330: 00005f38    60 FUNC    LOCAL  DEFAULT    1 omp_enable_fpu
-   331: 00005f74    76 FUNC    LOCAL  DEFAULT    1 omp_thread_local_bytes
-   332: 00005fc0   192 FUNC    LOCAL  DEFAULT    1 omp_set_up_thread_local_v
-   333: 000061c0   112 FUNC    LOCAL  DEFAULT    1 report
-   334: 0000da50   260 OBJECT  LOCAL  DEFAULT    3 count
-   335: 00006230    76 FUNC    LOCAL  DEFAULT    1 clear_count
-   336: 0000627c   376 FUNC    LOCAL  DEFAULT    1 ran_once
-   337: 00008654   232 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.0
-   338: 0000873c   260 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.1
-   339: 00008840   264 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.2
-   340: 00008948   244 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.3
-   341: 00008a3c   244 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.4
-   342: 00008b30   244 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.5
-   343: 00008c24   216 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.6
-   344: 00008cfc   244 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.7
-   345: 00008df0   248 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.8
-   346: 00008ee8   228 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.9
-   347: 00008fcc   228 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.1
-   348: 000090b0   228 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.1
-   349: 00009194   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.1
-   350: 00009274   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.1
-   351: 00009354   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.1
-   352: 00009434   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.1
-   353: 00009514   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.1
-   354: 000095f4   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.1
-   355: 000096d4   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.1
-   356: 000097b4   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.1
-   357: 00009894   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.2
-   358: 00009974   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.2
-   359: 00009a54   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.2
-   360: 00009b34   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.2
-   361: 00009c14   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.2
-   362: 00009cf4   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.2
-   363: 00009dd4   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.2
-   364: 00009eb4   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.2
-   365: 00009f94   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.2
-   366: 0000a074   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.2
-   367: 0000a154   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.3
-   368: 0000a234   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.3
-   369: 0000a314   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.3
-   370: 0000a3f4   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.3
-   371: 0000a4d4   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.3
-   372: 0000a5b4   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.3
-   373: 0000a694   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.3
-   374: 0000a774   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.3
-   375: 0000a854   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.3
-   376: 0000a934   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.3
-   377: 0000aa14   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.4
-   378: 0000aaf4   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.4
-   379: 0000abd4   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.4
-   380: 0000acb4   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.4
-   381: 0000ad94   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.4
-   382: 0000ae74   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.4
-   383: 0000af54   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.4
-   384: 0000b034   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.4
-   385: 0000b114   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.4
-   386: 0000b1f4   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.4
-   387: 0000b2d4   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.5
-   388: 0000b3b4   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.5
-   389: 0000b494   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.5
-   390: 0000b574   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.5
-   391: 0000b654   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.5
-   392: 0000b734   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.5
-   393: 0000b814   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.5
-   394: 0000b8f4   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.5
-   395: 0000b9d4   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.5
-   396: 0000bab4   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.5
-   397: 0000bb94   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.6
-   398: 0000bc74   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.6
-   399: 0000bd54   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.6
-   400: 0000be34   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.6
-   401: 0000bf14   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.6
-   402: 0000bff4   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.6
-   403: 0000c0d4   196 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.6
-   404: 0000db54    40 OBJECT  LOCAL  DEFAULT    3 owner.2666
-   405: 0000c198   172 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.6
-   406: 0000c244   228 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.6
-   407: 0000c328  1316 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.6
-   408: 0000c84c   252 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.7
-   409: 0000db7c   160 OBJECT  LOCAL  DEFAULT    3 owner.2680
-   410: 0000c948   380 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.7
-   411: 0000cac4   404 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.7
-   412: 0000cc58   404 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.7
-   413: 0000dc1c   120 OBJECT  LOCAL  DEFAULT    3 cell.2689
-   414: 00000000     0 FILE    LOCAL  DEFAULT  ABS freestanding_stubs.c
-   415: 000058a8    36 FUNC    GLOBAL DEFAULT    1 omp_in_parallel
-   416: 0000528c    96 FUNC    GLOBAL DEFAULT    1 GOMP_parallel_loop_dynami
-   417: 00004f60   140 FUNC    GLOBAL DEFAULT    1 GOMP_loop_ordered_runtime
-   418: 00004d24   108 FUNC    GLOBAL DEFAULT    1 GOMP_loop_guided_start
-   419: 00005064    60 FUNC    GLOBAL DEFAULT    1 GOMP_loop_guided_next
-   420: 00005028    60 FUNC    GLOBAL DEFAULT    1 GOMP_loop_dynamic_next
-   421: 00005e3c    48 FUNC    GLOBAL DEFAULT    1 omp_end_program
-   422: 00005b90    20 FUNC    GLOBAL DEFAULT    1 omp_destroy_lock
-   423: 00003554   244 FUNC    GLOBAL DEFAULT    1 ajit_generic_interrupt_ha
-   424: 00005924    64 FUNC    GLOBAL DEFAULT    1 omp_set_schedule
-   425: 00005414   156 FUNC    GLOBAL DEFAULT    1 GOMP_sections_start
-   426: 000052ec    96 FUNC    GLOBAL DEFAULT    1 GOMP_parallel_loop_guided
-   427: 000055c8   164 FUNC    GLOBAL DEFAULT    1 GOMP_single_copy_start
-   428: 00004c4c   108 FUNC    GLOBAL DEFAULT    1 GOMP_loop_static_start
-   429: 000057e0    48 FUNC    GLOBAL DEFAULT    1 omp_get_num_threads
-   430: 000049dc    76 FUNC    GLOBAL DEFAULT    1 GOMP_parallel_start
-   431: 0000cdec   128 FUNC    GLOBAL DEFAULT    1 memcpy
-   432: 00005204    40 FUNC    GLOBAL DEFAULT    1 GOMP_loop_end_nowait
-   433: 00004fec    60 FUNC    GLOBAL DEFAULT    1 GOMP_loop_static_next
-   434: 00005a20    36 FUNC    GLOBAL DEFAULT    1 omp_get_active_level
-   435: 00004d90   140 FUNC    GLOBAL DEFAULT    1 GOMP_loop_runtime_start
-   436: 00005bc8    36 FUNC    GLOBAL DEFAULT    1 omp_unset_lock
-   437: 00000001     0 NOTYPE  GLOBAL DEFAULT  ABS __tls_align
-   438: 000054d0    24 FUNC    GLOBAL DEFAULT    1 GOMP_sections_end
-   439: 0000534c   124 FUNC    GLOBAL DEFAULT    1 GOMP_parallel_loop_runtim
-   440: 00005154    60 FUNC    GLOBAL DEFAULT    1 GOMP_loop_ordered_guided_
-   441: 000058f8    20 FUNC    GLOBAL DEFAULT    1 omp_set_nested
-   442: 00004a28   140 FUNC    GLOBAL DEFAULT    1 GOMP_parallel_end
-   443: 000051cc    56 FUNC    GLOBAL DEFAULT    1 GOMP_loop_end
-   444: 000058e0    24 FUNC    GLOBAL DEFAULT    1 omp_get_dynamic
-   445: 00005c8c   140 FUNC    GLOBAL DEFAULT    1 omp_set_nest_lock
-   446: 00004c3c    16 FUNC    GLOBAL DEFAULT    1 GOMP_ordered_end
-   447: 00004bb4   136 FUNC    GLOBAL DEFAULT    1 GOMP_ordered_start
-   448: 0000dc94    64 OBJECT  GLOBAL DEFAULT    3 ajit_global_interrupt_han
-   449: 0000dcd4     0 NOTYPE  GLOBAL DEFAULT    3 __bss_end
-   450: 000056c0   216 FUNC    GLOBAL DEFAULT    1 GOMP_task
-   451: 0000ce70     0 NOTYPE  GLOBAL DEFAULT    2 __tbss_start
-   452: 00004b90    36 FUNC    GLOBAL DEFAULT    1 GOMP_atomic_end
-   453: 000059b0    32 FUNC    GLOBAL DEFAULT    1 omp_get_thread_limit
-   454: 0000522c    96 FUNC    GLOBAL DEFAULT    1 GOMP_parallel_loop_static
-   455: 00005118    60 FUNC    GLOBAL DEFAULT    1 GOMP_loop_ordered_dynamic
-   456: 00004b6c    36 FUNC    GLOBAL DEFAULT    1 GOMP_atomic_start
-   457: 0000590c    24 FUNC    GLOBAL DEFAULT    1 omp_get_nested
-   458: 00005858    48 FUNC    GLOBAL DEFAULT    1 omp_get_thread_num
-   459: 000054e8    24 FUNC    GLOBAL DEFAULT    1 GOMP_sections_end_nowait
-   460: 000063f4  8800 FUNC    GLOBAL DEFAULT    1 omp_program_main
-   461: 00005c54    20 FUNC    GLOBAL DEFAULT    1 omp_destroy_nest_lock
-   462: 00005798    16 FUNC    GLOBAL DEFAULT    1 GOMP_taskwait
-   463: 00005888    32 FUNC    GLOBAL DEFAULT    1 omp_get_num_procs
-   464: 00005d18   104 FUNC    GLOBAL DEFAULT    1 omp_unset_nest_lock
-   465: 00000000     0 NOTYPE  GLOBAL DEFAULT    1 _start
-   466: 000057a8    56 FUNC    GLOBAL DEFAULT    1 omp_set_num_threads
-   467: 00004e1c   108 FUNC    GLOBAL DEFAULT    1 GOMP_loop_ordered_static_
-   468: 000050a0    60 FUNC    GLOBAL DEFAULT    1 GOMP_loop_runtime_next
-   469: 000059fc    36 FUNC    GLOBAL DEFAULT    1 omp_get_level
-   470: 00005c28    44 FUNC    GLOBAL DEFAULT    1 omp_init_nest_lock
-   471: 00005500    92 FUNC    GLOBAL DEFAULT    1 GOMP_parallel_sections_st
-   472: 000050dc    60 FUNC    GLOBAL DEFAULT    1 GOMP_loop_ordered_static_
-   473: 00004b24    36 FUNC    GLOBAL DEFAULT    1 GOMP_critical_name_start
-   474: 0000555c   108 FUNC    GLOBAL DEFAULT    1 GOMP_single_start
-   475: 0000ce70     0 NOTYPE  GLOBAL DEFAULT    3 __bss_start
-   476: 0000ce70     0 NOTYPE  GLOBAL DEFAULT    2 __tdata_start
-   477: 0000ce70     0 NOTYPE  GLOBAL DEFAULT    2 __tdata_end
-   478: 00006080   320 FUNC    GLOBAL DEFAULT    1 main
-   479: 00005b74    28 FUNC    GLOBAL DEFAULT    1 omp_init_lock
-   480: 000059d0    20 FUNC    GLOBAL DEFAULT    1 omp_set_max_active_levels
-   481: 000058cc    20 FUNC    GLOBAL DEFAULT    1 omp_set_dynamic
-   482: 00004b00    36 FUNC    GLOBAL DEFAULT    1 GOMP_critical_end
-   483: 00004ef4   108 FUNC    GLOBAL DEFAULT    1 GOMP_loop_ordered_guided_
-   484: 000059e4    24 FUNC    GLOBAL DEFAULT    1 omp_get_max_active_levels
-   485: 00005190    60 FUNC    GLOBAL DEFAULT    1 GOMP_loop_ordered_runtime
-   486: 00004cb8   108 FUNC    GLOBAL DEFAULT    1 GOMP_loop_dynamic_start
-   487: 00004ab4    40 FUNC    GLOBAL DEFAULT    1 GOMP_barrier
-   488: 00004adc    36 FUNC    GLOBAL DEFAULT    1 GOMP_critical_start
-   489: 00004b48    36 FUNC    GLOBAL DEFAULT    1 GOMP_critical_name_end
-   490: 000034c8    76 FUNC    GLOBAL DEFAULT    1 ajit_initialize_interrupt
-   491: 000054b0    32 FUNC    GLOBAL DEFAULT    1 GOMP_sections_next
-   492: 00004e88   108 FUNC    GLOBAL DEFAULT    1 GOMP_loop_ordered_dynamic
-   493: 00005adc   152 FUNC    GLOBAL DEFAULT    1 omp_get_team_size
-   494: 0000ce70     0 NOTYPE  GLOBAL DEFAULT    2 __tbss_end
-   495: 00005d80   188 FUNC    GLOBAL DEFAULT    1 omp_test_nest_lock
-   496: 00005bec    60 FUNC    GLOBAL DEFAULT    1 omp_test_lock
-   497: 0000566c    84 FUNC    GLOBAL DEFAULT    1 GOMP_single_copy_end
-   498: 00005964    76 FUNC    GLOBAL DEFAULT    1 omp_get_schedule
-   499: 00003514    64 FUNC    GLOBAL DEFAULT    1 ajit_set_interrupt_handle
-   500: 00005810    72 FUNC    GLOBAL DEFAULT    1 omp_get_max_threads
-   501: 00005ba4    36 FUNC    GLOBAL DEFAULT    1 omp_set_lock
-   502: 00005a44   152 FUNC    GLOBAL DEFAULT    1 omp_get_ancestor_thread_n
+   274: 00002178     0 NOTYPE  LOCAL  DEFAULT    1 interrupt_no_hook
+   275: 000021f0     0 NOTYPE  LOCAL  DEFAULT    1 interrupt_return
+   276: 00000000     0 FILE    LOCAL  DEFAULT  ABS loop_schedules.c
+   277: 00003000    36 FUNC    LOCAL  DEFAULT    1 __ajit_store_word_mmu_byp
+   278: 00003024    40 FUNC    LOCAL  DEFAULT    1 __ajit_load_word_mmu_bypa
+   279: 0000304c    32 FUNC    LOCAL  DEFAULT    1 __ajit_read_core_thread_i
+   280: 0000306c    76 FUNC    LOCAL  DEFAULT    1 ajit_get_core_and_thread_
+   281: 000030b8    52 FUNC    LOCAL  DEFAULT    1 this_core_id
+   282: 000030ec    44 FUNC    LOCAL  DEFAULT    1 read_shared
+   283: 00003118    40 FUNC    LOCAL  DEFAULT    1 read_shared_byte
+   284: 00003140    40 FUNC    LOCAL  DEFAULT    1 atomic_ldstub
+   285: 00003168    48 FUNC    LOCAL  DEFAULT    1 atomic_swap
+   286: 00003198    20 FUNC    LOCAL  DEFAULT    1 memory_fence
+   287: 000031ac   100 FUNC    LOCAL  DEFAULT    1 acquire_mutex_using_ldstu
+   288: 00003210    36 FUNC    LOCAL  DEFAULT    1 release_mutex_using_ldstu
+   289: 00003234    96 FUNC    LOCAL  DEFAULT    1 acquire_mutex_using_swap
+   290: 00003294    36 FUNC    LOCAL  DEFAULT    1 release_mutex_using_swap
+   291: 000032b8   112 FUNC    LOCAL  DEFAULT    1 atomic_fetch_and_add
+   292: 00003328    64 FUNC    LOCAL  DEFAULT    1 ajitInterruptControlRegis
+   293: 00003368    64 FUNC    LOCAL  DEFAULT    1 readInterruptControlRegis
+   294: 000033a8    64 FUNC    LOCAL  DEFAULT    1 writeInterruptControlRegi
+   295: 000033e8    40 FUNC    LOCAL  DEFAULT    1 ajitInterruptControlWrita
+   296: 00003410    92 FUNC    LOCAL  DEFAULT    1 enableInterruptController
+   297: 0000346c    92 FUNC    LOCAL  DEFAULT    1 disableInterruptControlle
+   298: 0000ce74   424 OBJECT  LOCAL  DEFAULT    3 omp_team
+   299: 0000d01c  2576 OBJECT  LOCAL  DEFAULT    3 omp_threads
+   300: 0000da2c    16 OBJECT  LOCAL  DEFAULT    3 omp_go
+   301: 0000da3c    16 OBJECT  LOCAL  DEFAULT    3 omp_core_online
+   302: 0000ce6c     4 OBJECT  LOCAL  DEFAULT    2 omp_num_procs
+   303: 0000da4c     4 OBJECT  LOCAL  DEFAULT    3 omp_critical_lock
+   304: 0000da50     4 OBJECT  LOCAL  DEFAULT    3 omp_atomic_lock
+   305: 00003648    48 FUNC    LOCAL  DEFAULT    1 omp_this_thread
+   306: 00003678    44 FUNC    LOCAL  DEFAULT    1 omp_read
+   307: 000036a4    80 FUNC    LOCAL  DEFAULT    1 omp_in_shared_team
+   308: 000036f4    72 FUNC    LOCAL  DEFAULT    1 omp_current_team_size
+   309: 0000373c    72 FUNC    LOCAL  DEFAULT    1 omp_current_thread_num
+   310: 00003784    40 FUNC    LOCAL  DEFAULT    1 omp_halt_this_core
+   311: 000037ac    96 FUNC    LOCAL  DEFAULT    1 omp_stop_workers
+   312: 0000380c    44 FUNC    LOCAL  DEFAULT    1 omp_fatal
+   313: 00003838   220 FUNC    LOCAL  DEFAULT    1 omp_barrier
+   314: 00003914    56 FUNC    LOCAL  DEFAULT    1 omp_context
+   315: 0000394c   152 FUNC    LOCAL  DEFAULT    1 omp_current_work_share
+   316: 000039e4   508 FUNC    LOCAL  DEFAULT    1 omp_enter_work_share
+   317: 00003be0   120 FUNC    LOCAL  DEFAULT    1 omp_release_ordered_turn
+   318: 00003c58   168 FUNC    LOCAL  DEFAULT    1 omp_leave_work_share
+   319: 00003d00   200 FUNC    LOCAL  DEFAULT    1 omp_fill_in_loop
+   320: 00003dc8   160 FUNC    LOCAL  DEFAULT    1 omp_iterations_between
+   321: 00003e68   640 FUNC    LOCAL  DEFAULT    1 omp_take_static_chunk
+   322: 000040e8   456 FUNC    LOCAL  DEFAULT    1 omp_take_shared_chunk
+   323: 000042b0   296 FUNC    LOCAL  DEFAULT    1 omp_take_chunk
+   324: 000043d8   188 FUNC    LOCAL  DEFAULT    1 omp_start_loop
+   325: 00004494    64 FUNC    LOCAL  DEFAULT    1 omp_next_chunk
+   326: 000044d4   856 FUNC    LOCAL  DEFAULT    1 omp_start_region
+   327: 0000482c   432 FUNC    LOCAL  DEFAULT    1 omp_worker_loop
+   328: 000053c8    76 FUNC    LOCAL  DEFAULT    1 omp_next_section
+   329: 00005c68    36 FUNC    LOCAL  DEFAULT    1 omp_nest_owner_id
+   330: 00005e6c   204 FUNC    LOCAL  DEFAULT    1 omp_take_census
+   331: 00005f38    60 FUNC    LOCAL  DEFAULT    1 omp_enable_fpu
+   332: 00005f74    76 FUNC    LOCAL  DEFAULT    1 omp_thread_local_bytes
+   333: 00005fc0   192 FUNC    LOCAL  DEFAULT    1 omp_set_up_thread_local_v
+   334: 000061c0   112 FUNC    LOCAL  DEFAULT    1 report
+   335: 0000da54   260 OBJECT  LOCAL  DEFAULT    3 count
+   336: 00006230    76 FUNC    LOCAL  DEFAULT    1 clear_count
+   337: 0000627c   376 FUNC    LOCAL  DEFAULT    1 ran_once
+   338: 00008654   232 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.0
+   339: 0000873c   260 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.1
+   340: 00008840   264 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.2
+   341: 00008948   244 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.3
+   342: 00008a3c   244 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.4
+   343: 00008b30   244 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.5
+   344: 00008c24   216 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.6
+   345: 00008cfc   244 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.7
+   346: 00008df0   248 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.8
+   347: 00008ee8   228 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.9
+   348: 00008fcc   228 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.1
+   349: 000090b0   228 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.1
+   350: 00009194   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.1
+   351: 00009274   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.1
+   352: 00009354   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.1
+   353: 00009434   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.1
+   354: 00009514   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.1
+   355: 000095f4   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.1
+   356: 000096d4   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.1
+   357: 000097b4   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.1
+   358: 00009894   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.2
+   359: 00009974   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.2
+   360: 00009a54   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.2
+   361: 00009b34   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.2
+   362: 00009c14   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.2
+   363: 00009cf4   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.2
+   364: 00009dd4   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.2
+   365: 00009eb4   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.2
+   366: 00009f94   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.2
+   367: 0000a074   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.2
+   368: 0000a154   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.3
+   369: 0000a234   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.3
+   370: 0000a314   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.3
+   371: 0000a3f4   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.3
+   372: 0000a4d4   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.3
+   373: 0000a5b4   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.3
+   374: 0000a694   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.3
+   375: 0000a774   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.3
+   376: 0000a854   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.3
+   377: 0000a934   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.3
+   378: 0000aa14   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.4
+   379: 0000aaf4   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.4
+   380: 0000abd4   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.4
+   381: 0000acb4   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.4
+   382: 0000ad94   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.4
+   383: 0000ae74   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.4
+   384: 0000af54   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.4
+   385: 0000b034   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.4
+   386: 0000b114   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.4
+   387: 0000b1f4   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.4
+   388: 0000b2d4   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.5
+   389: 0000b3b4   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.5
+   390: 0000b494   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.5
+   391: 0000b574   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.5
+   392: 0000b654   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.5
+   393: 0000b734   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.5
+   394: 0000b814   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.5
+   395: 0000b8f4   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.5
+   396: 0000b9d4   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.5
+   397: 0000bab4   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.5
+   398: 0000bb94   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.6
+   399: 0000bc74   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.6
+   400: 0000bd54   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.6
+   401: 0000be34   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.6
+   402: 0000bf14   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.6
+   403: 0000bff4   224 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.6
+   404: 0000c0d4   196 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.6
+   405: 0000db58    40 OBJECT  LOCAL  DEFAULT    3 owner.2671
+   406: 0000c198   172 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.6
+   407: 0000c244   228 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.6
+   408: 0000c328  1316 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.6
+   409: 0000c84c   252 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.7
+   410: 0000db80   160 OBJECT  LOCAL  DEFAULT    3 owner.2685
+   411: 0000c948   380 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.7
+   412: 0000cac4   404 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.7
+   413: 0000cc58   404 FUNC    LOCAL  DEFAULT    1 omp_program_main.omp_fn.7
+   414: 0000dc20   120 OBJECT  LOCAL  DEFAULT    3 cell.2694
+   415: 00000000     0 FILE    LOCAL  DEFAULT  ABS freestanding_stubs.c
+   416: 000058a8    36 FUNC    GLOBAL DEFAULT    1 omp_in_parallel
+   417: 0000528c    96 FUNC    GLOBAL DEFAULT    1 GOMP_parallel_loop_dynami
+   418: 00004f60   140 FUNC    GLOBAL DEFAULT    1 GOMP_loop_ordered_runtime
+   419: 00004d24   108 FUNC    GLOBAL DEFAULT    1 GOMP_loop_guided_start
+   420: 00005064    60 FUNC    GLOBAL DEFAULT    1 GOMP_loop_guided_next
+   421: 00005028    60 FUNC    GLOBAL DEFAULT    1 GOMP_loop_dynamic_next
+   422: 00005e3c    48 FUNC    GLOBAL DEFAULT    1 omp_end_program
+   423: 00005b90    20 FUNC    GLOBAL DEFAULT    1 omp_destroy_lock
+   424: 00003554   244 FUNC    GLOBAL DEFAULT    1 ajit_generic_interrupt_ha
+   425: 00005924    64 FUNC    GLOBAL DEFAULT    1 omp_set_schedule
+   426: 00005414   156 FUNC    GLOBAL DEFAULT    1 GOMP_sections_start
+   427: 000052ec    96 FUNC    GLOBAL DEFAULT    1 GOMP_parallel_loop_guided
+   428: 000055c8   164 FUNC    GLOBAL DEFAULT    1 GOMP_single_copy_start
+   429: 00004c4c   108 FUNC    GLOBAL DEFAULT    1 GOMP_loop_static_start
+   430: 000057e0    48 FUNC    GLOBAL DEFAULT    1 omp_get_num_threads
+   431: 000049dc    76 FUNC    GLOBAL DEFAULT    1 GOMP_parallel_start
+   432: 0000cdec   128 FUNC    GLOBAL DEFAULT    1 memcpy
+   433: 00005204    40 FUNC    GLOBAL DEFAULT    1 GOMP_loop_end_nowait
+   434: 00004fec    60 FUNC    GLOBAL DEFAULT    1 GOMP_loop_static_next
+   435: 00005a20    36 FUNC    GLOBAL DEFAULT    1 omp_get_active_level
+   436: 00004d90   140 FUNC    GLOBAL DEFAULT    1 GOMP_loop_runtime_start
+   437: 00005bc8    36 FUNC    GLOBAL DEFAULT    1 omp_unset_lock
+   438: 00000001     0 NOTYPE  GLOBAL DEFAULT  ABS __tls_align
+   439: 000054d0    24 FUNC    GLOBAL DEFAULT    1 GOMP_sections_end
+   440: 0000534c   124 FUNC    GLOBAL DEFAULT    1 GOMP_parallel_loop_runtim
+   441: 00005154    60 FUNC    GLOBAL DEFAULT    1 GOMP_loop_ordered_guided_
+   442: 000058f8    20 FUNC    GLOBAL DEFAULT    1 omp_set_nested
+   443: 00004a28   140 FUNC    GLOBAL DEFAULT    1 GOMP_parallel_end
+   444: 000051cc    56 FUNC    GLOBAL DEFAULT    1 GOMP_loop_end
+   445: 000058e0    24 FUNC    GLOBAL DEFAULT    1 omp_get_dynamic
+   446: 00005c8c   140 FUNC    GLOBAL DEFAULT    1 omp_set_nest_lock
+   447: 00004c3c    16 FUNC    GLOBAL DEFAULT    1 GOMP_ordered_end
+   448: 00004bb4   136 FUNC    GLOBAL DEFAULT    1 GOMP_ordered_start
+   449: 0000dc98    64 OBJECT  GLOBAL DEFAULT    3 ajit_global_interrupt_han
+   450: 0000dcd8     0 NOTYPE  GLOBAL DEFAULT    3 __bss_end
+   451: 000056c0   216 FUNC    GLOBAL DEFAULT    1 GOMP_task
+   452: 0000ce70     0 NOTYPE  GLOBAL DEFAULT    2 __tbss_start
+   453: 00004b90    36 FUNC    GLOBAL DEFAULT    1 GOMP_atomic_end
+   454: 000059b0    32 FUNC    GLOBAL DEFAULT    1 omp_get_thread_limit
+   455: 0000522c    96 FUNC    GLOBAL DEFAULT    1 GOMP_parallel_loop_static
+   456: 00005118    60 FUNC    GLOBAL DEFAULT    1 GOMP_loop_ordered_dynamic
+   457: 00004b6c    36 FUNC    GLOBAL DEFAULT    1 GOMP_atomic_start
+   458: 0000590c    24 FUNC    GLOBAL DEFAULT    1 omp_get_nested
+   459: 00005858    48 FUNC    GLOBAL DEFAULT    1 omp_get_thread_num
+   460: 000054e8    24 FUNC    GLOBAL DEFAULT    1 GOMP_sections_end_nowait
+   461: 000063f4  8800 FUNC    GLOBAL DEFAULT    1 omp_program_main
+   462: 00005c54    20 FUNC    GLOBAL DEFAULT    1 omp_destroy_nest_lock
+   463: 00005798    16 FUNC    GLOBAL DEFAULT    1 GOMP_taskwait
+   464: 00005888    32 FUNC    GLOBAL DEFAULT    1 omp_get_num_procs
+   465: 00005d18   104 FUNC    GLOBAL DEFAULT    1 omp_unset_nest_lock
+   466: 00000000     0 NOTYPE  GLOBAL DEFAULT    1 _start
+   467: 000057a8    56 FUNC    GLOBAL DEFAULT    1 omp_set_num_threads
+   468: 00004e1c   108 FUNC    GLOBAL DEFAULT    1 GOMP_loop_ordered_static_
+   469: 000050a0    60 FUNC    GLOBAL DEFAULT    1 GOMP_loop_runtime_next
+   470: 000059fc    36 FUNC    GLOBAL DEFAULT    1 omp_get_level
+   471: 00005c28    44 FUNC    GLOBAL DEFAULT    1 omp_init_nest_lock
+   472: 00005500    92 FUNC    GLOBAL DEFAULT    1 GOMP_parallel_sections_st
+   473: 000050dc    60 FUNC    GLOBAL DEFAULT    1 GOMP_loop_ordered_static_
+   474: 00004b24    36 FUNC    GLOBAL DEFAULT    1 GOMP_critical_name_start
+   475: 0000555c   108 FUNC    GLOBAL DEFAULT    1 GOMP_single_start
+   476: 0000ce70     0 NOTYPE  GLOBAL DEFAULT    3 __bss_start
+   477: 0000ce70     0 NOTYPE  GLOBAL DEFAULT    2 __tdata_start
+   478: 0000ce70     0 NOTYPE  GLOBAL DEFAULT    2 __tdata_end
+   479: 00006080   320 FUNC    GLOBAL DEFAULT    1 main
+   480: 00005b74    28 FUNC    GLOBAL DEFAULT    1 omp_init_lock
+   481: 000059d0    20 FUNC    GLOBAL DEFAULT    1 omp_set_max_active_levels
+   482: 000058cc    20 FUNC    GLOBAL DEFAULT    1 omp_set_dynamic
+   483: 00004b00    36 FUNC    GLOBAL DEFAULT    1 GOMP_critical_end
+   484: 00004ef4   108 FUNC    GLOBAL DEFAULT    1 GOMP_loop_ordered_guided_
+   485: 000059e4    24 FUNC    GLOBAL DEFAULT    1 omp_get_max_active_levels
+   486: 00005190    60 FUNC    GLOBAL DEFAULT    1 GOMP_loop_ordered_runtime
+   487: 00004cb8   108 FUNC    GLOBAL DEFAULT    1 GOMP_loop_dynamic_start
+   488: 00004ab4    40 FUNC    GLOBAL DEFAULT    1 GOMP_barrier
+   489: 00004adc    36 FUNC    GLOBAL DEFAULT    1 GOMP_critical_start
+   490: 00004b48    36 FUNC    GLOBAL DEFAULT    1 GOMP_critical_name_end
+   491: 0000ce70     0 NOTYPE  GLOBAL DEFAULT    3 thread_preempt_hook
+   492: 000034c8    76 FUNC    GLOBAL DEFAULT    1 ajit_initialize_interrupt
+   493: 000054b0    32 FUNC    GLOBAL DEFAULT    1 GOMP_sections_next
+   494: 00004e88   108 FUNC    GLOBAL DEFAULT    1 GOMP_loop_ordered_dynamic
+   495: 00005adc   152 FUNC    GLOBAL DEFAULT    1 omp_get_team_size
+   496: 0000ce70     0 NOTYPE  GLOBAL DEFAULT    2 __tbss_end
+   497: 00005d80   188 FUNC    GLOBAL DEFAULT    1 omp_test_nest_lock
+   498: 00005bec    60 FUNC    GLOBAL DEFAULT    1 omp_test_lock
+   499: 0000566c    84 FUNC    GLOBAL DEFAULT    1 GOMP_single_copy_end
+   500: 00005964    76 FUNC    GLOBAL DEFAULT    1 omp_get_schedule
+   501: 00003514    64 FUNC    GLOBAL DEFAULT    1 ajit_set_interrupt_handle
+   502: 00005810    72 FUNC    GLOBAL DEFAULT    1 omp_get_max_threads
+   503: 00005ba4    36 FUNC    GLOBAL DEFAULT    1 omp_set_lock
+   504: 00005a44   152 FUNC    GLOBAL DEFAULT    1 omp_get_ancestor_thread_n

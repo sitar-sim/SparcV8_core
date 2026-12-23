@@ -30,8 +30,9 @@ the routines of `compiler/sparc_common_routines/multicore_sync.h`, `coherence/`
 tests coherent caches, `mmu_coherence/` tests them with the MMU on, `devices/` tests the
 shared devices, `tlb_shootdown/` tests TLB shootdown through IPIs, `openmp/` tests the
 OpenMP runtime of `compiler/sparc_common_routines/omp.h`, `openmp_mmu/` runs OpenMP with the
-MMU on and with TLB shootdown, and `soak/` has long runs of random work. All but the first two
-have READMEs of their own.
+MMU on and with TLB shootdown, `threads/` tests the threads library of
+`compiler/sparc_common_routines/multicore_threads.h`, and `soak/` has long runs of random work. All
+but the first two have READMEs of their own.
 
 ```sh
 validation/run_tests.py validation/multicore --config multicore

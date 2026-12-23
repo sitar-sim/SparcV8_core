@@ -689,7 +689,7 @@ omp_halt_this_core:
 	st	%i1, [%fp+72]
 	ld	[%fp+68], %g1
 	ld	[%fp+72], %g2
-! 223 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/omp.h" 1
+! 225 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/omp.h" 1
 	mov %g1, %o0
 	mov %g2, %o1
 	ta 0
@@ -3861,7 +3861,7 @@ omp_take_census:
 	.proc	020
 omp_enable_fpu:
 	save	%sp, -104, %sp
-! 1065 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/omp.h" 1
+! 1067 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/omp.h" 1
 	rd %psr, %g1
 ! 0 "" 2
 	st	%g1, [%fp-4]
@@ -3870,7 +3870,7 @@ omp_enable_fpu:
 	or	%g2, %g1, %g1
 	st	%g1, [%fp-4]
 	ld	[%fp-4], %g1
-! 1067 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/omp.h" 1
+! 1069 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/omp.h" 1
 	wr %g1, %psr
 	nop
 	nop
@@ -3956,7 +3956,7 @@ omp_set_up_thread_local_variables:
 	blu	.LL362
 	 nop
 	ld	[%fp-4], %g1
-! 1089 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/omp.h" 1
+! 1091 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/omp.h" 1
 	mov %g1, %g7
 ! 0 "" 2
 	restore
@@ -5214,15 +5214,15 @@ omp_program_main.omp_fn.9:
 	b	.LL454
 	 nop
 .LL447:
-	sethi	%hi(skipped.2579), %g1
-	or	%g1, %lo(skipped.2579), %g1
+	sethi	%hi(skipped.2584), %g1
+	or	%g1, %lo(skipped.2584), %g1
 	mov	1, %g2
 	st	%g2, [%g1]
 	b	.LL453
 	 nop
 .LL446:
-	sethi	%hi(skipped.2579), %g1
-	or	%g1, %lo(skipped.2579), %g1
+	sethi	%hi(skipped.2584), %g1
+	or	%g1, %lo(skipped.2584), %g1
 	ld	[%g1], %g1
 	cmp	%g1, 0
 	be	.LL446
@@ -5245,6 +5245,6 @@ omp_program_main.omp_fn.9:
 	jmp	%o7+8
 	 nop
 	.size	omp_program_main.omp_fn.9, .-omp_program_main.omp_fn.9
-	.local	skipped.2579
-	.common	skipped.2579,4,4
+	.local	skipped.2584
+	.common	skipped.2584,4,4
 	.ident	"GCC: (GNU) 4.4.3"

@@ -107,7 +107,7 @@ MUTANTS = [
     ('shootdown does not flush the starter', PLATFORM, "uint32_t not_sent = 0;\n\n\ttlb_flush_page(va, context);\n", "uint32_t not_sent = 0;\n"),
     ('page flush ignores the context', PLATFORM, "uint32_t current = mmu_context();\n\tmmu_set_context(context);", "uint32_t current = mmu_context();\n\t(void) context;"),
     ('shootdowns not one at a time', PLATFORM, "acquire_mutex_using_ldstub((int) &shootdown_lock);\n\tnumber", "number"),
-    ('shootdown send waits for ever', PLATFORM, "if (c != id && !tlb_shootdown_send_ipi(c))\n\t\t\tnot_sent |= 1u << c;", "if (c != id)\n\t\t\tipi_send(c, 0);"),
+    ('shootdown send waits for ever', PLATFORM, "if (c != id && !tlb_shootdown_send_ipi(c))\n\t\t\tnot_sent |= 1u << c;", "if (c != id)\n\t\t\tipi_send(c, (void*) IPI_MESSAGE_SHOOTDOWN);"),
     ('IPI left set by its handler', PLATFORM, "__ajit_clear_ipi_interrupt__(PLATFORM_IPI_BASE, id, 0);", ""),
     ('IPI senders keep taking the lock', PLATFORM, "while (ipi_pending(destination_core))\n\t\t\t;\n", ""),
     ('platform lock leaves interrupts on', PLATFORM, "uint32_t level = interrupts_off();\n\tacquire_mutex_using_ldstub((int) lock);", "uint32_t level = 0;\n\tacquire_mutex_using_ldstub((int) lock);"),

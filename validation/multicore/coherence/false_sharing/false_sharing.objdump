@@ -35,9 +35,9 @@ Disassembly of section .text:
       6c:	12 80 00 10 	bne  ac <wait_for_release>
       70:	01 00 00 00 	nop 
       74:	27 00 00 0d 	sethi  %hi(0x3400), %l3
-      78:	a6 14 e3 60 	or  %l3, 0x360, %l3	! 3760 <__bss_start>
+      78:	a6 14 e3 60 	or  %l3, 0x360, %l3	! 3760 <__tbss_end>
       7c:	29 00 00 0d 	sethi  %hi(0x3400), %l4
-      80:	a8 15 23 bc 	or  %l4, 0x3bc, %l4	! 37bc <__bss_end>
+      80:	a8 15 23 c0 	or  %l4, 0x3c0, %l4	! 37c0 <__bss_end>
 
 00000084 <clear_bss>:
       84:	80 a4 c0 14 	cmp  %l3, %l4
@@ -66,7 +66,7 @@ Disassembly of section .text:
 
 000000c8 <not_reached>:
       c8:	03 00 00 37 	sethi  %hi(0xdc00), %g1
-      cc:	82 10 62 ad 	or  %g1, 0x2ad, %g1	! dead <__bss_end+0xa6f1>
+      cc:	82 10 62 ad 	or  %g1, 0x2ad, %g1	! dead <__bss_end+0xa6ed>
       d0:	91 d0 20 00 	ta  0
       d4:	01 00 00 00 	nop 
       d8:	01 00 00 00 	nop 
@@ -1047,25 +1047,25 @@ Disassembly of section .text:
     100c:	01 00 00 00 	nop 
 
 00001010 <HW_trap_0x01>:
-    1010:	82 10 20 01 	mov  1, %g1	! 1 <_start+0x1>
+    1010:	82 10 20 01 	mov  1, %g1	! 1 <__tls_align>
     1014:	81 e8 00 00 	restore 
     1018:	91 d0 20 00 	ta  0
     101c:	01 00 00 00 	nop 
 
 00001020 <HW_trap_0x02>:
-    1020:	82 10 20 02 	mov  2, %g1	! 2 <_start+0x2>
+    1020:	82 10 20 02 	mov  2, %g1	! 2 <__tls_align+0x1>
     1024:	81 e8 00 00 	restore 
     1028:	91 d0 20 00 	ta  0
     102c:	01 00 00 00 	nop 
 
 00001030 <HW_trap_0x03>:
-    1030:	82 10 20 03 	mov  3, %g1	! 3 <_start+0x3>
+    1030:	82 10 20 03 	mov  3, %g1	! 3 <__tls_align+0x2>
     1034:	81 e8 00 00 	restore 
     1038:	91 d0 20 00 	ta  0
     103c:	01 00 00 00 	nop 
 
 00001040 <HW_trap_0x04>:
-    1040:	82 10 20 04 	mov  4, %g1	! 4 <_start+0x4>
+    1040:	82 10 20 04 	mov  4, %g1	! 4 <__tls_align+0x3>
     1044:	81 e8 00 00 	restore 
     1048:	91 d0 20 00 	ta  0
     104c:	01 00 00 00 	nop 
@@ -1083,61 +1083,61 @@ Disassembly of section .text:
     106c:	01 00 00 00 	nop 
 
 00001070 <HW_trap_0x07>:
-    1070:	82 10 20 07 	mov  7, %g1	! 7 <_start+0x7>
+    1070:	82 10 20 07 	mov  7, %g1	! 7 <__tls_align+0x6>
     1074:	81 e8 00 00 	restore 
     1078:	91 d0 20 00 	ta  0
     107c:	01 00 00 00 	nop 
 
 00001080 <HW_trap_0x08>:
-    1080:	82 10 20 08 	mov  8, %g1	! 8 <_start+0x8>
+    1080:	82 10 20 08 	mov  8, %g1	! 8 <__tls_align+0x7>
     1084:	81 e8 00 00 	restore 
     1088:	91 d0 20 00 	ta  0
     108c:	01 00 00 00 	nop 
 
 00001090 <HW_trap_0x09>:
-    1090:	82 10 20 09 	mov  9, %g1	! 9 <_start+0x9>
+    1090:	82 10 20 09 	mov  9, %g1	! 9 <__tls_align+0x8>
     1094:	81 e8 00 00 	restore 
     1098:	91 d0 20 00 	ta  0
     109c:	01 00 00 00 	nop 
 
 000010a0 <HW_trap_0x0a>:
-    10a0:	82 10 20 0a 	mov  0xa, %g1	! a <_start+0xa>
+    10a0:	82 10 20 0a 	mov  0xa, %g1	! a <__tls_align+0x9>
     10a4:	81 e8 00 00 	restore 
     10a8:	91 d0 20 00 	ta  0
     10ac:	01 00 00 00 	nop 
 
 000010b0 <HW_trap_0x0b>:
-    10b0:	82 10 20 0b 	mov  0xb, %g1	! b <_start+0xb>
+    10b0:	82 10 20 0b 	mov  0xb, %g1	! b <__tls_align+0xa>
     10b4:	81 e8 00 00 	restore 
     10b8:	91 d0 20 00 	ta  0
     10bc:	01 00 00 00 	nop 
 
 000010c0 <HW_trap_0x0c>:
-    10c0:	82 10 20 0c 	mov  0xc, %g1	! c <_start+0xc>
+    10c0:	82 10 20 0c 	mov  0xc, %g1	! c <__tls_align+0xb>
     10c4:	81 e8 00 00 	restore 
     10c8:	91 d0 20 00 	ta  0
     10cc:	01 00 00 00 	nop 
 
 000010d0 <HW_trap_0x0d>:
-    10d0:	82 10 20 0d 	mov  0xd, %g1	! d <_start+0xd>
+    10d0:	82 10 20 0d 	mov  0xd, %g1	! d <__tls_align+0xc>
     10d4:	81 e8 00 00 	restore 
     10d8:	91 d0 20 00 	ta  0
     10dc:	01 00 00 00 	nop 
 
 000010e0 <HW_trap_0x0e>:
-    10e0:	82 10 20 0e 	mov  0xe, %g1	! e <_start+0xe>
+    10e0:	82 10 20 0e 	mov  0xe, %g1	! e <__tls_align+0xd>
     10e4:	81 e8 00 00 	restore 
     10e8:	91 d0 20 00 	ta  0
     10ec:	01 00 00 00 	nop 
 
 000010f0 <HW_trap_0x0f>:
-    10f0:	82 10 20 0f 	mov  0xf, %g1	! f <_start+0xf>
+    10f0:	82 10 20 0f 	mov  0xf, %g1	! f <__tls_align+0xe>
     10f4:	81 e8 00 00 	restore 
     10f8:	91 d0 20 00 	ta  0
     10fc:	01 00 00 00 	nop 
 
 00001100 <HW_trap_0x10>:
-    1100:	82 10 20 10 	mov  0x10, %g1	! 10 <_start+0x10>
+    1100:	82 10 20 10 	mov  0x10, %g1	! 10 <__tls_align+0xf>
     1104:	81 e8 00 00 	restore 
     1108:	91 d0 20 00 	ta  0
     110c:	01 00 00 00 	nop 
@@ -1233,601 +1233,601 @@ Disassembly of section .text:
     11fc:	01 00 00 00 	nop 
 
 00001200 <HW_trap_0x20>:
-    1200:	82 10 20 20 	mov  0x20, %g1	! 20 <_start+0x20>
+    1200:	82 10 20 20 	mov  0x20, %g1	! 20 <__tls_align+0x1f>
     1204:	81 e8 00 00 	restore 
     1208:	91 d0 20 00 	ta  0
     120c:	01 00 00 00 	nop 
 
 00001210 <HW_trap_0x21>:
-    1210:	82 10 20 21 	mov  0x21, %g1	! 21 <_start+0x21>
+    1210:	82 10 20 21 	mov  0x21, %g1	! 21 <__tls_align+0x20>
     1214:	81 e8 00 00 	restore 
     1218:	91 d0 20 00 	ta  0
     121c:	01 00 00 00 	nop 
 
 00001220 <HW_trap_0x22>:
-    1220:	82 10 20 22 	mov  0x22, %g1	! 22 <_start+0x22>
+    1220:	82 10 20 22 	mov  0x22, %g1	! 22 <__tls_align+0x21>
     1224:	81 e8 00 00 	restore 
     1228:	91 d0 20 00 	ta  0
     122c:	01 00 00 00 	nop 
 
 00001230 <HW_trap_0x23>:
-    1230:	82 10 20 23 	mov  0x23, %g1	! 23 <_start+0x23>
+    1230:	82 10 20 23 	mov  0x23, %g1	! 23 <__tls_align+0x22>
     1234:	81 e8 00 00 	restore 
     1238:	91 d0 20 00 	ta  0
     123c:	01 00 00 00 	nop 
 
 00001240 <HW_trap_0x24>:
-    1240:	82 10 20 24 	mov  0x24, %g1	! 24 <_start+0x24>
+    1240:	82 10 20 24 	mov  0x24, %g1	! 24 <__tls_align+0x23>
     1244:	81 e8 00 00 	restore 
     1248:	91 d0 20 00 	ta  0
     124c:	01 00 00 00 	nop 
 
 00001250 <HW_trap_0x25>:
-    1250:	82 10 20 25 	mov  0x25, %g1	! 25 <_start+0x25>
+    1250:	82 10 20 25 	mov  0x25, %g1	! 25 <__tls_align+0x24>
     1254:	81 e8 00 00 	restore 
     1258:	91 d0 20 00 	ta  0
     125c:	01 00 00 00 	nop 
 
 00001260 <HW_trap_0x26>:
-    1260:	82 10 20 26 	mov  0x26, %g1	! 26 <_start+0x26>
+    1260:	82 10 20 26 	mov  0x26, %g1	! 26 <__tls_align+0x25>
     1264:	81 e8 00 00 	restore 
     1268:	91 d0 20 00 	ta  0
     126c:	01 00 00 00 	nop 
 
 00001270 <HW_trap_0x27>:
-    1270:	82 10 20 27 	mov  0x27, %g1	! 27 <_start+0x27>
+    1270:	82 10 20 27 	mov  0x27, %g1	! 27 <__tls_align+0x26>
     1274:	81 e8 00 00 	restore 
     1278:	91 d0 20 00 	ta  0
     127c:	01 00 00 00 	nop 
 
 00001280 <HW_trap_0x28>:
-    1280:	82 10 20 28 	mov  0x28, %g1	! 28 <_start+0x28>
+    1280:	82 10 20 28 	mov  0x28, %g1	! 28 <__tls_align+0x27>
     1284:	81 e8 00 00 	restore 
     1288:	91 d0 20 00 	ta  0
     128c:	01 00 00 00 	nop 
 
 00001290 <HW_trap_0x29>:
-    1290:	82 10 20 29 	mov  0x29, %g1	! 29 <_start+0x29>
+    1290:	82 10 20 29 	mov  0x29, %g1	! 29 <__tls_align+0x28>
     1294:	81 e8 00 00 	restore 
     1298:	91 d0 20 00 	ta  0
     129c:	01 00 00 00 	nop 
 
 000012a0 <HW_trap_0x2a>:
-    12a0:	82 10 20 2a 	mov  0x2a, %g1	! 2a <_start+0x2a>
+    12a0:	82 10 20 2a 	mov  0x2a, %g1	! 2a <__tls_align+0x29>
     12a4:	81 e8 00 00 	restore 
     12a8:	91 d0 20 00 	ta  0
     12ac:	01 00 00 00 	nop 
 
 000012b0 <HW_trap_0x2b>:
-    12b0:	82 10 20 2b 	mov  0x2b, %g1	! 2b <_start+0x2b>
+    12b0:	82 10 20 2b 	mov  0x2b, %g1	! 2b <__tls_align+0x2a>
     12b4:	81 e8 00 00 	restore 
     12b8:	91 d0 20 00 	ta  0
     12bc:	01 00 00 00 	nop 
 
 000012c0 <HW_trap_0x2c>:
-    12c0:	82 10 20 2c 	mov  0x2c, %g1	! 2c <_start+0x2c>
+    12c0:	82 10 20 2c 	mov  0x2c, %g1	! 2c <__tls_align+0x2b>
     12c4:	81 e8 00 00 	restore 
     12c8:	91 d0 20 00 	ta  0
     12cc:	01 00 00 00 	nop 
 
 000012d0 <HW_trap_0x2d>:
-    12d0:	82 10 20 2d 	mov  0x2d, %g1	! 2d <_start+0x2d>
+    12d0:	82 10 20 2d 	mov  0x2d, %g1	! 2d <__tls_align+0x2c>
     12d4:	81 e8 00 00 	restore 
     12d8:	91 d0 20 00 	ta  0
     12dc:	01 00 00 00 	nop 
 
 000012e0 <HW_trap_0x2e>:
-    12e0:	82 10 20 2e 	mov  0x2e, %g1	! 2e <_start+0x2e>
+    12e0:	82 10 20 2e 	mov  0x2e, %g1	! 2e <__tls_align+0x2d>
     12e4:	81 e8 00 00 	restore 
     12e8:	91 d0 20 00 	ta  0
     12ec:	01 00 00 00 	nop 
 
 000012f0 <HW_trap_0x2f>:
-    12f0:	82 10 20 2f 	mov  0x2f, %g1	! 2f <_start+0x2f>
+    12f0:	82 10 20 2f 	mov  0x2f, %g1	! 2f <__tls_align+0x2e>
     12f4:	81 e8 00 00 	restore 
     12f8:	91 d0 20 00 	ta  0
     12fc:	01 00 00 00 	nop 
 
 00001300 <HW_trap_0x30>:
-    1300:	82 10 20 30 	mov  0x30, %g1	! 30 <_start+0x30>
+    1300:	82 10 20 30 	mov  0x30, %g1	! 30 <__tls_align+0x2f>
     1304:	81 e8 00 00 	restore 
     1308:	91 d0 20 00 	ta  0
     130c:	01 00 00 00 	nop 
 
 00001310 <HW_trap_0x31>:
-    1310:	82 10 20 31 	mov  0x31, %g1	! 31 <_start+0x31>
+    1310:	82 10 20 31 	mov  0x31, %g1	! 31 <__tls_align+0x30>
     1314:	81 e8 00 00 	restore 
     1318:	91 d0 20 00 	ta  0
     131c:	01 00 00 00 	nop 
 
 00001320 <HW_trap_0x32>:
-    1320:	82 10 20 32 	mov  0x32, %g1	! 32 <_start+0x32>
+    1320:	82 10 20 32 	mov  0x32, %g1	! 32 <__tls_align+0x31>
     1324:	81 e8 00 00 	restore 
     1328:	91 d0 20 00 	ta  0
     132c:	01 00 00 00 	nop 
 
 00001330 <HW_trap_0x33>:
-    1330:	82 10 20 33 	mov  0x33, %g1	! 33 <_start+0x33>
+    1330:	82 10 20 33 	mov  0x33, %g1	! 33 <__tls_align+0x32>
     1334:	81 e8 00 00 	restore 
     1338:	91 d0 20 00 	ta  0
     133c:	01 00 00 00 	nop 
 
 00001340 <HW_trap_0x34>:
-    1340:	82 10 20 34 	mov  0x34, %g1	! 34 <_start+0x34>
+    1340:	82 10 20 34 	mov  0x34, %g1	! 34 <__tls_align+0x33>
     1344:	81 e8 00 00 	restore 
     1348:	91 d0 20 00 	ta  0
     134c:	01 00 00 00 	nop 
 
 00001350 <HW_trap_0x35>:
-    1350:	82 10 20 35 	mov  0x35, %g1	! 35 <_start+0x35>
+    1350:	82 10 20 35 	mov  0x35, %g1	! 35 <__tls_align+0x34>
     1354:	81 e8 00 00 	restore 
     1358:	91 d0 20 00 	ta  0
     135c:	01 00 00 00 	nop 
 
 00001360 <HW_trap_0x36>:
-    1360:	82 10 20 36 	mov  0x36, %g1	! 36 <_start+0x36>
+    1360:	82 10 20 36 	mov  0x36, %g1	! 36 <__tls_align+0x35>
     1364:	81 e8 00 00 	restore 
     1368:	91 d0 20 00 	ta  0
     136c:	01 00 00 00 	nop 
 
 00001370 <HW_trap_0x37>:
-    1370:	82 10 20 37 	mov  0x37, %g1	! 37 <_start+0x37>
+    1370:	82 10 20 37 	mov  0x37, %g1	! 37 <__tls_align+0x36>
     1374:	81 e8 00 00 	restore 
     1378:	91 d0 20 00 	ta  0
     137c:	01 00 00 00 	nop 
 
 00001380 <HW_trap_0x38>:
-    1380:	82 10 20 38 	mov  0x38, %g1	! 38 <_start+0x38>
+    1380:	82 10 20 38 	mov  0x38, %g1	! 38 <__tls_align+0x37>
     1384:	81 e8 00 00 	restore 
     1388:	91 d0 20 00 	ta  0
     138c:	01 00 00 00 	nop 
 
 00001390 <HW_trap_0x39>:
-    1390:	82 10 20 39 	mov  0x39, %g1	! 39 <_start+0x39>
+    1390:	82 10 20 39 	mov  0x39, %g1	! 39 <__tls_align+0x38>
     1394:	81 e8 00 00 	restore 
     1398:	91 d0 20 00 	ta  0
     139c:	01 00 00 00 	nop 
 
 000013a0 <HW_trap_0x3a>:
-    13a0:	82 10 20 3a 	mov  0x3a, %g1	! 3a <_start+0x3a>
+    13a0:	82 10 20 3a 	mov  0x3a, %g1	! 3a <__tls_align+0x39>
     13a4:	81 e8 00 00 	restore 
     13a8:	91 d0 20 00 	ta  0
     13ac:	01 00 00 00 	nop 
 
 000013b0 <HW_trap_0x3b>:
-    13b0:	82 10 20 3b 	mov  0x3b, %g1	! 3b <_start+0x3b>
+    13b0:	82 10 20 3b 	mov  0x3b, %g1	! 3b <__tls_align+0x3a>
     13b4:	81 e8 00 00 	restore 
     13b8:	91 d0 20 00 	ta  0
     13bc:	01 00 00 00 	nop 
 
 000013c0 <HW_trap_0x3c>:
-    13c0:	82 10 20 3c 	mov  0x3c, %g1	! 3c <_start+0x3c>
+    13c0:	82 10 20 3c 	mov  0x3c, %g1	! 3c <__tls_align+0x3b>
     13c4:	81 e8 00 00 	restore 
     13c8:	91 d0 20 00 	ta  0
     13cc:	01 00 00 00 	nop 
 
 000013d0 <HW_trap_0x3d>:
-    13d0:	82 10 20 3d 	mov  0x3d, %g1	! 3d <_start+0x3d>
+    13d0:	82 10 20 3d 	mov  0x3d, %g1	! 3d <__tls_align+0x3c>
     13d4:	81 e8 00 00 	restore 
     13d8:	91 d0 20 00 	ta  0
     13dc:	01 00 00 00 	nop 
 
 000013e0 <HW_trap_0x3e>:
-    13e0:	82 10 20 3e 	mov  0x3e, %g1	! 3e <_start+0x3e>
+    13e0:	82 10 20 3e 	mov  0x3e, %g1	! 3e <__tls_align+0x3d>
     13e4:	81 e8 00 00 	restore 
     13e8:	91 d0 20 00 	ta  0
     13ec:	01 00 00 00 	nop 
 
 000013f0 <HW_trap_0x3f>:
-    13f0:	82 10 20 3f 	mov  0x3f, %g1	! 3f <_start+0x3f>
+    13f0:	82 10 20 3f 	mov  0x3f, %g1	! 3f <__tls_align+0x3e>
     13f4:	81 e8 00 00 	restore 
     13f8:	91 d0 20 00 	ta  0
     13fc:	01 00 00 00 	nop 
 
 00001400 <HW_trap_0x40>:
-    1400:	82 10 20 40 	mov  0x40, %g1	! 40 <_start+0x40>
+    1400:	82 10 20 40 	mov  0x40, %g1	! 40 <__tls_align+0x3f>
     1404:	81 e8 00 00 	restore 
     1408:	91 d0 20 00 	ta  0
     140c:	01 00 00 00 	nop 
 
 00001410 <HW_trap_0x41>:
-    1410:	82 10 20 41 	mov  0x41, %g1	! 41 <_start+0x41>
+    1410:	82 10 20 41 	mov  0x41, %g1	! 41 <__tls_align+0x40>
     1414:	81 e8 00 00 	restore 
     1418:	91 d0 20 00 	ta  0
     141c:	01 00 00 00 	nop 
 
 00001420 <HW_trap_0x42>:
-    1420:	82 10 20 42 	mov  0x42, %g1	! 42 <_start+0x42>
+    1420:	82 10 20 42 	mov  0x42, %g1	! 42 <__tls_align+0x41>
     1424:	81 e8 00 00 	restore 
     1428:	91 d0 20 00 	ta  0
     142c:	01 00 00 00 	nop 
 
 00001430 <HW_trap_0x43>:
-    1430:	82 10 20 43 	mov  0x43, %g1	! 43 <_start+0x43>
+    1430:	82 10 20 43 	mov  0x43, %g1	! 43 <__tls_align+0x42>
     1434:	81 e8 00 00 	restore 
     1438:	91 d0 20 00 	ta  0
     143c:	01 00 00 00 	nop 
 
 00001440 <HW_trap_0x44>:
-    1440:	82 10 20 44 	mov  0x44, %g1	! 44 <_start+0x44>
+    1440:	82 10 20 44 	mov  0x44, %g1	! 44 <__tls_align+0x43>
     1444:	81 e8 00 00 	restore 
     1448:	91 d0 20 00 	ta  0
     144c:	01 00 00 00 	nop 
 
 00001450 <HW_trap_0x45>:
-    1450:	82 10 20 45 	mov  0x45, %g1	! 45 <_start+0x45>
+    1450:	82 10 20 45 	mov  0x45, %g1	! 45 <__tls_align+0x44>
     1454:	81 e8 00 00 	restore 
     1458:	91 d0 20 00 	ta  0
     145c:	01 00 00 00 	nop 
 
 00001460 <HW_trap_0x46>:
-    1460:	82 10 20 46 	mov  0x46, %g1	! 46 <_start+0x46>
+    1460:	82 10 20 46 	mov  0x46, %g1	! 46 <__tls_align+0x45>
     1464:	81 e8 00 00 	restore 
     1468:	91 d0 20 00 	ta  0
     146c:	01 00 00 00 	nop 
 
 00001470 <HW_trap_0x47>:
-    1470:	82 10 20 47 	mov  0x47, %g1	! 47 <_start+0x47>
+    1470:	82 10 20 47 	mov  0x47, %g1	! 47 <__tls_align+0x46>
     1474:	81 e8 00 00 	restore 
     1478:	91 d0 20 00 	ta  0
     147c:	01 00 00 00 	nop 
 
 00001480 <HW_trap_0x48>:
-    1480:	82 10 20 48 	mov  0x48, %g1	! 48 <_start+0x48>
+    1480:	82 10 20 48 	mov  0x48, %g1	! 48 <__tls_align+0x47>
     1484:	81 e8 00 00 	restore 
     1488:	91 d0 20 00 	ta  0
     148c:	01 00 00 00 	nop 
 
 00001490 <HW_trap_0x49>:
-    1490:	82 10 20 49 	mov  0x49, %g1	! 49 <_start+0x49>
+    1490:	82 10 20 49 	mov  0x49, %g1	! 49 <__tls_align+0x48>
     1494:	81 e8 00 00 	restore 
     1498:	91 d0 20 00 	ta  0
     149c:	01 00 00 00 	nop 
 
 000014a0 <HW_trap_0x4a>:
-    14a0:	82 10 20 4a 	mov  0x4a, %g1	! 4a <_start+0x4a>
+    14a0:	82 10 20 4a 	mov  0x4a, %g1	! 4a <__tls_align+0x49>
     14a4:	81 e8 00 00 	restore 
     14a8:	91 d0 20 00 	ta  0
     14ac:	01 00 00 00 	nop 
 
 000014b0 <HW_trap_0x4b>:
-    14b0:	82 10 20 4b 	mov  0x4b, %g1	! 4b <_start+0x4b>
+    14b0:	82 10 20 4b 	mov  0x4b, %g1	! 4b <__tls_align+0x4a>
     14b4:	81 e8 00 00 	restore 
     14b8:	91 d0 20 00 	ta  0
     14bc:	01 00 00 00 	nop 
 
 000014c0 <HW_trap_0x4c>:
-    14c0:	82 10 20 4c 	mov  0x4c, %g1	! 4c <_start+0x4c>
+    14c0:	82 10 20 4c 	mov  0x4c, %g1	! 4c <__tls_align+0x4b>
     14c4:	81 e8 00 00 	restore 
     14c8:	91 d0 20 00 	ta  0
     14cc:	01 00 00 00 	nop 
 
 000014d0 <HW_trap_0x4d>:
-    14d0:	82 10 20 4d 	mov  0x4d, %g1	! 4d <_start+0x4d>
+    14d0:	82 10 20 4d 	mov  0x4d, %g1	! 4d <__tls_align+0x4c>
     14d4:	81 e8 00 00 	restore 
     14d8:	91 d0 20 00 	ta  0
     14dc:	01 00 00 00 	nop 
 
 000014e0 <HW_trap_0x4e>:
-    14e0:	82 10 20 4e 	mov  0x4e, %g1	! 4e <_start+0x4e>
+    14e0:	82 10 20 4e 	mov  0x4e, %g1	! 4e <__tls_align+0x4d>
     14e4:	81 e8 00 00 	restore 
     14e8:	91 d0 20 00 	ta  0
     14ec:	01 00 00 00 	nop 
 
 000014f0 <HW_trap_0x4f>:
-    14f0:	82 10 20 4f 	mov  0x4f, %g1	! 4f <_start+0x4f>
+    14f0:	82 10 20 4f 	mov  0x4f, %g1	! 4f <__tls_align+0x4e>
     14f4:	81 e8 00 00 	restore 
     14f8:	91 d0 20 00 	ta  0
     14fc:	01 00 00 00 	nop 
 
 00001500 <HW_trap_0x50>:
-    1500:	82 10 20 50 	mov  0x50, %g1	! 50 <_start+0x50>
+    1500:	82 10 20 50 	mov  0x50, %g1	! 50 <__tls_align+0x4f>
     1504:	81 e8 00 00 	restore 
     1508:	91 d0 20 00 	ta  0
     150c:	01 00 00 00 	nop 
 
 00001510 <HW_trap_0x51>:
-    1510:	82 10 20 51 	mov  0x51, %g1	! 51 <_start+0x51>
+    1510:	82 10 20 51 	mov  0x51, %g1	! 51 <__tls_align+0x50>
     1514:	81 e8 00 00 	restore 
     1518:	91 d0 20 00 	ta  0
     151c:	01 00 00 00 	nop 
 
 00001520 <HW_trap_0x52>:
-    1520:	82 10 20 52 	mov  0x52, %g1	! 52 <_start+0x52>
+    1520:	82 10 20 52 	mov  0x52, %g1	! 52 <__tls_align+0x51>
     1524:	81 e8 00 00 	restore 
     1528:	91 d0 20 00 	ta  0
     152c:	01 00 00 00 	nop 
 
 00001530 <HW_trap_0x53>:
-    1530:	82 10 20 53 	mov  0x53, %g1	! 53 <_start+0x53>
+    1530:	82 10 20 53 	mov  0x53, %g1	! 53 <__tls_align+0x52>
     1534:	81 e8 00 00 	restore 
     1538:	91 d0 20 00 	ta  0
     153c:	01 00 00 00 	nop 
 
 00001540 <HW_trap_0x54>:
-    1540:	82 10 20 54 	mov  0x54, %g1	! 54 <_start+0x54>
+    1540:	82 10 20 54 	mov  0x54, %g1	! 54 <__tls_align+0x53>
     1544:	81 e8 00 00 	restore 
     1548:	91 d0 20 00 	ta  0
     154c:	01 00 00 00 	nop 
 
 00001550 <HW_trap_0x55>:
-    1550:	82 10 20 55 	mov  0x55, %g1	! 55 <_start+0x55>
+    1550:	82 10 20 55 	mov  0x55, %g1	! 55 <__tls_align+0x54>
     1554:	81 e8 00 00 	restore 
     1558:	91 d0 20 00 	ta  0
     155c:	01 00 00 00 	nop 
 
 00001560 <HW_trap_0x56>:
-    1560:	82 10 20 56 	mov  0x56, %g1	! 56 <_start+0x56>
+    1560:	82 10 20 56 	mov  0x56, %g1	! 56 <__tls_align+0x55>
     1564:	81 e8 00 00 	restore 
     1568:	91 d0 20 00 	ta  0
     156c:	01 00 00 00 	nop 
 
 00001570 <HW_trap_0x57>:
-    1570:	82 10 20 57 	mov  0x57, %g1	! 57 <_start+0x57>
+    1570:	82 10 20 57 	mov  0x57, %g1	! 57 <__tls_align+0x56>
     1574:	81 e8 00 00 	restore 
     1578:	91 d0 20 00 	ta  0
     157c:	01 00 00 00 	nop 
 
 00001580 <HW_trap_0x58>:
-    1580:	82 10 20 58 	mov  0x58, %g1	! 58 <_start+0x58>
+    1580:	82 10 20 58 	mov  0x58, %g1	! 58 <__tls_align+0x57>
     1584:	81 e8 00 00 	restore 
     1588:	91 d0 20 00 	ta  0
     158c:	01 00 00 00 	nop 
 
 00001590 <HW_trap_0x59>:
-    1590:	82 10 20 59 	mov  0x59, %g1	! 59 <_start+0x59>
+    1590:	82 10 20 59 	mov  0x59, %g1	! 59 <__tls_align+0x58>
     1594:	81 e8 00 00 	restore 
     1598:	91 d0 20 00 	ta  0
     159c:	01 00 00 00 	nop 
 
 000015a0 <HW_trap_0x5a>:
-    15a0:	82 10 20 5a 	mov  0x5a, %g1	! 5a <_start+0x5a>
+    15a0:	82 10 20 5a 	mov  0x5a, %g1	! 5a <__tls_align+0x59>
     15a4:	81 e8 00 00 	restore 
     15a8:	91 d0 20 00 	ta  0
     15ac:	01 00 00 00 	nop 
 
 000015b0 <HW_trap_0x5b>:
-    15b0:	82 10 20 5b 	mov  0x5b, %g1	! 5b <_start+0x5b>
+    15b0:	82 10 20 5b 	mov  0x5b, %g1	! 5b <__tls_align+0x5a>
     15b4:	81 e8 00 00 	restore 
     15b8:	91 d0 20 00 	ta  0
     15bc:	01 00 00 00 	nop 
 
 000015c0 <HW_trap_0x5c>:
-    15c0:	82 10 20 5c 	mov  0x5c, %g1	! 5c <_start+0x5c>
+    15c0:	82 10 20 5c 	mov  0x5c, %g1	! 5c <__tls_align+0x5b>
     15c4:	81 e8 00 00 	restore 
     15c8:	91 d0 20 00 	ta  0
     15cc:	01 00 00 00 	nop 
 
 000015d0 <HW_trap_0x5d>:
-    15d0:	82 10 20 5d 	mov  0x5d, %g1	! 5d <_start+0x5d>
+    15d0:	82 10 20 5d 	mov  0x5d, %g1	! 5d <__tls_align+0x5c>
     15d4:	81 e8 00 00 	restore 
     15d8:	91 d0 20 00 	ta  0
     15dc:	01 00 00 00 	nop 
 
 000015e0 <HW_trap_0x5e>:
-    15e0:	82 10 20 5e 	mov  0x5e, %g1	! 5e <_start+0x5e>
+    15e0:	82 10 20 5e 	mov  0x5e, %g1	! 5e <__tls_align+0x5d>
     15e4:	81 e8 00 00 	restore 
     15e8:	91 d0 20 00 	ta  0
     15ec:	01 00 00 00 	nop 
 
 000015f0 <HW_trap_0x5f>:
-    15f0:	82 10 20 5f 	mov  0x5f, %g1	! 5f <_start+0x5f>
+    15f0:	82 10 20 5f 	mov  0x5f, %g1	! 5f <__tls_align+0x5e>
     15f4:	81 e8 00 00 	restore 
     15f8:	91 d0 20 00 	ta  0
     15fc:	01 00 00 00 	nop 
 
 00001600 <HW_trap_0x60>:
-    1600:	82 10 20 60 	mov  0x60, %g1	! 60 <_start+0x60>
+    1600:	82 10 20 60 	mov  0x60, %g1	! 60 <__tls_align+0x5f>
     1604:	81 e8 00 00 	restore 
     1608:	91 d0 20 00 	ta  0
     160c:	01 00 00 00 	nop 
 
 00001610 <HW_trap_0x61>:
-    1610:	82 10 20 61 	mov  0x61, %g1	! 61 <_start+0x61>
+    1610:	82 10 20 61 	mov  0x61, %g1	! 61 <__tls_align+0x60>
     1614:	81 e8 00 00 	restore 
     1618:	91 d0 20 00 	ta  0
     161c:	01 00 00 00 	nop 
 
 00001620 <HW_trap_0x62>:
-    1620:	82 10 20 62 	mov  0x62, %g1	! 62 <_start+0x62>
+    1620:	82 10 20 62 	mov  0x62, %g1	! 62 <__tls_align+0x61>
     1624:	81 e8 00 00 	restore 
     1628:	91 d0 20 00 	ta  0
     162c:	01 00 00 00 	nop 
 
 00001630 <HW_trap_0x63>:
-    1630:	82 10 20 63 	mov  0x63, %g1	! 63 <_start+0x63>
+    1630:	82 10 20 63 	mov  0x63, %g1	! 63 <__tls_align+0x62>
     1634:	81 e8 00 00 	restore 
     1638:	91 d0 20 00 	ta  0
     163c:	01 00 00 00 	nop 
 
 00001640 <HW_trap_0x64>:
-    1640:	82 10 20 64 	mov  0x64, %g1	! 64 <_start+0x64>
+    1640:	82 10 20 64 	mov  0x64, %g1	! 64 <__tls_align+0x63>
     1644:	81 e8 00 00 	restore 
     1648:	91 d0 20 00 	ta  0
     164c:	01 00 00 00 	nop 
 
 00001650 <HW_trap_0x65>:
-    1650:	82 10 20 65 	mov  0x65, %g1	! 65 <_start+0x65>
+    1650:	82 10 20 65 	mov  0x65, %g1	! 65 <__tls_align+0x64>
     1654:	81 e8 00 00 	restore 
     1658:	91 d0 20 00 	ta  0
     165c:	01 00 00 00 	nop 
 
 00001660 <HW_trap_0x66>:
-    1660:	82 10 20 66 	mov  0x66, %g1	! 66 <_start+0x66>
+    1660:	82 10 20 66 	mov  0x66, %g1	! 66 <__tls_align+0x65>
     1664:	81 e8 00 00 	restore 
     1668:	91 d0 20 00 	ta  0
     166c:	01 00 00 00 	nop 
 
 00001670 <HW_trap_0x67>:
-    1670:	82 10 20 67 	mov  0x67, %g1	! 67 <_start+0x67>
+    1670:	82 10 20 67 	mov  0x67, %g1	! 67 <__tls_align+0x66>
     1674:	81 e8 00 00 	restore 
     1678:	91 d0 20 00 	ta  0
     167c:	01 00 00 00 	nop 
 
 00001680 <HW_trap_0x68>:
-    1680:	82 10 20 68 	mov  0x68, %g1	! 68 <_start+0x68>
+    1680:	82 10 20 68 	mov  0x68, %g1	! 68 <__tls_align+0x67>
     1684:	81 e8 00 00 	restore 
     1688:	91 d0 20 00 	ta  0
     168c:	01 00 00 00 	nop 
 
 00001690 <HW_trap_0x69>:
-    1690:	82 10 20 69 	mov  0x69, %g1	! 69 <_start+0x69>
+    1690:	82 10 20 69 	mov  0x69, %g1	! 69 <__tls_align+0x68>
     1694:	81 e8 00 00 	restore 
     1698:	91 d0 20 00 	ta  0
     169c:	01 00 00 00 	nop 
 
 000016a0 <HW_trap_0x6a>:
-    16a0:	82 10 20 6a 	mov  0x6a, %g1	! 6a <_start+0x6a>
+    16a0:	82 10 20 6a 	mov  0x6a, %g1	! 6a <__tls_align+0x69>
     16a4:	81 e8 00 00 	restore 
     16a8:	91 d0 20 00 	ta  0
     16ac:	01 00 00 00 	nop 
 
 000016b0 <HW_trap_0x6b>:
-    16b0:	82 10 20 6b 	mov  0x6b, %g1	! 6b <_start+0x6b>
+    16b0:	82 10 20 6b 	mov  0x6b, %g1	! 6b <__tls_align+0x6a>
     16b4:	81 e8 00 00 	restore 
     16b8:	91 d0 20 00 	ta  0
     16bc:	01 00 00 00 	nop 
 
 000016c0 <HW_trap_0x6c>:
-    16c0:	82 10 20 6c 	mov  0x6c, %g1	! 6c <_start+0x6c>
+    16c0:	82 10 20 6c 	mov  0x6c, %g1	! 6c <__tls_align+0x6b>
     16c4:	81 e8 00 00 	restore 
     16c8:	91 d0 20 00 	ta  0
     16cc:	01 00 00 00 	nop 
 
 000016d0 <HW_trap_0x6d>:
-    16d0:	82 10 20 6d 	mov  0x6d, %g1	! 6d <_start+0x6d>
+    16d0:	82 10 20 6d 	mov  0x6d, %g1	! 6d <__tls_align+0x6c>
     16d4:	81 e8 00 00 	restore 
     16d8:	91 d0 20 00 	ta  0
     16dc:	01 00 00 00 	nop 
 
 000016e0 <HW_trap_0x6e>:
-    16e0:	82 10 20 6e 	mov  0x6e, %g1	! 6e <_start+0x6e>
+    16e0:	82 10 20 6e 	mov  0x6e, %g1	! 6e <__tls_align+0x6d>
     16e4:	81 e8 00 00 	restore 
     16e8:	91 d0 20 00 	ta  0
     16ec:	01 00 00 00 	nop 
 
 000016f0 <HW_trap_0x6f>:
-    16f0:	82 10 20 6f 	mov  0x6f, %g1	! 6f <_start+0x6f>
+    16f0:	82 10 20 6f 	mov  0x6f, %g1	! 6f <__tls_align+0x6e>
     16f4:	81 e8 00 00 	restore 
     16f8:	91 d0 20 00 	ta  0
     16fc:	01 00 00 00 	nop 
 
 00001700 <HW_trap_0x70>:
-    1700:	82 10 20 70 	mov  0x70, %g1	! 70 <_start+0x70>
+    1700:	82 10 20 70 	mov  0x70, %g1	! 70 <__tls_align+0x6f>
     1704:	81 e8 00 00 	restore 
     1708:	91 d0 20 00 	ta  0
     170c:	01 00 00 00 	nop 
 
 00001710 <HW_trap_0x71>:
-    1710:	82 10 20 71 	mov  0x71, %g1	! 71 <_start+0x71>
+    1710:	82 10 20 71 	mov  0x71, %g1	! 71 <__tls_align+0x70>
     1714:	81 e8 00 00 	restore 
     1718:	91 d0 20 00 	ta  0
     171c:	01 00 00 00 	nop 
 
 00001720 <HW_trap_0x72>:
-    1720:	82 10 20 72 	mov  0x72, %g1	! 72 <_start+0x72>
+    1720:	82 10 20 72 	mov  0x72, %g1	! 72 <__tls_align+0x71>
     1724:	81 e8 00 00 	restore 
     1728:	91 d0 20 00 	ta  0
     172c:	01 00 00 00 	nop 
 
 00001730 <HW_trap_0x73>:
-    1730:	82 10 20 73 	mov  0x73, %g1	! 73 <_start+0x73>
+    1730:	82 10 20 73 	mov  0x73, %g1	! 73 <__tls_align+0x72>
     1734:	81 e8 00 00 	restore 
     1738:	91 d0 20 00 	ta  0
     173c:	01 00 00 00 	nop 
 
 00001740 <HW_trap_0x74>:
-    1740:	82 10 20 74 	mov  0x74, %g1	! 74 <_start+0x74>
+    1740:	82 10 20 74 	mov  0x74, %g1	! 74 <__tls_align+0x73>
     1744:	81 e8 00 00 	restore 
     1748:	91 d0 20 00 	ta  0
     174c:	01 00 00 00 	nop 
 
 00001750 <HW_trap_0x75>:
-    1750:	82 10 20 75 	mov  0x75, %g1	! 75 <_start+0x75>
+    1750:	82 10 20 75 	mov  0x75, %g1	! 75 <__tls_align+0x74>
     1754:	81 e8 00 00 	restore 
     1758:	91 d0 20 00 	ta  0
     175c:	01 00 00 00 	nop 
 
 00001760 <HW_trap_0x76>:
-    1760:	82 10 20 76 	mov  0x76, %g1	! 76 <_start+0x76>
+    1760:	82 10 20 76 	mov  0x76, %g1	! 76 <__tls_align+0x75>
     1764:	81 e8 00 00 	restore 
     1768:	91 d0 20 00 	ta  0
     176c:	01 00 00 00 	nop 
 
 00001770 <HW_trap_0x77>:
-    1770:	82 10 20 77 	mov  0x77, %g1	! 77 <_start+0x77>
+    1770:	82 10 20 77 	mov  0x77, %g1	! 77 <__tls_align+0x76>
     1774:	81 e8 00 00 	restore 
     1778:	91 d0 20 00 	ta  0
     177c:	01 00 00 00 	nop 
 
 00001780 <HW_trap_0x78>:
-    1780:	82 10 20 78 	mov  0x78, %g1	! 78 <_start+0x78>
+    1780:	82 10 20 78 	mov  0x78, %g1	! 78 <__tls_align+0x77>
     1784:	81 e8 00 00 	restore 
     1788:	91 d0 20 00 	ta  0
     178c:	01 00 00 00 	nop 
 
 00001790 <HW_trap_0x79>:
-    1790:	82 10 20 79 	mov  0x79, %g1	! 79 <_start+0x79>
+    1790:	82 10 20 79 	mov  0x79, %g1	! 79 <__tls_align+0x78>
     1794:	81 e8 00 00 	restore 
     1798:	91 d0 20 00 	ta  0
     179c:	01 00 00 00 	nop 
 
 000017a0 <HW_trap_0x7a>:
-    17a0:	82 10 20 7a 	mov  0x7a, %g1	! 7a <_start+0x7a>
+    17a0:	82 10 20 7a 	mov  0x7a, %g1	! 7a <__tls_align+0x79>
     17a4:	81 e8 00 00 	restore 
     17a8:	91 d0 20 00 	ta  0
     17ac:	01 00 00 00 	nop 
 
 000017b0 <HW_trap_0x7b>:
-    17b0:	82 10 20 7b 	mov  0x7b, %g1	! 7b <_start+0x7b>
+    17b0:	82 10 20 7b 	mov  0x7b, %g1	! 7b <__tls_align+0x7a>
     17b4:	81 e8 00 00 	restore 
     17b8:	91 d0 20 00 	ta  0
     17bc:	01 00 00 00 	nop 
 
 000017c0 <HW_trap_0x7c>:
-    17c0:	82 10 20 7c 	mov  0x7c, %g1	! 7c <_start+0x7c>
+    17c0:	82 10 20 7c 	mov  0x7c, %g1	! 7c <__tls_align+0x7b>
     17c4:	81 e8 00 00 	restore 
     17c8:	91 d0 20 00 	ta  0
     17cc:	01 00 00 00 	nop 
 
 000017d0 <HW_trap_0x7d>:
-    17d0:	82 10 20 7d 	mov  0x7d, %g1	! 7d <_start+0x7d>
+    17d0:	82 10 20 7d 	mov  0x7d, %g1	! 7d <__tls_align+0x7c>
     17d4:	81 e8 00 00 	restore 
     17d8:	91 d0 20 00 	ta  0
     17dc:	01 00 00 00 	nop 
 
 000017e0 <HW_trap_0x7e>:
-    17e0:	82 10 20 7e 	mov  0x7e, %g1	! 7e <_start+0x7e>
+    17e0:	82 10 20 7e 	mov  0x7e, %g1	! 7e <__tls_align+0x7d>
     17e4:	81 e8 00 00 	restore 
     17e8:	91 d0 20 00 	ta  0
     17ec:	01 00 00 00 	nop 
 
 000017f0 <HW_trap_0x7f>:
-    17f0:	82 10 20 7f 	mov  0x7f, %g1	! 7f <_start+0x7f>
+    17f0:	82 10 20 7f 	mov  0x7f, %g1	! 7f <__tls_align+0x7e>
     17f4:	81 e8 00 00 	restore 
     17f8:	91 d0 20 00 	ta  0
     17fc:	01 00 00 00 	nop 
 
 00001800 <SW_trap_0x80>:
-    1800:	82 10 20 80 	mov  0x80, %g1	! 80 <_start+0x80>
+    1800:	82 10 20 80 	mov  0x80, %g1	! 80 <__tls_align+0x7f>
     1804:	81 e8 00 00 	restore 
     1808:	91 d0 20 00 	ta  0
     180c:	01 00 00 00 	nop 
 
 00001810 <SW_trap_0x81>:
-    1810:	82 10 20 81 	mov  0x81, %g1	! 81 <_start+0x81>
+    1810:	82 10 20 81 	mov  0x81, %g1	! 81 <__tls_align+0x80>
     1814:	81 e8 00 00 	restore 
     1818:	91 d0 20 00 	ta  0
     181c:	01 00 00 00 	nop 
 
 00001820 <SW_trap_0x82>:
-    1820:	82 10 20 82 	mov  0x82, %g1	! 82 <_start+0x82>
+    1820:	82 10 20 82 	mov  0x82, %g1	! 82 <__tls_align+0x81>
     1824:	81 e8 00 00 	restore 
     1828:	91 d0 20 00 	ta  0
     182c:	01 00 00 00 	nop 
 
 00001830 <SW_trap_0x83>:
-    1830:	82 10 20 83 	mov  0x83, %g1	! 83 <_start+0x83>
+    1830:	82 10 20 83 	mov  0x83, %g1	! 83 <__tls_align+0x82>
     1834:	81 e8 00 00 	restore 
     1838:	91 d0 20 00 	ta  0
     183c:	01 00 00 00 	nop 
@@ -2664,61 +2664,63 @@ Disassembly of section .text:
     2140:	91 58 00 00 	rd  %tbr, %o0
     2144:	40 00 04 80 	call  3344 <ajit_generic_interrupt_handler>
     2148:	01 00 00 00 	nop 
-    214c:	81 8c 00 00 	mov  %l0, %psr
-    2150:	01 00 00 00 	nop 
-    2154:	01 00 00 00 	nop 
-    2158:	01 00 00 00 	nop 
-    215c:	83 50 00 00 	rd  %wim, %g1
-    2160:	84 0c 20 1f 	and  %l0, 0x1f, %g2
-    2164:	84 00 a0 01 	inc  %g2
-    2168:	84 08 a0 07 	and  %g2, 7, %g2
-    216c:	85 30 40 02 	srl  %g1, %g2, %g2
-    2170:	80 88 a0 01 	btst  1, %g2
-    2174:	02 80 00 14 	be  21c4 <interrupt_return>
-    2178:	01 00 00 00 	nop 
-    217c:	85 28 60 01 	sll  %g1, 1, %g2
-    2180:	83 30 60 07 	srl  %g1, 7, %g1
-    2184:	82 10 40 02 	or  %g1, %g2, %g1
-    2188:	82 08 60 ff 	and  %g1, 0xff, %g1
-    218c:	81 90 40 00 	mov  %g1, %wim
-    2190:	01 00 00 00 	nop 
-    2194:	01 00 00 00 	nop 
-    2198:	01 00 00 00 	nop 
-    219c:	81 e8 00 00 	restore 
-    21a0:	e0 1b a0 00 	ldd  [ %sp ], %l0
-    21a4:	e4 1b a0 08 	ldd  [ %sp + 8 ], %l2
-    21a8:	e8 1b a0 10 	ldd  [ %sp + 0x10 ], %l4
-    21ac:	ec 1b a0 18 	ldd  [ %sp + 0x18 ], %l6
-    21b0:	f0 1b a0 20 	ldd  [ %sp + 0x20 ], %i0
-    21b4:	f4 1b a0 28 	ldd  [ %sp + 0x28 ], %i2
-    21b8:	f8 1b a0 30 	ldd  [ %sp + 0x30 ], %i4
-    21bc:	fc 1b a0 38 	ldd  [ %sp + 0x38 ], %fp
-    21c0:	81 e0 00 00 	save 
+    214c:	03 00 00 0d 	sethi  %hi(0x3400), %g1
+    2150:	c2 00 63 60 	ld  [ %g1 + 0x360 ], %g1	! 3760 <__tbss_end>
+    2154:	80 90 40 00 	tst  %g1
+    2158:	02 80 00 08 	be  2178 <interrupt_no_hook>
+    215c:	01 00 00 00 	nop 
+    2160:	9f c0 40 00 	call  %g1
+    2164:	90 10 00 10 	mov  %l0, %o0
+    2168:	83 48 00 00 	rd  %psr, %g1
+    216c:	82 08 60 1f 	and  %g1, 0x1f, %g1
+    2170:	a0 2c 20 1f 	andn  %l0, 0x1f, %l0
+    2174:	a0 14 00 01 	or  %l0, %g1, %l0
 
-000021c4 <interrupt_return>:
-    21c4:	c2 03 a0 60 	ld  [ %sp + 0x60 ], %g1
-    21c8:	81 80 40 00 	mov  %g1, %y
-    21cc:	82 10 00 14 	mov  %l4, %g1
-    21d0:	84 10 00 15 	mov  %l5, %g2
-    21d4:	86 10 00 16 	mov  %l6, %g3
-    21d8:	88 10 00 17 	mov  %l7, %g4
-    21dc:	81 8c 00 00 	mov  %l0, %psr
-    21e0:	01 00 00 00 	nop 
-    21e4:	01 00 00 00 	nop 
-    21e8:	01 00 00 00 	nop 
-    21ec:	81 c4 40 00 	jmp  %l1
-    21f0:	81 cc 80 00 	rett  %l2
-    21f4:	01 00 00 00 	nop 
-    21f8:	01 00 00 00 	nop 
-    21fc:	01 00 00 00 	nop 
-    2200:	01 00 00 00 	nop 
-    2204:	01 00 00 00 	nop 
-    2208:	01 00 00 00 	nop 
+00002178 <interrupt_no_hook>:
+    2178:	81 8c 00 00 	mov  %l0, %psr
+    217c:	01 00 00 00 	nop 
+    2180:	01 00 00 00 	nop 
+    2184:	01 00 00 00 	nop 
+    2188:	83 50 00 00 	rd  %wim, %g1
+    218c:	84 0c 20 1f 	and  %l0, 0x1f, %g2
+    2190:	84 00 a0 01 	inc  %g2
+    2194:	84 08 a0 07 	and  %g2, 7, %g2
+    2198:	85 30 40 02 	srl  %g1, %g2, %g2
+    219c:	80 88 a0 01 	btst  1, %g2
+    21a0:	02 80 00 14 	be  21f0 <interrupt_return>
+    21a4:	01 00 00 00 	nop 
+    21a8:	85 28 60 01 	sll  %g1, 1, %g2
+    21ac:	83 30 60 07 	srl  %g1, 7, %g1
+    21b0:	82 10 40 02 	or  %g1, %g2, %g1
+    21b4:	82 08 60 ff 	and  %g1, 0xff, %g1
+    21b8:	81 90 40 00 	mov  %g1, %wim
+    21bc:	01 00 00 00 	nop 
+    21c0:	01 00 00 00 	nop 
+    21c4:	01 00 00 00 	nop 
+    21c8:	81 e8 00 00 	restore 
+    21cc:	e0 1b a0 00 	ldd  [ %sp ], %l0
+    21d0:	e4 1b a0 08 	ldd  [ %sp + 8 ], %l2
+    21d4:	e8 1b a0 10 	ldd  [ %sp + 0x10 ], %l4
+    21d8:	ec 1b a0 18 	ldd  [ %sp + 0x18 ], %l6
+    21dc:	f0 1b a0 20 	ldd  [ %sp + 0x20 ], %i0
+    21e0:	f4 1b a0 28 	ldd  [ %sp + 0x28 ], %i2
+    21e4:	f8 1b a0 30 	ldd  [ %sp + 0x30 ], %i4
+    21e8:	fc 1b a0 38 	ldd  [ %sp + 0x38 ], %fp
+    21ec:	81 e0 00 00 	save 
+
+000021f0 <interrupt_return>:
+    21f0:	c2 03 a0 60 	ld  [ %sp + 0x60 ], %g1
+    21f4:	81 80 40 00 	mov  %g1, %y
+    21f8:	82 10 00 14 	mov  %l4, %g1
+    21fc:	84 10 00 15 	mov  %l5, %g2
+    2200:	86 10 00 16 	mov  %l6, %g3
+    2204:	88 10 00 17 	mov  %l7, %g4
+    2208:	81 8c 00 00 	mov  %l0, %psr
     220c:	01 00 00 00 	nop 
     2210:	01 00 00 00 	nop 
     2214:	01 00 00 00 	nop 
-    2218:	01 00 00 00 	nop 
-    221c:	01 00 00 00 	nop 
+    2218:	81 c4 40 00 	jmp  %l1
+    221c:	81 cc 80 00 	rett  %l2
     2220:	01 00 00 00 	nop 
     2224:	01 00 00 00 	nop 
     2228:	01 00 00 00 	nop 
@@ -3749,7 +3751,7 @@ Disassembly of section .text:
     31dc:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
     31e0:	c4 07 a0 44 	ld  [ %fp + 0x44 ], %g2
     31e4:	03 00 00 3f 	sethi  %hi(0xfc00), %g1
-    31e8:	82 10 63 ff 	or  %g1, 0x3ff, %g1	! ffff <__bss_end+0xc843>
+    31e8:	82 10 63 ff 	or  %g1, 0x3ff, %g1	! ffff <__bss_end+0xc83f>
     31ec:	82 08 80 01 	and  %g2, %g1, %g1
     31f0:	b0 10 00 01 	mov  %g1, %i0
     31f4:	81 e8 00 00 	restore 
@@ -3813,7 +3815,7 @@ Disassembly of section .text:
     32c4:	01 00 00 00 	nop 
     32c8:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
     32cc:	05 00 00 0d 	sethi  %hi(0x3400), %g2
-    32d0:	84 10 a3 7c 	or  %g2, 0x37c, %g2	! 377c <ajit_global_interrupt_handlers>
+    32d0:	84 10 a3 80 	or  %g2, 0x380, %g2	! 3780 <ajit_global_interrupt_handlers>
     32d4:	83 28 60 02 	sll  %g1, 2, %g1
     32d8:	c0 20 80 01 	clr  [ %g2 + %g1 ]
     32dc:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
@@ -3837,7 +3839,7 @@ Disassembly of section .text:
     331c:	01 00 00 00 	nop 
     3320:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
     3324:	05 00 00 0d 	sethi  %hi(0x3400), %g2
-    3328:	84 10 a3 7c 	or  %g2, 0x37c, %g2	! 377c <ajit_global_interrupt_handlers>
+    3328:	84 10 a3 80 	or  %g2, 0x380, %g2	! 3780 <ajit_global_interrupt_handlers>
     332c:	83 28 60 02 	sll  %g1, 2, %g1
     3330:	c6 07 a0 48 	ld  [ %fp + 0x48 ], %g3
     3334:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
@@ -3862,7 +3864,7 @@ Disassembly of section .text:
     3378:	92 10 00 01 	mov  %g1, %o1
     337c:	7f ff ff b8 	call  325c <disableInterruptController>
     3380:	01 00 00 00 	nop 
-    3384:	82 10 20 01 	mov  1, %g1	! 1 <_start+0x1>
+    3384:	82 10 20 01 	mov  1, %g1	! 1 <__tls_align>
     3388:	c2 27 bf f4 	st  %g1, [ %fp + -12 ]
     338c:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
     3390:	83 30 60 04 	srl  %g1, 4, %g1
@@ -3879,7 +3881,7 @@ Disassembly of section .text:
     33bc:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     33c0:	82 00 7f f0 	add  %g1, -16, %g1
     33c4:	05 00 00 0d 	sethi  %hi(0x3400), %g2
-    33c8:	84 10 a3 7c 	or  %g2, 0x37c, %g2	! 377c <ajit_global_interrupt_handlers>
+    33c8:	84 10 a3 80 	or  %g2, 0x380, %g2	! 3780 <ajit_global_interrupt_handlers>
     33cc:	83 28 60 02 	sll  %g1, 2, %g1
     33d0:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     33d4:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -3927,7 +3929,7 @@ Disassembly of section .text:
     3474:	01 00 00 00 	nop 
     3478:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     347c:	03 00 00 61 	sethi  %hi(0x18400), %g1
-    3480:	82 10 62 9f 	or  %g1, 0x29f, %g1	! 1869f <__bss_end+0x14ee3>
+    3480:	82 10 62 9f 	or  %g1, 0x29f, %g1	! 1869f <__bss_end+0x14edf>
     3484:	80 a0 80 01 	cmp  %g2, %g1
     3488:	08 80 00 05 	bleu  349c <finish_and_wait_for_all+0x64>
     348c:	01 00 00 00 	nop 
@@ -3955,7 +3957,7 @@ Disassembly of section .text:
     34e4:	80 a0 60 03 	cmp  %g1, 3
     34e8:	08 bf ff e1 	bleu  346c <finish_and_wait_for_all+0x34>
     34ec:	01 00 00 00 	nop 
-    34f0:	82 10 20 01 	mov  1, %g1	! 1 <_start+0x1>
+    34f0:	82 10 20 01 	mov  1, %g1	! 1 <__tls_align>
     34f4:	b0 10 00 01 	mov  %g1, %i0
     34f8:	81 e8 00 00 	restore 
     34fc:	81 c3 e0 08 	retl 
@@ -4011,7 +4013,7 @@ Disassembly of section .text:
     35ac:	c2 27 bf f0 	st  %g1, [ %fp + -16 ]
     35b0:	7f ff ff f1 	call  3574 <turn_caching_on>
     35b4:	01 00 00 00 	nop 
-    35b8:	82 10 20 01 	mov  1, %g1	! 1 <_start+0x1>
+    35b8:	82 10 20 01 	mov  1, %g1	! 1 <__tls_align>
     35bc:	c2 27 bf f4 	st  %g1, [ %fp + -12 ]
     35c0:	10 80 00 17 	b  361c <main+0x88>
     35c4:	01 00 00 00 	nop 
@@ -4048,7 +4050,7 @@ Disassembly of section .text:
     3640:	80 a0 60 00 	cmp  %g1, 0
     3644:	02 80 00 1e 	be  36bc <main+0x128>
     3648:	01 00 00 00 	nop 
-    364c:	82 10 20 01 	mov  1, %g1	! 1 <_start+0x1>
+    364c:	82 10 20 01 	mov  1, %g1	! 1 <__tls_align>
     3650:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
     3654:	c0 27 bf f8 	clr  [ %fp + -8 ]
     3658:	10 80 00 0e 	b  3690 <main+0xfc>
@@ -4123,7 +4125,7 @@ Disassembly of section .text:
 Symbol table:
 
 
-Symbol table '.symtab' contains 301 entries:
+Symbol table '.symtab' contains 308 entries:
    Num:    Value  Size Type    Bind   Vis      Ndx Name
      0: 00000000     0 NOTYPE  LOCAL  DEFAULT  UND 
      1: 00000000     0 SECTION LOCAL  DEFAULT    1 
@@ -4398,31 +4400,38 @@ Symbol table '.symtab' contains 301 entries:
    270: 00001fd0     0 NOTYPE  LOCAL  DEFAULT    1 SW_trap_0xfd
    271: 00001fe0     0 NOTYPE  LOCAL  DEFAULT    1 SW_trap_0xfe
    272: 00002110     0 NOTYPE  LOCAL  DEFAULT    1 interrupt_window_ok
-   273: 000021c4     0 NOTYPE  LOCAL  DEFAULT    1 interrupt_return
-   274: 00000000     0 FILE    LOCAL  DEFAULT  ABS false_sharing.c
-   275: 00003000    36 FUNC    LOCAL  DEFAULT    1 __ajit_store_word_mmu_byp
-   276: 00003024    40 FUNC    LOCAL  DEFAULT    1 __ajit_load_word_mmu_bypa
-   277: 0000304c    32 FUNC    LOCAL  DEFAULT    1 __ajit_read_core_thread_i
-   278: 0000306c    76 FUNC    LOCAL  DEFAULT    1 ajit_get_core_and_thread_
-   279: 000030b8    52 FUNC    LOCAL  DEFAULT    1 this_core_id
-   280: 000030ec    44 FUNC    LOCAL  DEFAULT    1 read_shared
-   281: 00003118    64 FUNC    LOCAL  DEFAULT    1 ajitInterruptControlRegis
-   282: 00003158    64 FUNC    LOCAL  DEFAULT    1 readInterruptControlRegis
-   283: 00003198    64 FUNC    LOCAL  DEFAULT    1 writeInterruptControlRegi
-   284: 000031d8    40 FUNC    LOCAL  DEFAULT    1 ajitInterruptControlWrita
-   285: 00003200    92 FUNC    LOCAL  DEFAULT    1 enableInterruptController
-   286: 0000325c    92 FUNC    LOCAL  DEFAULT    1 disableInterruptControlle
-   287: 00003438   204 FUNC    LOCAL  DEFAULT    1 finish_and_wait_for_all
-   288: 00003504   112 FUNC    LOCAL  DEFAULT    1 report_and_halt
-   289: 00003574    32 FUNC    LOCAL  DEFAULT    1 turn_caching_on
-   290: 00003760    28 OBJECT  LOCAL  DEFAULT    2 litmus_barrier
-   291: 00000000     0 FILE    LOCAL  DEFAULT  ABS freestanding_stubs.c
-   292: 00003344   244 FUNC    GLOBAL DEFAULT    1 ajit_generic_interrupt_ha
-   293: 000036e0   128 FUNC    GLOBAL DEFAULT    1 memcpy
-   294: 0000377c    64 OBJECT  GLOBAL DEFAULT    2 ajit_global_interrupt_han
-   295: 000037bc     0 NOTYPE  GLOBAL DEFAULT    2 __bss_end
-   296: 00000000     0 NOTYPE  GLOBAL DEFAULT    1 _start
-   297: 00003760     0 NOTYPE  GLOBAL DEFAULT    2 __bss_start
-   298: 00003594   332 FUNC    GLOBAL DEFAULT    1 main
-   299: 000032b8    76 FUNC    GLOBAL DEFAULT    1 ajit_initialize_interrupt
-   300: 00003304    64 FUNC    GLOBAL DEFAULT    1 ajit_set_interrupt_handle
+   273: 00002178     0 NOTYPE  LOCAL  DEFAULT    1 interrupt_no_hook
+   274: 000021f0     0 NOTYPE  LOCAL  DEFAULT    1 interrupt_return
+   275: 00000000     0 FILE    LOCAL  DEFAULT  ABS false_sharing.c
+   276: 00003000    36 FUNC    LOCAL  DEFAULT    1 __ajit_store_word_mmu_byp
+   277: 00003024    40 FUNC    LOCAL  DEFAULT    1 __ajit_load_word_mmu_bypa
+   278: 0000304c    32 FUNC    LOCAL  DEFAULT    1 __ajit_read_core_thread_i
+   279: 0000306c    76 FUNC    LOCAL  DEFAULT    1 ajit_get_core_and_thread_
+   280: 000030b8    52 FUNC    LOCAL  DEFAULT    1 this_core_id
+   281: 000030ec    44 FUNC    LOCAL  DEFAULT    1 read_shared
+   282: 00003118    64 FUNC    LOCAL  DEFAULT    1 ajitInterruptControlRegis
+   283: 00003158    64 FUNC    LOCAL  DEFAULT    1 readInterruptControlRegis
+   284: 00003198    64 FUNC    LOCAL  DEFAULT    1 writeInterruptControlRegi
+   285: 000031d8    40 FUNC    LOCAL  DEFAULT    1 ajitInterruptControlWrita
+   286: 00003200    92 FUNC    LOCAL  DEFAULT    1 enableInterruptController
+   287: 0000325c    92 FUNC    LOCAL  DEFAULT    1 disableInterruptControlle
+   288: 00003438   204 FUNC    LOCAL  DEFAULT    1 finish_and_wait_for_all
+   289: 00003504   112 FUNC    LOCAL  DEFAULT    1 report_and_halt
+   290: 00003574    32 FUNC    LOCAL  DEFAULT    1 turn_caching_on
+   291: 00003764    28 OBJECT  LOCAL  DEFAULT    2 litmus_barrier
+   292: 00000000     0 FILE    LOCAL  DEFAULT  ABS freestanding_stubs.c
+   293: 00003344   244 FUNC    GLOBAL DEFAULT    1 ajit_generic_interrupt_ha
+   294: 000036e0   128 FUNC    GLOBAL DEFAULT    1 memcpy
+   295: 00000001     0 NOTYPE  GLOBAL DEFAULT  ABS __tls_align
+   296: 00003780    64 OBJECT  GLOBAL DEFAULT    2 ajit_global_interrupt_han
+   297: 000037c0     0 NOTYPE  GLOBAL DEFAULT    2 __bss_end
+   298: 00003760     0 NOTYPE  GLOBAL DEFAULT    1 __tbss_start
+   299: 00000000     0 NOTYPE  GLOBAL DEFAULT    1 _start
+   300: 00003760     0 NOTYPE  GLOBAL DEFAULT    2 __bss_start
+   301: 00003760     0 NOTYPE  GLOBAL DEFAULT    1 __tdata_start
+   302: 00003760     0 NOTYPE  GLOBAL DEFAULT    1 __tdata_end
+   303: 00003594   332 FUNC    GLOBAL DEFAULT    1 main
+   304: 00003760     0 NOTYPE  GLOBAL DEFAULT    2 thread_preempt_hook
+   305: 000032b8    76 FUNC    GLOBAL DEFAULT    1 ajit_initialize_interrupt
+   306: 00003760     0 NOTYPE  GLOBAL DEFAULT    1 __tbss_end
+   307: 00003304    64 FUNC    GLOBAL DEFAULT    1 ajit_set_interrupt_handle

@@ -1077,7 +1077,7 @@ __ajit_enable_ipi_interrupt__:
 interrupts_off:
 	save	%sp, -104, %sp
 	mov	3840, %g3
-! 35 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_platform.h" 1
+! 37 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_platform.h" 1
 	rd %psr, %g2
 	or %g2, %g3, %g1
 	wr %g1, %psr
@@ -1102,7 +1102,7 @@ interrupts_restore:
 	st	%i0, [%fp+68]
 	ld	[%fp+68], %g2
 	mov	3840, %g3
-! 50 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_platform.h" 1
+! 52 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_platform.h" 1
 	rd %psr, %g1
 	andn %g1, %g3, %g1
 	or %g1, %g2, %g1
@@ -1158,6 +1158,10 @@ platform_unlock:
 	.common	console_lock,1,1
 	.local	ipi_lock
 	.common	ipi_lock,1,1
+	.local	ipi_program_handler
+	.common	ipi_program_handler,4,4
+	.local	ipi_tick_handler
+	.common	ipi_tick_handler,4,4
 	.align 4
 	.type	ipi_start_on_this_core, #function
 	.proc	020
@@ -1174,8 +1178,18 @@ ipi_start_on_this_core:
 	 nop
 	mov	%o0, %g1
 	st	%g1, [%fp-4]
+	ld	[%fp+68], %g1
+	cmp	%g1, 0
+	be	.LL106
+	 nop
+	sethi	%hi(ipi_program_handler), %g1
+	or	%g1, %lo(ipi_program_handler), %g1
+	ld	[%fp+68], %g2
+	st	%g2, [%g1]
+.LL106:
 	mov	11, %o0
-	ld	[%fp+68], %o1
+	sethi	%hi(platform_ipi_handler), %g1
+	or	%g1, %lo(platform_ipi_handler), %o1
 	call	ajit_set_interrupt_handler, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -1293,13 +1307,13 @@ ipi_send:
 	save	%sp, -96, %sp
 	st	%i0, [%fp+68]
 	st	%i1, [%fp+72]
-.LL112:
+.LL113:
 	ld	[%fp+68], %o0
 	call	ipi_pending, 0
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL112
+	bne	.LL113
 	 nop
 	ld	[%fp+68], %o0
 	ld	[%fp+72], %o1
@@ -1307,12 +1321,40 @@ ipi_send:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL112
+	bne	.LL113
 	 nop
 	restore
 	jmp	%o7+8
 	 nop
 	.size	ipi_send, .-ipi_send
+	.align 4
+	.type	ipi_peek, #function
+	.proc	0120
+ipi_peek:
+	save	%sp, -104, %sp
+	call	this_core_id, 0
+	 nop
+	mov	%o0, %g1
+	and	%g1, 0xff, %g1
+	sethi	%hi(-53248), %g2
+	or	%g2, 128, %o0
+	mov	%g1, %o1
+	mov	0, %o2
+	call	ajitIpiMessageAddress, 0
+	 nop
+	mov	%o0, %g1
+	st	%g1, [%fp-4]
+	ld	[%fp-4], %g1
+	add	%g1, 4, %g1
+	mov	%g1, %o0
+	call	__ajit_load_word_mmu_bypass__, 0
+	 nop
+	mov	%o0, %g1
+	mov	%g1, %i0
+	restore
+	jmp	%o7+8
+	 nop
+	.size	ipi_peek, .-ipi_peek
 	.align 4
 	.type	ipi_receive, #function
 	.proc	0120
@@ -1366,13 +1408,13 @@ ipi_receive:
 	 nop
 	ld	[%fp+68], %g1
 	cmp	%g1, 0
-	be	.LL115
+	be	.LL118
 	 nop
 	ld	[%fp-12], %g1
 	srl	%g1, 24, %g2
 	ld	[%fp+68], %g1
 	st	%g2, [%g1]
-.LL115:
+.LL118:
 	ld	[%fp-8], %g1
 	mov	%g1, %i0
 	restore
@@ -1385,7 +1427,7 @@ ipi_receive:
 mmu_context:
 	save	%sp, -104, %sp
 	mov	512, %g1
-! 179 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_platform.h" 1
+! 202 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_platform.h" 1
 	lda [%g1] 0x04, %g1
 ! 0 "" 2
 	st	%g1, [%fp-4]
@@ -1403,7 +1445,7 @@ mmu_set_context:
 	st	%i0, [%fp+68]
 	ld	[%fp+68], %g1
 	mov	512, %g2
-! 185 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_platform.h" 1
+! 208 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_platform.h" 1
 	sta %g1, [%g2] 0x04
 ! 0 "" 2
 	restore
@@ -1430,7 +1472,7 @@ tlb_flush_page:
 	 nop
 	ld	[%fp+68], %g1
 	and	%g1, -4096, %g1
-! 200 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_platform.h" 1
+! 223 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_platform.h" 1
 	sta %g0, [%g1] 0x03
 ! 0 "" 2
 	ld	[%fp-4], %o0
@@ -1454,13 +1496,10 @@ tlb_flush_page:
 	.local	shootdown_done
 	.common	shootdown_done,16,4
 	.align 4
-	.type	tlb_shootdown_ipi_handler, #function
+	.type	tlb_shootdown_answer, #function
 	.proc	020
-tlb_shootdown_ipi_handler:
+tlb_shootdown_answer:
 	save	%sp, -104, %sp
-	mov	0, %o0
-	call	ipi_receive, 0
-	 nop
 	sethi	%hi(shootdown_va), %g1
 	or	%g1, %lo(shootdown_va), %o0
 	call	read_shared, 0
@@ -1495,7 +1534,75 @@ tlb_shootdown_ipi_handler:
 	restore
 	jmp	%o7+8
 	 nop
-	.size	tlb_shootdown_ipi_handler, .-tlb_shootdown_ipi_handler
+	.size	tlb_shootdown_answer, .-tlb_shootdown_answer
+	.align 4
+	.type	platform_ipi_handler, #function
+	.proc	020
+platform_ipi_handler:
+	save	%sp, -104, %sp
+	call	ipi_peek, 0
+	 nop
+	mov	%o0, %g1
+	st	%g1, [%fp-4]
+	ld	[%fp-4], %g1
+	cmp	%g1, -16
+	bne	.LL129
+	 nop
+	mov	0, %o0
+	call	ipi_receive, 0
+	 nop
+	call	tlb_shootdown_answer, 0
+	 nop
+	b	.LL134
+	 nop
+.LL129:
+	ld	[%fp-4], %g1
+	cmp	%g1, -15
+	bne	.LL131
+	 nop
+	mov	0, %o0
+	call	ipi_receive, 0
+	 nop
+	sethi	%hi(ipi_tick_handler), %g1
+	or	%g1, %lo(ipi_tick_handler), %g1
+	ld	[%g1], %g1
+	cmp	%g1, 0
+	be	.LL135
+	 nop
+	sethi	%hi(ipi_tick_handler), %g1
+	or	%g1, %lo(ipi_tick_handler), %g1
+	ld	[%g1], %g1
+	call	%g1, 0
+	 nop
+	b	.LL134
+	 nop
+.LL131:
+	sethi	%hi(ipi_program_handler), %g1
+	or	%g1, %lo(ipi_program_handler), %g1
+	ld	[%g1], %g1
+	cmp	%g1, 0
+	be	.LL133
+	 nop
+	sethi	%hi(ipi_program_handler), %g1
+	or	%g1, %lo(ipi_program_handler), %g1
+	ld	[%g1], %g1
+	call	%g1, 0
+	 nop
+	b	.LL134
+	 nop
+.LL133:
+	mov	0, %o0
+	call	ipi_receive, 0
+	 nop
+	b	.LL134
+	 nop
+.LL135:
+	nop
+.LL134:
+	restore
+	jmp	%o7+8
+	 nop
+	.size	platform_ipi_handler, .-platform_ipi_handler
 	.local	ldstub_lock
 	.common	ldstub_lock,1,1
 	.local	swap_lock
@@ -1582,16 +1689,16 @@ delay:
 	smul	%l0, %g1, %g1
 	and	%g1, 63, %g1
 	st	%g1, [%fp-4]
-	b	.LL130
+	b	.LL141
 	 nop
-.LL131:
+.LL142:
 	ld	[%fp-4], %g1
 	add	%g1, -1, %g1
 	st	%g1, [%fp-4]
-.LL130:
+.LL141:
 	ld	[%fp-4], %g1
 	cmp	%g1, 0
-	bne	.LL131
+	bne	.LL142
 	 nop
 	restore
 	jmp	%o7+8
@@ -1615,7 +1722,7 @@ ipi_handler:
 	ld	[%fp-12], %g1
 	ld	[%fp-4], %g2
 	cmp	%g2, %g1
-	be	.LL134
+	be	.LL145
 	 nop
 	ld	[%fp-8], %l0
 	ld	[%fp-8], %g1
@@ -1632,7 +1739,7 @@ ipi_handler:
 	or	%g1, %lo(ipis_wrong), %g2
 	sll	%l0, 2, %g1
 	st	%g3, [%g2+%g1]
-.LL134:
+.LL145:
 	ld	[%fp-8], %l0
 	ld	[%fp-8], %g1
 	sll	%g1, 2, %g2
@@ -1668,32 +1775,32 @@ run_round:
 	st	%g1, [%fp-20]
 	ld	[%fp+68], %g1
 	cmp	%g1, 5
-	bgu	.LL137
+	bgu	.LL148
 	 nop
 	ld	[%fp+68], %g1
 	sll	%g1, 2, %g2
-	sethi	%hi(.LL144), %g1
-	or	%g1, %lo(.LL144), %g1
+	sethi	%hi(.LL155), %g1
+	or	%g1, %lo(.LL155), %g1
 	ld	[%g2+%g1], %g1
 	jmp	%g1
 	 nop
 	.section	".rodata"
 	.section	".text"
-.LL138:
+.LL149:
 	ld	[%fp-28], %g1
 	cmp	%g1, 0
-	bne	.LL145
+	bne	.LL156
 	 nop
 	sethi	%hi(counter), %g1
 	or	%g1, %lo(counter), %g1
 	st	%g0, [%g1]
-.LL145:
+.LL156:
 	call	sync_cores, 0
 	 nop
 	st	%g0, [%fp-24]
-	b	.LL146
+	b	.LL157
 	 nop
-.LL147:
+.LL158:
 	ld	[%fp+76], %g2
 	ld	[%fp-24], %g1
 	add	%g2, %g1, %g1
@@ -1722,11 +1829,11 @@ run_round:
 	ld	[%fp-24], %g1
 	add	%g1, 1, %g1
 	st	%g1, [%fp-24]
-.LL146:
+.LL157:
 	ld	[%fp-24], %g2
 	ld	[%fp+72], %g1
 	cmp	%g2, %g1
-	blu	.LL147
+	blu	.LL158
 	 nop
 	call	sync_cores, 0
 	 nop
@@ -1740,23 +1847,23 @@ run_round:
 	xor	%g2, %g1, %g1
 	subcc	%g0, %g1, %g0
 	subx	%g0, -1, %g1
-	b	.LL148
+	b	.LL159
 	 nop
-.LL139:
+.LL150:
 	ld	[%fp-28], %g1
 	cmp	%g1, 0
-	bne	.LL149
+	bne	.LL160
 	 nop
 	sethi	%hi(counter), %g1
 	or	%g1, %lo(counter), %g1
 	st	%g0, [%g1]
-.LL149:
+.LL160:
 	call	sync_cores, 0
 	 nop
 	st	%g0, [%fp-24]
-	b	.LL150
+	b	.LL161
 	 nop
-.LL151:
+.LL162:
 	ld	[%fp+76], %g2
 	ld	[%fp-24], %g1
 	add	%g2, %g1, %g1
@@ -1785,11 +1892,11 @@ run_round:
 	ld	[%fp-24], %g1
 	add	%g1, 1, %g1
 	st	%g1, [%fp-24]
-.LL150:
+.LL161:
 	ld	[%fp-24], %g2
 	ld	[%fp+72], %g1
 	cmp	%g2, %g1
-	blu	.LL151
+	blu	.LL162
 	 nop
 	call	sync_cores, 0
 	 nop
@@ -1803,23 +1910,23 @@ run_round:
 	xor	%g2, %g1, %g1
 	subcc	%g0, %g1, %g0
 	subx	%g0, -1, %g1
-	b	.LL148
+	b	.LL159
 	 nop
-.LL140:
+.LL151:
 	ld	[%fp-28], %g1
 	cmp	%g1, 0
-	bne	.LL152
+	bne	.LL163
 	 nop
 	sethi	%hi(counter), %g1
 	or	%g1, %lo(counter), %g1
 	st	%g0, [%g1]
-.LL152:
+.LL163:
 	call	sync_cores, 0
 	 nop
 	st	%g0, [%fp-24]
-	b	.LL153
+	b	.LL164
 	 nop
-.LL154:
+.LL165:
 	ld	[%fp+76], %g2
 	ld	[%fp-24], %g1
 	add	%g2, %g1, %g1
@@ -1846,11 +1953,11 @@ run_round:
 	ld	[%fp-24], %g1
 	add	%g1, 1, %g1
 	st	%g1, [%fp-24]
-.LL153:
+.LL164:
 	ld	[%fp-24], %g2
 	ld	[%fp+72], %g1
 	cmp	%g2, %g1
-	blu	.LL154
+	blu	.LL165
 	 nop
 	call	sync_cores, 0
 	 nop
@@ -1864,17 +1971,17 @@ run_round:
 	xor	%g2, %g1, %g1
 	subcc	%g0, %g1, %g0
 	subx	%g0, -1, %g1
-	b	.LL148
+	b	.LL159
 	 nop
-.LL141:
+.LL152:
 	ld	[%fp-28], %g1
 	cmp	%g1, 0
-	bne	.LL155
+	bne	.LL166
 	 nop
 	st	%g0, [%fp-24]
-	b	.LL156
+	b	.LL167
 	 nop
-.LL157:
+.LL168:
 	ld	[%fp-24], %g1
 	sethi	%hi(values_seen), %g2
 	or	%g2, %lo(values_seen), %g2
@@ -1883,12 +1990,12 @@ run_round:
 	ld	[%fp-24], %g1
 	add	%g1, 1, %g1
 	st	%g1, [%fp-24]
-.LL156:
+.LL167:
 	ld	[%fp-24], %g1
 	cmp	%g1, 79
-	bleu	.LL157
+	bleu	.LL168
 	 nop
-.LL155:
+.LL166:
 	call	sync_cores, 0
 	 nop
 	sethi	%hi(fetch_counter), %g1
@@ -1900,9 +2007,9 @@ run_round:
 	call	sync_cores, 0
 	 nop
 	st	%g0, [%fp-24]
-	b	.LL158
+	b	.LL169
 	 nop
-.LL161:
+.LL172:
 	ld	[%fp+76], %g2
 	ld	[%fp-24], %g1
 	add	%g2, %g1, %g1
@@ -1920,12 +2027,12 @@ run_round:
 	st	%g1, [%fp-12]
 	ld	[%fp-12], %g1
 	cmp	%g1, 79
-	bleu	.LL159
+	bleu	.LL170
 	 nop
 	st	%g0, [%fp-20]
-	b	.LL160
+	b	.LL171
 	 nop
-.LL159:
+.LL170:
 	ld	[%fp-28], %g1
 	add	%g1, 1, %g2
 	ld	[%fp-12], %g1
@@ -1937,22 +2044,22 @@ run_round:
 	mov	%g1, %o1
 	call	__ajit_store_word_mmu_bypass__, 0
 	 nop
-.LL160:
+.LL171:
 	ld	[%fp-24], %g1
 	add	%g1, 1, %g1
 	st	%g1, [%fp-24]
-.LL158:
+.LL169:
 	ld	[%fp-24], %g2
 	ld	[%fp+72], %g1
 	cmp	%g2, %g1
-	blu	.LL161
+	blu	.LL172
 	 nop
 	call	sync_cores, 0
 	 nop
 	st	%g0, [%fp-24]
-	b	.LL162
+	b	.LL173
 	 nop
-.LL164:
+.LL175:
 	ld	[%fp-24], %g1
 	sll	%g1, 2, %g2
 	sethi	%hi(values_seen), %g1
@@ -1963,31 +2070,31 @@ run_round:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL163
+	bne	.LL174
 	 nop
 	st	%g0, [%fp-20]
-.LL163:
+.LL174:
 	ld	[%fp-24], %g1
 	add	%g1, 1, %g1
 	st	%g1, [%fp-24]
-.LL162:
+.LL173:
 	ld	[%fp+72], %g1
 	sll	%g1, 2, %g2
 	ld	[%fp-24], %g1
 	cmp	%g2, %g1
-	bgu	.LL164
+	bgu	.LL175
 	 nop
 	ld	[%fp-20], %g1
-	b	.LL148
+	b	.LL159
 	 nop
-.LL142:
+.LL153:
 	ld	[%fp+76], %g1
 	and	%g1, 3, %g1
 	add	%g1, 1, %g1
 	st	%g1, [%fp-8]
 	ld	[%fp-28], %g1
 	cmp	%g1, 0
-	bne	.LL165
+	bne	.LL176
 	 nop
 	sethi	%hi(semaphore), %g1
 	or	%g1, %lo(semaphore), %g1
@@ -1999,13 +2106,13 @@ run_round:
 	sethi	%hi(most_inside), %g1
 	or	%g1, %lo(most_inside), %g1
 	st	%g0, [%g1]
-.LL165:
+.LL176:
 	call	sync_cores, 0
 	 nop
 	st	%g0, [%fp-24]
-	b	.LL166
+	b	.LL177
 	 nop
-.LL168:
+.LL179:
 	ld	[%fp+76], %g2
 	ld	[%fp-24], %g1
 	add	%g2, %g1, %g1
@@ -2039,13 +2146,13 @@ run_round:
 	mov	%o0, %g2
 	ld	[%fp-4], %g1
 	cmp	%g2, %g1
-	bgeu	.LL167
+	bgeu	.LL178
 	 nop
 	sethi	%hi(most_inside), %g1
 	or	%g1, %lo(most_inside), %g1
 	ld	[%fp-4], %g2
 	st	%g2, [%g1]
-.LL167:
+.LL178:
 	sethi	%hi(inside_lock), %g1
 	or	%g1, %lo(inside_lock), %g1
 	mov	%g1, %o0
@@ -2084,11 +2191,11 @@ run_round:
 	ld	[%fp-24], %g1
 	add	%g1, 1, %g1
 	st	%g1, [%fp-24]
-.LL166:
+.LL177:
 	ld	[%fp-24], %g2
 	ld	[%fp+72], %g1
 	cmp	%g2, %g1
-	blu	.LL168
+	blu	.LL179
 	 nop
 	call	sync_cores, 0
 	 nop
@@ -2099,7 +2206,7 @@ run_round:
 	mov	%o0, %g2
 	ld	[%fp-8], %g1
 	cmp	%g2, %g1
-	bgu	.LL169
+	bgu	.LL180
 	 nop
 	sethi	%hi(inside), %g1
 	or	%g1, %lo(inside), %o0
@@ -2107,32 +2214,32 @@ run_round:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL169
+	bne	.LL180
 	 nop
 	mov	1, %g1
-	b	.LL170
+	b	.LL181
 	 nop
-.LL169:
+.LL180:
 	mov	0, %g1
-.LL170:
-	b	.LL148
+.LL181:
+	b	.LL159
 	 nop
-.LL143:
+.LL154:
 	ld	[%fp-28], %g1
 	cmp	%g1, 0
-	bne	.LL171
+	bne	.LL182
 	 nop
 	sethi	%hi(arrivals), %g1
 	or	%g1, %lo(arrivals), %g1
 	st	%g0, [%g1]
-.LL171:
+.LL182:
 	call	sync_cores, 0
 	 nop
 	mov	1, %g1
 	st	%g1, [%fp-24]
-	b	.LL172
+	b	.LL183
 	 nop
-.LL174:
+.LL185:
 	ld	[%fp+76], %g2
 	ld	[%fp-24], %g1
 	add	%g2, %g1, %g1
@@ -2168,33 +2275,33 @@ run_round:
 	ld	[%fp-24], %g1
 	sll	%g1, 2, %g1
 	cmp	%g2, %g1
-	be	.LL173
+	be	.LL184
 	 nop
 	st	%g0, [%fp-20]
-.LL173:
+.LL184:
 	call	sync_cores, 0
 	 nop
 	ld	[%fp-24], %g1
 	add	%g1, 1, %g1
 	st	%g1, [%fp-24]
-.LL172:
+.LL183:
 	ld	[%fp-24], %g2
 	ld	[%fp+72], %g1
 	cmp	%g2, %g1
-	bleu	.LL174
+	bleu	.LL185
 	 nop
 	ld	[%fp-20], %g1
-	b	.LL148
+	b	.LL159
 	 nop
-.LL137:
+.LL148:
 	ld	[%fp-28], %g1
 	cmp	%g1, 0
-	bne	.LL175
+	bne	.LL186
 	 nop
 	st	%g0, [%fp-24]
-	b	.LL176
+	b	.LL187
 	 nop
-.LL177:
+.LL188:
 	ld	[%fp-24], %g1
 	sethi	%hi(ipis_taken), %g2
 	or	%g2, %lo(ipis_taken), %g2
@@ -2208,18 +2315,18 @@ run_round:
 	ld	[%fp-24], %g1
 	add	%g1, 1, %g1
 	st	%g1, [%fp-24]
-.LL176:
+.LL187:
 	ld	[%fp-24], %g1
 	cmp	%g1, 3
-	bleu	.LL177
+	bleu	.LL188
 	 nop
-.LL175:
+.LL186:
 	call	sync_cores, 0
 	 nop
 	st	%g0, [%fp-24]
-	b	.LL178
+	b	.LL189
 	 nop
-.LL179:
+.LL190:
 	ld	[%fp+76], %g2
 	ld	[%fp-24], %g1
 	add	%g2, %g1, %g1
@@ -2237,20 +2344,20 @@ run_round:
 	ld	[%fp-24], %g1
 	add	%g1, 1, %g1
 	st	%g1, [%fp-24]
-.LL178:
+.LL189:
 	ld	[%fp-24], %g2
 	ld	[%fp+72], %g1
 	cmp	%g2, %g1
-	blu	.LL179
+	blu	.LL190
 	 nop
 	st	%g0, [%fp-24]
-	b	.LL180
+	b	.LL191
 	 nop
-.LL182:
+.LL193:
 	ld	[%fp-24], %g1
 	add	%g1, 1, %g1
 	st	%g1, [%fp-24]
-.LL180:
+.LL191:
 	ld	[%fp-28], %g1
 	sll	%g1, 2, %g2
 	sethi	%hi(ipis_taken), %g1
@@ -2262,15 +2369,15 @@ run_round:
 	mov	%o0, %g2
 	ld	[%fp+72], %g1
 	cmp	%g2, %g1
-	be	.LL181
+	be	.LL192
 	 nop
 	ld	[%fp-24], %g2
 	sethi	%hi(99328), %g1
 	or	%g1, 671, %g1
 	cmp	%g2, %g1
-	bleu	.LL182
+	bleu	.LL193
 	 nop
-.LL181:
+.LL192:
 	call	sync_cores, 0
 	 nop
 	ld	[%fp-28], %g1
@@ -2284,7 +2391,7 @@ run_round:
 	mov	%o0, %g2
 	ld	[%fp+72], %g1
 	cmp	%g2, %g1
-	bne	.LL183
+	bne	.LL194
 	 nop
 	ld	[%fp-28], %g1
 	sll	%g1, 2, %g2
@@ -2296,15 +2403,15 @@ run_round:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL183
+	bne	.LL194
 	 nop
 	mov	1, %g1
-	b	.LL184
+	b	.LL195
 	 nop
-.LL183:
+.LL194:
 	mov	0, %g1
-.LL184:
-.LL148:
+.LL195:
+.LL159:
 	mov	%g1, %i0
 	restore
 	jmp	%o7+8
@@ -2312,13 +2419,13 @@ run_round:
 	.align 4
 	.subsection	-1
 	.align 4
-.LL144:
-	.word	.LL138
-	.word	.LL139
-	.word	.LL140
-	.word	.LL141
-	.word	.LL142
-	.word	.LL143
+.LL155:
+	.word	.LL149
+	.word	.LL150
+	.word	.LL151
+	.word	.LL152
+	.word	.LL153
+	.word	.LL154
 	.previous
 	.size	run_round, .-run_round
 	.align 4
@@ -2339,9 +2446,9 @@ main:
 	call	sync_cores, 0
 	 nop
 	st	%g0, [%fp-12]
-	b	.LL187
+	b	.LL198
 	 nop
-.LL189:
+.LL200:
 	ld	[%fp-12], %g2
 	wr	%g0, 0, %y
 	nop
@@ -2376,7 +2483,7 @@ main:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL188
+	bne	.LL199
 	 nop
 	ld	[%fp-4], %g1
 	mov	1, %g2
@@ -2385,16 +2492,16 @@ main:
 	ld	[%fp-16], %g2
 	and	%g2, %g1, %g1
 	st	%g1, [%fp-16]
-.LL188:
+.LL199:
 	call	sync_cores, 0
 	 nop
 	ld	[%fp-12], %g1
 	add	%g1, 1, %g1
 	st	%g1, [%fp-12]
-.LL187:
+.LL198:
 	ld	[%fp-12], %g1
 	cmp	%g1, 27
-	bleu	.LL189
+	bleu	.LL200
 	 nop
 	ld	[%fp-16], %o0
 	mov	7, %o1

@@ -37,7 +37,7 @@ Disassembly of section .text:
       74:	27 00 00 0e 	sethi  %hi(0x3800), %l3
       78:	a6 14 e2 fc 	or  %l3, 0x2fc, %l3	! 3afc <__tbss_end>
       7c:	29 00 00 0e 	sethi  %hi(0x3800), %l4
-      80:	a8 15 23 68 	or  %l4, 0x368, %l4	! 3b68 <__bss_end>
+      80:	a8 15 23 6c 	or  %l4, 0x36c, %l4	! 3b6c <__bss_end>
 
 00000084 <clear_bss>:
       84:	80 a4 c0 14 	cmp  %l3, %l4
@@ -66,7 +66,7 @@ Disassembly of section .text:
 
 000000c8 <not_reached>:
       c8:	03 00 00 37 	sethi  %hi(0xdc00), %g1
-      cc:	82 10 62 ad 	or  %g1, 0x2ad, %g1	! dead <__bss_end+0xa345>
+      cc:	82 10 62 ad 	or  %g1, 0x2ad, %g1	! dead <__bss_end+0xa341>
       d0:	91 d0 20 00 	ta  0
       d4:	01 00 00 00 	nop 
       d8:	01 00 00 00 	nop 
@@ -2664,61 +2664,63 @@ Disassembly of section .text:
     2140:	91 58 00 00 	rd  %tbr, %o0
     2144:	40 00 04 8a 	call  336c <ajit_generic_interrupt_handler>
     2148:	01 00 00 00 	nop 
-    214c:	81 8c 00 00 	mov  %l0, %psr
-    2150:	01 00 00 00 	nop 
-    2154:	01 00 00 00 	nop 
-    2158:	01 00 00 00 	nop 
-    215c:	83 50 00 00 	rd  %wim, %g1
-    2160:	84 0c 20 1f 	and  %l0, 0x1f, %g2
-    2164:	84 00 a0 01 	inc  %g2
-    2168:	84 08 a0 07 	and  %g2, 7, %g2
-    216c:	85 30 40 02 	srl  %g1, %g2, %g2
-    2170:	80 88 a0 01 	btst  1, %g2
-    2174:	02 80 00 14 	be  21c4 <interrupt_return>
-    2178:	01 00 00 00 	nop 
-    217c:	85 28 60 01 	sll  %g1, 1, %g2
-    2180:	83 30 60 07 	srl  %g1, 7, %g1
-    2184:	82 10 40 02 	or  %g1, %g2, %g1
-    2188:	82 08 60 ff 	and  %g1, 0xff, %g1
-    218c:	81 90 40 00 	mov  %g1, %wim
-    2190:	01 00 00 00 	nop 
-    2194:	01 00 00 00 	nop 
-    2198:	01 00 00 00 	nop 
-    219c:	81 e8 00 00 	restore 
-    21a0:	e0 1b a0 00 	ldd  [ %sp ], %l0
-    21a4:	e4 1b a0 08 	ldd  [ %sp + 8 ], %l2
-    21a8:	e8 1b a0 10 	ldd  [ %sp + 0x10 ], %l4
-    21ac:	ec 1b a0 18 	ldd  [ %sp + 0x18 ], %l6
-    21b0:	f0 1b a0 20 	ldd  [ %sp + 0x20 ], %i0
-    21b4:	f4 1b a0 28 	ldd  [ %sp + 0x28 ], %i2
-    21b8:	f8 1b a0 30 	ldd  [ %sp + 0x30 ], %i4
-    21bc:	fc 1b a0 38 	ldd  [ %sp + 0x38 ], %fp
-    21c0:	81 e0 00 00 	save 
+    214c:	03 00 00 0e 	sethi  %hi(0x3800), %g1
+    2150:	c2 00 62 fc 	ld  [ %g1 + 0x2fc ], %g1	! 3afc <__tbss_end>
+    2154:	80 90 40 00 	tst  %g1
+    2158:	02 80 00 08 	be  2178 <interrupt_no_hook>
+    215c:	01 00 00 00 	nop 
+    2160:	9f c0 40 00 	call  %g1
+    2164:	90 10 00 10 	mov  %l0, %o0
+    2168:	83 48 00 00 	rd  %psr, %g1
+    216c:	82 08 60 1f 	and  %g1, 0x1f, %g1
+    2170:	a0 2c 20 1f 	andn  %l0, 0x1f, %l0
+    2174:	a0 14 00 01 	or  %l0, %g1, %l0
 
-000021c4 <interrupt_return>:
-    21c4:	c2 03 a0 60 	ld  [ %sp + 0x60 ], %g1
-    21c8:	81 80 40 00 	mov  %g1, %y
-    21cc:	82 10 00 14 	mov  %l4, %g1
-    21d0:	84 10 00 15 	mov  %l5, %g2
-    21d4:	86 10 00 16 	mov  %l6, %g3
-    21d8:	88 10 00 17 	mov  %l7, %g4
-    21dc:	81 8c 00 00 	mov  %l0, %psr
-    21e0:	01 00 00 00 	nop 
-    21e4:	01 00 00 00 	nop 
-    21e8:	01 00 00 00 	nop 
-    21ec:	81 c4 40 00 	jmp  %l1
-    21f0:	81 cc 80 00 	rett  %l2
-    21f4:	01 00 00 00 	nop 
-    21f8:	01 00 00 00 	nop 
-    21fc:	01 00 00 00 	nop 
-    2200:	01 00 00 00 	nop 
-    2204:	01 00 00 00 	nop 
-    2208:	01 00 00 00 	nop 
+00002178 <interrupt_no_hook>:
+    2178:	81 8c 00 00 	mov  %l0, %psr
+    217c:	01 00 00 00 	nop 
+    2180:	01 00 00 00 	nop 
+    2184:	01 00 00 00 	nop 
+    2188:	83 50 00 00 	rd  %wim, %g1
+    218c:	84 0c 20 1f 	and  %l0, 0x1f, %g2
+    2190:	84 00 a0 01 	inc  %g2
+    2194:	84 08 a0 07 	and  %g2, 7, %g2
+    2198:	85 30 40 02 	srl  %g1, %g2, %g2
+    219c:	80 88 a0 01 	btst  1, %g2
+    21a0:	02 80 00 14 	be  21f0 <interrupt_return>
+    21a4:	01 00 00 00 	nop 
+    21a8:	85 28 60 01 	sll  %g1, 1, %g2
+    21ac:	83 30 60 07 	srl  %g1, 7, %g1
+    21b0:	82 10 40 02 	or  %g1, %g2, %g1
+    21b4:	82 08 60 ff 	and  %g1, 0xff, %g1
+    21b8:	81 90 40 00 	mov  %g1, %wim
+    21bc:	01 00 00 00 	nop 
+    21c0:	01 00 00 00 	nop 
+    21c4:	01 00 00 00 	nop 
+    21c8:	81 e8 00 00 	restore 
+    21cc:	e0 1b a0 00 	ldd  [ %sp ], %l0
+    21d0:	e4 1b a0 08 	ldd  [ %sp + 8 ], %l2
+    21d4:	e8 1b a0 10 	ldd  [ %sp + 0x10 ], %l4
+    21d8:	ec 1b a0 18 	ldd  [ %sp + 0x18 ], %l6
+    21dc:	f0 1b a0 20 	ldd  [ %sp + 0x20 ], %i0
+    21e0:	f4 1b a0 28 	ldd  [ %sp + 0x28 ], %i2
+    21e4:	f8 1b a0 30 	ldd  [ %sp + 0x30 ], %i4
+    21e8:	fc 1b a0 38 	ldd  [ %sp + 0x38 ], %fp
+    21ec:	81 e0 00 00 	save 
+
+000021f0 <interrupt_return>:
+    21f0:	c2 03 a0 60 	ld  [ %sp + 0x60 ], %g1
+    21f4:	81 80 40 00 	mov  %g1, %y
+    21f8:	82 10 00 14 	mov  %l4, %g1
+    21fc:	84 10 00 15 	mov  %l5, %g2
+    2200:	86 10 00 16 	mov  %l6, %g3
+    2204:	88 10 00 17 	mov  %l7, %g4
+    2208:	81 8c 00 00 	mov  %l0, %psr
     220c:	01 00 00 00 	nop 
     2210:	01 00 00 00 	nop 
     2214:	01 00 00 00 	nop 
-    2218:	01 00 00 00 	nop 
-    221c:	01 00 00 00 	nop 
+    2218:	81 c4 40 00 	jmp  %l1
+    221c:	81 cc 80 00 	rett  %l2
     2220:	01 00 00 00 	nop 
     2224:	01 00 00 00 	nop 
     2228:	01 00 00 00 	nop 
@@ -3761,7 +3763,7 @@ Disassembly of section .text:
     3204:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
     3208:	c4 07 a0 44 	ld  [ %fp + 0x44 ], %g2
     320c:	03 00 00 3f 	sethi  %hi(0xfc00), %g1
-    3210:	82 10 63 ff 	or  %g1, 0x3ff, %g1	! ffff <__bss_end+0xc497>
+    3210:	82 10 63 ff 	or  %g1, 0x3ff, %g1	! ffff <__bss_end+0xc493>
     3214:	82 08 80 01 	and  %g2, %g1, %g1
     3218:	b0 10 00 01 	mov  %g1, %i0
     321c:	81 e8 00 00 	restore 
@@ -3825,7 +3827,7 @@ Disassembly of section .text:
     32ec:	01 00 00 00 	nop 
     32f0:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
     32f4:	05 00 00 0e 	sethi  %hi(0x3800), %g2
-    32f8:	84 10 a3 28 	or  %g2, 0x328, %g2	! 3b28 <ajit_global_interrupt_handlers>
+    32f8:	84 10 a3 2c 	or  %g2, 0x32c, %g2	! 3b2c <ajit_global_interrupt_handlers>
     32fc:	83 28 60 02 	sll  %g1, 2, %g1
     3300:	c0 20 80 01 	clr  [ %g2 + %g1 ]
     3304:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
@@ -3849,7 +3851,7 @@ Disassembly of section .text:
     3344:	01 00 00 00 	nop 
     3348:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
     334c:	05 00 00 0e 	sethi  %hi(0x3800), %g2
-    3350:	84 10 a3 28 	or  %g2, 0x328, %g2	! 3b28 <ajit_global_interrupt_handlers>
+    3350:	84 10 a3 2c 	or  %g2, 0x32c, %g2	! 3b2c <ajit_global_interrupt_handlers>
     3354:	83 28 60 02 	sll  %g1, 2, %g1
     3358:	c6 07 a0 48 	ld  [ %fp + 0x48 ], %g3
     335c:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
@@ -3891,7 +3893,7 @@ Disassembly of section .text:
     33e4:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     33e8:	82 00 7f f0 	add  %g1, -16, %g1
     33ec:	05 00 00 0e 	sethi  %hi(0x3800), %g2
-    33f0:	84 10 a3 28 	or  %g2, 0x328, %g2	! 3b28 <ajit_global_interrupt_handlers>
+    33f0:	84 10 a3 2c 	or  %g2, 0x32c, %g2	! 3b2c <ajit_global_interrupt_handlers>
     33f4:	83 28 60 02 	sll  %g1, 2, %g1
     33f8:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     33fc:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -4206,7 +4208,7 @@ Disassembly of section .text:
     3870:	82 10 00 08 	mov  %o0, %g1
     3874:	c2 27 bf f8 	st  %g1, [ %fp + -8 ]
     3878:	03 00 00 0e 	sethi  %hi(0x3800), %g1
-    387c:	90 10 63 0c 	or  %g1, 0x30c, %o0	! 3b0c <barrier>
+    387c:	90 10 63 10 	or  %g1, 0x310, %o0	! 3b10 <barrier>
     3880:	92 10 20 04 	mov  4, %o1
     3884:	7f ff ff 60 	call  3604 <barrier_wait>
     3888:	01 00 00 00 	nop 
@@ -4218,7 +4220,7 @@ Disassembly of section .text:
     38a0:	7f ff ff b3 	call  376c <semaphore_wait>
     38a4:	01 00 00 00 	nop 
     38a8:	03 00 00 0e 	sethi  %hi(0x3800), %g1
-    38ac:	90 10 62 fc 	or  %g1, 0x2fc, %o0	! 3afc <__tbss_end>
+    38ac:	90 10 63 00 	or  %g1, 0x300, %o0	! 3b00 <holders>
     38b0:	7f ff fe 0f 	call  30ec <read_shared>
     38b4:	01 00 00 00 	nop 
     38b8:	82 10 00 08 	mov  %o0, %g1
@@ -4226,11 +4228,11 @@ Disassembly of section .text:
     38c0:	02 80 00 06 	be  38d8 <main+0x78>
     38c4:	01 00 00 00 	nop 
     38c8:	03 00 00 0e 	sethi  %hi(0x3800), %g1
-    38cc:	82 10 63 04 	or  %g1, 0x304, %g1	! 3b04 <two_at_once>
+    38cc:	82 10 63 08 	or  %g1, 0x308, %g1	! 3b08 <two_at_once>
     38d0:	84 10 20 01 	mov  1, %g2
     38d4:	c4 20 40 00 	st  %g2, [ %g1 ]
     38d8:	03 00 00 0e 	sethi  %hi(0x3800), %g1
-    38dc:	82 10 62 fc 	or  %g1, 0x2fc, %g1	! 3afc <__tbss_end>
+    38dc:	82 10 63 00 	or  %g1, 0x300, %g1	! 3b00 <holders>
     38e0:	84 10 20 01 	mov  1, %g2
     38e4:	c4 20 40 00 	st  %g2, [ %g1 ]
     38e8:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
@@ -4250,7 +4252,7 @@ Disassembly of section .text:
     3920:	7f ff ff c0 	call  3820 <delay>
     3924:	01 00 00 00 	nop 
     3928:	03 00 00 0e 	sethi  %hi(0x3800), %g1
-    392c:	82 10 62 fc 	or  %g1, 0x2fc, %g1	! 3afc <__tbss_end>
+    392c:	82 10 63 00 	or  %g1, 0x300, %g1	! 3b00 <holders>
     3930:	c0 20 40 00 	clr  [ %g1 ]
     3934:	03 00 00 0e 	sethi  %hi(0x3800), %g1
     3938:	90 10 62 f4 	or  %g1, 0x2f4, %o0	! 3af4 <semaphore>
@@ -4278,31 +4280,31 @@ Disassembly of section .text:
     3990:	08 bf ff c2 	bleu  3898 <main+0x38>
     3994:	01 00 00 00 	nop 
     3998:	03 00 00 0e 	sethi  %hi(0x3800), %g1
-    399c:	82 10 63 08 	or  %g1, 0x308, %g1	! 3b08 <finished_lock>
+    399c:	82 10 63 0c 	or  %g1, 0x30c, %g1	! 3b0c <finished_lock>
     39a0:	90 10 00 01 	mov  %g1, %o0
     39a4:	7f ff fe da 	call  350c <acquire_mutex_using_ldstub>
     39a8:	01 00 00 00 	nop 
     39ac:	03 00 00 0e 	sethi  %hi(0x3800), %g1
-    39b0:	90 10 63 00 	or  %g1, 0x300, %o0	! 3b00 <finished>
+    39b0:	90 10 63 04 	or  %g1, 0x304, %o0	! 3b04 <finished>
     39b4:	7f ff fd ce 	call  30ec <read_shared>
     39b8:	01 00 00 00 	nop 
     39bc:	82 10 00 08 	mov  %o0, %g1
     39c0:	84 00 60 01 	add  %g1, 1, %g2
     39c4:	03 00 00 0e 	sethi  %hi(0x3800), %g1
-    39c8:	82 10 63 00 	or  %g1, 0x300, %g1	! 3b00 <finished>
+    39c8:	82 10 63 04 	or  %g1, 0x304, %g1	! 3b04 <finished>
     39cc:	c4 20 40 00 	st  %g2, [ %g1 ]
     39d0:	03 00 00 0e 	sethi  %hi(0x3800), %g1
-    39d4:	82 10 63 08 	or  %g1, 0x308, %g1	! 3b08 <finished_lock>
+    39d4:	82 10 63 0c 	or  %g1, 0x30c, %g1	! 3b0c <finished_lock>
     39d8:	90 10 00 01 	mov  %g1, %o0
     39dc:	7f ff fe e5 	call  3570 <release_mutex_using_ldstub>
     39e0:	01 00 00 00 	nop 
     39e4:	03 00 00 0e 	sethi  %hi(0x3800), %g1
-    39e8:	90 10 63 0c 	or  %g1, 0x30c, %o0	! 3b0c <barrier>
+    39e8:	90 10 63 10 	or  %g1, 0x310, %o0	! 3b10 <barrier>
     39ec:	92 10 20 04 	mov  4, %o1
     39f0:	7f ff ff 05 	call  3604 <barrier_wait>
     39f4:	01 00 00 00 	nop 
     39f8:	03 00 00 0e 	sethi  %hi(0x3800), %g1
-    39fc:	90 10 63 00 	or  %g1, 0x300, %o0	! 3b00 <finished>
+    39fc:	90 10 63 04 	or  %g1, 0x304, %o0	! 3b04 <finished>
     3a00:	7f ff fd bb 	call  30ec <read_shared>
     3a04:	01 00 00 00 	nop 
     3a08:	82 10 00 08 	mov  %o0, %g1
@@ -4313,7 +4315,7 @@ Disassembly of section .text:
     3a1c:	82 10 60 01 	or  %g1, 1, %g1
     3a20:	c2 27 bf f4 	st  %g1, [ %fp + -12 ]
     3a24:	03 00 00 0e 	sethi  %hi(0x3800), %g1
-    3a28:	90 10 63 04 	or  %g1, 0x304, %o0	! 3b04 <two_at_once>
+    3a28:	90 10 63 08 	or  %g1, 0x308, %o0	! 3b08 <two_at_once>
     3a2c:	7f ff fd b0 	call  30ec <read_shared>
     3a30:	01 00 00 00 	nop 
     3a34:	82 10 00 08 	mov  %o0, %g1
@@ -4370,7 +4372,7 @@ Disassembly of section .text:
 Symbol table:
 
 
-Symbol table '.symtab' contains 321 entries:
+Symbol table '.symtab' contains 323 entries:
    Num:    Value  Size Type    Bind   Vis      Ndx Name
      0: 00000000     0 NOTYPE  LOCAL  DEFAULT  UND 
      1: 00000000     0 SECTION LOCAL  DEFAULT    1 
@@ -4646,50 +4648,52 @@ Symbol table '.symtab' contains 321 entries:
    271: 00001fd0     0 NOTYPE  LOCAL  DEFAULT    1 SW_trap_0xfd
    272: 00001fe0     0 NOTYPE  LOCAL  DEFAULT    1 SW_trap_0xfe
    273: 00002110     0 NOTYPE  LOCAL  DEFAULT    1 interrupt_window_ok
-   274: 000021c4     0 NOTYPE  LOCAL  DEFAULT    1 interrupt_return
-   275: 00000000     0 FILE    LOCAL  DEFAULT  ABS semaphore_lets_a_post_thr
-   276: 00003000    36 FUNC    LOCAL  DEFAULT    1 __ajit_store_word_mmu_byp
-   277: 00003024    40 FUNC    LOCAL  DEFAULT    1 __ajit_load_word_mmu_bypa
-   278: 0000304c    32 FUNC    LOCAL  DEFAULT    1 __ajit_read_core_thread_i
-   279: 0000306c    76 FUNC    LOCAL  DEFAULT    1 ajit_get_core_and_thread_
-   280: 000030b8    52 FUNC    LOCAL  DEFAULT    1 this_core_id
-   281: 000030ec    44 FUNC    LOCAL  DEFAULT    1 read_shared
-   282: 00003118    40 FUNC    LOCAL  DEFAULT    1 read_shared_byte
-   283: 00003140    64 FUNC    LOCAL  DEFAULT    1 ajitInterruptControlRegis
-   284: 00003180    64 FUNC    LOCAL  DEFAULT    1 readInterruptControlRegis
-   285: 000031c0    64 FUNC    LOCAL  DEFAULT    1 writeInterruptControlRegi
-   286: 00003200    40 FUNC    LOCAL  DEFAULT    1 ajitInterruptControlWrita
-   287: 00003228    92 FUNC    LOCAL  DEFAULT    1 enableInterruptController
-   288: 00003284    92 FUNC    LOCAL  DEFAULT    1 disableInterruptControlle
-   289: 00003460   112 FUNC    LOCAL  DEFAULT    1 report_and_halt
-   290: 000034d0    40 FUNC    LOCAL  DEFAULT    1 atomic_ldstub
-   291: 000034f8    20 FUNC    LOCAL  DEFAULT    1 memory_fence
-   292: 0000350c   100 FUNC    LOCAL  DEFAULT    1 acquire_mutex_using_ldstu
-   293: 00003570    36 FUNC    LOCAL  DEFAULT    1 release_mutex_using_ldstu
-   294: 00003594   112 FUNC    LOCAL  DEFAULT    1 atomic_fetch_and_add
-   295: 00003604   228 FUNC    LOCAL  DEFAULT    1 barrier_wait
-   296: 000036e8   132 FUNC    LOCAL  DEFAULT    1 semaphore_try_wait
-   297: 0000376c    92 FUNC    LOCAL  DEFAULT    1 semaphore_wait
-   298: 000037c8    88 FUNC    LOCAL  DEFAULT    1 semaphore_post
-   299: 00003af4     8 OBJECT  LOCAL  DEFAULT    2 semaphore
-   300: 00003afc     4 OBJECT  LOCAL  DEFAULT    3 holders
-   301: 00003b00     4 OBJECT  LOCAL  DEFAULT    3 finished
-   302: 00003b04     4 OBJECT  LOCAL  DEFAULT    3 two_at_once
-   303: 00003b08     1 OBJECT  LOCAL  DEFAULT    3 finished_lock
-   304: 00003b0c    28 OBJECT  LOCAL  DEFAULT    3 barrier
-   305: 00003820    64 FUNC    LOCAL  DEFAULT    1 delay
-   306: 00000000     0 FILE    LOCAL  DEFAULT  ABS freestanding_stubs.c
-   307: 0000336c   244 FUNC    GLOBAL DEFAULT    1 ajit_generic_interrupt_ha
-   308: 00003a74   128 FUNC    GLOBAL DEFAULT    1 memcpy
-   309: 00000001     0 NOTYPE  GLOBAL DEFAULT  ABS __tls_align
-   310: 00003b28    64 OBJECT  GLOBAL DEFAULT    3 ajit_global_interrupt_han
-   311: 00003b68     0 NOTYPE  GLOBAL DEFAULT    3 __bss_end
-   312: 00003afc     0 NOTYPE  GLOBAL DEFAULT    2 __tbss_start
-   313: 00000000     0 NOTYPE  GLOBAL DEFAULT    1 _start
-   314: 00003afc     0 NOTYPE  GLOBAL DEFAULT    3 __bss_start
-   315: 00003afc     0 NOTYPE  GLOBAL DEFAULT    2 __tdata_start
-   316: 00003afc     0 NOTYPE  GLOBAL DEFAULT    2 __tdata_end
-   317: 00003860   532 FUNC    GLOBAL DEFAULT    1 main
-   318: 000032e0    76 FUNC    GLOBAL DEFAULT    1 ajit_initialize_interrupt
-   319: 00003afc     0 NOTYPE  GLOBAL DEFAULT    2 __tbss_end
-   320: 0000332c    64 FUNC    GLOBAL DEFAULT    1 ajit_set_interrupt_handle
+   274: 00002178     0 NOTYPE  LOCAL  DEFAULT    1 interrupt_no_hook
+   275: 000021f0     0 NOTYPE  LOCAL  DEFAULT    1 interrupt_return
+   276: 00000000     0 FILE    LOCAL  DEFAULT  ABS semaphore_lets_a_post_thr
+   277: 00003000    36 FUNC    LOCAL  DEFAULT    1 __ajit_store_word_mmu_byp
+   278: 00003024    40 FUNC    LOCAL  DEFAULT    1 __ajit_load_word_mmu_bypa
+   279: 0000304c    32 FUNC    LOCAL  DEFAULT    1 __ajit_read_core_thread_i
+   280: 0000306c    76 FUNC    LOCAL  DEFAULT    1 ajit_get_core_and_thread_
+   281: 000030b8    52 FUNC    LOCAL  DEFAULT    1 this_core_id
+   282: 000030ec    44 FUNC    LOCAL  DEFAULT    1 read_shared
+   283: 00003118    40 FUNC    LOCAL  DEFAULT    1 read_shared_byte
+   284: 00003140    64 FUNC    LOCAL  DEFAULT    1 ajitInterruptControlRegis
+   285: 00003180    64 FUNC    LOCAL  DEFAULT    1 readInterruptControlRegis
+   286: 000031c0    64 FUNC    LOCAL  DEFAULT    1 writeInterruptControlRegi
+   287: 00003200    40 FUNC    LOCAL  DEFAULT    1 ajitInterruptControlWrita
+   288: 00003228    92 FUNC    LOCAL  DEFAULT    1 enableInterruptController
+   289: 00003284    92 FUNC    LOCAL  DEFAULT    1 disableInterruptControlle
+   290: 00003460   112 FUNC    LOCAL  DEFAULT    1 report_and_halt
+   291: 000034d0    40 FUNC    LOCAL  DEFAULT    1 atomic_ldstub
+   292: 000034f8    20 FUNC    LOCAL  DEFAULT    1 memory_fence
+   293: 0000350c   100 FUNC    LOCAL  DEFAULT    1 acquire_mutex_using_ldstu
+   294: 00003570    36 FUNC    LOCAL  DEFAULT    1 release_mutex_using_ldstu
+   295: 00003594   112 FUNC    LOCAL  DEFAULT    1 atomic_fetch_and_add
+   296: 00003604   228 FUNC    LOCAL  DEFAULT    1 barrier_wait
+   297: 000036e8   132 FUNC    LOCAL  DEFAULT    1 semaphore_try_wait
+   298: 0000376c    92 FUNC    LOCAL  DEFAULT    1 semaphore_wait
+   299: 000037c8    88 FUNC    LOCAL  DEFAULT    1 semaphore_post
+   300: 00003af4     8 OBJECT  LOCAL  DEFAULT    2 semaphore
+   301: 00003b00     4 OBJECT  LOCAL  DEFAULT    3 holders
+   302: 00003b04     4 OBJECT  LOCAL  DEFAULT    3 finished
+   303: 00003b08     4 OBJECT  LOCAL  DEFAULT    3 two_at_once
+   304: 00003b0c     1 OBJECT  LOCAL  DEFAULT    3 finished_lock
+   305: 00003b10    28 OBJECT  LOCAL  DEFAULT    3 barrier
+   306: 00003820    64 FUNC    LOCAL  DEFAULT    1 delay
+   307: 00000000     0 FILE    LOCAL  DEFAULT  ABS freestanding_stubs.c
+   308: 0000336c   244 FUNC    GLOBAL DEFAULT    1 ajit_generic_interrupt_ha
+   309: 00003a74   128 FUNC    GLOBAL DEFAULT    1 memcpy
+   310: 00000001     0 NOTYPE  GLOBAL DEFAULT  ABS __tls_align
+   311: 00003b2c    64 OBJECT  GLOBAL DEFAULT    3 ajit_global_interrupt_han
+   312: 00003b6c     0 NOTYPE  GLOBAL DEFAULT    3 __bss_end
+   313: 00003afc     0 NOTYPE  GLOBAL DEFAULT    2 __tbss_start
+   314: 00000000     0 NOTYPE  GLOBAL DEFAULT    1 _start
+   315: 00003afc     0 NOTYPE  GLOBAL DEFAULT    3 __bss_start
+   316: 00003afc     0 NOTYPE  GLOBAL DEFAULT    2 __tdata_start
+   317: 00003afc     0 NOTYPE  GLOBAL DEFAULT    2 __tdata_end
+   318: 00003860   532 FUNC    GLOBAL DEFAULT    1 main
+   319: 00003afc     0 NOTYPE  GLOBAL DEFAULT    3 thread_preempt_hook
+   320: 000032e0    76 FUNC    GLOBAL DEFAULT    1 ajit_initialize_interrupt
+   321: 00003afc     0 NOTYPE  GLOBAL DEFAULT    2 __tbss_end
+   322: 0000332c    64 FUNC    GLOBAL DEFAULT    1 ajit_set_interrupt_handle

@@ -689,7 +689,7 @@ omp_halt_this_core:
 	st	%i1, [%fp+72]
 	ld	[%fp+68], %g1
 	ld	[%fp+72], %g2
-! 223 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/omp.h" 1
+! 225 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/omp.h" 1
 	mov %g1, %o0
 	mov %g2, %o1
 	ta 0
@@ -3861,7 +3861,7 @@ omp_take_census:
 	.proc	020
 omp_enable_fpu:
 	save	%sp, -104, %sp
-! 1065 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/omp.h" 1
+! 1067 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/omp.h" 1
 	rd %psr, %g1
 ! 0 "" 2
 	st	%g1, [%fp-4]
@@ -3870,7 +3870,7 @@ omp_enable_fpu:
 	or	%g2, %g1, %g1
 	st	%g1, [%fp-4]
 	ld	[%fp-4], %g1
-! 1067 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/omp.h" 1
+! 1069 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/omp.h" 1
 	wr %g1, %psr
 	nop
 	nop
@@ -3956,7 +3956,7 @@ omp_set_up_thread_local_variables:
 	blu	.LL362
 	 nop
 	ld	[%fp-4], %g1
-! 1089 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/omp.h" 1
+! 1091 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/omp.h" 1
 	mov %g1, %g7
 ! 0 "" 2
 	restore
@@ -4250,8 +4250,8 @@ omp_program_main:
 .LL382:
 	ld	[%fp-60], %g3
 	ld	[%fp-56], %g1
-	sethi	%hi(ran.2562), %g2
-	or	%g2, %lo(ran.2562), %g2
+	sethi	%hi(ran.2567), %g2
+	or	%g2, %lo(ran.2567), %g2
 	sll	%g3, 3, %g3
 	add	%g3, %g1, %g1
 	sll	%g1, 2, %g1
@@ -4620,8 +4620,8 @@ omp_program_main.omp_fn.4:
 .LL425:
 	ld	[%fp-20], %g4
 	ld	[%fp-8], %g2
-	sethi	%hi(ran.2562), %g3
-	or	%g3, %lo(ran.2562), %g3
+	sethi	%hi(ran.2567), %g3
+	or	%g3, %lo(ran.2567), %g3
 	sll	%g4, 3, %g4
 	add	%g4, %g2, %g2
 	sll	%g2, 2, %g2
@@ -4631,8 +4631,8 @@ omp_program_main.omp_fn.4:
 	ld	[%fp-8], %g2
 	ld	[%fp-4], %g3
 	add	%g3, 1, %g4
-	sethi	%hi(ran.2562), %g3
-	or	%g3, %lo(ran.2562), %g3
+	sethi	%hi(ran.2567), %g3
+	or	%g3, %lo(ran.2567), %g3
 	sll	%o5, 3, %o5
 	add	%o5, %g2, %g2
 	sll	%g2, 2, %g2
@@ -4660,8 +4660,8 @@ omp_program_main.omp_fn.4:
 	 nop
 	ld	[%fp-20], %g1
 	add	%g1, 1, %g2
-	sethi	%hi(loops_finished.2563), %g1
-	or	%g1, %lo(loops_finished.2563), %g1
+	sethi	%hi(loops_finished.2568), %g1
+	or	%g1, %lo(loops_finished.2568), %g1
 	ld	[%g1], %g1
 	cmp	%g2, %g1
 	bg	.LL427
@@ -4675,14 +4675,14 @@ omp_program_main.omp_fn.4:
 .LL427:
 	ld	[%fp-20], %g1
 	add	%g1, 1, %g2
-	sethi	%hi(loops_finished.2563), %g1
-	or	%g1, %lo(loops_finished.2563), %g1
+	sethi	%hi(loops_finished.2568), %g1
+	or	%g1, %lo(loops_finished.2568), %g1
 	st	%g2, [%g1]
 	b	.LL429
 	 nop
 .LL422:
-	sethi	%hi(loops_finished.2563), %g1
-	or	%g1, %lo(loops_finished.2563), %g1
+	sethi	%hi(loops_finished.2568), %g1
+	or	%g1, %lo(loops_finished.2568), %g1
 	ld	[%g1], %g1
 	cmp	%g1, 7
 	ble	.LL422
@@ -4703,10 +4703,10 @@ omp_program_main.omp_fn.4:
 	jmp	%o7+8
 	 nop
 	.size	omp_program_main.omp_fn.4, .-omp_program_main.omp_fn.4
-	.local	loops_finished.2563
-	.common	loops_finished.2563,4,4
-	.local	ran.2562
-	.common	ran.2562,960,4
+	.local	loops_finished.2568
+	.common	loops_finished.2568,4,4
+	.local	ran.2567
+	.common	ran.2567,960,4
 	.align 4
 	.type	omp_program_main.omp_fn.5, #function
 	.proc	020
@@ -4736,8 +4736,8 @@ omp_program_main.omp_fn.5:
 	ld	[%fp-16], %g2
 	ld	[%fp-16], %g3
 	add	%g3, 1, %g4
-	sethi	%hi(first.2584), %g3
-	or	%g3, %lo(first.2584), %g3
+	sethi	%hi(first.2589), %g3
+	or	%g3, %lo(first.2589), %g3
 	sll	%g2, 2, %g2
 	st	%g4, [%g3+%g2]
 	ld	[%fp-16], %g2
@@ -4784,8 +4784,8 @@ omp_program_main.omp_fn.5:
 	mov	15, %g2
 	ld	[%fp-4], %g1
 	sub	%g2, %g1, %g1
-	sethi	%hi(first.2584), %g2
-	or	%g2, %lo(first.2584), %g2
+	sethi	%hi(first.2589), %g2
+	or	%g2, %lo(first.2589), %g2
 	sll	%g1, 2, %g1
 	ld	[%g2+%g1], %g2
 	mov	16, %g4
@@ -4828,6 +4828,6 @@ omp_program_main.omp_fn.5:
 	jmp	%o7+8
 	 nop
 	.size	omp_program_main.omp_fn.5, .-omp_program_main.omp_fn.5
-	.local	first.2584
-	.common	first.2584,64,4
+	.local	first.2589
+	.common	first.2589,64,4
 	.ident	"GCC: (GNU) 4.4.3"

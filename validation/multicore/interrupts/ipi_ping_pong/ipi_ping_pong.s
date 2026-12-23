@@ -408,7 +408,7 @@ report_and_halt:
 	st	%g1, [%fp-4]
 	ld	[%fp-4], %g1
 	ld	[%fp+68], %g2
-! 59 "validation/multicore/interrupts/ipi_ping_pong/../../multicore_common.h" 1
+! 62 "validation/multicore/interrupts/ipi_ping_pong/../../multicore_common.h" 1
 	mov %g1, %o0
 	mov %g2, %o1
 	ta 0
@@ -849,7 +849,7 @@ __ajit_enable_ipi_interrupt__:
 interrupts_off:
 	save	%sp, -104, %sp
 	mov	3840, %g3
-! 35 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_platform.h" 1
+! 37 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_platform.h" 1
 	rd %psr, %g2
 	or %g2, %g3, %g1
 	wr %g1, %psr
@@ -874,7 +874,7 @@ interrupts_restore:
 	st	%i0, [%fp+68]
 	ld	[%fp+68], %g2
 	mov	3840, %g3
-! 50 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_platform.h" 1
+! 52 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_platform.h" 1
 	rd %psr, %g1
 	andn %g1, %g3, %g1
 	or %g1, %g2, %g1
@@ -930,6 +930,10 @@ platform_unlock:
 	.common	console_lock,1,1
 	.local	ipi_lock
 	.common	ipi_lock,1,1
+	.local	ipi_program_handler
+	.common	ipi_program_handler,4,4
+	.local	ipi_tick_handler
+	.common	ipi_tick_handler,4,4
 	.align 4
 	.type	ipi_start_on_this_core, #function
 	.proc	020
@@ -946,8 +950,18 @@ ipi_start_on_this_core:
 	 nop
 	mov	%o0, %g1
 	st	%g1, [%fp-4]
+	ld	[%fp+68], %g1
+	cmp	%g1, 0
+	be	.LL82
+	 nop
+	sethi	%hi(ipi_program_handler), %g1
+	or	%g1, %lo(ipi_program_handler), %g1
+	ld	[%fp+68], %g2
+	st	%g2, [%g1]
+.LL82:
 	mov	11, %o0
-	ld	[%fp+68], %o1
+	sethi	%hi(platform_ipi_handler), %g1
+	or	%g1, %lo(platform_ipi_handler), %o1
 	call	ajit_set_interrupt_handler, 0
 	 nop
 	ld	[%fp-8], %g1
@@ -1065,13 +1079,13 @@ ipi_send:
 	save	%sp, -96, %sp
 	st	%i0, [%fp+68]
 	st	%i1, [%fp+72]
-.LL88:
+.LL89:
 	ld	[%fp+68], %o0
 	call	ipi_pending, 0
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL88
+	bne	.LL89
 	 nop
 	ld	[%fp+68], %o0
 	ld	[%fp+72], %o1
@@ -1079,12 +1093,40 @@ ipi_send:
 	 nop
 	mov	%o0, %g1
 	cmp	%g1, 0
-	bne	.LL88
+	bne	.LL89
 	 nop
 	restore
 	jmp	%o7+8
 	 nop
 	.size	ipi_send, .-ipi_send
+	.align 4
+	.type	ipi_peek, #function
+	.proc	0120
+ipi_peek:
+	save	%sp, -104, %sp
+	call	this_core_id, 0
+	 nop
+	mov	%o0, %g1
+	and	%g1, 0xff, %g1
+	sethi	%hi(-53248), %g2
+	or	%g2, 128, %o0
+	mov	%g1, %o1
+	mov	0, %o2
+	call	ajitIpiMessageAddress, 0
+	 nop
+	mov	%o0, %g1
+	st	%g1, [%fp-4]
+	ld	[%fp-4], %g1
+	add	%g1, 4, %g1
+	mov	%g1, %o0
+	call	__ajit_load_word_mmu_bypass__, 0
+	 nop
+	mov	%o0, %g1
+	mov	%g1, %i0
+	restore
+	jmp	%o7+8
+	 nop
+	.size	ipi_peek, .-ipi_peek
 	.align 4
 	.type	ipi_receive, #function
 	.proc	0120
@@ -1138,13 +1180,13 @@ ipi_receive:
 	 nop
 	ld	[%fp+68], %g1
 	cmp	%g1, 0
-	be	.LL91
+	be	.LL94
 	 nop
 	ld	[%fp-12], %g1
 	srl	%g1, 24, %g2
 	ld	[%fp+68], %g1
 	st	%g2, [%g1]
-.LL91:
+.LL94:
 	ld	[%fp-8], %g1
 	mov	%g1, %i0
 	restore
@@ -1157,7 +1199,7 @@ ipi_receive:
 mmu_context:
 	save	%sp, -104, %sp
 	mov	512, %g1
-! 179 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_platform.h" 1
+! 202 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_platform.h" 1
 	lda [%g1] 0x04, %g1
 ! 0 "" 2
 	st	%g1, [%fp-4]
@@ -1175,7 +1217,7 @@ mmu_set_context:
 	st	%i0, [%fp+68]
 	ld	[%fp+68], %g1
 	mov	512, %g2
-! 185 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_platform.h" 1
+! 208 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_platform.h" 1
 	sta %g1, [%g2] 0x04
 ! 0 "" 2
 	restore
@@ -1202,7 +1244,7 @@ tlb_flush_page:
 	 nop
 	ld	[%fp+68], %g1
 	and	%g1, -4096, %g1
-! 200 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_platform.h" 1
+! 223 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_platform.h" 1
 	sta %g0, [%g1] 0x03
 ! 0 "" 2
 	ld	[%fp-4], %o0
@@ -1226,13 +1268,10 @@ tlb_flush_page:
 	.local	shootdown_done
 	.common	shootdown_done,16,4
 	.align 4
-	.type	tlb_shootdown_ipi_handler, #function
+	.type	tlb_shootdown_answer, #function
 	.proc	020
-tlb_shootdown_ipi_handler:
+tlb_shootdown_answer:
 	save	%sp, -104, %sp
-	mov	0, %o0
-	call	ipi_receive, 0
-	 nop
 	sethi	%hi(shootdown_va), %g1
 	or	%g1, %lo(shootdown_va), %o0
 	call	read_shared, 0
@@ -1267,7 +1306,75 @@ tlb_shootdown_ipi_handler:
 	restore
 	jmp	%o7+8
 	 nop
-	.size	tlb_shootdown_ipi_handler, .-tlb_shootdown_ipi_handler
+	.size	tlb_shootdown_answer, .-tlb_shootdown_answer
+	.align 4
+	.type	platform_ipi_handler, #function
+	.proc	020
+platform_ipi_handler:
+	save	%sp, -104, %sp
+	call	ipi_peek, 0
+	 nop
+	mov	%o0, %g1
+	st	%g1, [%fp-4]
+	ld	[%fp-4], %g1
+	cmp	%g1, -16
+	bne	.LL105
+	 nop
+	mov	0, %o0
+	call	ipi_receive, 0
+	 nop
+	call	tlb_shootdown_answer, 0
+	 nop
+	b	.LL110
+	 nop
+.LL105:
+	ld	[%fp-4], %g1
+	cmp	%g1, -15
+	bne	.LL107
+	 nop
+	mov	0, %o0
+	call	ipi_receive, 0
+	 nop
+	sethi	%hi(ipi_tick_handler), %g1
+	or	%g1, %lo(ipi_tick_handler), %g1
+	ld	[%g1], %g1
+	cmp	%g1, 0
+	be	.LL111
+	 nop
+	sethi	%hi(ipi_tick_handler), %g1
+	or	%g1, %lo(ipi_tick_handler), %g1
+	ld	[%g1], %g1
+	call	%g1, 0
+	 nop
+	b	.LL110
+	 nop
+.LL107:
+	sethi	%hi(ipi_program_handler), %g1
+	or	%g1, %lo(ipi_program_handler), %g1
+	ld	[%g1], %g1
+	cmp	%g1, 0
+	be	.LL109
+	 nop
+	sethi	%hi(ipi_program_handler), %g1
+	or	%g1, %lo(ipi_program_handler), %g1
+	ld	[%g1], %g1
+	call	%g1, 0
+	 nop
+	b	.LL110
+	 nop
+.LL109:
+	mov	0, %o0
+	call	ipi_receive, 0
+	 nop
+	b	.LL110
+	 nop
+.LL111:
+	nop
+.LL110:
+	restore
+	jmp	%o7+8
+	 nop
+	.size	platform_ipi_handler, .-platform_ipi_handler
 	.common	taken,16,4
 	.common	wrong_source,16,4
 	.common	wrong_pointer,16,4
@@ -1292,7 +1399,7 @@ handler:
 	xor	%g1, 1, %g2
 	ld	[%fp-12], %g1
 	cmp	%g2, %g1
-	be	.LL102
+	be	.LL113
 	 nop
 	ld	[%fp-8], %g1
 	sethi	%hi(wrong_source), %g2
@@ -1304,7 +1411,7 @@ handler:
 	or	%g2, %lo(wrong_source), %g2
 	sll	%g1, 2, %g1
 	st	%g3, [%g2+%g1]
-.LL102:
+.LL113:
 	ld	[%fp-12], %g1
 	sll	%g1, 16, %g2
 	ld	[%fp-8], %g1
@@ -1315,7 +1422,7 @@ handler:
 	add	%g2, %g1, %g2
 	ld	[%fp-4], %g1
 	cmp	%g2, %g1
-	be	.LL103
+	be	.LL114
 	 nop
 	ld	[%fp-8], %g1
 	sethi	%hi(wrong_pointer), %g2
@@ -1327,7 +1434,7 @@ handler:
 	or	%g2, %lo(wrong_pointer), %g2
 	sll	%g1, 2, %g1
 	st	%g3, [%g2+%g1]
-.LL103:
+.LL114:
 	ld	[%fp-8], %g1
 	sethi	%hi(taken), %g2
 	or	%g2, %lo(taken), %g3
@@ -1350,23 +1457,23 @@ wait_for:
 	st	%i0, [%fp+68]
 	st	%i1, [%fp+72]
 	st	%g0, [%fp-4]
-	b	.LL106
+	b	.LL117
 	 nop
-.LL109:
+.LL120:
 	ld	[%fp-4], %g2
 	sethi	%hi(99328), %g1
 	or	%g1, 671, %g1
 	cmp	%g2, %g1
-	bleu	.LL107
+	bleu	.LL118
 	 nop
 	mov	0, %g1
-	b	.LL108
+	b	.LL119
 	 nop
-.LL107:
+.LL118:
 	ld	[%fp-4], %g1
 	add	%g1, 1, %g1
 	st	%g1, [%fp-4]
-.LL106:
+.LL117:
 	ld	[%fp+68], %g1
 	sethi	%hi(taken), %g2
 	or	%g2, %lo(taken), %g2
@@ -1374,10 +1481,10 @@ wait_for:
 	ld	[%g2+%g1], %g2
 	ld	[%fp+72], %g1
 	cmp	%g2, %g1
-	blu	.LL109
+	blu	.LL120
 	 nop
 	mov	1, %g1
-.LL108:
+.LL119:
 	mov	%g1, %i0
 	restore
 	jmp	%o7+8
@@ -1409,13 +1516,13 @@ main:
 	call	barrier_wait, 0
 	 nop
 	st	%g0, [%fp-8]
-	b	.LL112
+	b	.LL123
 	 nop
-.LL115:
+.LL126:
 	ld	[%fp-16], %g1
 	and	%g1, 1, %g1
 	cmp	%g1, 0
-	bne	.LL113
+	bne	.LL124
 	 nop
 	ld	[%fp-16], %g1
 	sll	%g1, 16, %g2
@@ -1435,9 +1542,9 @@ main:
 	ld	[%fp-4], %g2
 	and	%g2, %g1, %g1
 	st	%g1, [%fp-4]
-	b	.LL114
+	b	.LL125
 	 nop
-.LL113:
+.LL124:
 	ld	[%fp-8], %g1
 	add	%g1, 1, %g1
 	ld	[%fp-16], %o0
@@ -1456,14 +1563,14 @@ main:
 	mov	%g1, %o1
 	call	ipi_send, 0
 	 nop
-.LL114:
+.LL125:
 	ld	[%fp-8], %g1
 	add	%g1, 1, %g1
 	st	%g1, [%fp-8]
-.LL112:
+.LL123:
 	ld	[%fp-8], %g1
 	cmp	%g1, 49
-	bleu	.LL115
+	bleu	.LL126
 	 nop
 	sethi	%hi(barrier), %g1
 	or	%g1, %lo(barrier), %o0
@@ -1472,7 +1579,7 @@ main:
 	 nop
 	ld	[%fp-4], %g1
 	cmp	%g1, 0
-	be	.LL116
+	be	.LL127
 	 nop
 	ld	[%fp-16], %g1
 	sethi	%hi(taken), %g2
@@ -1480,36 +1587,36 @@ main:
 	sll	%g1, 2, %g1
 	ld	[%g2+%g1], %g1
 	cmp	%g1, 50
-	bne	.LL116
+	bne	.LL127
 	 nop
 	ld	[%fp-20], %g1
 	or	%g1, 1, %g1
 	st	%g1, [%fp-20]
-.LL116:
+.LL127:
 	ld	[%fp-16], %g1
 	sethi	%hi(wrong_source), %g2
 	or	%g2, %lo(wrong_source), %g2
 	sll	%g1, 2, %g1
 	ld	[%g2+%g1], %g1
 	cmp	%g1, 0
-	bne	.LL117
+	bne	.LL128
 	 nop
 	ld	[%fp-20], %g1
 	or	%g1, 2, %g1
 	st	%g1, [%fp-20]
-.LL117:
+.LL128:
 	ld	[%fp-16], %g1
 	sethi	%hi(wrong_pointer), %g2
 	or	%g2, %lo(wrong_pointer), %g2
 	sll	%g1, 2, %g1
 	ld	[%g2+%g1], %g1
 	cmp	%g1, 0
-	bne	.LL118
+	bne	.LL129
 	 nop
 	ld	[%fp-20], %g1
 	or	%g1, 4, %g1
 	st	%g1, [%fp-20]
-.LL118:
+.LL129:
 	ld	[%fp-20], %o0
 	mov	3, %o1
 	call	report_and_halt, 0
