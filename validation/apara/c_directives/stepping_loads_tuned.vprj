@@ -1,0 +1,6 @@
+SOURCES = stepping_loads.c
+THREADS = tuned
+
+RESULTS =
+error = 0x2000000
+m[result+0x0] = 0x1149

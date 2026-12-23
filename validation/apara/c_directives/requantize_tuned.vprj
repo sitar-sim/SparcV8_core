@@ -1,0 +1,13 @@
+SOURCES = requantize.c
+THREADS = tuned
+
+RESULTS =
+error = 0x2000000
+m[q+0x0] = 0x808080d5807f7f80
+m[q+0x8] = 0x7f807f80807f8080
+m[q+0x10] = 0x807f807f7f807f80
+m[q+0x18] = 0x7f807f807f7f8028
+m[q+0x20] = 0x7f7f7f7f7f80f97f
+m[q+0x28] = 0x7f7f7f807f807f7f
+m[q+0x30] = 0x417f807f7f7f7f7f
+m[q+0x38] = 0x1180807f807f8080

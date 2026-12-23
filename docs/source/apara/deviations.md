@@ -129,10 +129,12 @@ sources, the rest from the findings since.
   `OperatorClassification.txt` disagree. The model uses the assembler's
   numbering (`isa/parameters.aa`) and keys its latencies by instruction
   class, not opcode.
-- **D2, memory operations per bundle.** The microarch doc says at most two
-  (one per DMEM port); the slot rules, `mcode_align` and the reference
-  documentation allow four. The model allows four, two ports, same-bank
-  accesses one after another.
+- **D2, memory operations per bundle (settled).** The microarch doc says
+  at most two (one per DMEM port), while the slot rules, `mcode_align` and
+  the reference documentation allow four. The engine's designer confirmed
+  that a bundle may hold four, of which two proceed in parallel, one on
+  each bank's port, and the others wait behind them. This is what the
+  model does, and the C compiler checks only the limit of four.
 - **D3, slot rules.** The model enforces the microarch doc's (and the
   assembler produces them).
 - **D4, EXEC's structure.** "Holds one bundle until the slowest finishes"

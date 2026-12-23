@@ -50,7 +50,7 @@ $SPARC_HOME/model/system_models/apara/cpp_model/executable/apara_sim_cpp \
 ```
 
 ```text
-ran 317 bundles
+ran 151 bundles
 ! thread 0 halted, ERROR 0x2000000
 ...
 0 mem 0x8 0xfffffffffffffb6e
@@ -83,7 +83,7 @@ python3 $SPARC_HOME/validation/apara/run_tests.py vsum.vprj --sitar    # on the 
 ```
 
 ```text
-PASS  .../vsum.vprj (559 cycles)
+PASS  .../vsum.vprj (383 cycles)
 ```
 
 The runner compiles the C file itself. On the timing model it also
@@ -112,22 +112,22 @@ python3 $SPARC_HOME/validation/apara/run_tests.py dot_scalar.vprj dot_vector.vpr
 ```
 
 ```text
-PASS  .../dot_scalar.vprj (1059 cycles)
-PASS  .../dot_vector.vprj (144 cycles)
+PASS  .../dot_scalar.vprj (1058 cycles)
+PASS  .../dot_vector.vprj (135 cycles)
 ```
 
-The vector version is seven times faster. The body of its loop is two
+The vector version is nearly eight times faster. The body of its loop is two
 bundles. The first loads 8 elements of each vector, and the second does
 the 8 multiplications and additions.
 
 ```mcode
 L4_loop:
-    || $ld ($i64) $r2 [$r3 + 0]  $ld ($i64) $r1 [$r3 + 64] ;
-    || $dot $accumulate $r4 ($vi8) $r2 $r1 ;
+    || $ld ($i64) $r3 [$r5 + 0]  $ld ($i64) $r2 [$r5 + 64] ;
+    || $dot $accumulate $r6 ($vi8) $r3 $r2 ;
 ```
 
 The two loads share a bundle because neither depends on the other. Both
-use `i` (in `$r3`) directly, with each array's address in the
+use `i` (in `$r5`) directly, with each array's address in the
 instruction's offset (`b` is at DMEM byte 64).
 
 ### Lesson 3. Functions
@@ -146,27 +146,29 @@ and the `$return`. Here are the two small functions, from `dense.mcode`:
 
 ```mcode
 dot_row:
-    || << $r1 ($i64) $r4 4 ;
-    || $ld ($i64) $r2 [$r1 + 0]  $ld ($i64) $r1 [$r0 + 64] ;
-    || $dot $r1 ($vi8) $r2 $r1 ;
-    || + $r3 ($i64) $r1 $r0  << $r1 ($i64) $r4 4 ;
-    || $ld ($i64) $r2 [$r1 + 8]  $ld ($i64) $r1 [$r0 + 72] ;
+    || << $r7 ($i64) $r8 4  $ld ($i64) $r5 [$r0 + 64]  $ld ($i64) $r1 [$r0 + 72] ;
+    || $ld ($i64) $r6 [$r7 + 0]  $ld ($i64) $r2 [$r7 + 8] ;
+    || $dot $r4 ($vi8) $r6 $r5 ;
+    || + $r3 ($i64) $r4 $r0 ;
     || $dot $accumulate $r3 ($vi8) $r2 $r1  $return ;
 relu:
-    || - $r1 ($i64) $r2 0 ;
-    || ? ($i64) $r1 <= $goto L1_else ;
-    || + $r1 ($i64) $r2 $r0  ? ($i64) $r0 == $goto L2_end ;
+    || - $r2 ($i64) $r1 0  $null  $null  $null  $null  $null  $null  $null ;
+    || ? ($i64) $r2 <= $goto L1_else ;
+    || ? ($i64) $r0 == $goto L2_end ;
 L1_else:
-    || + $r1 ($i64) $r0 0 ;
+    || + $r1 ($i64) $r0 0  $null  $null  $null  $null  $null  $null  $null ;
 L2_end:
     || $return ;
 ```
 
-`dot_row` takes `j` in `$r4` and leaves its result in `$r3`. `relu`
-takes its argument in `$r2` and leaves its result in `$r1`. Each
-function's allocation chose these registers, and its callers move their
-arguments there. `W[j][0]` is `j` shifted left by 4 (a row is 16 bytes),
-with the column folded into the load's offset.
+`dot_row` takes `j` in `$r8` and leaves its result in `$r3`. `relu`
+takes its argument and leaves its result in `$r1`, so for a positive
+argument it has nothing to move. Each function's allocation chose these
+registers, and its callers move their arguments there. `W[j][0]` and
+`W[j][8]` are `j` shifted left by 4 (a row is 16 bytes), with the column
+folded into each load's offset, and `x`'s loads need no register at all.
+The `$null` slots widen a bundle, so that the next one starts where IMEM
+alignment wants it, with no empty bundles in between.
 
 ```sh
 python3 $SPARC_HOME/validation/apara/run_tests.py dense.vprj --sitar
@@ -260,6 +262,80 @@ atomic operations, so two threads must never update the same data (see
 python3 $SPARC_HOME/validation/apara/run_tests.py rows.vprj --sitar
 ```
 
+### Lesson 6. Telling the compiler what runs in parallel
+
+Lessons 1 to 5 left the bundles to the compiler. It fills them well
+within a stretch of straight-line code, but some things it cannot know.
+It cannot tell whether the iterations of a loop are independent, whether
+splitting a sum into several is acceptable, or which arrays a kernel reads
+together. For tuned kernels, such as the inner loops of a neural network,
+the compiler's directives say these things.
+
+This program computes the layer y = W x three ways:
+
+```c
+--8<-- "docs/source/examples/apara_c/engine/layer_tuned.c"
+```
+
+`tuned` uses four directives:
+
+- **`__bank`** puts `W` in DMEM bank 0 and `x` in bank 1. Each bank has
+  its own port, so a load from each can proceed together.
+- **`__ld256`** loads 32 bytes, 32 `int8_t` elements, into four
+  registers in one instruction.
+- **`__bundle`** puts the four `__dot_acc` in one bundle: 32
+  multiplications and additions in one step. They are independent,
+  because each has its own accumulator. The compiler checks that, and
+  refuses a bundle whose statements depend on each other.
+- **`__unroll(2)`** copies the body of the `k` loop twice. With exactly 2
+  iterations, the loop disappears.
+
+```sh
+python3 $SPARC_HOME/validation/apara/run_tests.py layer_simple.vprj layer_vector.vprj layer_tuned.vprj --sitar
+```
+
+```text
+PASS  .../layer_simple.vprj (23197 cycles)
+PASS  .../layer_vector.vprj (3085 cycles)
+PASS  .../layer_tuned.vprj (577 cycles)
+```
+
+All three give the same results. `--report` shows where each version's
+time goes:
+
+```sh
+python3 $SPARC_HOME/compiler/apara/apcc.py --report layer_tuned.c
+```
+
+```text
+simple (entry, line 9): 14 registers, frame 0 bytes, 0 spilled, 0 saved around calls
+  loop at line 11: 16 bundles, 18 instructions (1.1 per bundle), 3 loads/stores
+    bundles closed by: the end of the block (5), an operand from line 13 (4), an operand from line 14 (4), an operand from line 11 (2), an operand from line 15 (1)
+    loop at line 13: 8 bundles, 9 instructions (1.1 per bundle), 2 loads/stores
+      bundles closed by: an operand from line 14 (4), the end of the block (2), an operand from line 13 (2)
+vector (entry, line 19): 14 registers, frame 0 bytes, 0 spilled, 0 saved around calls
+  loop at line 21: 15 bundles, 17 instructions (1.1 per bundle), 3 loads/stores
+    bundles closed by: the end of the block (5), an operand from line 23 (4), an operand from line 24 (3), an operand from line 21 (2), an operand from line 25 (1)
+    loop at line 23: 7 bundles, 8 instructions (1.1 per bundle), 2 loads/stores
+      bundles closed by: an operand from line 24 (3), the end of the block (2), an operand from line 23 (2)
+tuned (entry, line 29): 26 registers, frame 0 bytes, 0 spilled, 0 saved around calls
+  loop at line 31: 11 bundles, 30 instructions (2.7 per bundle), 5 loads/stores
+    bundles closed by: an operand from line 36 (2), an operand from line 39 (2), an operand from line 45 (2), the end of the block (2), an operand from line 31 (2), an operand from line 34 (1)
+```
+
+`simple` and `vector` hold about one instruction per bundle, and their
+bundles mostly close because the next instruction waits for an operand.
+Their single accumulator makes each step wait for the one before. `tuned`
+holds 2.7 instructions per bundle, and is 40 times faster than
+`simple` and more than 5 times faster than `vector`.
+
+One rule needs care. In C, the statements of a `__bundle` run one after
+another, but in the hardware every instruction of a bundle reads the
+registers as they were before it. The compiler accepts a bundle only
+where the two agree, so a program computes the same on the engine as on
+the host. [Controlling what runs in parallel](compiler.md#controlling-what-runs-in-parallel)
+explains this with examples, and lists every directive and its rules.
+
 ---
 
 ## Part 2. The engine in a system
@@ -271,7 +347,7 @@ them, and reads the results back. [Programming the
 System](system_programming.md) explains each step. This part shows the
 C kernel's side of it.
 
-### Lesson 6. Offloading a layer to four threads
+### Lesson 7. Offloading a layer to four threads
 
 The engine's program, `layer_kernel.c`, is lesson 5's kernel at a
 larger size, with a bias. Its inputs no longer have initializers,

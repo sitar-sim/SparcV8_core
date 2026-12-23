@@ -23,6 +23,7 @@ python3 validation/apara/run_tests.py --reference --mcode-run <mcode_run>   # cr
 | `kernels/` | Larger programs in hand-scheduled mcode: dot product, vector add, SAXPY, reduction, matrix multiply on one and four threads. |
 | `c_programs/` | Programs compiled from C with `compiler/apara/apcc.py`: the language's features (functions, loops, types, inline mcode), sorting, a prime sieve, and linear algebra (dot products, matrix multiply on three threads, SAXPY, vector add with intrinsics). |
 | `c_stack/` | The C compiler's registers, frames and calls, on pieces of linear algebra and ML work: spills (tiles of accumulators), saves around calls (a dense layer), recursion (a tree reduction, top-k by quicksort, mutual recursion), local arrays (a convolution, a merge sort), a chain of 20 calls, the 64-call limit, and four threads on their own stacks. `make_tests.py` writes the tests and their expected results. |
+| `c_directives/` | ML and linear algebra kernels (GEMV, GEMM, a convolution, an FIR filter, requantization, pooling, argmax, layer normalization, SAXPY), each in a plain version and one tuned with the compiler's directives for parallel work (`__bundle`, `__unroll`, `__ld256`, `__ld64_inc`, `__bank`). Both versions must give the same results. `make_tests.py` writes them, and `--measure` compares their cycles (`README.md`). |
 | `deviations/` | Where the model departs from the engine's reference model on purpose (see the documentation's APARA Deviations and Findings page). |
 
 `check_c_on_host.py` runs the C tests on the host instead, with the host's

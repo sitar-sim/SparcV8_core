@@ -128,6 +128,79 @@ class Registers(unittest.TestCase):
         self.assertEqual(r.stack_tops, [0x10000, 0xFC00])
 
 
+def bundles_of(r):
+    """The assembled bundles, as lists of instruction mnemonics."""
+    out = []
+    for b in mcode.assemble(r.mcode)[0]:
+        if not b.pad:
+            out.append([i.op for i in b.instructions if i.op != 'NULL'])
+    return out
+
+
+class Directives(unittest.TestCase):
+    """A2: the directives for parallel work, and the scheduler."""
+
+    def test_bundle_puts_the_results_in_one_bundle(self):
+        r = compile_ok('int64_t o[4]; void main(void) { int64_t a = o[0], b = o[1], c = o[2], d = o[3]; '
+                       '__bundle { a = a + 1; b = b * 3; c = c - d; d = 0; } o[0] = a + b + c + d; }')
+        self.assertTrue(any(b.count('ADD') + b.count('MUL') + b.count('SUB') >= 4 for b in bundles_of(r)))
+
+    def test_bundle_accepts_a_shift_in_c_order(self):
+        compile_ok('int64_t o; void main(void) { int64_t x0 = 1, x1 = 2, x2 = 3; '
+                   '__bundle { x2 = x1; x1 = x0; x0 = 0; } o = x0 + x1 + x2; }')
+
+    def test_unroll_copies_the_body(self):
+        src = 'int32_t A[16]; void main(void) { __unroll(4) for (int64_t i = 0; i < 16; i++) A[i] = i; }'
+        r = compile_ok(src)
+        self.assertEqual(r.mcode.count('$st ($i32)'), 4)        # 16 = 4 * 4: no remainder loop
+        r = compile_ok(src.replace('i < 16', 'i < 15'))
+        self.assertEqual(r.mcode.count('$st ($i32)'), 5)        # and with 15, one more for the rest
+
+    def test_wide_loads_use_consecutive_registers(self):
+        r = compile_ok('int8_t A[32] __align(32); int64_t o; void main(void) { int64_t a, b, c, d; '
+                       '__ld256(&A[0], a, b, c, d); o = __dot("vi8", a, b) + __dot("vi8", c, d); }')
+        self.assertIn('$ld ($u256)', r.mcode)
+
+    def test_stepping_loads(self):
+        r = compile_ok('int8_t A[64]; int64_t o; void main(void) { int64_t off = 8; '
+                       'int64_t x = __ld64_inc(&A[0], off, 2); __st64_inc(&A[0], off, -1, x); o = off; }')
+        self.assertIn('++2]', r.mcode)
+        self.assertIn('--1]', r.mcode)
+
+    def test_bank_and_align(self):
+        r = compile_ok('int8_t A[100]; int8_t B[64] __bank(1) __align(32); int8_t C[8] __align(64); '
+                       'void main(void) {}')
+        self.assertEqual(r.symbols, {'A': 0, 'B': 0x8000, 'C': 128})
+
+    def test_scheduler_moves_independent_work_together(self):
+        # two independent chains, written one after the other, end up interleaved
+        r = compile_ok('int64_t o[2]; void main(void) { int64_t a = o[0]; a = a * 3; a = a + 1; '
+                       'int64_t b = o[1]; b = b * 5; b = b + 2; o[0] = a; o[1] = b; }')
+        self.assertTrue(any(b.count('LOAD') == 2 for b in bundles_of(r)))
+        self.assertTrue(any(b.count('MUL') == 2 for b in bundles_of(r)))
+
+    def test_large_constants_leave_the_loop(self):
+        r = compile_ok('int64_t A[8] __bank(1); int64_t o; void main(void) { int64_t s = 0; '
+                       'for (int64_t i = 0; i < 8; i++) s += A[i]; o = s; }')
+        loop = r.mcode[r.mcode.index('_loop:'):r.mcode.index('_next:')]
+        self.assertNotIn('$set', loop)
+
+    def test_bundle_in_a_loop_with_a_hoisted_constant(self):
+        # the address of B (in bank 1) is built before the loop, while the bundle is being compiled
+        r = compile_ok('int64_t A[8]; int64_t B[8] __bank(1); void main(void) { int64_t a = 0, b = 0; '
+                       'for (int64_t i = 0; i < 8; i++) { __bundle { a = a + A[i]; b = b + B[i]; } } A[0] = a + b; }')
+        loop = r.mcode[r.mcode.index('_loop:'):r.mcode.index('_next:')]
+        self.assertNotIn('$set', loop)
+        self.assertTrue(any(b.count('ADD') >= 2 for b in bundles_of(r)))
+
+    def test_report(self):
+        r = compile_ok('int64_t A[8]; int64_t o; void main(void) { int64_t s = 0; '
+                       '__unroll(2) for (int64_t i = 0; i < 8; i++) s += A[i]; o = s; }')
+        self.assertIn('main (entry', r.report)
+        self.assertIn('(unrolled by 2)', r.report)
+        self.assertIn('bundles closed by', r.report)
+
+
 class Errors(unittest.TestCase):
     def check(self, src, message, **kw):
         with self.assertRaises(apcc.CompileError) as e:
@@ -160,6 +233,51 @@ class Errors(unittest.TestCase):
 
     def test_calling_an_entry(self):
         self.check('__entry void w(void) {} void g(void) { w(); }', 'cannot be called')
+
+    def test_bundle_reads_an_earlier_write(self):
+        self.check('int64_t o; void main(void) { int64_t a = 1, b = 2; __bundle { a = b; b = a; } o = a + b; }',
+                   'reads a, which the statement at line 1 writes')
+
+    def test_bundle_writes_twice(self):
+        self.check('int64_t o; void main(void) { int64_t a = 1; __bundle { a = 2; a = 3; } o = a; }', 'written twice')
+
+    def test_bundle_memory(self):
+        self.check('int64_t A[4]; int64_t o; void main(void) { int64_t a = 1; __bundle { A[1] = a; o = A[1]; } }',
+                   'may write')
+
+    def test_bundle_statement_kinds(self):
+        self.check('int64_t o; void main(void) { __bundle { if (o) o = 1; } }', 'assignments, ++, --')
+
+    def test_bundle_too_big(self):
+        body = ' '.join('A[%d] = %d;' % (i, i) for i in range(5))
+        self.check('int64_t A[8]; void main(void) { __bundle { %s } }' % body, 'do not fit in one bundle')
+
+    def test_unroll_forms(self):
+        self.check('int64_t o; void main(void) { __unroll(2) for (int64_t i = 0; i < 8;) o++; }', 'needs a step')
+        self.check('int64_t o; void main(void) { __unroll(2) for (int64_t i = 0; i < 8; i++) i++; }',
+                   'must not change i')
+        self.check('int64_t o; void main(void) { __unroll(2) for (int64_t i = 0; i < 8; i++) break; }',
+                   'must not break')
+        self.check('int64_t o; void main(void) { __unroll(2) for (int64_t i = 0; i < 8; i--) o++; }', 'wrong way')
+        self.check('int64_t o; void main(void) { __unroll(2) o++; }', 'before a for loop')
+
+    def test_wide_transfers(self):
+        self.check('int8_t A[64]; void main(void) { int64_t a, b, c, d; __ld256(&A[8], a, b, c, d); }',
+                   'not a multiple of 32')
+        self.check('int8_t A[64]; void main(void) { int64_t a, b; __ld128(&A[0], a, a); }', 'must be different')
+        self.check('int8_t A[64]; int64_t g; void main(void) { int64_t a; __ld128(&A[0], a, g); }',
+                   'local variables')
+
+    def test_stepping_forms(self):
+        self.check('int8_t A[64]; int64_t o; void main(void) { int64_t off = 0; o = __ld64_inc(&A[0], off, 16); }',
+                   'from -16 to 15')
+        self.check('int8_t A[64]; int64_t o; void main(void) { o = __ld64_inc(&A[0], 8, 1); }',
+                   'must be a local variable')
+
+    def test_placement_forms(self):
+        self.check('int8_t A[8] __bank(2); void main(void) {}', 'banks 0 and 1')
+        self.check('int8_t A[8] __align(12); void main(void) {}', 'a power of two')
+        self.check('int8_t A[40000] __bank(0); void main(void) {}', 'does not fit in bank 0')
 
     def test_pointer_to_local(self):
         self.check('int64_t out; void main(void) { int64_t a = 1; out = &a; }', 'no pointers to locals')

@@ -34,6 +34,20 @@
 //   __asm__("mcode")                  inline mcode; %name stands for a
 //                                     variable's register
 //
+// Directives for what runs in parallel (Ref docs/source/apara/compiler.md):
+//
+//   __bundle { s1; s2; ... }          these statements' results written in
+//                                     one bundle (C meaning, checked)
+//   __unroll(n) for (...)             the loop body copied n times
+//   __ld128(addr, a, b)               a, b = the 2 dwords at addr ($u128),
+//   __ld256(addr, a, b, c, d)         or the 4 dwords ($u256), one transfer
+//   __st128(addr, a, b), __st256(addr, a, b, c, d)   the matching stores
+//   x = __ld64_inc(base, off, n)      the dword at base + off, then
+//                                     off += 8 * n (n: -16 to 15)
+//   __st64_inc(base, off, n, v)       the matching store
+//   T A[N] __bank(k)                  a global in DMEM bank k (0 or 1)
+//   T A[N] __align(n)                 a global or local array aligned to n
+//
 // On the host (below), integer elements are handled; __ld64/__st64 use
 // the host's byte order, which keeps element-wise results and dot
 // products the same as on the engine, but not their positions within a
@@ -51,6 +65,10 @@
 
 #define __entry
 #define __at(addr)
+#define __bundle
+#define __unroll(n)
+#define __bank(k)
+#define __align(n) __attribute__((aligned(n)))
 
 static inline int __apara_bits(const char* t) { return atoi(t + 2); }
 static inline int __apara_signed(const char* t) { return t[1] == 'i'; }
@@ -107,7 +125,21 @@ static inline int64_t __vreduce(const char* op, const char* t, int64_t a)
 	}
 	return r;
 }
-static inline double __fsqrt(double x) { return sqrt(x); }
+#define __ld128(addr, a, b) do { const char* __p = (const char*) (intptr_t) (addr); \
+	(a) = __apara_ld64(__p); (b) = __apara_ld64(__p + 8); } while (0)
+#define __ld256(addr, a, b, c, d) do { const char* __p = (const char*) (intptr_t) (addr); \
+	(a) = __apara_ld64(__p); (b) = __apara_ld64(__p + 8); \
+	(c) = __apara_ld64(__p + 16); (d) = __apara_ld64(__p + 24); } while (0)
+#define __st128(addr, a, b) do { char* __p = (char*) (intptr_t) (addr); \
+	__apara_st64(__p, (a)); __apara_st64(__p + 8, (b)); } while (0)
+#define __st256(addr, a, b, c, d) do { char* __p = (char*) (intptr_t) (addr); \
+	__apara_st64(__p, (a)); __apara_st64(__p + 8, (b)); \
+	__apara_st64(__p + 16, (c)); __apara_st64(__p + 24, (d)); } while (0)
+#define __ld64_inc(base, off, n) ({ int64_t __v = __apara_ld64((const char*) (intptr_t) (base) + (off)); \
+	(off) += 8 * (n); __v; })
+#define __st64_inc(base, off, n, v) do { __apara_st64((char*) (intptr_t) (base) + (off), (v)); \
+	(off) += 8 * (n); } while (0)
+#define __fsqrt(x) _Generic((x), float: sqrtf, default: sqrt)(x)   // a float's root is a float
 static inline int64_t __slice(int64_t x, int high, int low)
 {
 	return (int64_t) (((uint64_t) x >> low) & ((high - low == 63) ? ~0ULL : ((1ULL << (high - low + 1)) - 1)));

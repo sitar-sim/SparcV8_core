@@ -123,7 +123,11 @@ INTRINSICS = {
     '__vadd_rep': (1, 2), '__vsub_rep': (1, 2), '__vmul_rep': (1, 2),
     '__vreduce': (2, 1), '__fsqrt': (0, 1), '__slice': (0, 3),
     '__ld64': (0, 1), '__st64': (0, 2), '__halt': (0, 0),
+    # A2: wide and stepping transfers
+    '__ld128': (0, 3), '__ld256': (0, 5), '__st128': (0, 3), '__st256': (0, 5),
+    '__ld64_inc': (0, 3), '__st64_inc': (0, 4),
 }
+WIDE = {'__ld128': 2, '__ld256': 4, '__st128': 2, '__st256': 4}
 VECTOR_TYPES = {'v%s%d' % (k, b) for k in 'iuf' for b in (4, 8, 16, 32)}
 
 
@@ -330,19 +334,37 @@ class Parser:
             while self.accept('['):
                 dims.append(self.const_int())
                 self.expect(']')
-            at = None
-            if self.accept('__at'):
-                self.expect('(')
-                at = self.const_int()
-                self.expect(')')
+            at, bank, align = self.placement()
             init = None
             if self.accept('='):
                 init = self.initializer()
-            decls.append(Node('global', line, ctype=t, name=name, dims=dims, at=at, init=init))
+            decls.append(Node('global', line, ctype=t, name=name, dims=dims, at=at, init=init, bank=bank, align=align))
             if self.accept(';'):
                 return decls
             self.expect(',')
             name = self.ident()
+
+    def placement(self):
+        """__at(addr), __bank(k) and __align(n), in any order, after a declarator."""
+        at = bank = align = None
+        while True:
+            t = self.peek()
+            if t is None or t.text not in ('__at', '__bank', '__align'):
+                return at, bank, align
+            self.next()
+            self.expect('(')
+            v = self.const_int()
+            self.expect(')')
+            if t.text == '__at':
+                at = v
+            elif t.text == '__bank':
+                if v not in (0, 1):
+                    raise CompileError(t.line, '__bank(%d): DMEM has banks 0 and 1' % v)
+                bank = v
+            else:
+                if v < 8 or v > 4096 or v & (v - 1):
+                    raise CompileError(t.line, '__align(%d): a power of two from 8 to 4096' % v)
+                align = v
 
     def initializer(self):
         if self.accept('{'):
@@ -394,12 +416,29 @@ class Parser:
                 while self.accept('['):
                     dims.append(self.const_int())
                     self.expect(']')
+                at, bank, align = self.placement()
+                if at is not None or bank is not None:
+                    raise CompileError(line, '__at and __bank place globals (a local array is on the stack)')
+                if align is not None and not dims:
+                    raise CompileError(line, '__align applies to arrays')
                 init = (self.initializer() if dims else self.expr()) if self.accept('=') else None
-                decls.append(Node('local', line, ctype=ctype, name=name, init=init, dims=dims))
+                decls.append(Node('local', line, ctype=ctype, name=name, init=init, dims=dims, align=align))
                 if self.accept(';'):
                     break
                 self.expect(',')
             return Node('block', line, stmts=decls, scope=False)
+        if self.accept('__unroll'):
+            self.expect('(')
+            n = self.const_int()
+            self.expect(')')
+            if self.peek() is None or self.peek().text != 'for':
+                raise CompileError(line, '__unroll(n) goes just before a for loop')
+            loop = self.statement()
+            loop.unroll = n
+            return loop
+        if self.accept('__bundle'):
+            body = self.block()
+            return Node('bundle', line, stmts=body.stmts)
         if self.accept('if'):
             self.expect('(')
             cond = self.expr()
@@ -656,6 +695,10 @@ class Ins:
         self.keep = set()     # a $call: its parameter and result registers
         self.intra = False    # a $call within a recursive group
         self.offset = 0       # a frameaddr's offset within the local arrays
+        self.group = None     # registers that must be consecutive ($u128, $u256 transfers)
+        self.members = None   # a __bundle group's instructions
+        self.region = None    # a load's or store's memory: ('g', global, byte range or None),
+                              # ('l', local array), ('s', frame slot offset), or None (unknown)
 
     def __repr__(self):
         return self.text
@@ -694,9 +737,12 @@ class Function:
         self.p_in = []             # incoming parameter registers (virtual, or physical)
         self.retv = None           # the register the result leaves in
         self.reserved = set()      # registers named in inline mcode
+        self.group_of = {}         # a variable's register group (a wide transfer's), as a tuple
+        self.loops = []            # (first label, end label, line) of each loop, for the report
         self.slots = 0             # frame slots (spills and saves)
         self.spills, self.saves = 0, 0
         self.saved = set()
+        self.loops = []
         self.frame = 0
         # the calling convention, known once the function is allocated
         self.param_regs, self.ret_reg, self.clobber = [], None, set()
@@ -736,6 +782,7 @@ class Compiler:
 
     def layout(self, globals_):
         addr = 0
+        bank1 = DMEM_SIZE // 2   # where __bank(1) globals go, in order
         used = []
         for g in globals_:
             if g.name in self.globals:
@@ -748,16 +795,29 @@ class Compiler:
                     raise CompileError(g.line, 'an array size must be positive')
                 n *= d
             size = n * g.ctype.size
-            base = g.at if g.at is not None else addr
-            if base % 8:
-                raise CompileError(g.line, '__at(0x%x) is not a multiple of 8' % base)
+            align = getattr(g, 'align', None) or 8
+            bank = getattr(g, 'bank', None)
+            if g.at is not None:
+                base = g.at
+                if bank is not None and (base >= DMEM_SIZE // 2) != (bank == 1):
+                    raise CompileError(g.line, '%s: __at(0x%x) is not in bank %d' % (g.name, base, bank))
+            elif bank == 1:
+                base = (bank1 + align - 1) & ~(align - 1)
+            else:
+                base = (addr + align - 1) & ~(align - 1)
+            if base % align:
+                raise CompileError(g.line, '%s: __at(0x%x) is not a multiple of %d' % (g.name, base, align))
+            if bank == 0 and base + size > DMEM_SIZE // 2:
+                raise CompileError(g.line, '%s does not fit in bank 0 (32 KB)' % g.name)
             if base + size > DMEM_SIZE:
                 raise CompileError(g.line, '%s does not fit in DMEM (64 KB)' % g.name)
             for (b, s, name) in used:
                 if base < b + s and b < base + size:
                     raise CompileError(g.line, '%s overlaps %s in DMEM' % (g.name, name))
             used.append((base, size, g.name))
-            if g.at is None:
+            if g.at is None and bank == 1:
+                bank1 = (base + size + 7) & ~7
+            elif g.at is None:
                 addr = (base + size + 7) & ~7
             self.globals[g.name] = (base + self.dmem_base, g.ctype, g.dims)
             if g.init is not None:
@@ -863,6 +923,12 @@ class Compiler:
     def add(self, ins):
         ins.line, ins.depth = self.cur_line, self.depth
         self.code.append(ins)
+        # the scaled-index cache (Ref scaled) holds within a basic block,
+        # while the variable keeps its value
+        if ins.kind in ('ctl', 'asm'):
+            self.cse = {}
+        elif ins.dst and self.cse:
+            self.cse = {key: v for key, v in self.cse.items() if key[0] not in ins.dst}
         return ins
 
     def emit(self, text, dst=(), src=(), kind='alu'):
@@ -874,6 +940,7 @@ class Compiler:
 
     def place_label(self, name):
         self.code.append(Ins(name, kind='label'))
+        self.cse = {}
 
     def temp(self, ctype):
         return Operand(self.newv(), ctype, True)
@@ -885,6 +952,24 @@ class Compiler:
         self.emit('? ($i64) $r0 == $goto %s' % label, kind='ctl')
 
     def load_const(self, value, ctype, op=None):
+        hoist = op is None and self.depth > 0 and self.preheader is not None
+        if hoist:
+            # A constant that needs $set, inside a loop, is built once before
+            # the outermost loop, and shared (read only) by its uses.
+            key = (value if not ctype.is_float else float_bits(float(value), ctype.bits), ctype.is_float, ctype.bits)
+            small = not ctype.is_float and -512 <= (int(value) & ((1 << 64) - 1)) - \
+                ((1 << 64) if (int(value) >> 63) & 1 else 0) <= 511
+            if not small:
+                if key not in self.consts:
+                    code, self.code = self.code, []
+                    depth, self.depth = self.depth, 0
+                    t = self.load_const(value, ctype, self.temp(ctype))
+                    built, self.code, self.depth = self.code, code, depth
+                    self.code[self.preheader:self.preheader] = built
+                    self.preheader += len(built)
+                    self.hoisted += len(built)
+                    self.consts[key] = t.reg
+                return Operand(self.consts[key], ctype, False)
         op = op or self.temp(ctype)
         if ctype.is_float:
             bits = float_bits(float(value), ctype.bits)
@@ -986,11 +1071,11 @@ class Compiler:
                 base, ct, dims = self.globals[e.name]
                 if dims:  # an array name is its address
                     return self.load_const(base, I64)
-                return self.load_global(base, ct, None)
+                return self.load_global(base, ct, None, ('g', e.name, (base, base + ct.size)))
             raise CompileError(e.line, '%s is not defined' % e.name)
         if k == 'index':
             base, ct, idx = self.element(e)
-            return self.load_global(base, ct, idx)
+            return self.load_global(base, ct, idx, self.last_region)
         if k == 'addr':
             if e.e.kind == 'var':
                 loc = self.find(e.e.name)
@@ -1078,9 +1163,11 @@ class Compiler:
         if loc is not None and loc[0] == 'array':
             arr = loc[1]
             ct, dims, local = arr.ctype, arr.dims, arr
+            self.last_region = ('l', e.name, None)
         elif loc is None and e.name in self.globals and self.globals[e.name][2]:
             base, ct, dims = self.globals[e.name]
             local = None
+            self.last_region = ('g', e.name, None)
         else:
             raise CompileError(e.line, '%s is not an array' % e.name)
         if len(e.idx) != len(dims):
@@ -1099,6 +1186,8 @@ class Compiler:
             if isinstance(c, int):
                 const_off += c * k
                 continue
+            idx, c = split_constant(idx)   # i + 3: i here, and 3 into the constant
+            const_off += c * k
             term = self.scaled(self.convert(self.gen(idx), I64), k)
             if off is None:
                 off = term
@@ -1107,6 +1196,8 @@ class Compiler:
                 self.emit('+ %s ($i64) %s %s' % (R(t.reg), R(off.reg), R(term.reg)), dst=[t.reg], src=[off.reg, term.reg])
                 off = t
         if local is None:
+            if off is None:   # a constant element: its exact bytes
+                self.last_region = ('g', e.name, (base + const_off, base + const_off + ct.size))
             return base + const_off, ct, off   # off is only read, so a variable's own register will do
         b = self.frame_address(local, const_off)
         if off is None:
@@ -1115,9 +1206,15 @@ class Compiler:
         return 0, ct, b
 
     def scaled(self, v, k):
-        """v * k (k > 0, a constant), as a shift when k is a power of two."""
+        """v * k (k > 0, a constant), as a shift when k is a power of two.
+        For a variable, the result is kept for the rest of the basic block,
+        so that A[i][k] and B[j][k] compute k * 4 once."""
         if k == 1:
             return v
+        if not v.temp:
+            key = (v.reg, k)
+            if key in self.cse:
+                return Operand(self.cse[key], I64, False)
         t = v if v.temp else self.temp(I64)
         if k & (k - 1) == 0:
             self.emit('<< %s ($i64) %s %d' % (R(t.reg), R(v.reg), k.bit_length() - 1), dst=[t.reg], src=[v.reg])
@@ -1126,21 +1223,101 @@ class Compiler:
         else:
             kk = self.load_const(k, I64)
             self.emit('* %s ($i64) %s %s' % (R(t.reg), R(v.reg), R(kk.reg)), dst=[t.reg], src=[v.reg, kk.reg])
+        if not v.temp:
+            self.cse[(v.reg, k)] = t.reg
+            return Operand(t.reg, I64, False)   # shared: only read
         return t
+
+    def wide(self, e, k, load):
+        """__ld128/__ld256(addr, a, b, ...) and __st128/__st256(addr, a, b, ...):
+        k consecutive dwords in one transfer, to or from k registers that
+        the allocator makes consecutive."""
+        size = 8 * k
+        addr, srcs, region = self.address_of(e.args[0], size)
+        if region and region[0] == 'g' and region[2] is not None and region[2][0] % size:
+            raise CompileError(e.line, '%s: the address 0x%x is not a multiple of %d' % (e.name, region[2][0], size))
+        tc = '($u128)' if k == 2 else '($u256)'
+        regs = [self.find(a.name)[1] if a.kind == 'var' and self.find(a.name) is not None
+                and self.find(a.name)[0] == 'var' else None for a in e.args[1:]]
+        # The variables themselves can be the consecutive registers, when
+        # they are distinct and in no other group. Otherwise the transfer
+        # goes through fresh registers, and moves.
+        direct = None not in regs and len(set(regs)) == k and \
+            all(self.f.group_of.get(r, tuple(regs)) == tuple(regs) for r in regs)
+        if direct:
+            group = regs
+            for r in regs:
+                self.f.group_of[r] = tuple(regs)
+        else:
+            group = [self.newv() for _ in range(k)]
+        self.f.nospill |= set(group)
+        if load:
+            if None in regs:
+                bad = e.args[1 + regs.index(None)]
+                raise CompileError(e.line, '%s: the values go into local variables, and %s is not one'
+                                   % (e.name, getattr(bad, 'name', 'this')))
+            if len(set(regs)) != k:
+                raise CompileError(e.line, '%s: the %d variables must be different' % (e.name, k))
+            ins = self.emit('$ld %s %s %s' % (tc, R(group[0]), addr), dst=group, src=srcs, kind='mem')
+            ins.group, ins.region = group, region
+            if not direct:
+                for v, g in zip(regs, group):
+                    self.move(v, g)
+        else:
+            if not direct:
+                values = [self.gen(a) for a in e.args[1:]]
+                for g, v in zip(group, values):
+                    ins = self.emit('+ %s ($i64) %s $r0' % (R(g), R(v.reg)), dst=[g], src=[v.reg])
+                    ins.move = (g, v.reg)
+            ins = self.emit('$st %s %s %s' % (tc, addr, R(group[0])), src=srcs + group, kind='store')
+            ins.group, ins.region = group, region
+        return Operand(0, VOID, False)
+
+    def stepping(self, e, load):
+        """x = __ld64_inc(base, off, n), __st64_inc(base, off, n, v): the
+        dword at base + off, after which off += 8 * n, in one instruction."""
+        off = e.args[1]
+        if off.kind != 'var' or self.find(off.name) is None or self.find(off.name)[0] != 'var':
+            raise CompileError(e.line, '%s: the offset must be a local variable' % e.name)
+        step = const_eval(e.args[2])
+        if not isinstance(step, int) or not -16 <= step <= 15:
+            raise CompileError(e.line, '%s: the step must be a constant from -16 to 15' % e.name)
+        o = self.find(off.name)[1]
+        base = self.convert(self.gen(e.args[0]), I64)
+        incr = ('++%d' % step) if step >= 0 else ('--%d' % -step)
+        if load:
+            t = self.temp(I64)
+            ins = self.emit('$ld ($i64) %s [%s + %s %s]' % (R(t.reg), R(base.reg), R(o), incr),
+                            dst=[t.reg, o], src=[base.reg, o], kind='mem')
+            return t
+        v = self.gen(e.args[3])
+        ins = self.emit('$st ($i64) [%s + %s %s] %s' % (R(base.reg), R(o), incr, R(v.reg)),
+                        dst=[o], src=[base.reg, o, v.reg], kind='store')
+        del ins
+        return Operand(0, VOID, False)
 
     def copy(self, op):
         t = self.temp(op.ctype)
         self.move(t.reg, op.reg)
         return t
 
-    def address_of(self, e):
-        """The '[rs1 + ...]' operand of a load or store at the address e:
+    def address_of(self, e, size=8):
+        """The '[rs1 + ...]' operand of a load or store of `size` bytes at
+        the address e, its source registers, and the memory it touches.
         &A[i] folds A's address into the instruction's offset."""
         if e.kind == 'addr' and e.e.kind == 'index':
             base, ct, idx = self.element(e.e)
-            return self.address_operands(base, idx)
+            region = self.last_region
+            if region[0] == 'g' and region[2] is not None:
+                region = ('g', region[1], (region[2][0], region[2][0] + size))
+            addr, srcs = self.address_operands(base, idx)
+            return addr, srcs, region
+        if e.kind == 'var' and self.find(e.name) is None and e.name in self.globals and self.globals[e.name][2]:
+            base = self.globals[e.name][0]   # an array's name: its first element
+            addr, srcs = self.address_operands(base, None)
+            return addr, srcs, ('g', e.name, (base, base + size))
         a = self.convert(self.gen(e), I64)
-        return '[%s + 0]' % R(a.reg), [a.reg]
+        return '[%s + 0]' % R(a.reg), [a.reg], None
 
     def mem_type(self, ct):
         if ct.is_float:
@@ -1159,15 +1336,17 @@ class Compiler:
         b = self.load_const(base, I64)
         return '[%s + %s]' % (R(b.reg), R(idx.reg)), [b.reg, idx.reg]
 
-    def load_global(self, base, ct, idx):
+    def load_global(self, base, ct, idx, region=None):
         addr, srcs = self.address_operands(base, idx)
         t = self.temp(ct)
-        self.emit('$ld %s %s %s' % (self.mem_type(ct), R(t.reg), addr), dst=[t.reg], src=srcs, kind='mem')
+        ins = self.emit('$ld %s %s %s' % (self.mem_type(ct), R(t.reg), addr), dst=[t.reg], src=srcs, kind='mem')
+        ins.region = region
         return t
 
-    def store_global(self, base, ct, idx, value):
+    def store_global(self, base, ct, idx, value, region=None):
         addr, srcs = self.address_operands(base, idx)
-        self.emit('$st %s %s %s' % (self.mem_type(ct), addr, R(value.reg)), src=srcs + [value.reg], kind='store')
+        ins = self.emit('$st %s %s %s' % (self.mem_type(ct), addr, R(value.reg)), src=srcs + [value.reg], kind='store')
+        ins.region = region
 
     def small_int(self, e):
         v = const_eval(e)
@@ -1316,7 +1495,7 @@ class Compiler:
         if target.kind == 'var' and target.name in self.globals and not self.globals[target.name][2]:
             base, ct, _ = self.globals[target.name]
             v = self.convert(self.gen(value), ct)
-            self.store_global(base, ct, None, v)
+            self.store_global(base, ct, None, v, ('g', target.name, (base, base + ct.size)))
             return v
         if target.kind == 'index':
             loc = self.find(target.name)
@@ -1326,7 +1505,7 @@ class Compiler:
                 ct = self.globals.get(target.name, (0, I64, []))[1]
             v = self.convert(self.gen(value), ct)
             base, ct, idx = self.element(target)
-            self.store_global(base, ct, idx, v)
+            self.store_global(base, ct, idx, v, self.last_region)
             return v
         name = getattr(target, 'name', None)
         if name is not None and loc is None and name not in self.globals:
@@ -1380,15 +1559,21 @@ class Compiler:
             self.emit('$slice %s %d %d %s' % (R(t.reg), hi, lo, R(a.reg)), dst=[t.reg], src=[a.reg])
             return t
         if n == '__ld64':
-            addr, srcs = self.address_of(e.args[0])
+            addr, srcs, region = self.address_of(e.args[0])
             t = self.temp(I64)
-            self.emit('$ld ($i64) %s %s' % (R(t.reg), addr), dst=[t.reg], src=srcs, kind='mem')
+            ins = self.emit('$ld ($i64) %s %s' % (R(t.reg), addr), dst=[t.reg], src=srcs, kind='mem')
+            ins.region = region
             return t
         if n == '__st64':
-            addr, srcs = self.address_of(e.args[0])
+            addr, srcs, region = self.address_of(e.args[0])
             v = self.gen(e.args[1])
-            self.emit('$st ($i64) %s %s' % (addr, R(v.reg)), src=srcs + [v.reg], kind='store')
+            ins = self.emit('$st ($i64) %s %s' % (addr, R(v.reg)), src=srcs + [v.reg], kind='store')
+            ins.region = region
             return Operand(0, VOID, False)
+        if n in WIDE:
+            return self.wide(e, WIDE[n], n.startswith('__ld'))
+        if n in ('__ld64_inc', '__st64_inc'):
+            return self.stepping(e, n == '__ld64_inc')
         if n == '__fsqrt':
             a = self.gen(e.args[0])
             if not a.ctype.is_float:
@@ -1461,11 +1646,21 @@ class Compiler:
                 self.place_label(l_end)
             else:
                 self.place_label(l_else)
+        elif k == 'for' and getattr(s, 'unroll', None):
+            self.stmt(unroll_loop(s))
+        elif k == 'bundle':
+            self.bundle(s)
         elif k == 'for':
             self.scopes.append({})
+            outermost = self.depth == 0
+            if outermost:
+                self.preheader, self.consts = len(self.code), {}
             if s.init is not None:
                 self.stmt(s.init)
             l_body, l_cont, l_end = self.new_label('loop'), self.new_label('next'), self.new_label('done')
+            tag = (' (unrolled by %d)' % s.unrolled) if getattr(s, 'unrolled', None) else \
+                (' (the remainder)' if getattr(s, 'remainder', False) else '')
+            self.f.loops.append((l_body, l_end, s.line, self.depth + 1, tag))
             if s.test_first and s.cond is not None:
                 self.branch(s.cond, l_end, False)
             self.loops.append((l_cont, l_end))
@@ -1483,6 +1678,8 @@ class Compiler:
             self.loops.pop()
             self.place_label(l_end)
             self.scopes.pop()
+            if outermost:
+                self.preheader = None
         elif k in ('break', 'continue'):
             if not self.loops:
                 raise CompileError(s.line, '%s outside a loop' % k)
@@ -1502,12 +1699,96 @@ class Compiler:
         else:
             raise CompileError(s.line, 'cannot compile %s' % k)
 
+    STORES = ('__st64', '__st128', '__st256', '__st64_inc')
+
+    def bundle(self, s):
+        """__bundle { s1; s2; ... }: the statements keep their C meaning, and
+        the last instruction of each (the one that writes its result) goes
+        into one bundle. The work that prepares their operands comes first.
+        The bundle then gives the same result as the statements one after
+        another only if no statement reads a variable, or memory that may
+        be the same, that an earlier one writes. The compiler checks that."""
+        names = {}
+        for sc in self.scopes:
+            for n, v in sc.items():
+                if v[0] == 'var':
+                    names[v[1]] = n
+        pieces = []
+        for st in s.stmts:
+            ok = st.kind == 'expr' and (st.expr.kind in ('assign', 'incdec') or
+                                        (st.expr.kind == 'call' and st.expr.name in self.STORES))
+            if not ok:
+                raise CompileError(st.line, '__bundle holds assignments, ++, -- and store intrinsics only')
+            mark, vmark, hoisted = len(self.code), self.vcount, self.hoisted
+            self.stmt(st)
+            mark += self.hoisted - hoisted   # constants built before the loop moved the statement's code
+            piece = self.code[mark:]
+            del self.code[mark:]
+            real = [x for x in piece if x.kind != 'label']
+            if len(real) != len(piece):
+                raise CompileError(st.line, '__bundle: this statement needs a branch (a comparison or ?: in a '
+                                            'value), so it cannot be part of a bundle')
+            if not piece:
+                raise CompileError(st.line, '__bundle: this statement does nothing')
+            final, prep = piece[-1], piece[:-1]
+            for x in prep:
+                if any(r <= vmark for r in x.dst):
+                    raise CompileError(st.line, '__bundle: this statement takes more than one instruction to '
+                                                'write its result (as a narrow type, wrapped after the '
+                                                'arithmetic, does). Use a 64-bit variable, or move it out of '
+                                                'the bundle')
+            if final.kind in ('ctl', 'asm', 'par'):
+                raise CompileError(st.line, '__bundle: this statement cannot be part of a bundle')
+            pieces.append((st, prep, final, vmark))
+        # the C meaning: no statement reads what an earlier one writes
+        for j, (sj, pj, fj, vj) in enumerate(pieces):
+            reads = set()
+            for x in pj + [fj]:
+                reads |= {r for r in x.src if r <= vj}
+            loads = [x for x in pj + [fj] if x.kind == 'mem']
+            for i in range(j):
+                si, pi, fi, vi = pieces[i]
+                wrote = {r for r in fi.dst if r <= vi}
+                both = reads & wrote
+                if both:
+                    raise CompileError(sj.line, '__bundle: this statement reads %s, which the statement at line %d '
+                                                'writes. In a bundle every instruction reads the values from '
+                                                'before it, so the two would not compute what C says. Order the '
+                                                'statements so that none reads what an earlier one writes'
+                                       % (names.get(min(both), 'a variable'), si.line))
+                twice = {r for r in fj.dst if r <= vj} & wrote
+                if twice:
+                    raise CompileError(sj.line, '__bundle: %s is written twice (also at line %d)'
+                                       % (names.get(min(twice), 'a variable'), si.line))
+                if fi.kind == 'store':
+                    for x in loads:
+                        if may_alias(fi.region, x.region):
+                            raise CompileError(sj.line, '__bundle: this statement reads memory that the store at '
+                                                        'line %d may write' % si.line)
+        finals = [f for _, _, f, _ in pieces]
+        if len(finals) > 8 or sum(f.kind in ('mem', 'store') for f in finals) > 4 or \
+                sum(f.kind == 'div' for f in finals) > 1:
+            raise CompileError(s.line, '__bundle: %d instructions, %d of them loads or stores and %d divides, do '
+                                       'not fit in one bundle (at most 8, 4 and 1)'
+                               % (len(finals), sum(f.kind in ('mem', 'store') for f in finals),
+                                  sum(f.kind == 'div' for f in finals)))
+        for _, prep, _, _ in pieces:
+            self.code += prep
+        g = self.emit('', dst=set().union(*[f.dst for f in finals]), src=set().union(*[f.src for f in finals]),
+                      kind='group')
+        g.members = finals
+        g.line = s.line
+        self.cse = {}
+
     def local_array(self, s):
         if not self.reserve_sp:
             raise NeedStack()
         if s.init is not None:
             raise CompileError(s.line, 'a local array cannot have an initializer: assign its elements')
-        align = 32 if s.ctype.size * max(1, s.dims[-1]) >= 32 else 8
+        align = getattr(s, 'align', None) or (32 if s.ctype.size * max(1, s.dims[-1]) >= 32 else 8)
+        if align > 32:
+            raise CompileError(s.line, '__align(%d): a local array can be aligned to at most 32 bytes '
+                                       '(the stack pointer\'s alignment)' % align)
         off = (self.f.array_bytes + align - 1) & ~(align - 1)
         for d in s.dims:
             if d <= 0:
@@ -1545,6 +1826,9 @@ class Compiler:
     def generate(self, f):
         """Instructions on virtual registers for one function."""
         self.f, self.code, self.loops, self.depth = f, f.code, [], 0
+        self.cse = {}
+        self.preheader, self.consts = None, {}
+        self.hoisted = 0   # instructions moved before a loop so far (Ref load_const)
         self.cur_line = f.node.line
         self.scopes = [{}]
         self.place_label(f.name)
@@ -1606,7 +1890,44 @@ class Compiler:
             if self.uses_stack and name in self.entries:
                 self.default_stack_pointer(f)
             code += f.code
-        return schedule(code, self.optimize)
+        self.stats = []
+        return schedule(code, self.optimize, self.stats)
+
+    def report(self):
+        """A text report: for each function its registers, frame, spills and
+        saves; for each loop how full its bundles are, and why each closed."""
+        out = []
+        by_label = {}
+        for k, (lab, members, reason) in enumerate(self.stats):
+            if lab:
+                by_label[lab] = k
+        for name in self.entries + [n for n in self.functions if n not in self.entries]:
+            f = self.functions[name]
+            regs = set()
+            for ins in f.code:
+                for m in (ins.members or [ins]):
+                    regs |= {r for r in m.dst | m.src if 0 < r < 32}
+            what = 'entry' if name in self.entries else ('recursive' if f.recursive else 'function')
+            out.append('%s (%s, line %d): %d registers, frame %d bytes, %d spilled, %d saved around calls%s'
+                       % (name, what, f.node.line, len(regs), f.frame, f.spills, f.saves,
+                          (', calls %d deep' % self.static_depth[name]) if name in self.static_depth and
+                          self.static_depth[name] else ''))
+            for first, end, line, depth, tag in f.loops:
+                if first not in by_label or end not in by_label:
+                    continue
+                part = self.stats[by_label[first]:by_label[end]]
+                n_ins = sum(1 for _, ms, _ in part for m in ms if m.text != '$null')
+                n_mem = sum(1 for _, ms, _ in part for m in ms if m.kind in ('mem', 'store'))
+                reasons = {}
+                for _, ms, why in part:
+                    if why:
+                        reasons[why] = reasons.get(why, 0) + 1
+                out.append('  %sloop at line %d%s: %d bundles, %d instructions (%.1f per bundle), %d loads/stores'
+                           % ('  ' * (depth - 1), line, tag, len(part), n_ins, n_ins / max(1, len(part)), n_mem))
+                if reasons:
+                    out.append('  %s  bundles closed by: %s' % ('  ' * (depth - 1), ', '.join(
+                        '%s (%d)' % (w, c) for w, c in sorted(reasons.items(), key=lambda x: -x[1]))))
+        return '\n'.join(out) + '\n'
 
     def bind_calls(self, f):
         """Fills in each call's registers from its callee's convention."""
@@ -1658,7 +1979,20 @@ class Compiler:
                     continue
                 ins.text = '|| ' + '  '.join('+ $r%d ($i64) $r%d $r0' % pq for pq in pairs) + ' ;'
                 ins.dst, ins.src = {p for p, a in pairs}, {a for p, a in pairs}
+                ins.pairs = pairs
                 out.append(ins)
+                continue
+            if ins.kind == 'group':
+                members = []
+                for m in ins.members:
+                    if m.move and col(m.move[0]) == col(m.move[1]):
+                        continue
+                    m.text = sub(m.text)
+                    m.dst, m.src = {col(r) for r in m.dst}, {col(r) for r in m.src}
+                    members.append(m)
+                if members:
+                    ins.members = members
+                    out.append(ins)
                 continue
             if ins.kind == 'frameaddr':
                 rb, off = col(next(iter(ins.dst))), array_base + ins.offset
@@ -1783,9 +2117,13 @@ class Allocator:
     def run(self):
         f, c = self.f, self.c
         colors = [r for r in c.colors if r not in f.reserved]
+        self.budget = set(colors)
         saved = set()
         while True:
             live_out = liveness(f.code)
+            if f.name not in c.entries:
+                peak = max([len([r for r in lo if r >= VBASE]) for lo in live_out] + [0])
+                self.budget = set(colors[:peak + 8])
             nodes, adj, forb, removable, pref = self.graph(live_out, saved)
             color, failed = self.color(nodes, adj, forb, pref, colors)
             if not failed:
@@ -1870,10 +2208,23 @@ class Allocator:
         cset = set(colors)
         K = len(colors)
         cost = self.costs(nodes)
-        remaining = set(nodes)
+        groups = {}
+        for ins in self.f.code:
+            if ins.group:
+                for v in ins.group:
+                    groups[v] = tuple(ins.group)
+        # the members of register groups go on the stack last, so that they
+        # are colored first, while consecutive registers are easy to find
+        remaining = set(v for v in nodes if v not in groups)
         stack = []
         deg = {v: len(adj[v]) + len(forb[v] & cset) for v in nodes}
-        while remaining:
+        while True:
+            if not remaining:
+                remaining = set(v for v in nodes if v in groups and v not in stack)
+                if not remaining:
+                    break
+                stack += sorted(remaining)
+                break
             low = [v for v in remaining if deg[v] < K]
             if low:
                 v = min(low)
@@ -1893,6 +2244,28 @@ class Allocator:
         spans = {k: [] for k in colors}   # the (first, last) positions of each color's values
         color, failed = {}, []
         for v in reversed(stack):
+            if v in color:
+                continue
+            if v in groups:
+                g = groups[v]
+                best = None
+                for k in colors:
+                    ks = [k + i for i in range(len(g))]
+                    if not all(c in cset for c in ks):
+                        continue
+                    if any(c in forb[m] or c in {color[n] for n in adj[m] if n in color} for m, c in zip(g, ks)):
+                        continue
+                    score = sum(1 for m, c in zip(g, ks)
+                                for p in pref[m] if (p if p < VBASE else color.get(p)) == c)
+                    if best is None or score > best[0]:
+                        best = (score, ks)
+                if best is None:
+                    raise CompileError(self.f.node.line, 'no %d consecutive free registers for a wide transfer in %s'
+                                       % (len(g), self.f.name))
+                for m, c in zip(g, best[1]):
+                    color[m] = c
+                    spans[c].append((first.get(m, 0), last.get(m, 0)))
+                continue
             used = {color[n] for n in adj[v] if n in color} | forb[v]
             avail = [k for k in colors if k not in used]
             if not avail:
@@ -1910,29 +2283,23 @@ class Allocator:
             spans[choice].append((first.get(v, 0), last.get(v, 0)))
         return color, failed
 
-    REUSE_GAP = 8
-
     def pick(self, avail, spans, at):
-        """A register for a value first written at position `at`. The first
-        choice is one whose last use came at least REUSE_GAP instructions
-        earlier, so that reusing it adds no dependence the scheduler would
-        have to respect. The next is an unused one (which grows the set a
-        call overwrites), and the last the one free the longest."""
-        best, best_gap, unused = None, -1, None
-        for k in avail:
-            if not spans[k]:
-                if unused is None:
-                    unused = k
-                continue
-            gap = min((at - l) if l < at else -1 for f, l in spans[k] if f <= at) if \
-                any(f <= at for f, l in spans[k]) else 10 ** 9
-            if gap >= self.REUSE_GAP and (best is None or gap < best_gap):
-                best, best_gap = k, gap
-        if best is not None:
-            return best
-        if unused is not None:
-            return unused
-        return max(avail, key=lambda k: min((at - l) if l < at else -1 for f, l in spans[k]))
+        """A register for a value first written at position `at`, spread out
+        so that reusing a register adds as few dependences as possible for
+        the scheduler: an unused one first, else the one whose last use came
+        longest ago. An entry function may use all the registers. A called
+        function stays within a budget (its peak pressure plus 8), since every
+        register it writes is one its callers cannot keep values in."""
+        budget = [k for k in avail if k in self.budget]
+        cands = budget or avail
+        unused = [k for k in cands if not spans[k]]
+        if unused:
+            return unused[0]
+
+        def idle(k):
+            before = [l for f, l in spans[k] if f <= at]
+            return (at - max(before)) if before and max(before) < at else (-1 if before else 10 ** 9)
+        return max(cands, key=lambda k: (idle(k), -k))
 
     def slot(self):
         f = self.f
@@ -1962,6 +2329,7 @@ class Allocator:
     def mem(self, text, dst, src, kind, at):
         x = Ins(text, dst, src, kind)
         x.line, x.depth = at.line, at.depth
+        x.region = ('s', int(re.search(r'\[\$r31 \+ (\d+)\]', text).group(1)), None)
         return x
 
     def insert_saves(self, live_out, color, saved):
@@ -1986,6 +2354,8 @@ class Allocator:
 
 
 def rename(ins, v, t):
+    for m in ins.members or []:
+        rename(m, v, t)
     if v in ins.src:
         ins.src = (ins.src - {v}) | {t}
     if v in ins.dst:
@@ -2004,64 +2374,423 @@ def rename(ins, v, t):
 # ----------------------------------------------------------------------
 
 
-def schedule(code, optimize):
-    """Groups the instructions into bundles, in order. Returns mcode text.
-    An instruction joins the open bundle unless it reads or writes a
-    register the bundle writes, or the bundle is full."""
-    out = ['// Generated by apcc.py (-O%d). Edit the C source, not this file.' % optimize, '']
-    group, label, srcline = [], None, None
-    written, mem, div = set(), 0, 0
+def latency(ins):
+    """An instruction's latency in the timing model's default table
+    (Ref docs/source/apara/timing_model.md), as the scheduler's estimate."""
+    t = ins.text
+    if ins.kind in ('mem', 'store'):
+        return 3
+    if ins.kind == 'div':
+        return 10
+    if t.startswith(('$set', '$slice', '$pack', '$cmov', '?', '$call', '$return', '$halt')):
+        return 1
+    if t.startswith('$dot'):
+        return 2 if re.search(r'\(\$v[iuf](4|8|16)\)', t) else 3
+    if t.startswith('$cast'):
+        return 2
+    if t.startswith('$vreduce'):
+        return 2
+    if '($f' in t:
+        return 3
+    if t.startswith(('|', '&', '^', '~')):
+        return 1
+    if '($i64)' in t or '($u64)' in t:
+        return 2
+    return 1
 
-    def flush():
-        nonlocal group, label, written, mem, div
-        if not group and label is None:
+
+def may_alias(a, b):
+    """Whether two memory accesses, with these regions, may touch the same bytes."""
+    if (a and a[0] == 's') or (b and b[0] == 's'):
+        return bool(a and b and a[0] == b[0] == 's' and a[1] == b[1])
+    if a is None or b is None:
+        return True
+    if a[0] != b[0]:
+        return False   # a global and a local array, since the stacks lie outside the globals
+    if a[1] != b[1]:
+        return False   # two different arrays
+    if a[2] is not None and b[2] is not None:
+        return a[2][0] < b[2][1] and b[2][0] < a[2][1]
+    return True
+
+
+class Node_:
+    """A unit of scheduling: one instruction, or several that must share a
+    bundle (a bundle of argument moves, or a __bundle group)."""
+
+    def __init__(self, members, index):
+        self.members, self.index = members, index
+        self.src = set().union(*[m.src for m in members])
+        self.dst = set().union(*[m.dst for m in members])
+        self.mem = sum(m.kind in ('mem', 'store') for m in members)
+        self.div = sum(m.kind == 'div' for m in members)
+        self.n = len(members)
+        self.lat = max(latency(m) for m in members)
+        self.ctl = any(m.kind == 'ctl' for m in members)
+        self.loads = [m for m in members if m.kind == 'mem']
+        self.stores = [m for m in members if m.kind == 'store']
+        if self.ctl and len(members) == 1 and \
+                (members[0].text.startswith('$return') or re.match(r'\$call [A-Za-z_]', members[0].text)):
+            # a call or return reads and writes no register itself: the
+            # callee (or the caller) runs after the whole bundle
+            self.src, self.dst = set(), set()
+
+
+def schedule_block(nodes):
+    """Places a basic block's nodes into bundles. Returns a list of bundles,
+    each a list of nodes, and for each bundle why it closed."""
+    n = len(nodes)
+    preds = [[] for _ in range(n)]   # (i, strict): strict means a later bundle, else the same one or later
+    for j in range(n):
+        b = nodes[j]
+        for i in range(j):
+            a = nodes[i]
+            strict = bool(b.src & a.dst) or bool(b.dst & a.dst)
+            loose = bool(b.dst & a.src)
+            if not strict and not loose:
+                for x in a.stores:
+                    for y in b.loads + b.stores:
+                        if may_alias(x.region, y.region):
+                            loose = True
+                for x in a.loads:
+                    for y in b.stores:
+                        if may_alias(x.region, y.region):
+                            loose = True
+            if b.ctl and not strict:
+                loose = True   # nothing moves past the block's last instruction
+            if strict or loose:
+                preds[j].append((i, strict))
+    succs = [[] for _ in range(n)]
+    for j in range(n):
+        for i, strict in preds[j]:
+            succs[i].append(j)
+    prio = [0] * n
+    for i in range(n - 1, -1, -1):
+        prio[i] = nodes[i].lat + max([prio[j] for j in succs[i]] + [0])
+    where = {}
+    bundles, reasons = [], []
+    remaining = list(range(n))
+    while remaining:
+        b = len(bundles)
+        cur, slots, mem, div, ctl = [], 0, 0, 0, 0
+        reason = 'the end of the block'
+        while True:
+            ready, waiting = [], None
+            for j in remaining:
+                ok, latency_ok = True, True
+                for i, strict in preds[j]:
+                    if i not in where:
+                        ok = False
+                        break
+                    if (strict and where[i] >= b) or (not strict and where[i] > b):
+                        ok = False
+                        waiting = waiting or (j, i)
+                        break
+                    if strict and where[i] + nodes[i].lat > b:
+                        latency_ok = False
+                if ok:
+                    ready.append((not latency_ok, -prio[j], j))
+            placed = False
+            for _, _, j in sorted(ready):
+                x = nodes[j]
+                if slots + x.n > 8:
+                    reason = 'all 8 slots used'
+                    continue
+                if mem + x.mem > 4:
+                    reason = 'the 4 memory slots used'
+                    continue
+                if div + x.div > 1:
+                    reason = 'the divider used'
+                    continue
+                if ctl and x.ctl:
+                    continue
+                if x.ctl and any(k != j for k in remaining if k not in where and k not in [c for c in cur]):
+                    continue   # the block's last instruction goes last
+                cur.append(j)
+                where[j] = b
+                slots, mem, div, ctl = slots + x.n, mem + x.mem, div + x.div, ctl + x.ctl
+                remaining.remove(j)
+                placed = True
+                break
+            if not placed:
+                if not ready and waiting is not None:
+                    reason = ('an operand from line %d' % nodes[waiting[1]].members[0].line) \
+                        if nodes[waiting[1]].members[0].line else 'an operand'
+                elif not ready and remaining:
+                    reason = 'an operand'
+                break
+        if not cur:   # cannot happen: some node always has every predecessor placed
+            raise CompileError(0, 'internal error: the scheduler made no progress')
+        bundles.append(cur)
+        reasons.append(reason if remaining else 'the end of the block')
+    return [[nodes[j] for j in sorted(bdl)] for bdl in bundles], reasons
+
+
+def schedule(code, optimize, stats=None):
+    """Groups the instructions into bundles. Returns mcode text.
+
+    -O0 gives one instruction per bundle. -O1 schedules each basic block
+    (the instructions between labels, up to and including a control
+    transfer) as a list scheduler. An instruction goes into the earliest
+    bundle its dependences allow, the longest chains of latencies first.
+    A read of a register written earlier, or a second write, must be in a
+    later bundle. A write of a register read earlier may share its bundle,
+    since every instruction in a bundle reads the registers as they were
+    before it. Memory accesses that may touch the same bytes keep their
+    order, sharing a bundle only in that order. stats, if given, collects
+    for each bundle its instructions and why it closed.
+
+    A bundle starts at a multiple of its size in IMEM, and the assembler
+    fills a gap with $null bundles, which the pipeline fetches and runs
+    like any other (Ref fill_gaps). So a bundle that would leave a gap
+    before the next one is widened with $null slots instead."""
+    records = []     # [label, members, reason, raw text or None]
+    label = [None]
+
+    def emit_bundle(members, reason=None):
+        records.append([label[0], members, reason, None])
+        if stats is not None:
+            stats.append((label[0], members, reason))
+        label[0] = None
+
+    block = []
+
+    def flush_block():
+        if not block:
             return
-        if not group:
-            group = [Ins('$null')]
-        head = (label + ':\n') if label else ''
-        out.append(head + '    || ' + '  '.join(i.text for i in group) + ' ;')
-        group, label, written, mem, div = [], None, set(), 0, 0
+        if optimize == 0:
+            for node in block:
+                if len(node.members) > 1:   # argument moves, a __bundle: one bundle
+                    emit_bundle(node.members)
+                else:
+                    emit_bundle(node.members)
+        else:
+            bundles, reasons = schedule_block(block)
+            for bdl, why in zip(bundles, reasons):
+                emit_bundle([m for node in bdl for m in node.members], why)
+        block.clear()
 
     for ins in code:
         if ins.kind == 'label':
-            flush()
-            if label is not None:  # two labels in a row: an empty bundle for the first
-                flush()
-            label = ins.text
+            flush_block()
+            if label[0] is not None:  # two labels in a row: an empty bundle for the first
+                emit_bundle([Ins('$null')])
+            label[0] = ins.text
             continue
-        if ins.kind in ('asm', 'par'):
-            flush()
+        if ins.kind == 'asm':
+            flush_block()
             text = ins.text.strip()
-            if label is not None:
-                out.append(label + ':')
-                label = None
             if '||' not in text:
                 text = '|| ' + text.rstrip(';').strip() + ' ;'
-            out.append('    ' + text)
+            records.append([label[0], [], None, text])
+            label[0] = None
             continue
-        if optimize == 0 and group:
-            flush()
-        src, dst = ins.src, ins.dst
-        if ins.kind == 'ctl' and (ins.text.startswith('$return') or re.match(r'\$call [A-Za-z_]', ins.text)):
-            # a call or return reads and writes no register itself: the
-            # callee (or the caller) runs after the whole bundle
-            src, dst = set(), set()
-        fits = (len(group) < 8 and not (src & written) and not (dst & written)
-                and not (ins.kind in ('mem', 'store') and mem >= 4)
-                and not (ins.kind == 'div' and div >= 1))
-        if not fits:
-            flush()
-        if srcline != ins.line and ins.line:
-            out.append('    // line %d' % ins.line)
-            srcline = ins.line
-        group.append(ins)
-        written |= ins.dst
-        mem += ins.kind in ('mem', 'store')
-        div += ins.kind == 'div'
+        if ins.kind == 'par':
+            members = [Ins('+ $r%d ($i64) $r%d $r0' % pq, dst=[pq[0]], src=[pq[1]]) for pq in ins.pairs]
+            for m in members:
+                m.line = ins.line
+            block.append(Node_(members, len(block)))
+        elif ins.kind == 'group':
+            block.append(Node_(ins.members, len(block)))
+        else:
+            block.append(Node_([ins], len(block)))
         if ins.kind == 'ctl':
-            flush()
-    flush()
+            flush_block()
+    flush_block()
+    if label[0] is not None:
+        emit_bundle([Ins('$null')])
+    fill_gaps(records)
+    out = ['// Generated by apcc.py (-O%d). Edit the C source, not this file.' % optimize, '']
+    shown = None
+    for lab, members, reason, raw in records:
+        if raw is not None:
+            if lab:
+                out.append(lab + ':')
+            out.append('    ' + raw)
+            continue
+        lines = sorted({m.line for m in members if m.line})
+        if lines and lines != shown:
+            out.append('    // line%s %s' % ('s' if len(lines) > 1 else '', ', '.join(str(l) for l in lines)))
+            shown = lines
+        head = (lab + ':\n') if lab else ''
+        out.append(head + '    || ' + '  '.join(m.text for m in members) + ' ;')
     return '\n'.join(out) + '\n'
+
+
+def bundle_size(members):
+    """A bundle's size in IMEM words, as the assembler makes it: 8 if it
+    holds a control transfer, a load or store, or a divide, else the
+    smallest power of two that holds it."""
+    if any(m.kind in ('ctl', 'mem', 'store', 'div') for m in members):
+        return 8
+    n = len(members)
+    return 1 if n <= 1 else 2 if n <= 2 else 4 if n <= 4 else 8
+
+
+def fill_gaps(records):
+    """Widens bundles with $null slots, so that the next bundle needs no
+    $null pad bundles before it (Ref mcode.place)."""
+    sizes = []
+    for lab, members, reason, raw in records:
+        if raw is not None:
+            try:
+                bs = mcode.Parser(mcode.tokenize(raw)).program()
+                sizes.append([b.capacity() for b in bs])
+            except mcode.AsmError:
+                sizes.append(None)
+        else:
+            sizes.append([bundle_size(members)])
+    address = 0
+    for i, rec in enumerate(records):
+        if sizes[i] is None:
+            address = None
+        if address is None:
+            continue
+        if rec[3] is not None:   # inline mcode: placed as written
+            for sz in sizes[i]:
+                address += (sz - address % sz) % sz + sz
+            continue
+        s = sizes[i][0]
+        address += (s - address % s) % s
+        nxt = next((sz[0] for sz in sizes[i + 1:] if sz), None) if i + 1 < len(records) else None
+        if nxt is not None and sizes[i + 1] is not None:
+            nxt = sizes[i + 1][0]
+            while (nxt - (address + s) % nxt) % nxt and s < 8 and address % (2 * s) == 0 and \
+                    2 * s - s <= (nxt - (address + s) % nxt) % nxt:
+                s *= 2
+        rec[1] = rec[1] + [Ins('$null') for _ in range(s - max(len(rec[1]), 1) if s > 1 else 0)] \
+            if s > bundle_size(rec[1]) else rec[1]
+        address += s
+
+
+def split_constant(e):
+    """(x, c) for an index of the form x + c, x - c or c + x (c an integer
+    constant), else (e, 0)."""
+    if e.kind == 'binary' and e.op in ('+', '-'):
+        c = const_eval(e.right)
+        if isinstance(c, int):
+            x, c2 = split_constant(e.left)
+            return x, c2 + (c if e.op == '+' else -c)
+        c = const_eval(e.left)
+        if isinstance(c, int) and e.op == '+':
+            x, c2 = split_constant(e.right)
+            return x, c2 + c
+    return e, 0
+
+
+def clone(node, subst=None):
+    """A deep copy of a syntax tree, with each use of a variable named in
+    subst replaced by a copy of its expression."""
+    if isinstance(node, list):
+        return [clone(x, subst) for x in node]
+    if not isinstance(node, Node):
+        return node
+    if subst and node.kind == 'var' and node.name in subst:
+        return clone(subst[node.name])
+    n = Node(node.kind, node.line)
+    for k, v in node.__dict__.items():
+        if k not in ('kind', 'line'):
+            setattr(n, k, clone(v, subst))
+    return n
+
+
+def walk(node):
+    if isinstance(node, list):
+        for x in node:
+            yield from walk(x)
+    elif isinstance(node, Node):
+        yield node
+        for k, v in node.__dict__.items():
+            yield from walk(v)
+
+
+def unroll_loop(s):
+    """__unroll(n) for (init; i op b; i += c) body, as a block: the loop
+    with n copies of the body, copy k seeing i + k*c, stepping by n*c, and
+    a loop for the remaining iterations (left out when the trip count is
+    known to be a multiple of n)."""
+    n, line = s.unroll, s.line
+    if not 2 <= n <= 64:
+        raise CompileError(line, '__unroll(%d): unroll by 2 to 64' % n)
+
+    def refuse(why):
+        raise CompileError(line, '__unroll: %s' % why)
+    # the loop variable and its step
+    st = s.step
+    if st is None:
+        refuse('the loop needs a step (i++, i--, i += c, i -= c)')
+    if st.kind == 'incdec' and st.target.kind == 'var':
+        var, step = st.target.name, 1 if st.op == '++' else -1
+    elif st.kind == 'assign' and st.op in ('+=', '-=') and st.target.kind == 'var' and \
+            isinstance(const_eval(st.value), int) and const_eval(st.value) != 0:
+        var, step = st.target.name, const_eval(st.value) * (1 if st.op == '+=' else -1)
+    else:
+        refuse('the step must be i++, i--, i += c or i -= c, with c a constant')
+    c = s.cond
+    if c is None or c.kind != 'binary' or c.op not in ('<', '<=', '>', '>=') or \
+            c.left.kind != 'var' or c.left.name != var:
+        refuse('the condition must compare the loop variable %s with <, <=, > or >=, as %s < limit' % (var, var))
+    if any(x.kind == 'var' and x.name == var for x in walk(c.right)):
+        refuse('the limit must not depend on %s' % var)
+    if (c.op in ('<', '<=')) != (step > 0):
+        refuse('the step goes the wrong way for the condition')
+    body = s.body
+    for x in walk(body):
+        if x.kind in ('assign', 'incdec') and x.target.kind == 'var' and x.target.name == var:
+            refuse('the body must not change %s' % var)
+        if x.kind == 'return':
+            refuse('the body must not return')
+        if x.kind == 'local' and x.name == var:
+            refuse('the body must not declare another %s' % var)
+    for x in walk_shallow_loops(body):
+        if x.kind in ('break', 'continue'):
+            refuse('the body must not break or continue this loop')
+    # the main loop
+    num = lambda v: Node('num', line, value=('int', abs(v), False)) if v >= 0 else \
+        Node('unary', line, op='-', e=Node('num', line, value=('int', -v, False)))
+    shifted = lambda k: Node('binary', line, op='+', left=Node('var', line, name=var), right=num(k * step))
+    copies = [Node('block', line, stmts=[clone(body, {var: shifted(k)} if k else None)]) for k in range(n)]
+    main_cond = Node('binary', line, op=c.op, left=shifted(n - 1), right=clone(c.right))
+    main_step = Node('assign', line, op='+=', target=Node('var', line, name=var), value=num(n * step))
+    main = Node('for', line, init=None, cond=main_cond, step=main_step,
+                body=Node('block', line, stmts=copies), test_first=True, unrolled=n)
+    out = [s.init] if s.init is not None else []
+    out.append(main)
+    # the remainder, unless the trip count is a known multiple of n
+    trip = None
+    first = None
+    if s.init is not None:
+        inits = [x for x in walk(s.init) if (x.kind == 'local' and x.name == var) or
+                 (x.kind == 'assign' and x.target.kind == 'var' and x.target.name == var)]
+        if len(inits) == 1:
+            first = const_eval(inits[0].init if inits[0].kind == 'local' else inits[0].value)
+    limit = const_eval(c.right)
+    if isinstance(first, int) and isinstance(limit, int):
+        span = {'<': limit - first, '<=': limit - first + 1, '>': first - limit, '>=': first - limit + 1}[c.op]
+        trip = max(0, -(-span // abs(step)))
+    if trip == n:
+        # exactly n iterations: the copies alone, no loop
+        out = ([s.init] if s.init is not None else []) + copies + \
+            [Node('expr', line, expr=Node('assign', line, op='+=', target=Node('var', line, name=var),
+                                          value=num(n * step)))]
+        return Node('block', line, stmts=out)
+    if trip is None or trip % n:
+        out.append(Node('for', line, init=None, cond=clone(c), step=clone(st), body=clone(body), test_first=True,
+                        remainder=True))
+    return Node('block', line, stmts=out)
+
+
+def walk_shallow_loops(node):
+    """The nodes of a loop body, not looking into loops nested in it."""
+    if isinstance(node, list):
+        for x in node:
+            yield from walk_shallow_loops(x)
+    elif isinstance(node, Node):
+        yield node
+        if node.kind == 'for':
+            return
+        for k, v in node.__dict__.items():
+            yield from walk_shallow_loops(v)
 
 
 def as_statement(e):
@@ -2150,6 +2879,7 @@ def compile_source(text, filename='<source>', optimize=1, dmem_base=0, stack_siz
     r.stack_size, r.stack_threads = stack_size, stack_threads
     r.stack_tops = [dmem_base + DMEM_SIZE - t * stack_size for t in range(stack_threads)] if c.uses_stack else []
     r.functions = {n: f for n, f in c.functions.items()}
+    r.report = c.report()
     r.imem_words = words
     return r
 
@@ -2169,6 +2899,8 @@ def main():
                     help='bytes of stack per thread, if the program needs a stack (default 2048)')
     ap.add_argument('--stack-threads', type=int, default=4,
                     help='threads with a stack region (default 4)')
+    ap.add_argument('--report', action='store_true',
+                    help='print, for each function and loop, how its registers and bundles were used')
     a = ap.parse_args()
     with open(a.source) as f:
         text = f.read()
@@ -2176,6 +2908,8 @@ def main():
         r = compile_source(text, a.source, a.optimize, a.dmem_base, a.stack, a.stack_threads)
     except CompileError as e:
         sys.exit('%s: error: %s' % (os.path.basename(sys.argv[0]), e.args[0]))
+    if a.report:
+        sys.stdout.write(r.report)
     stem = os.path.splitext(a.source)[0]
     with open(a.output or stem + '.mcode', 'w') as f:
         f.write(r.mcode)

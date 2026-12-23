@@ -405,7 +405,7 @@ configuration does not have:
 ```
 skipped 13 test(s) under validation/C/caches: core_only has no caches
 ...
-241/241 tests passed (304 skipped)
+241/241 tests passed (327 skipped)
 ```
 
 By default, the runner tests the C++ model of `core_only`. The

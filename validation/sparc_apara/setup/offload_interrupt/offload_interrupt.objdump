@@ -23,14 +23,14 @@ Disassembly of section .text:
       3c:	01 00 00 00 	nop 
       40:	01 00 00 00 	nop 
       44:	1d 03 ff ff 	sethi  %hi(0xffffc00), %sp
-      48:	9c 13 a3 a0 	or  %sp, 0x3a0, %sp	! fffffa0 <__bss_end+0xfffbc4c>
+      48:	9c 13 a3 a0 	or  %sp, 0x3a0, %sp	! fffffa0 <__bss_end+0xfffbd0c>
       4c:	82 10 2b ad 	mov  0xbad, %g1
       50:	40 00 0e d2 	call  3b98 <main>
       54:	01 00 00 00 	nop 
 
 00000058 <not_reached>:
       58:	03 00 00 37 	sethi  %hi(0xdc00), %g1
-      5c:	82 10 62 ad 	or  %g1, 0x2ad, %g1	! dead <__bss_end+0x9b59>
+      5c:	82 10 62 ad 	or  %g1, 0x2ad, %g1	! dead <__bss_end+0x9c19>
       60:	91 d0 20 00 	ta  0
       64:	01 00 00 00 	nop 
       68:	01 00 00 00 	nop 
@@ -3668,7 +3668,7 @@ Disassembly of section .text:
     30e0:	82 00 7f ff 	add  %g1, -1, %g1
     30e4:	10 80 00 03 	b  30f0 <report_and_halt+0x38>
     30e8:	01 00 00 00 	nop 
-    30ec:	82 10 3f ff 	mov  -1, %g1	! ffffffff <__bss_end+0xffffbcab>
+    30ec:	82 10 3f ff 	mov  -1, %g1	! ffffffff <__bss_end+0xffffbd6b>
     30f0:	c2 27 bf f8 	st  %g1, [ %fp + -8 ]
     30f4:	c4 07 a0 44 	ld  [ %fp + 0x44 ], %g2
     30f8:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
@@ -3730,7 +3730,7 @@ Disassembly of section .text:
     31c0:	f2 27 a0 48 	st  %i1, [ %fp + 0x48 ]
     31c4:	c4 07 a0 44 	ld  [ %fp + 0x44 ], %g2
     31c8:	03 01 ff fc 	sethi  %hi(0x7fff000), %g1
-    31cc:	82 10 61 00 	or  %g1, 0x100, %g1	! 7fff100 <__bss_end+0x7ffadac>
+    31cc:	82 10 61 00 	or  %g1, 0x100, %g1	! 7fff100 <__bss_end+0x7ffae6c>
     31d0:	82 00 80 01 	add  %g2, %g1, %g1
     31d4:	85 28 60 03 	sll  %g1, 3, %g2
     31d8:	c2 07 a0 48 	ld  [ %fp + 0x48 ], %g1
@@ -3752,7 +3752,7 @@ Disassembly of section .text:
     3210:	f4 27 a0 4c 	st  %i2, [ %fp + 0x4c ]
     3214:	c4 07 a0 44 	ld  [ %fp + 0x44 ], %g2
     3218:	03 01 ff fc 	sethi  %hi(0x7fff000), %g1
-    321c:	82 10 61 00 	or  %g1, 0x100, %g1	! 7fff100 <__bss_end+0x7ffadac>
+    321c:	82 10 61 00 	or  %g1, 0x100, %g1	! 7fff100 <__bss_end+0x7ffae6c>
     3220:	82 00 80 01 	add  %g2, %g1, %g1
     3224:	85 28 60 03 	sll  %g1, 3, %g2
     3228:	c2 07 a0 48 	ld  [ %fp + 0x48 ], %g1
@@ -4128,7 +4128,7 @@ Disassembly of section .text:
     3768:	80 a0 60 00 	cmp  %g1, 0
     376c:	16 80 00 05 	bge  3780 <dword_equals+0x38>
     3770:	01 00 00 00 	nop 
-    3774:	82 10 3f ff 	mov  -1, %g1	! ffffffff <__bss_end+0xffffbcab>
+    3774:	82 10 3f ff 	mov  -1, %g1	! ffffffff <__bss_end+0xffffbd6b>
     3778:	10 80 00 03 	b  3784 <dword_equals+0x3c>
     377c:	01 00 00 00 	nop 
     3780:	82 10 20 00 	clr  %g1	! 0 <_start>
@@ -4160,10 +4160,10 @@ Disassembly of section .text:
     37e0:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
     37e4:	c4 00 40 00 	ld  [ %g1 ], %g2
     37e8:	03 00 06 59 	sethi  %hi(0x196400), %g1
-    37ec:	82 10 62 0d 	or  %g1, 0x20d, %g1	! 19660d <__bss_end+0x1922b9>
+    37ec:	82 10 62 0d 	or  %g1, 0x20d, %g1	! 19660d <__bss_end+0x192379>
     37f0:	84 58 80 01 	smul  %g2, %g1, %g2
     37f4:	03 0f 1b bc 	sethi  %hi(0x3c6ef000), %g1
-    37f8:	82 10 63 5f 	or  %g1, 0x35f, %g1	! 3c6ef35f <__bss_end+0x3c6eb00b>
+    37f8:	82 10 63 5f 	or  %g1, 0x35f, %g1	! 3c6ef35f <__bss_end+0x3c6eb0cb>
     37fc:	84 00 80 01 	add  %g2, %g1, %g2
     3800:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
     3804:	c4 20 40 00 	st  %g2, [ %g1 ]
@@ -4234,7 +4234,7 @@ Disassembly of section .text:
     38e8:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
     38ec:	c4 07 a0 44 	ld  [ %fp + 0x44 ], %g2
     38f0:	03 00 00 3f 	sethi  %hi(0xfc00), %g1
-    38f4:	82 10 63 ff 	or  %g1, 0x3ff, %g1	! ffff <__bss_end+0xbcab>
+    38f4:	82 10 63 ff 	or  %g1, 0x3ff, %g1	! ffff <__bss_end+0xbd6b>
     38f8:	82 08 80 01 	and  %g2, %g1, %g1
     38fc:	b0 10 00 01 	mov  %g1, %i0
     3900:	81 e8 00 00 	restore 
@@ -4298,7 +4298,7 @@ Disassembly of section .text:
     39d0:	01 00 00 00 	nop 
     39d4:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
     39d8:	05 00 00 10 	sethi  %hi(0x4000), %g2
-    39dc:	84 10 a3 14 	or  %g2, 0x314, %g2	! 4314 <ajit_global_interrupt_handlers>
+    39dc:	84 10 a2 54 	or  %g2, 0x254, %g2	! 4254 <ajit_global_interrupt_handlers>
     39e0:	83 28 60 02 	sll  %g1, 2, %g1
     39e4:	c0 20 80 01 	clr  [ %g2 + %g1 ]
     39e8:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
@@ -4322,7 +4322,7 @@ Disassembly of section .text:
     3a28:	01 00 00 00 	nop 
     3a2c:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
     3a30:	05 00 00 10 	sethi  %hi(0x4000), %g2
-    3a34:	84 10 a3 14 	or  %g2, 0x314, %g2	! 4314 <ajit_global_interrupt_handlers>
+    3a34:	84 10 a2 54 	or  %g2, 0x254, %g2	! 4254 <ajit_global_interrupt_handlers>
     3a38:	83 28 60 02 	sll  %g1, 2, %g1
     3a3c:	c6 07 a0 48 	ld  [ %fp + 0x48 ], %g3
     3a40:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
@@ -4364,7 +4364,7 @@ Disassembly of section .text:
     3ac8:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     3acc:	82 00 7f f0 	add  %g1, -16, %g1
     3ad0:	05 00 00 10 	sethi  %hi(0x4000), %g2
-    3ad4:	84 10 a3 14 	or  %g2, 0x314, %g2	! 4314 <ajit_global_interrupt_handlers>
+    3ad4:	84 10 a2 54 	or  %g2, 0x254, %g2	! 4254 <ajit_global_interrupt_handlers>
     3ad8:	83 28 60 02 	sll  %g1, 2, %g1
     3adc:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     3ae0:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -4400,17 +4400,17 @@ Disassembly of section .text:
     3b50:	01 00 00 00 	nop 
     3b54:	84 10 00 08 	mov  %o0, %g2
     3b58:	03 00 00 10 	sethi  %hi(0x4000), %g1
-    3b5c:	82 10 63 10 	or  %g1, 0x310, %g1	! 4310 <completion>
+    3b5c:	82 10 62 50 	or  %g1, 0x250, %g1	! 4250 <completion>
     3b60:	c4 20 40 00 	st  %g2, [ %g1 ]
     3b64:	90 10 20 00 	clr  %o0
     3b68:	7f ff fe 3e 	call  3460 <apara_clear_interrupt>
     3b6c:	01 00 00 00 	nop 
     3b70:	03 00 00 10 	sethi  %hi(0x4000), %g1
-    3b74:	82 10 63 0c 	or  %g1, 0x30c, %g1	! 430c <interrupts>
+    3b74:	82 10 62 4c 	or  %g1, 0x24c, %g1	! 424c <interrupts>
     3b78:	c2 00 40 00 	ld  [ %g1 ], %g1
     3b7c:	84 00 60 01 	add  %g1, 1, %g2
     3b80:	03 00 00 10 	sethi  %hi(0x4000), %g1
-    3b84:	82 10 63 0c 	or  %g1, 0x30c, %g1	! 430c <interrupts>
+    3b84:	82 10 62 4c 	or  %g1, 0x24c, %g1	! 424c <interrupts>
     3b88:	c4 20 40 00 	st  %g2, [ %g1 ]
     3b8c:	81 e8 00 00 	restore 
     3b90:	81 c3 e0 08 	retl 
@@ -4446,12 +4446,12 @@ Disassembly of section .text:
     3c00:	82 10 00 08 	mov  %o0, %g1
     3c04:	84 10 00 01 	mov  %g1, %g2
     3c08:	03 00 00 3f 	sethi  %hi(0xfc00), %g1
-    3c0c:	82 10 63 ff 	or  %g1, 0x3ff, %g1	! ffff <__bss_end+0xbcab>
+    3c0c:	82 10 63 ff 	or  %g1, 0x3ff, %g1	! ffff <__bss_end+0xbd6b>
     3c10:	84 08 80 01 	and  %g2, %g1, %g2
     3c14:	03 3f ff e0 	sethi  %hi(0xffff8000), %g1
     3c18:	86 00 80 01 	add  %g2, %g1, %g3
     3c1c:	03 00 00 10 	sethi  %hi(0x4000), %g1
-    3c20:	84 10 62 0c 	or  %g1, 0x20c, %g2	! 420c <__tbss_end>
+    3c20:	84 10 61 4c 	or  %g1, 0x14c, %g2	! 414c <__tbss_end>
     3c24:	83 2c 20 02 	sll  %l0, 2, %g1
     3c28:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     3c2c:	c2 07 bf ec 	ld  [ %fp + -20 ], %g1
@@ -4462,7 +4462,7 @@ Disassembly of section .text:
     3c40:	08 bf ff eb 	bleu  3bec <main+0x54>
     3c44:	01 00 00 00 	nop 
     3c48:	03 00 00 10 	sethi  %hi(0x4000), %g1
-    3c4c:	82 10 62 0c 	or  %g1, 0x20c, %g1	! 420c <__tbss_end>
+    3c4c:	82 10 61 4c 	or  %g1, 0x14c, %g1	! 414c <__tbss_end>
     3c50:	c2 00 40 00 	ld  [ %g1 ], %g1
     3c54:	c2 27 bf f8 	st  %g1, [ %fp + -8 ]
     3c58:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
@@ -4472,7 +4472,7 @@ Disassembly of section .text:
     3c68:	01 00 00 00 	nop 
     3c6c:	c2 07 bf ec 	ld  [ %fp + -20 ], %g1
     3c70:	05 00 00 10 	sethi  %hi(0x4000), %g2
-    3c74:	84 10 a2 0c 	or  %g2, 0x20c, %g2	! 420c <__tbss_end>
+    3c74:	84 10 a1 4c 	or  %g2, 0x14c, %g2	! 414c <__tbss_end>
     3c78:	83 28 60 02 	sll  %g1, 2, %g1
     3c7c:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     3c80:	c4 07 bf f0 	ld  [ %fp + -16 ], %g2
@@ -4480,7 +4480,7 @@ Disassembly of section .text:
     3c88:	c2 27 bf f0 	st  %g1, [ %fp + -16 ]
     3c8c:	c2 07 bf ec 	ld  [ %fp + -20 ], %g1
     3c90:	05 00 00 10 	sethi  %hi(0x4000), %g2
-    3c94:	84 10 a2 0c 	or  %g2, 0x20c, %g2	! 420c <__tbss_end>
+    3c94:	84 10 a1 4c 	or  %g2, 0x14c, %g2	! 414c <__tbss_end>
     3c98:	83 28 60 02 	sll  %g1, 2, %g1
     3c9c:	c4 00 80 01 	ld  [ %g2 + %g1 ], %g2
     3ca0:	c2 07 bf f4 	ld  [ %fp + -12 ], %g1
@@ -4489,13 +4489,13 @@ Disassembly of section .text:
     3cac:	01 00 00 00 	nop 
     3cb0:	c2 07 bf ec 	ld  [ %fp + -20 ], %g1
     3cb4:	05 00 00 10 	sethi  %hi(0x4000), %g2
-    3cb8:	84 10 a2 0c 	or  %g2, 0x20c, %g2	! 420c <__tbss_end>
+    3cb8:	84 10 a1 4c 	or  %g2, 0x14c, %g2	! 414c <__tbss_end>
     3cbc:	83 28 60 02 	sll  %g1, 2, %g1
     3cc0:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     3cc4:	c2 27 bf f4 	st  %g1, [ %fp + -12 ]
     3cc8:	c2 07 bf ec 	ld  [ %fp + -20 ], %g1
     3ccc:	05 00 00 10 	sethi  %hi(0x4000), %g2
-    3cd0:	84 10 a2 0c 	or  %g2, 0x20c, %g2	! 420c <__tbss_end>
+    3cd0:	84 10 a1 4c 	or  %g2, 0x14c, %g2	! 414c <__tbss_end>
     3cd4:	83 28 60 02 	sll  %g1, 2, %g1
     3cd8:	c4 00 80 01 	ld  [ %g2 + %g1 ], %g2
     3cdc:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
@@ -4504,7 +4504,7 @@ Disassembly of section .text:
     3ce8:	01 00 00 00 	nop 
     3cec:	c2 07 bf ec 	ld  [ %fp + -20 ], %g1
     3cf0:	05 00 00 10 	sethi  %hi(0x4000), %g2
-    3cf4:	84 10 a2 0c 	or  %g2, 0x20c, %g2	! 420c <__tbss_end>
+    3cf4:	84 10 a1 4c 	or  %g2, 0x14c, %g2	! 414c <__tbss_end>
     3cf8:	83 28 60 02 	sll  %g1, 2, %g1
     3cfc:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     3d00:	c2 27 bf f8 	st  %g1, [ %fp + -8 ]
@@ -4517,16 +4517,16 @@ Disassembly of section .text:
     3d1c:	01 00 00 00 	nop 
     3d20:	03 00 00 0f 	sethi  %hi(0x3c00), %g1
     3d24:	90 10 63 84 	or  %g1, 0x384, %o0	! 3f84 <vector_stats_program>
-    3d28:	92 10 20 a0 	mov  0xa0, %o1
+    3d28:	92 10 20 70 	mov  0x70, %o1
     3d2c:	7f ff fd 8f 	call  3368 <apara_load_program>
     3d30:	01 00 00 00 	nop 
     3d34:	03 00 00 10 	sethi  %hi(0x4000), %g1
-    3d38:	90 10 62 04 	or  %g1, 0x204, %o0	! 4204 <vector_stats_dmem_image>
+    3d38:	90 10 61 44 	or  %g1, 0x144, %o0	! 4144 <vector_stats_dmem_image>
     3d3c:	92 10 20 00 	clr  %o1
     3d40:	7f ff fd ec 	call  34f0 <apara_load_dmem_image>
     3d44:	01 00 00 00 	nop 
     3d48:	03 00 00 10 	sethi  %hi(0x4000), %g1
-    3d4c:	82 10 62 0c 	or  %g1, 0x20c, %g1	! 420c <__tbss_end>
+    3d4c:	82 10 61 4c 	or  %g1, 0x14c, %g1	! 414c <__tbss_end>
     3d50:	90 10 20 00 	clr  %o0
     3d54:	92 10 20 00 	clr  %o1
     3d58:	94 10 00 01 	mov  %g1, %o2
@@ -4547,14 +4547,14 @@ Disassembly of section .text:
     3d94:	82 00 60 01 	inc  %g1
     3d98:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
     3d9c:	03 00 00 10 	sethi  %hi(0x4000), %g1
-    3da0:	82 10 63 0c 	or  %g1, 0x30c, %g1	! 430c <interrupts>
+    3da0:	82 10 62 4c 	or  %g1, 0x24c, %g1	! 424c <interrupts>
     3da4:	c2 00 40 00 	ld  [ %g1 ], %g1
     3da8:	80 a0 60 00 	cmp  %g1, 0
     3dac:	12 80 00 08 	bne  3dcc <main+0x234>
     3db0:	01 00 00 00 	nop 
     3db4:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
     3db8:	03 00 00 61 	sethi  %hi(0x18400), %g1
-    3dbc:	82 10 62 9f 	or  %g1, 0x29f, %g1	! 1869f <__bss_end+0x1434b>
+    3dbc:	82 10 62 9f 	or  %g1, 0x29f, %g1	! 1869f <__bss_end+0x1440b>
     3dc0:	80 a0 80 01 	cmp  %g2, %g1
     3dc4:	08 bf ff f3 	bleu  3d90 <main+0x1f8>
     3dc8:	01 00 00 00 	nop 
@@ -4569,7 +4569,7 @@ Disassembly of section .text:
     3dec:	08 bf ff fb 	bleu  3dd8 <main+0x240>
     3df0:	01 00 00 00 	nop 
     3df4:	03 00 00 10 	sethi  %hi(0x4000), %g1
-    3df8:	82 10 63 10 	or  %g1, 0x310, %g1	! 4310 <completion>
+    3df8:	82 10 62 50 	or  %g1, 0x250, %g1	! 4250 <completion>
     3dfc:	c4 00 40 00 	ld  [ %g1 ], %g2
     3e00:	03 20 80 00 	sethi  %hi(0x82000000), %g1
     3e04:	80 a0 80 01 	cmp  %g2, %g1
@@ -4579,7 +4579,7 @@ Disassembly of section .text:
     3e14:	82 10 60 01 	or  %g1, 1, %g1
     3e18:	c2 27 bf e8 	st  %g1, [ %fp + -24 ]
     3e1c:	03 00 00 10 	sethi  %hi(0x4000), %g1
-    3e20:	82 10 63 0c 	or  %g1, 0x30c, %g1	! 430c <interrupts>
+    3e20:	82 10 62 4c 	or  %g1, 0x24c, %g1	! 424c <interrupts>
     3e24:	c2 00 40 00 	ld  [ %g1 ], %g1
     3e28:	80 a0 60 01 	cmp  %g1, 1
     3e2c:	12 80 00 05 	bne  3e40 <main+0x2a8>
@@ -4679,7 +4679,7 @@ Symbol table '.symtab' contains 323 entries:
      0: 00000000     0 NOTYPE  LOCAL  DEFAULT  UND 
      1: 00000000     0 SECTION LOCAL  DEFAULT    1 
      2: 00003f84     0 SECTION LOCAL  DEFAULT    2 
-     3: 0000420c     0 SECTION LOCAL  DEFAULT    3 
+     3: 0000414c     0 SECTION LOCAL  DEFAULT    3 
      4: 00001000     0 NOTYPE  LOCAL  DEFAULT    1 trap_table_base
      5: 00000058     0 NOTYPE  LOCAL  DEFAULT    1 not_reached
      6: 00001000     0 NOTYPE  LOCAL  DEFAULT    1 hardware_trap_table_base
@@ -4978,24 +4978,24 @@ Symbol table '.symtab' contains 323 entries:
    299: 000038e4    40 FUNC    LOCAL  DEFAULT    1 ajitInterruptControlWrita
    300: 0000390c    92 FUNC    LOCAL  DEFAULT    1 enableInterruptController
    301: 00003968    92 FUNC    LOCAL  DEFAULT    1 disableInterruptControlle
-   302: 00003f84   640 OBJECT  LOCAL  DEFAULT    2 vector_stats_program
-   303: 00004204     8 OBJECT  LOCAL  DEFAULT    2 vector_stats_dmem_image
-   304: 0000420c   256 OBJECT  LOCAL  DEFAULT    3 data
+   302: 00003f84   448 OBJECT  LOCAL  DEFAULT    2 vector_stats_program
+   303: 00004144     8 OBJECT  LOCAL  DEFAULT    2 vector_stats_dmem_image
+   304: 0000414c   256 OBJECT  LOCAL  DEFAULT    3 data
    305: 00000000     0 FILE    LOCAL  DEFAULT  ABS freestanding_stubs.c
    306: 00003a50   244 FUNC    GLOBAL DEFAULT    1 ajit_generic_interrupt_ha
-   307: 0000430c     4 OBJECT  GLOBAL DEFAULT    3 interrupts
+   307: 0000424c     4 OBJECT  GLOBAL DEFAULT    3 interrupts
    308: 00003f04   128 FUNC    GLOBAL DEFAULT    1 memcpy
    309: 00000001     0 NOTYPE  GLOBAL DEFAULT  ABS __tls_align
-   310: 00004310     4 OBJECT  GLOBAL DEFAULT    3 completion
-   311: 00004314    64 OBJECT  GLOBAL DEFAULT    3 ajit_global_interrupt_han
-   312: 00004354     0 NOTYPE  GLOBAL DEFAULT    3 __bss_end
-   313: 0000420c     0 NOTYPE  GLOBAL DEFAULT    2 __tbss_start
+   310: 00004250     4 OBJECT  GLOBAL DEFAULT    3 completion
+   311: 00004254    64 OBJECT  GLOBAL DEFAULT    3 ajit_global_interrupt_han
+   312: 00004294     0 NOTYPE  GLOBAL DEFAULT    3 __bss_end
+   313: 0000414c     0 NOTYPE  GLOBAL DEFAULT    2 __tbss_start
    314: 00003b44    84 FUNC    GLOBAL DEFAULT    1 engine_handler
    315: 00000000     0 NOTYPE  GLOBAL DEFAULT    1 _start
-   316: 0000420c     0 NOTYPE  GLOBAL DEFAULT    3 __bss_start
-   317: 0000420c     0 NOTYPE  GLOBAL DEFAULT    2 __tdata_start
-   318: 0000420c     0 NOTYPE  GLOBAL DEFAULT    2 __tdata_end
+   316: 0000414c     0 NOTYPE  GLOBAL DEFAULT    3 __bss_start
+   317: 0000414c     0 NOTYPE  GLOBAL DEFAULT    2 __tdata_start
+   318: 0000414c     0 NOTYPE  GLOBAL DEFAULT    2 __tdata_end
    319: 00003b98   876 FUNC    GLOBAL DEFAULT    1 main
    320: 000039c4    76 FUNC    GLOBAL DEFAULT    1 ajit_initialize_interrupt
-   321: 0000420c     0 NOTYPE  GLOBAL DEFAULT    2 __tbss_end
+   321: 0000414c     0 NOTYPE  GLOBAL DEFAULT    2 __tbss_end
    322: 00003a10    64 FUNC    GLOBAL DEFAULT    1 ajit_set_interrupt_handle

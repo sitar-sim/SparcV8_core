@@ -548,45 +548,37 @@ enable_fpu:
 	.section	".rodata"
 	.align 4
 	.type	saxpy_kernel_program, #object
-	.size	saxpy_kernel_program, 388
+	.size	saxpy_kernel_program, 292
 saxpy_kernel_program:
-	.long	-738066176
-	.long	1413546240
-	.long	-1602088959
-	.long	-402653184
-	.long	-402653184
+	.long	-737410816
+	.long	1414201600
+	.long	1413873920
+	.long	1409548416
+	.long	1413677312
+	.long	277414912
 	.long	1744830464
 	.long	1744830464
-	.long	1744830464
-	.long	-402653184
-	.long	1744830464
-	.long	1744830464
-	.long	1744830464
-	.long	1291916288
-	.long	1744830464
-	.long	1744830464
-	.long	1744830464
-	.long	-1870264320
-	.long	277152768
-	.long	-1803473888
-	.long	-402653184
-	.long	-402653184
-	.long	1744830464
-	.long	1744830464
-	.long	1744830464
-	.long	-1994389247
+	.long	-1601413109
+	.long	545529859
+	.long	344476704
 	.long	1744830464
 	.long	1744830464
 	.long	1744830464
 	.long	1744830464
 	.long	1744830464
+	.long	-1994389752
 	.long	1744830464
 	.long	1744830464
-	.long	-1199428606
-	.long	1413546240
-	.long	-402653184
 	.long	1744830464
-	.long	-402653184
+	.long	1292526592
+	.long	1744830464
+	.long	1744830464
+	.long	1744830464
+	.long	-1199092734
+	.long	1744830464
+	.long	1744830464
+	.long	1744830464
+	.long	1744830464
 	.long	1744830464
 	.long	1744830464
 	.long	1744830464
@@ -594,51 +586,35 @@ saxpy_kernel_program:
 	.long	1744830464
 	.long	1744830464
 	.long	1744830464
-	.long	1292109826
+	.long	1292185607
+	.long	1291984903
 	.long	1744830464
 	.long	1744830464
-	.long	1744830464
-	.long	-1717293052
-	.long	948120578
-	.long	1409417344
-	.long	1413546240
-	.long	-1602088959
-	.long	-402653184
+	.long	-1717219323
+	.long	-1851447294
 	.long	-402653184
 	.long	1744830464
 	.long	-402653184
 	.long	1744830464
 	.long	1744830464
 	.long	1744830464
-	.long	1291915267
-	.long	1744830464
-	.long	1744830464
-	.long	1744830464
-	.long	-1851514879
-	.long	948120578
-	.long	1409417344
-	.long	1413546240
-	.long	-1602088959
-	.long	-402653184
-	.long	-402653184
-	.long	1744830464
 	.long	-402653184
 	.long	1744830464
 	.long	1744830464
 	.long	1744830464
-	.long	1359220739
+	.long	1359290375
 	.long	1744830464
 	.long	1744830464
 	.long	1744830464
-	.long	-1870320639
-	.long	-1803473888
+	.long	-1870050303
+	.long	-1803465696
 	.long	-402653184
 	.long	1744830464
 	.long	-402653184
 	.long	1744830464
 	.long	1744830464
 	.long	1744830464
-	.long	-1994786559
+	.long	-1994786047
 	.long	1744830464
 	.long	1744830464
 	.long	1744830464
@@ -746,7 +722,7 @@ main:
 	 nop
 	sethi	%hi(saxpy_kernel_program), %g1
 	or	%g1, %lo(saxpy_kernel_program), %o0
-	mov	97, %o1
+	mov	73, %o1
 	call	apara_load_program, 0
 	 nop
 	sethi	%hi(x), %g1

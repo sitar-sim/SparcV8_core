@@ -19,7 +19,7 @@ python3 validation/run_tests.py validation/sparc_apara --config sparc_apara --si
 | `setup/` | Bringing the engine up from power-up, one thread: its initial state, loading and reading back its memories, complete offloads (by polling and by interrupt) of a program compiled from C, and loading a second program over the first. |
 | `threads/` | The same program on 1, 2, 3 and 4 engine threads, each on its own slice of the data; threads started and restarted at different times; a recursive C kernel on four threads, each on its own stack (`c_stacks`). |
 | `interference/` | Whether threads, the SPARC and the DMA unit disturb one another: threads on their own DMEM regions, the SPARC and the DMA unit working on DMEM while threads run, one thread's exception, and the one real interference, a race on shared data. |
-| `linalg/` | Linear algebra offloaded to the engine: a matrix product on four threads, SAXPY and a four-thread dot product compiled from C. |
+| `linalg/` | Linear algebra offloaded to the engine: a matrix product on four threads, SAXPY and a four-thread dot product compiled from C, and a dense layer from a C kernel tuned with the compiler's directives. |
 
 Every test reports like the device tests (`apara_common.h`, Ref
 `../C/devices/devices_common.h`): `%o0` = 1 if every check passed,

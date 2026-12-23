@@ -19,14 +19,14 @@ Disassembly of section .text:
       2c:	01 00 00 00 	nop 
       30:	01 00 00 00 	nop 
       34:	1d 03 ff ff 	sethi  %hi(0xffffc00), %sp
-      38:	9c 13 a3 f0 	or  %sp, 0x3f0, %sp	! ffffff0 <__bss_end+0xfffd35c>
+      38:	9c 13 a3 f0 	or  %sp, 0x3f0, %sp	! ffffff0 <__bss_end+0xfffd3bc>
       3c:	82 10 2b ad 	mov  0xbad, %g1
       40:	40 00 09 91 	call  2684 <main>
       44:	01 00 00 00 	nop 
 
 00000048 <not_reached>:
       48:	03 00 00 37 	sethi  %hi(0xdc00), %g1
-      4c:	82 10 62 ad 	or  %g1, 0x2ad, %g1	! dead <__bss_end+0xb219>
+      4c:	82 10 62 ad 	or  %g1, 0x2ad, %g1	! dead <__bss_end+0xb279>
       50:	91 d0 20 00 	ta  0
       54:	01 00 00 00 	nop 
       58:	01 00 00 00 	nop 
@@ -2603,7 +2603,7 @@ Disassembly of section .text:
     2074:	82 00 7f ff 	add  %g1, -1, %g1
     2078:	10 80 00 03 	b  2084 <report_and_halt+0x38>
     207c:	01 00 00 00 	nop 
-    2080:	82 10 3f ff 	mov  -1, %g1	! ffffffff <__bss_end+0xffffd36b>
+    2080:	82 10 3f ff 	mov  -1, %g1	! ffffffff <__bss_end+0xffffd3cb>
     2084:	c2 27 bf f8 	st  %g1, [ %fp + -8 ]
     2088:	c4 07 a0 44 	ld  [ %fp + 0x44 ], %g2
     208c:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
@@ -2665,7 +2665,7 @@ Disassembly of section .text:
     2154:	f2 27 a0 48 	st  %i1, [ %fp + 0x48 ]
     2158:	c4 07 a0 44 	ld  [ %fp + 0x44 ], %g2
     215c:	03 01 ff fc 	sethi  %hi(0x7fff000), %g1
-    2160:	82 10 61 00 	or  %g1, 0x100, %g1	! 7fff100 <__bss_end+0x7ffc46c>
+    2160:	82 10 61 00 	or  %g1, 0x100, %g1	! 7fff100 <__bss_end+0x7ffc4cc>
     2164:	82 00 80 01 	add  %g2, %g1, %g1
     2168:	85 28 60 03 	sll  %g1, 3, %g2
     216c:	c2 07 a0 48 	ld  [ %fp + 0x48 ], %g1
@@ -2687,7 +2687,7 @@ Disassembly of section .text:
     21a4:	f4 27 a0 4c 	st  %i2, [ %fp + 0x4c ]
     21a8:	c4 07 a0 44 	ld  [ %fp + 0x44 ], %g2
     21ac:	03 01 ff fc 	sethi  %hi(0x7fff000), %g1
-    21b0:	82 10 61 00 	or  %g1, 0x100, %g1	! 7fff100 <__bss_end+0x7ffc46c>
+    21b0:	82 10 61 00 	or  %g1, 0x100, %g1	! 7fff100 <__bss_end+0x7ffc4cc>
     21b4:	82 00 80 01 	add  %g2, %g1, %g1
     21b8:	85 28 60 03 	sll  %g1, 3, %g2
     21bc:	c2 07 a0 48 	ld  [ %fp + 0x48 ], %g1
@@ -3035,7 +3035,7 @@ Disassembly of section .text:
     2694:	7f ff ff f1 	call  2658 <enable_fpu>
     2698:	01 00 00 00 	nop 
     269c:	03 00 00 0a 	sethi  %hi(0x2800), %g1
-    26a0:	82 10 63 08 	or  %g1, 0x308, %g1	! 2b08 <saxpy_kernel_dmem_image+0x8>
+    26a0:	82 10 62 a8 	or  %g1, 0x2a8, %g1	! 2aa8 <saxpy_kernel_dmem_image+0x8>
     26a4:	d1 00 40 00 	ld  [ %g1 ], %f8
     26a8:	d1 27 bf fc 	st  %f8, [ %fp + -4 ]
     26ac:	c0 27 bf f4 	clr  [ %fp + -12 ]
@@ -3048,11 +3048,11 @@ Disassembly of section .text:
     26c8:	d1 07 bf e4 	ld  [ %fp + -28 ], %f8
     26cc:	93 a0 18 88 	fitos  %f8, %f9
     26d0:	05 00 00 0a 	sethi  %hi(0x2800), %g2
-    26d4:	84 10 a3 0c 	or  %g2, 0x30c, %g2	! 2b0c <saxpy_kernel_dmem_image+0xc>
+    26d4:	84 10 a2 ac 	or  %g2, 0x2ac, %g2	! 2aac <saxpy_kernel_dmem_image+0xc>
     26d8:	d1 00 80 00 	ld  [ %g2 ], %f8
     26dc:	91 a2 49 28 	fmuls  %f9, %f8, %f8
     26e0:	05 00 00 0a 	sethi  %hi(0x2800), %g2
-    26e4:	84 10 a3 14 	or  %g2, 0x314, %g2	! 2b14 <__tbss_end>
+    26e4:	84 10 a2 b4 	or  %g2, 0x2b4, %g2	! 2ab4 <__tbss_end>
     26e8:	83 28 60 02 	sll  %g1, 2, %g1
     26ec:	d1 20 80 01 	st  %f8, [ %g2 + %g1 ]
     26f0:	c6 07 bf f4 	ld  [ %fp + -12 ], %g3
@@ -3065,29 +3065,29 @@ Disassembly of section .text:
     270c:	d1 07 bf e4 	ld  [ %fp + -28 ], %f8
     2710:	93 a0 18 88 	fitos  %f8, %f9
     2714:	03 00 00 0a 	sethi  %hi(0x2800), %g1
-    2718:	82 10 63 10 	or  %g1, 0x310, %g1	! 2b10 <saxpy_kernel_dmem_image+0x10>
+    2718:	82 10 62 b0 	or  %g1, 0x2b0, %g1	! 2ab0 <saxpy_kernel_dmem_image+0x10>
     271c:	d1 00 40 00 	ld  [ %g1 ], %f8
     2720:	91 a2 49 28 	fmuls  %f9, %f8, %f8
     2724:	03 00 00 0a 	sethi  %hi(0x2800), %g1
-    2728:	84 10 63 94 	or  %g1, 0x394, %g2	! 2b94 <y>
+    2728:	84 10 63 34 	or  %g1, 0x334, %g2	! 2b34 <y>
     272c:	83 28 e0 02 	sll  %g3, 2, %g1
     2730:	d1 20 80 01 	st  %f8, [ %g2 + %g1 ]
     2734:	c2 07 bf f4 	ld  [ %fp + -12 ], %g1
     2738:	c4 07 bf f4 	ld  [ %fp + -12 ], %g2
     273c:	07 00 00 0a 	sethi  %hi(0x2800), %g3
-    2740:	86 10 e3 14 	or  %g3, 0x314, %g3	! 2b14 <__tbss_end>
+    2740:	86 10 e2 b4 	or  %g3, 0x2b4, %g3	! 2ab4 <__tbss_end>
     2744:	85 28 a0 02 	sll  %g2, 2, %g2
     2748:	d3 00 c0 02 	ld  [ %g3 + %g2 ], %f9
     274c:	d1 07 bf fc 	ld  [ %fp + -4 ], %f8
     2750:	93 a2 49 28 	fmuls  %f9, %f8, %f9
     2754:	c4 07 bf f4 	ld  [ %fp + -12 ], %g2
     2758:	07 00 00 0a 	sethi  %hi(0x2800), %g3
-    275c:	86 10 e3 94 	or  %g3, 0x394, %g3	! 2b94 <y>
+    275c:	86 10 e3 34 	or  %g3, 0x334, %g3	! 2b34 <y>
     2760:	85 28 a0 02 	sll  %g2, 2, %g2
     2764:	d1 00 c0 02 	ld  [ %g3 + %g2 ], %f8
     2768:	91 a2 48 28 	fadds  %f9, %f8, %f8
-    276c:	05 00 00 0b 	sethi  %hi(0x2c00), %g2
-    2770:	84 10 a0 14 	or  %g2, 0x14, %g2	! 2c14 <expected>
+    276c:	05 00 00 0a 	sethi  %hi(0x2800), %g2
+    2770:	84 10 a3 b4 	or  %g2, 0x3b4, %g2	! 2bb4 <expected>
     2774:	83 28 60 02 	sll  %g1, 2, %g1
     2778:	d1 20 80 01 	st  %f8, [ %g2 + %g1 ]
     277c:	c2 07 bf f4 	ld  [ %fp + -12 ], %g1
@@ -3099,11 +3099,11 @@ Disassembly of section .text:
     2794:	01 00 00 00 	nop 
     2798:	03 00 00 0a 	sethi  %hi(0x2800), %g1
     279c:	90 10 61 7c 	or  %g1, 0x17c, %o0	! 297c <saxpy_kernel_program>
-    27a0:	92 10 20 61 	mov  0x61, %o1
+    27a0:	92 10 20 49 	mov  0x49, %o1
     27a4:	7f ff fe d6 	call  22fc <apara_load_program>
     27a8:	01 00 00 00 	nop 
     27ac:	03 00 00 0a 	sethi  %hi(0x2800), %g1
-    27b0:	82 10 63 14 	or  %g1, 0x314, %g1	! 2b14 <__tbss_end>
+    27b0:	82 10 62 b4 	or  %g1, 0x2b4, %g1	! 2ab4 <__tbss_end>
     27b4:	90 10 20 00 	clr  %o0
     27b8:	92 10 20 00 	clr  %o1
     27bc:	94 10 00 01 	mov  %g1, %o2
@@ -3111,7 +3111,7 @@ Disassembly of section .text:
     27c4:	7f ff ff 8d 	call  25f8 <apara_dma_load>
     27c8:	01 00 00 00 	nop 
     27cc:	03 00 00 0a 	sethi  %hi(0x2800), %g1
-    27d0:	82 10 63 94 	or  %g1, 0x394, %g1	! 2b94 <y>
+    27d0:	82 10 63 34 	or  %g1, 0x334, %g1	! 2b34 <y>
     27d4:	90 10 20 01 	mov  1, %o0
     27d8:	92 10 20 80 	mov  0x80, %o1
     27dc:	94 10 00 01 	mov  %g1, %o2
@@ -3144,8 +3144,8 @@ Disassembly of section .text:
     2848:	10 80 00 19 	b  28ac <main+0x228>
     284c:	01 00 00 00 	nop 
     2850:	c2 07 bf f4 	ld  [ %fp + -12 ], %g1
-    2854:	05 00 00 0b 	sethi  %hi(0x2c00), %g2
-    2858:	84 10 a0 14 	or  %g2, 0x14, %g2	! 2c14 <expected>
+    2854:	05 00 00 0a 	sethi  %hi(0x2800), %g2
+    2858:	84 10 a3 b4 	or  %g2, 0x3b4, %g2	! 2bb4 <expected>
     285c:	83 28 60 02 	sll  %g1, 2, %g1
     2860:	d1 00 80 01 	ld  [ %g2 + %g1 ], %f8
     2864:	d1 27 bf ec 	st  %f8, [ %fp + -20 ]
@@ -3229,7 +3229,7 @@ Symbol table '.symtab' contains 302 entries:
      0: 00000000     0 NOTYPE  LOCAL  DEFAULT  UND 
      1: 00000000     0 SECTION LOCAL  DEFAULT    1 
      2: 0000297c     0 SECTION LOCAL  DEFAULT    2 
-     3: 00002b14     0 SECTION LOCAL  DEFAULT    3 
+     3: 00002ab4     0 SECTION LOCAL  DEFAULT    3 
      4: 00001000     0 NOTYPE  LOCAL  DEFAULT    1 trap_table_base
      5: 00000048     0 NOTYPE  LOCAL  DEFAULT    1 not_reached
      6: 00001000     0 NOTYPE  LOCAL  DEFAULT    1 hardware_trap_table_base
@@ -3512,19 +3512,19 @@ Symbol table '.symtab' contains 302 entries:
    283: 000025b0    72 FUNC    LOCAL  DEFAULT    1 apara_dma_wait
    284: 000025f8    96 FUNC    LOCAL  DEFAULT    1 apara_dma_load
    285: 00002658    44 FUNC    LOCAL  DEFAULT    1 enable_fpu
-   286: 0000297c   388 OBJECT  LOCAL  DEFAULT    2 saxpy_kernel_program
-   287: 00002b00     8 OBJECT  LOCAL  DEFAULT    2 saxpy_kernel_dmem_image
-   288: 00002b14   128 OBJECT  LOCAL  DEFAULT    3 x
-   289: 00002b94   128 OBJECT  LOCAL  DEFAULT    3 y
-   290: 00002c14   128 OBJECT  LOCAL  DEFAULT    3 expected
+   286: 0000297c   292 OBJECT  LOCAL  DEFAULT    2 saxpy_kernel_program
+   287: 00002aa0     8 OBJECT  LOCAL  DEFAULT    2 saxpy_kernel_dmem_image
+   288: 00002ab4   128 OBJECT  LOCAL  DEFAULT    3 x
+   289: 00002b34   128 OBJECT  LOCAL  DEFAULT    3 y
+   290: 00002bb4   128 OBJECT  LOCAL  DEFAULT    3 expected
    291: 00000000     0 FILE    LOCAL  DEFAULT  ABS freestanding_stubs.c
    292: 000028fc   128 FUNC    GLOBAL DEFAULT    1 memcpy
    293: 00000001     0 NOTYPE  GLOBAL DEFAULT  ABS __tls_align
-   294: 00002c94     0 NOTYPE  GLOBAL DEFAULT    3 __bss_end
-   295: 00002b14     0 NOTYPE  GLOBAL DEFAULT    2 __tbss_start
+   294: 00002c34     0 NOTYPE  GLOBAL DEFAULT    3 __bss_end
+   295: 00002ab4     0 NOTYPE  GLOBAL DEFAULT    2 __tbss_start
    296: 00000000     0 NOTYPE  GLOBAL DEFAULT    1 _start
-   297: 00002b14     0 NOTYPE  GLOBAL DEFAULT    3 __bss_start
-   298: 00002b14     0 NOTYPE  GLOBAL DEFAULT    2 __tdata_start
-   299: 00002b14     0 NOTYPE  GLOBAL DEFAULT    2 __tdata_end
+   297: 00002ab4     0 NOTYPE  GLOBAL DEFAULT    3 __bss_start
+   298: 00002ab4     0 NOTYPE  GLOBAL DEFAULT    2 __tdata_start
+   299: 00002ab4     0 NOTYPE  GLOBAL DEFAULT    2 __tdata_end
    300: 00002684   632 FUNC    GLOBAL DEFAULT    1 main
-   301: 00002b14     0 NOTYPE  GLOBAL DEFAULT    2 __tbss_end
+   301: 00002ab4     0 NOTYPE  GLOBAL DEFAULT    2 __tbss_end

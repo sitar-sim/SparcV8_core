@@ -617,45 +617,29 @@ next_random:
 	.section	".rodata"
 	.align 4
 	.type	dot_part_program, #object
-	.size	dot_part_program, 320
+	.size	dot_part_program, 256
 dot_part_program:
-	.long	-1870133248
-	.long	277286912
-	.long	277223424
-	.long	277152768
-	.long	-1870383104
-	.long	276903942
-	.long	-1803476991
-	.long	-402653184
-	.long	-1994389759
+	.long	-1869741056
+	.long	1414136064
+	.long	1409811456
+	.long	1413939456
+	.long	277680128
+	.long	277614595
+	.long	1744830464
+	.long	1744830464
+	.long	-1601683449
+	.long	344680460
 	.long	1744830464
 	.long	1744830464
 	.long	1744830464
 	.long	1744830464
 	.long	1744830464
 	.long	1744830464
-	.long	1744830464
-	.long	-733937408
-	.long	-402653184
-	.long	-402653184
-	.long	1744830464
-	.long	-402653184
+	.long	-1994390517
 	.long	1744830464
 	.long	1744830464
 	.long	1744830464
-	.long	-738065408
-	.long	1413546240
 	.long	1744830464
-	.long	1744830464
-	.long	1283655684
-	.long	1744830464
-	.long	1744830464
-	.long	1744830464
-	.long	-1602088959
-	.long	-402653184
-	.long	-402653184
-	.long	1744830464
-	.long	-402653184
 	.long	1744830464
 	.long	1744830464
 	.long	1744830464
@@ -663,19 +647,19 @@ dot_part_program:
 	.long	1744830464
 	.long	1744830464
 	.long	1744830464
-	.long	1283526660
+	.long	1284067341
+	.long	1283866637
+	.long	1744830464
+	.long	1744830464
+	.long	-951170042
+	.long	1744830464
+	.long	-1869779960
+	.long	277155843
+	.long	-1803261947
 	.long	1744830464
 	.long	1744830464
 	.long	1744830464
-	.long	-951772159
-	.long	-402653184
-	.long	-1870388216
-	.long	276903942
-	.long	-1803476991
-	.long	-402653184
-	.long	-402653184
-	.long	1744830464
-	.long	-1994786047
+	.long	-1994785276
 	.long	1744830464
 	.long	1744830464
 	.long	1744830464
@@ -683,19 +667,19 @@ dot_part_program:
 	.long	1744830464
 	.long	1744830464
 	.long	1744830464
-	.long	-1199356925
+	.long	-1199371261
 	.long	1409419264
 	.long	1413546240
 	.long	1744830464
 	.long	-1602088959
-	.long	-402653184
-	.long	-402653184
+	.long	1744830464
+	.long	1744830464
 	.long	1744830464
 	.long	-335544320
 	.long	1744830464
 	.long	1744830464
 	.long	1744830464
-	.long	1350897667
+	.long	1351487491
 	.long	1744830464
 	.long	1744830464
 	.long	1744830464
@@ -770,7 +754,7 @@ main:
 	 nop
 	sethi	%hi(dot_part_program), %g1
 	or	%g1, %lo(dot_part_program), %o0
-	mov	80, %o1
+	mov	64, %o1
 	call	apara_load_program, 0
 	 nop
 	sethi	%hi(A), %g1

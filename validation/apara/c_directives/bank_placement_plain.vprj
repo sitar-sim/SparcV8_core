@@ -1,0 +1,6 @@
+SOURCES = bank_placement.c
+THREADS = plain
+
+RESULTS =
+error = 0x2000000
+m[result+0x0] = 0xfffffffffffffa96

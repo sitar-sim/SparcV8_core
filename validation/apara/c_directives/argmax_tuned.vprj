@@ -1,0 +1,7 @@
+SOURCES = argmax.c
+THREADS = tuned
+
+RESULTS =
+error = 0x2000000
+m[best+0x0] = 0x27
+m[best+0x8] = 0x17f9e
