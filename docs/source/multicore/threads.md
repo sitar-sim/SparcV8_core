@@ -111,10 +111,12 @@ into that thread.
 2. Six more `SAVE` instructions make the core spill every older window to its own stack, the
    caller's last, through the usual window overflow handler of `crt0_multicore.s`. After them, the
    window above its own is the invalid one.
-3. It stores the caller's stack pointer, return address and PSR in the thread's context, and loads
-   the next thread's.
-4. It writes the next thread's PIL and FPU enable into the PSR, keeping the current window pointer.
-5. It returns. The `RESTORE` finds the window above invalid, and the window underflow handler loads
+3. It stores the caller's stack pointer, return address and PSR in the thread's context.
+4. Every window is now on its stack, so any window can be the current one. It moves to the window
+   the next thread left, its saved window pointer (CWP), and marks the window above it invalid.
+5. It loads the next thread's stack pointer and return address, and writes its PIL and FPU enable
+   into the PSR.
+6. It returns. The `RESTORE` finds the window above invalid, and the window underflow handler loads
    the next thread's window from its stack.
 
 Only three words of a context are stored: the stack pointer, the return address and the PSR. A
@@ -141,8 +143,13 @@ stopped it.
 
 - **The FPU.** A tick can stop a thread in the middle of floating-point code, so the hook saves
   `%f0-%f31` and `%fsr`, on the thread's stack, when the thread had the FPU on.
-- **The window pointer.** A resumed thread can be in a different register window from the one it
-  trapped in, so the interrupt entry returns in the window it is in, not the one it trapped in.
+- **The window pointer.** A thread resumes in the register window it left (step 4 above), so it
+  returns from its interrupt in the window it trapped in. This matters to any code that reads the
+  PSR, changes a field and writes it back, as `interrupts_off()` does. A tick can stop it between
+  the read and the write, and if the thread then resumed in another window, the write would put
+  back a stale window pointer. An earlier version of the switch kept the core's current window
+  instead, and the soak program `threads_mix` found the race after a few hundred rounds (see
+  [Multicore Validation Suite](validation.md#threads)).
 - **Programs without threads.** The hook is in `.bss`, so it stays 0 unless the library sets it,
   and the interrupt entry then runs as it did before.
 
@@ -150,6 +157,14 @@ The tick has to be well above what a tick and a switch cost, which at `-O0` is a
 cycles, and many more with the caches off on the sitar_model, where every instruction fetch crosses
 the shared bus. The tests use 20000 Timer counts. A much shorter tick leaves a core switching most
 of the time, and its threads hardly run.
+
+The cores that take their ticks by IPI are the first to suffer. The core that owns the Timer starts
+it again only at the end of its handler, so its own threads always get a whole tick. The others get
+a tick IPI every period, however long they spent taking the last one. When taking a tick and
+switching costs a core about a tick's length, its threads stop making progress. A thread there that
+holds a lock others wait for then holds it almost for ever, and the program looks hung. The soak
+program `threads_mix`, with four busy cores and the caches off on the sitar_model, did this at 20000
+counts, and finishes at 40000, which it now uses.
 
 ---
 
@@ -191,6 +206,7 @@ else the same.
   halts.
 
 The tests in `validation/multicore/threads/` check the switch, the scheduler, MMU contexts and
-preemption on every core, in every mode the suite runs in. See [Multicore Validation
-Suite](validation.md#threads). Long runs of random work and deliberate mistakes in this library, as
-`soak/` and `check_mutants.py` do for the other libraries, are still to be done.
+preemption on every core, in every mode the suite runs in. The soak programs `threads_mix` and
+`threads_mix_coop` run random mixes of threads for longer, and `check_mutants.py` checks that the
+tests catch deliberate mistakes in the library. See [Multicore Validation
+Suite](validation.md#threads).

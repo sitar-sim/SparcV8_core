@@ -1293,9 +1293,27 @@ thread_context_switch:
 	restore
 	restore
 	restore
-	ld	[%i1 + 0], %fp
-	ld	[%i1 + 4], %i7
-	ld	[%i1 + 8], %l2
+	mov	%i1, %g1
+	ld	[%g1 + 8], %l2
+	and	%l2, 0x1f, %l3
+	add	%l3, 1, %l4
+	and	%l4, 7, %l4
+	mov	1, %l5
+	sll	%l5, %l4, %l5
+	wr	%l5, %wim
+	nop
+	nop
+	nop
+	rd	%psr, %l0
+	andn	%l0, 0x1f, %l0
+	or	%l0, %l3, %l0
+	wr	%l0, %psr
+	nop
+	nop
+	nop
+	ld	[%g1 + 0], %fp
+	ld	[%g1 + 4], %i7
+	ld	[%g1 + 8], %l2
 	sub	%fp, 96, %sp
 	set	0x1f00, %l3
 	and	%l2, %l3, %l2
@@ -1363,7 +1381,7 @@ thread_context_make:
 	add	%g1, 4, %g1
 	ld	[%fp+84], %g2
 	st	%g2, [%g1]
-! 152 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_threads.h" 1
+! 176 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_threads.h" 1
 	rd %psr, %g1
 ! 0 "" 2
 	st	%g1, [%fp-8]
@@ -1831,7 +1849,7 @@ thread_exit:
 	bne	.LL143
 	 nop
 .LL142:
-! 360 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_threads.h" 1
+! 384 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_threads.h" 1
 	ta 0
 ! 0 "" 2
 .LL143:
@@ -2022,7 +2040,7 @@ threads_save_fpu:
 	save	%sp, -96, %sp
 	st	%i0, [%fp+68]
 	ld	[%fp+68], %g1
-! 437 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_threads.h" 1
+! 461 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_threads.h" 1
 	std %f0, [%g1 + 0]
 	std %f2, [%g1 + 8]
 	std %f4, [%g1 + 16]
@@ -2052,7 +2070,7 @@ threads_restore_fpu:
 	save	%sp, -96, %sp
 	st	%i0, [%fp+68]
 	ld	[%fp+68], %g1
-! 448 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_threads.h" 1
+! 472 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_threads.h" 1
 	ldd [%g1 + 0], %f0
 	ldd [%g1 + 8], %f2
 	ldd [%g1 + 16], %f4

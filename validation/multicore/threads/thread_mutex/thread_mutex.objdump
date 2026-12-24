@@ -35,9 +35,9 @@ Disassembly of section .text:
       6c:	12 80 00 10 	bne  ac <wait_for_release>
       70:	01 00 00 00 	nop 
       74:	27 00 00 14 	sethi  %hi(0x5000), %l3
-      78:	a6 14 e0 e8 	or  %l3, 0xe8, %l3	! 50e8 <__tbss_end>
+      78:	a6 14 e1 30 	or  %l3, 0x130, %l3	! 5130 <__tbss_end>
       7c:	29 00 00 15 	sethi  %hi(0x5400), %l4
-      80:	a8 15 20 58 	or  %l4, 0x58, %l4	! 5458 <__bss_end>
+      80:	a8 15 20 a0 	or  %l4, 0xa0, %l4	! 54a0 <__bss_end>
 
 00000084 <clear_bss>:
       84:	80 a4 c0 14 	cmp  %l3, %l4
@@ -61,12 +61,12 @@ Disassembly of section .text:
 
 000000bc <released>:
       bc:	82 10 2b ad 	mov  0xbad, %g1	! bad <not_reached+0xae5>
-      c0:	40 00 13 65 	call  4e54 <main>
+      c0:	40 00 13 77 	call  4e9c <main>
       c4:	01 00 00 00 	nop 
 
 000000c8 <not_reached>:
       c8:	03 00 00 37 	sethi  %hi(0xdc00), %g1
-      cc:	82 10 62 ad 	or  %g1, 0x2ad, %g1	! dead <__bss_end+0x8a55>
+      cc:	82 10 62 ad 	or  %g1, 0x2ad, %g1	! dead <__bss_end+0x8a0d>
       d0:	91 d0 20 00 	ta  0
       d4:	01 00 00 00 	nop 
       d8:	01 00 00 00 	nop 
@@ -2665,7 +2665,7 @@ Disassembly of section .text:
     2144:	40 00 04 94 	call  3394 <ajit_generic_interrupt_handler>
     2148:	01 00 00 00 	nop 
     214c:	03 00 00 14 	sethi  %hi(0x5000), %g1
-    2150:	c2 00 60 e8 	ld  [ %g1 + 0xe8 ], %g1	! 50e8 <__tbss_end>
+    2150:	c2 00 61 30 	ld  [ %g1 + 0x130 ], %g1	! 5130 <__tbss_end>
     2154:	80 90 40 00 	tst  %g1
     2158:	02 80 00 08 	be  2178 <interrupt_no_hook>
     215c:	01 00 00 00 	nop 
@@ -3775,7 +3775,7 @@ Disassembly of section .text:
     322c:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
     3230:	c4 07 a0 44 	ld  [ %fp + 0x44 ], %g2
     3234:	03 00 00 3f 	sethi  %hi(0xfc00), %g1
-    3238:	82 10 63 ff 	or  %g1, 0x3ff, %g1	! ffff <__bss_end+0xaba7>
+    3238:	82 10 63 ff 	or  %g1, 0x3ff, %g1	! ffff <__bss_end+0xab5f>
     323c:	82 08 80 01 	and  %g2, %g1, %g1
     3240:	b0 10 00 01 	mov  %g1, %i0
     3244:	81 e8 00 00 	restore 
@@ -3839,7 +3839,7 @@ Disassembly of section .text:
     3314:	01 00 00 00 	nop 
     3318:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
     331c:	05 00 00 15 	sethi  %hi(0x5400), %g2
-    3320:	84 10 a0 18 	or  %g2, 0x18, %g2	! 5418 <ajit_global_interrupt_handlers>
+    3320:	84 10 a0 60 	or  %g2, 0x60, %g2	! 5460 <ajit_global_interrupt_handlers>
     3324:	83 28 60 02 	sll  %g1, 2, %g1
     3328:	c0 20 80 01 	clr  [ %g2 + %g1 ]
     332c:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
@@ -3863,7 +3863,7 @@ Disassembly of section .text:
     336c:	01 00 00 00 	nop 
     3370:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
     3374:	05 00 00 15 	sethi  %hi(0x5400), %g2
-    3378:	84 10 a0 18 	or  %g2, 0x18, %g2	! 5418 <ajit_global_interrupt_handlers>
+    3378:	84 10 a0 60 	or  %g2, 0x60, %g2	! 5460 <ajit_global_interrupt_handlers>
     337c:	83 28 60 02 	sll  %g1, 2, %g1
     3380:	c6 07 a0 48 	ld  [ %fp + 0x48 ], %g3
     3384:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
@@ -3905,7 +3905,7 @@ Disassembly of section .text:
     340c:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     3410:	82 00 7f f0 	add  %g1, -16, %g1
     3414:	05 00 00 15 	sethi  %hi(0x5400), %g2
-    3418:	84 10 a0 18 	or  %g2, 0x18, %g2	! 5418 <ajit_global_interrupt_handlers>
+    3418:	84 10 a0 60 	or  %g2, 0x60, %g2	! 5460 <ajit_global_interrupt_handlers>
     341c:	83 28 60 02 	sll  %g1, 2, %g1
     3420:	c2 00 80 01 	ld  [ %g2 + %g1 ], %g1
     3424:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
@@ -4437,7 +4437,7 @@ Disassembly of section .text:
     3bcc:	82 10 00 08 	mov  %o0, %g1
     3bd0:	c2 27 bf f8 	st  %g1, [ %fp + -8 ]
     3bd4:	03 00 00 14 	sethi  %hi(0x5000), %g1
-    3bd8:	90 10 60 ed 	or  %g1, 0xed, %o0	! 50ed <ipi_lock>
+    3bd8:	90 10 61 35 	or  %g1, 0x135, %o0	! 5135 <ipi_lock>
     3bdc:	7f ff ff dc 	call  3b4c <platform_lock>
     3be0:	01 00 00 00 	nop 
     3be4:	82 10 00 08 	mov  %o0, %g1
@@ -4447,7 +4447,7 @@ Disassembly of section .text:
     3bf4:	02 80 00 06 	be  3c0c <ipi_start_on_this_core+0x50>
     3bf8:	01 00 00 00 	nop 
     3bfc:	03 00 00 14 	sethi  %hi(0x5000), %g1
-    3c00:	82 10 60 f0 	or  %g1, 0xf0, %g1	! 50f0 <ipi_program_handler>
+    3c00:	82 10 61 38 	or  %g1, 0x138, %g1	! 5138 <ipi_program_handler>
     3c04:	c4 07 a0 44 	ld  [ %fp + 0x44 ], %g2
     3c08:	c4 20 40 00 	st  %g2, [ %g1 ]
     3c0c:	90 10 20 0b 	mov  0xb, %o0
@@ -4464,7 +4464,7 @@ Disassembly of section .text:
     3c38:	7f ff ff 7c 	call  3a28 <__ajit_enable_ipi_interrupt__>
     3c3c:	01 00 00 00 	nop 
     3c40:	03 00 00 14 	sethi  %hi(0x5000), %g1
-    3c44:	90 10 60 ed 	or  %g1, 0xed, %o0	! 50ed <ipi_lock>
+    3c44:	90 10 61 35 	or  %g1, 0x135, %o0	! 5135 <ipi_lock>
     3c48:	d2 07 bf fc 	ld  [ %fp + -4 ], %o1
     3c4c:	7f ff ff cf 	call  3b88 <platform_unlock>
     3c50:	01 00 00 00 	nop 
@@ -4490,7 +4490,7 @@ Disassembly of section .text:
     3c98:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
     3c9c:	f2 27 a0 48 	st  %i1, [ %fp + 0x48 ]
     3ca0:	03 00 00 14 	sethi  %hi(0x5000), %g1
-    3ca4:	90 10 60 ed 	or  %g1, 0xed, %o0	! 50ed <ipi_lock>
+    3ca4:	90 10 61 35 	or  %g1, 0x135, %o0	! 5135 <ipi_lock>
     3ca8:	7f ff ff a9 	call  3b4c <platform_lock>
     3cac:	01 00 00 00 	nop 
     3cb0:	82 10 00 08 	mov  %o0, %g1
@@ -4513,7 +4513,7 @@ Disassembly of section .text:
     3cf4:	82 10 00 08 	mov  %o0, %g1
     3cf8:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
     3cfc:	03 00 00 14 	sethi  %hi(0x5000), %g1
-    3d00:	90 10 60 ed 	or  %g1, 0xed, %o0	! 50ed <ipi_lock>
+    3d00:	90 10 61 35 	or  %g1, 0x135, %o0	! 5135 <ipi_lock>
     3d04:	d2 07 bf f8 	ld  [ %fp + -8 ], %o1
     3d08:	7f ff ff a0 	call  3b88 <platform_unlock>
     3d0c:	01 00 00 00 	nop 
@@ -4612,7 +4612,7 @@ Disassembly of section .text:
     3e68:	82 10 00 08 	mov  %o0, %g1
     3e6c:	c2 27 bf f8 	st  %g1, [ %fp + -8 ]
     3e70:	03 00 00 14 	sethi  %hi(0x5000), %g1
-    3e74:	90 10 60 ed 	or  %g1, 0xed, %o0	! 50ed <ipi_lock>
+    3e74:	90 10 61 35 	or  %g1, 0x135, %o0	! 5135 <ipi_lock>
     3e78:	7f ff ff 35 	call  3b4c <platform_lock>
     3e7c:	01 00 00 00 	nop 
     3e80:	82 10 00 08 	mov  %o0, %g1
@@ -4626,7 +4626,7 @@ Disassembly of section .text:
     3ea0:	7f ff fe b2 	call  3968 <__ajit_clear_ipi_interrupt__>
     3ea4:	01 00 00 00 	nop 
     3ea8:	03 00 00 14 	sethi  %hi(0x5000), %g1
-    3eac:	90 10 60 ed 	or  %g1, 0xed, %o0	! 50ed <ipi_lock>
+    3eac:	90 10 61 35 	or  %g1, 0x135, %o0	! 5135 <ipi_lock>
     3eb0:	d2 07 bf fc 	ld  [ %fp + -4 ], %o1
     3eb4:	7f ff ff 35 	call  3b88 <platform_unlock>
     3eb8:	01 00 00 00 	nop 
@@ -4696,12 +4696,12 @@ Disassembly of section .text:
 00003f9c <tlb_shootdown_answer>:
     3f9c:	9d e3 bf 98 	save  %sp, -104, %sp
     3fa0:	03 00 00 14 	sethi  %hi(0x5000), %g1
-    3fa4:	90 10 60 fc 	or  %g1, 0xfc, %o0	! 50fc <shootdown_va>
+    3fa4:	90 10 61 44 	or  %g1, 0x144, %o0	! 5144 <shootdown_va>
     3fa8:	7f ff fc 5b 	call  3114 <read_shared>
     3fac:	01 00 00 00 	nop 
     3fb0:	a0 10 00 08 	mov  %o0, %l0
     3fb4:	03 00 00 14 	sethi  %hi(0x5000), %g1
-    3fb8:	90 10 61 00 	or  %g1, 0x100, %o0	! 5100 <shootdown_context>
+    3fb8:	90 10 61 48 	or  %g1, 0x148, %o0	! 5148 <shootdown_context>
     3fbc:	7f ff fc 56 	call  3114 <read_shared>
     3fc0:	01 00 00 00 	nop 
     3fc4:	82 10 00 08 	mov  %o0, %g1
@@ -4710,7 +4710,7 @@ Disassembly of section .text:
     3fd0:	7f ff ff d9 	call  3f34 <tlb_flush_page>
     3fd4:	01 00 00 00 	nop 
     3fd8:	03 00 00 14 	sethi  %hi(0x5000), %g1
-    3fdc:	90 10 61 04 	or  %g1, 0x104, %o0	! 5104 <shootdown_number>
+    3fdc:	90 10 61 4c 	or  %g1, 0x14c, %o0	! 514c <shootdown_number>
     3fe0:	7f ff fc 4d 	call  3114 <read_shared>
     3fe4:	01 00 00 00 	nop 
     3fe8:	82 10 00 08 	mov  %o0, %g1
@@ -4720,7 +4720,7 @@ Disassembly of section .text:
     3ff8:	82 10 00 08 	mov  %o0, %g1
     3ffc:	85 28 60 02 	sll  %g1, 2, %g2
     4000:	03 00 00 14 	sethi  %hi(0x5000), %g1
-    4004:	82 10 61 08 	or  %g1, 0x108, %g1	! 5108 <shootdown_done>
+    4004:	82 10 61 50 	or  %g1, 0x150, %g1	! 5150 <shootdown_done>
     4008:	82 00 80 01 	add  %g2, %g1, %g1
     400c:	d0 07 bf fc 	ld  [ %fp + -4 ], %o0
     4010:	92 10 00 01 	mov  %g1, %o1
@@ -4755,26 +4755,26 @@ Disassembly of section .text:
     407c:	7f ff ff 61 	call  3e00 <ipi_receive>
     4080:	01 00 00 00 	nop 
     4084:	03 00 00 14 	sethi  %hi(0x5000), %g1
-    4088:	82 10 60 f4 	or  %g1, 0xf4, %g1	! 50f4 <ipi_tick_handler>
+    4088:	82 10 61 3c 	or  %g1, 0x13c, %g1	! 513c <ipi_tick_handler>
     408c:	c2 00 40 00 	ld  [ %g1 ], %g1
     4090:	80 a0 60 00 	cmp  %g1, 0
     4094:	02 80 00 1b 	be  4100 <platform_ipi_handler+0xd8>
     4098:	01 00 00 00 	nop 
     409c:	03 00 00 14 	sethi  %hi(0x5000), %g1
-    40a0:	82 10 60 f4 	or  %g1, 0xf4, %g1	! 50f4 <ipi_tick_handler>
+    40a0:	82 10 61 3c 	or  %g1, 0x13c, %g1	! 513c <ipi_tick_handler>
     40a4:	c2 00 40 00 	ld  [ %g1 ], %g1
     40a8:	9f c0 40 00 	call  %g1
     40ac:	01 00 00 00 	nop 
     40b0:	10 80 00 15 	b  4104 <platform_ipi_handler+0xdc>
     40b4:	01 00 00 00 	nop 
     40b8:	03 00 00 14 	sethi  %hi(0x5000), %g1
-    40bc:	82 10 60 f0 	or  %g1, 0xf0, %g1	! 50f0 <ipi_program_handler>
+    40bc:	82 10 61 38 	or  %g1, 0x138, %g1	! 5138 <ipi_program_handler>
     40c0:	c2 00 40 00 	ld  [ %g1 ], %g1
     40c4:	80 a0 60 00 	cmp  %g1, 0
     40c8:	02 80 00 09 	be  40ec <platform_ipi_handler+0xc4>
     40cc:	01 00 00 00 	nop 
     40d0:	03 00 00 14 	sethi  %hi(0x5000), %g1
-    40d4:	82 10 60 f0 	or  %g1, 0xf0, %g1	! 50f0 <ipi_program_handler>
+    40d4:	82 10 61 38 	or  %g1, 0x138, %g1	! 5138 <ipi_program_handler>
     40d8:	c2 00 40 00 	ld  [ %g1 ], %g1
     40dc:	9f c0 40 00 	call  %g1
     40e0:	01 00 00 00 	nop 
@@ -4813,1054 +4813,1072 @@ Disassembly of section .text:
     415c:	81 e8 00 00 	restore 
     4160:	81 e8 00 00 	restore 
     4164:	81 e8 00 00 	restore 
-    4168:	fc 06 60 00 	ld  [ %i1 ], %fp
-    416c:	fe 06 60 04 	ld  [ %i1 + 4 ], %i7
-    4170:	e4 06 60 08 	ld  [ %i1 + 8 ], %l2
-    4174:	9c 27 a0 60 	sub  %fp, 0x60, %sp
-    4178:	27 00 00 07 	sethi  %hi(0x1c00), %l3
-    417c:	a6 14 e3 00 	or  %l3, 0x300, %l3	! 1f00 <SW_trap_0xf0>
-    4180:	a4 0c 80 13 	and  %l2, %l3, %l2
-    4184:	a1 48 00 00 	rd  %psr, %l0
-    4188:	a0 2c 00 13 	andn  %l0, %l3, %l0
-    418c:	a0 14 00 12 	or  %l0, %l2, %l0
-    4190:	81 8c 00 00 	mov  %l0, %psr
-    4194:	01 00 00 00 	nop 
-    4198:	01 00 00 00 	nop 
-    419c:	01 00 00 00 	nop 
-    41a0:	81 c7 e0 08 	ret 
-    41a4:	81 e8 00 00 	restore 
+    4168:	82 10 00 19 	mov  %i1, %g1
+    416c:	e4 00 60 08 	ld  [ %g1 + 8 ], %l2
+    4170:	a6 0c a0 1f 	and  %l2, 0x1f, %l3
+    4174:	a8 04 e0 01 	add  %l3, 1, %l4
+    4178:	a8 0d 20 07 	and  %l4, 7, %l4
+    417c:	aa 10 20 01 	mov  1, %l5
+    4180:	ab 2d 40 14 	sll  %l5, %l4, %l5
+    4184:	81 95 40 00 	mov  %l5, %wim
+    4188:	01 00 00 00 	nop 
+    418c:	01 00 00 00 	nop 
+    4190:	01 00 00 00 	nop 
+    4194:	a1 48 00 00 	rd  %psr, %l0
+    4198:	a0 2c 20 1f 	andn  %l0, 0x1f, %l0
+    419c:	a0 14 00 13 	or  %l0, %l3, %l0
+    41a0:	81 8c 00 00 	mov  %l0, %psr
+    41a4:	01 00 00 00 	nop 
+    41a8:	01 00 00 00 	nop 
+    41ac:	01 00 00 00 	nop 
+    41b0:	fc 00 60 00 	ld  [ %g1 ], %fp
+    41b4:	fe 00 60 04 	ld  [ %g1 + 4 ], %i7
+    41b8:	e4 00 60 08 	ld  [ %g1 + 8 ], %l2
+    41bc:	9c 27 a0 60 	sub  %fp, 0x60, %sp
+    41c0:	27 00 00 07 	sethi  %hi(0x1c00), %l3
+    41c4:	a6 14 e3 00 	or  %l3, 0x300, %l3	! 1f00 <SW_trap_0xf0>
+    41c8:	a4 0c 80 13 	and  %l2, %l3, %l2
+    41cc:	a1 48 00 00 	rd  %psr, %l0
+    41d0:	a0 2c 00 13 	andn  %l0, %l3, %l0
+    41d4:	a0 14 00 12 	or  %l0, %l2, %l0
+    41d8:	81 8c 00 00 	mov  %l0, %psr
+    41dc:	01 00 00 00 	nop 
+    41e0:	01 00 00 00 	nop 
+    41e4:	01 00 00 00 	nop 
+    41e8:	81 c7 e0 08 	ret 
+    41ec:	81 e8 00 00 	restore 
 
-000041a8 <thread_context_start>:
-    41a8:	9f c4 00 00 	call  %l0
-    41ac:	90 10 00 11 	mov  %l1, %o0
-    41b0:	91 d0 20 00 	ta  0
-    41b4:	01 00 00 00 	nop 
+000041f0 <thread_context_start>:
+    41f0:	9f c4 00 00 	call  %l0
+    41f4:	90 10 00 11 	mov  %l1, %o0
+    41f8:	91 d0 20 00 	ta  0
+    41fc:	01 00 00 00 	nop 
 
-000041b8 <thread_context_make>:
-    41b8:	9d e3 bf 90 	save  %sp, -112, %sp
-    41bc:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
-    41c0:	f2 27 a0 48 	st  %i1, [ %fp + 0x48 ]
-    41c4:	f4 27 a0 4c 	st  %i2, [ %fp + 0x4c ]
-    41c8:	f6 27 a0 50 	st  %i3, [ %fp + 0x50 ]
-    41cc:	f8 27 a0 54 	st  %i4, [ %fp + 0x54 ]
-    41d0:	c4 07 a0 48 	ld  [ %fp + 0x48 ], %g2
-    41d4:	c2 07 a0 4c 	ld  [ %fp + 0x4c ], %g1
-    41d8:	82 00 80 01 	add  %g2, %g1, %g1
-    41dc:	82 08 7f f8 	and  %g1, -8, %g1
-    41e0:	c2 27 bf f0 	st  %g1, [ %fp + -16 ]
-    41e4:	c2 07 bf f0 	ld  [ %fp + -16 ], %g1
-    41e8:	82 00 7f a0 	add  %g1, -96, %g1
-    41ec:	c2 27 bf f4 	st  %g1, [ %fp + -12 ]
-    41f0:	c0 27 bf fc 	clr  [ %fp + -4 ]
-    41f4:	10 80 00 0a 	b  421c <thread_context_make+0x64>
-    41f8:	01 00 00 00 	nop 
-    41fc:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
-    4200:	83 28 60 02 	sll  %g1, 2, %g1
-    4204:	c4 07 bf f4 	ld  [ %fp + -12 ], %g2
-    4208:	82 00 80 01 	add  %g2, %g1, %g1
-    420c:	c0 20 40 00 	clr  [ %g1 ]
-    4210:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
-    4214:	82 00 60 01 	inc  %g1
-    4218:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
-    421c:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
-    4220:	80 a0 60 17 	cmp  %g1, 0x17
-    4224:	08 bf ff f6 	bleu  41fc <thread_context_make+0x44>
-    4228:	01 00 00 00 	nop 
-    422c:	c4 07 a0 50 	ld  [ %fp + 0x50 ], %g2
-    4230:	c2 07 bf f4 	ld  [ %fp + -12 ], %g1
-    4234:	c4 20 40 00 	st  %g2, [ %g1 ]
-    4238:	c2 07 bf f4 	ld  [ %fp + -12 ], %g1
-    423c:	82 00 60 04 	add  %g1, 4, %g1
-    4240:	c4 07 a0 54 	ld  [ %fp + 0x54 ], %g2
-    4244:	c4 20 40 00 	st  %g2, [ %g1 ]
-    4248:	83 48 00 00 	rd  %psr, %g1
-    424c:	c2 27 bf f8 	st  %g1, [ %fp + -8 ]
-    4250:	c4 07 bf f4 	ld  [ %fp + -12 ], %g2
-    4254:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
-    4258:	c4 20 40 00 	st  %g2, [ %g1 ]
-    425c:	03 00 00 10 	sethi  %hi(0x4000), %g1
-    4260:	82 10 61 a8 	or  %g1, 0x1a8, %g1	! 41a8 <thread_context_start>
-    4264:	84 00 7f f8 	add  %g1, -8, %g2
-    4268:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
-    426c:	c4 20 60 04 	st  %g2, [ %g1 + 4 ]
-    4270:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
-    4274:	c4 07 bf f8 	ld  [ %fp + -8 ], %g2
-    4278:	c4 20 60 08 	st  %g2, [ %g1 + 8 ]
-    427c:	81 e8 00 00 	restore 
-    4280:	81 c3 e0 08 	retl 
-    4284:	01 00 00 00 	nop 
+00004200 <thread_context_make>:
+    4200:	9d e3 bf 90 	save  %sp, -112, %sp
+    4204:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
+    4208:	f2 27 a0 48 	st  %i1, [ %fp + 0x48 ]
+    420c:	f4 27 a0 4c 	st  %i2, [ %fp + 0x4c ]
+    4210:	f6 27 a0 50 	st  %i3, [ %fp + 0x50 ]
+    4214:	f8 27 a0 54 	st  %i4, [ %fp + 0x54 ]
+    4218:	c4 07 a0 48 	ld  [ %fp + 0x48 ], %g2
+    421c:	c2 07 a0 4c 	ld  [ %fp + 0x4c ], %g1
+    4220:	82 00 80 01 	add  %g2, %g1, %g1
+    4224:	82 08 7f f8 	and  %g1, -8, %g1
+    4228:	c2 27 bf f0 	st  %g1, [ %fp + -16 ]
+    422c:	c2 07 bf f0 	ld  [ %fp + -16 ], %g1
+    4230:	82 00 7f a0 	add  %g1, -96, %g1
+    4234:	c2 27 bf f4 	st  %g1, [ %fp + -12 ]
+    4238:	c0 27 bf fc 	clr  [ %fp + -4 ]
+    423c:	10 80 00 0a 	b  4264 <thread_context_make+0x64>
+    4240:	01 00 00 00 	nop 
+    4244:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
+    4248:	83 28 60 02 	sll  %g1, 2, %g1
+    424c:	c4 07 bf f4 	ld  [ %fp + -12 ], %g2
+    4250:	82 00 80 01 	add  %g2, %g1, %g1
+    4254:	c0 20 40 00 	clr  [ %g1 ]
+    4258:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
+    425c:	82 00 60 01 	inc  %g1
+    4260:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
+    4264:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
+    4268:	80 a0 60 17 	cmp  %g1, 0x17
+    426c:	08 bf ff f6 	bleu  4244 <thread_context_make+0x44>
+    4270:	01 00 00 00 	nop 
+    4274:	c4 07 a0 50 	ld  [ %fp + 0x50 ], %g2
+    4278:	c2 07 bf f4 	ld  [ %fp + -12 ], %g1
+    427c:	c4 20 40 00 	st  %g2, [ %g1 ]
+    4280:	c2 07 bf f4 	ld  [ %fp + -12 ], %g1
+    4284:	82 00 60 04 	add  %g1, 4, %g1
+    4288:	c4 07 a0 54 	ld  [ %fp + 0x54 ], %g2
+    428c:	c4 20 40 00 	st  %g2, [ %g1 ]
+    4290:	83 48 00 00 	rd  %psr, %g1
+    4294:	c2 27 bf f8 	st  %g1, [ %fp + -8 ]
+    4298:	c4 07 bf f4 	ld  [ %fp + -12 ], %g2
+    429c:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
+    42a0:	c4 20 40 00 	st  %g2, [ %g1 ]
+    42a4:	03 00 00 10 	sethi  %hi(0x4000), %g1
+    42a8:	82 10 61 f0 	or  %g1, 0x1f0, %g1	! 41f0 <thread_context_start>
+    42ac:	84 00 7f f8 	add  %g1, -8, %g2
+    42b0:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
+    42b4:	c4 20 60 04 	st  %g2, [ %g1 + 4 ]
+    42b8:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
+    42bc:	c4 07 bf f8 	ld  [ %fp + -8 ], %g2
+    42c0:	c4 20 60 08 	st  %g2, [ %g1 + 8 ]
+    42c4:	81 e8 00 00 	restore 
+    42c8:	81 c3 e0 08 	retl 
+    42cc:	01 00 00 00 	nop 
 
-00004288 <thread_stack_of_this_core>:
-    4288:	9d e3 bf 98 	save  %sp, -104, %sp
-    428c:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
-    4290:	f2 27 a0 48 	st  %i1, [ %fp + 0x48 ]
-    4294:	7f ff fb 93 	call  30e0 <this_core_id>
-    4298:	01 00 00 00 	nop 
-    429c:	82 10 00 08 	mov  %o0, %g1
-    42a0:	83 28 60 14 	sll  %g1, 0x14, %g1
-    42a4:	05 03 ff bf 	sethi  %hi(0xffefc00), %g2
-    42a8:	84 10 a3 a0 	or  %g2, 0x3a0, %g2	! ffeffa0 <STACK_BYTES_PER_CORE+0xfeeffa0>
-    42ac:	82 20 80 01 	sub  %g2, %g1, %g1
-    42b0:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
-    42b4:	c2 07 a0 48 	ld  [ %fp + 0x48 ], %g1
-    42b8:	82 08 7f f8 	and  %g1, -8, %g1
-    42bc:	c2 27 a0 48 	st  %g1, [ %fp + 0x48 ]
-    42c0:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
-    42c4:	84 00 60 01 	add  %g1, 1, %g2
-    42c8:	c2 07 a0 48 	ld  [ %fp + 0x48 ], %g1
-    42cc:	84 58 80 01 	smul  %g2, %g1, %g2
-    42d0:	03 00 03 c0 	sethi  %hi(0xf0000), %g1
-    42d4:	80 a0 80 01 	cmp  %g2, %g1
-    42d8:	08 80 00 05 	bleu  42ec <thread_stack_of_this_core+0x64>
-    42dc:	01 00 00 00 	nop 
-    42e0:	82 10 20 00 	clr  %g1	! 0 <_start>
-    42e4:	10 80 00 08 	b  4304 <thread_stack_of_this_core+0x7c>
-    42e8:	01 00 00 00 	nop 
-    42ec:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
-    42f0:	84 00 60 01 	add  %g1, 1, %g2
-    42f4:	c2 07 a0 48 	ld  [ %fp + 0x48 ], %g1
-    42f8:	82 58 80 01 	smul  %g2, %g1, %g1
-    42fc:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
-    4300:	82 20 80 01 	sub  %g2, %g1, %g1
-    4304:	b0 10 00 01 	mov  %g1, %i0
-    4308:	81 e8 00 00 	restore 
-    430c:	81 c3 e0 08 	retl 
-    4310:	01 00 00 00 	nop 
+000042d0 <thread_stack_of_this_core>:
+    42d0:	9d e3 bf 98 	save  %sp, -104, %sp
+    42d4:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
+    42d8:	f2 27 a0 48 	st  %i1, [ %fp + 0x48 ]
+    42dc:	7f ff fb 81 	call  30e0 <this_core_id>
+    42e0:	01 00 00 00 	nop 
+    42e4:	82 10 00 08 	mov  %o0, %g1
+    42e8:	83 28 60 14 	sll  %g1, 0x14, %g1
+    42ec:	05 03 ff bf 	sethi  %hi(0xffefc00), %g2
+    42f0:	84 10 a3 a0 	or  %g2, 0x3a0, %g2	! ffeffa0 <STACK_BYTES_PER_CORE+0xfeeffa0>
+    42f4:	82 20 80 01 	sub  %g2, %g1, %g1
+    42f8:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
+    42fc:	c2 07 a0 48 	ld  [ %fp + 0x48 ], %g1
+    4300:	82 08 7f f8 	and  %g1, -8, %g1
+    4304:	c2 27 a0 48 	st  %g1, [ %fp + 0x48 ]
+    4308:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
+    430c:	84 00 60 01 	add  %g1, 1, %g2
+    4310:	c2 07 a0 48 	ld  [ %fp + 0x48 ], %g1
+    4314:	84 58 80 01 	smul  %g2, %g1, %g2
+    4318:	03 00 03 c0 	sethi  %hi(0xf0000), %g1
+    431c:	80 a0 80 01 	cmp  %g2, %g1
+    4320:	08 80 00 05 	bleu  4334 <thread_stack_of_this_core+0x64>
+    4324:	01 00 00 00 	nop 
+    4328:	82 10 20 00 	clr  %g1	! 0 <_start>
+    432c:	10 80 00 08 	b  434c <thread_stack_of_this_core+0x7c>
+    4330:	01 00 00 00 	nop 
+    4334:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
+    4338:	84 00 60 01 	add  %g1, 1, %g2
+    433c:	c2 07 a0 48 	ld  [ %fp + 0x48 ], %g1
+    4340:	82 58 80 01 	smul  %g2, %g1, %g1
+    4344:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
+    4348:	82 20 80 01 	sub  %g2, %g1, %g1
+    434c:	b0 10 00 01 	mov  %g1, %i0
+    4350:	81 e8 00 00 	restore 
+    4354:	81 c3 e0 08 	retl 
+    4358:	01 00 00 00 	nop 
 
-00004314 <threads_this_core>:
-    4314:	9d e3 bf a0 	save  %sp, -96, %sp
-    4318:	7f ff fb 72 	call  30e0 <this_core_id>
-    431c:	01 00 00 00 	nop 
-    4320:	82 10 00 08 	mov  %o0, %g1
-    4324:	83 28 60 03 	sll  %g1, 3, %g1
-    4328:	85 28 60 03 	sll  %g1, 3, %g2
-    432c:	84 00 40 02 	add  %g1, %g2, %g2
-    4330:	03 00 00 14 	sethi  %hi(0x5000), %g1
-    4334:	82 10 61 18 	or  %g1, 0x118, %g1	! 5118 <threads_cores>
-    4338:	82 00 80 01 	add  %g2, %g1, %g1
-    433c:	b0 10 00 01 	mov  %g1, %i0
-    4340:	81 e8 00 00 	restore 
-    4344:	81 c3 e0 08 	retl 
-    4348:	01 00 00 00 	nop 
+0000435c <threads_this_core>:
+    435c:	9d e3 bf a0 	save  %sp, -96, %sp
+    4360:	7f ff fb 60 	call  30e0 <this_core_id>
+    4364:	01 00 00 00 	nop 
+    4368:	82 10 00 08 	mov  %o0, %g1
+    436c:	83 28 60 03 	sll  %g1, 3, %g1
+    4370:	85 28 60 03 	sll  %g1, 3, %g2
+    4374:	84 00 40 02 	add  %g1, %g2, %g2
+    4378:	03 00 00 14 	sethi  %hi(0x5000), %g1
+    437c:	82 10 61 60 	or  %g1, 0x160, %g1	! 5160 <threads_cores>
+    4380:	82 00 80 01 	add  %g2, %g1, %g1
+    4384:	b0 10 00 01 	mov  %g1, %i0
+    4388:	81 e8 00 00 	restore 
+    438c:	81 c3 e0 08 	retl 
+    4390:	01 00 00 00 	nop 
 
-0000434c <threads_enqueue>:
-    434c:	9d e3 bf a0 	save  %sp, -96, %sp
-    4350:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
-    4354:	f2 27 a0 48 	st  %i1, [ %fp + 0x48 ]
-    4358:	c2 07 a0 48 	ld  [ %fp + 0x48 ], %g1
-    435c:	c0 20 60 0c 	clr  [ %g1 + 0xc ]
-    4360:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
-    4364:	c2 00 60 2c 	ld  [ %g1 + 0x2c ], %g1
-    4368:	80 a0 60 00 	cmp  %g1, 0
-    436c:	02 80 00 08 	be  438c <threads_enqueue+0x40>
-    4370:	01 00 00 00 	nop 
-    4374:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
-    4378:	c2 00 60 2c 	ld  [ %g1 + 0x2c ], %g1
-    437c:	c4 07 a0 48 	ld  [ %fp + 0x48 ], %g2
-    4380:	c4 20 60 0c 	st  %g2, [ %g1 + 0xc ]
-    4384:	10 80 00 05 	b  4398 <threads_enqueue+0x4c>
-    4388:	01 00 00 00 	nop 
-    438c:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
-    4390:	c4 07 a0 48 	ld  [ %fp + 0x48 ], %g2
-    4394:	c4 20 60 28 	st  %g2, [ %g1 + 0x28 ]
-    4398:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
-    439c:	c4 07 a0 48 	ld  [ %fp + 0x48 ], %g2
-    43a0:	c4 20 60 2c 	st  %g2, [ %g1 + 0x2c ]
-    43a4:	81 e8 00 00 	restore 
-    43a8:	81 c3 e0 08 	retl 
-    43ac:	01 00 00 00 	nop 
-
-000043b0 <threads_dequeue>:
-    43b0:	9d e3 bf 98 	save  %sp, -104, %sp
-    43b4:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
-    43b8:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
-    43bc:	c2 00 60 28 	ld  [ %g1 + 0x28 ], %g1
-    43c0:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
-    43c4:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
-    43c8:	80 a0 60 00 	cmp  %g1, 0
-    43cc:	02 80 00 0d 	be  4400 <threads_dequeue+0x50>
+00004394 <threads_enqueue>:
+    4394:	9d e3 bf a0 	save  %sp, -96, %sp
+    4398:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
+    439c:	f2 27 a0 48 	st  %i1, [ %fp + 0x48 ]
+    43a0:	c2 07 a0 48 	ld  [ %fp + 0x48 ], %g1
+    43a4:	c0 20 60 0c 	clr  [ %g1 + 0xc ]
+    43a8:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
+    43ac:	c2 00 60 2c 	ld  [ %g1 + 0x2c ], %g1
+    43b0:	80 a0 60 00 	cmp  %g1, 0
+    43b4:	02 80 00 08 	be  43d4 <threads_enqueue+0x40>
+    43b8:	01 00 00 00 	nop 
+    43bc:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
+    43c0:	c2 00 60 2c 	ld  [ %g1 + 0x2c ], %g1
+    43c4:	c4 07 a0 48 	ld  [ %fp + 0x48 ], %g2
+    43c8:	c4 20 60 0c 	st  %g2, [ %g1 + 0xc ]
+    43cc:	10 80 00 05 	b  43e0 <threads_enqueue+0x4c>
     43d0:	01 00 00 00 	nop 
-    43d4:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
-    43d8:	c4 00 60 0c 	ld  [ %g1 + 0xc ], %g2
-    43dc:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
-    43e0:	c4 20 60 28 	st  %g2, [ %g1 + 0x28 ]
-    43e4:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
-    43e8:	c2 00 60 28 	ld  [ %g1 + 0x28 ], %g1
-    43ec:	80 a0 60 00 	cmp  %g1, 0
-    43f0:	12 80 00 04 	bne  4400 <threads_dequeue+0x50>
+    43d4:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
+    43d8:	c4 07 a0 48 	ld  [ %fp + 0x48 ], %g2
+    43dc:	c4 20 60 28 	st  %g2, [ %g1 + 0x28 ]
+    43e0:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
+    43e4:	c4 07 a0 48 	ld  [ %fp + 0x48 ], %g2
+    43e8:	c4 20 60 2c 	st  %g2, [ %g1 + 0x2c ]
+    43ec:	81 e8 00 00 	restore 
+    43f0:	81 c3 e0 08 	retl 
     43f4:	01 00 00 00 	nop 
-    43f8:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
-    43fc:	c0 20 60 2c 	clr  [ %g1 + 0x2c ]
-    4400:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
-    4404:	b0 10 00 01 	mov  %g1, %i0
-    4408:	81 e8 00 00 	restore 
-    440c:	81 c3 e0 08 	retl 
-    4410:	01 00 00 00 	nop 
 
-00004414 <threads_finish_switch>:
-    4414:	9d e3 bf 98 	save  %sp, -104, %sp
-    4418:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
-    441c:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
-    4420:	c2 00 60 30 	ld  [ %g1 + 0x30 ], %g1
-    4424:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
-    4428:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
-    442c:	80 a0 60 00 	cmp  %g1, 0
-    4430:	02 80 00 09 	be  4454 <threads_finish_switch+0x40>
-    4434:	01 00 00 00 	nop 
-    4438:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
-    443c:	c0 20 60 30 	clr  [ %g1 + 0x30 ]
-    4440:	7f ff fc 38 	call  3520 <memory_fence>
-    4444:	01 00 00 00 	nop 
+000043f8 <threads_dequeue>:
+    43f8:	9d e3 bf 98 	save  %sp, -104, %sp
+    43fc:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
+    4400:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
+    4404:	c2 00 60 28 	ld  [ %g1 + 0x28 ], %g1
+    4408:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
+    440c:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
+    4410:	80 a0 60 00 	cmp  %g1, 0
+    4414:	02 80 00 0d 	be  4448 <threads_dequeue+0x50>
+    4418:	01 00 00 00 	nop 
+    441c:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
+    4420:	c4 00 60 0c 	ld  [ %g1 + 0xc ], %g2
+    4424:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
+    4428:	c4 20 60 28 	st  %g2, [ %g1 + 0x28 ]
+    442c:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
+    4430:	c2 00 60 28 	ld  [ %g1 + 0x28 ], %g1
+    4434:	80 a0 60 00 	cmp  %g1, 0
+    4438:	12 80 00 04 	bne  4448 <threads_dequeue+0x50>
+    443c:	01 00 00 00 	nop 
+    4440:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
+    4444:	c0 20 60 2c 	clr  [ %g1 + 0x2c ]
     4448:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
-    444c:	84 10 20 03 	mov  3, %g2
-    4450:	c4 20 60 20 	st  %g2, [ %g1 + 0x20 ]
-    4454:	81 e8 00 00 	restore 
-    4458:	81 c3 e0 08 	retl 
-    445c:	01 00 00 00 	nop 
+    444c:	b0 10 00 01 	mov  %g1, %i0
+    4450:	81 e8 00 00 	restore 
+    4454:	81 c3 e0 08 	retl 
+    4458:	01 00 00 00 	nop 
 
-00004460 <threads_switch_to>:
-    4460:	9d e3 bf 98 	save  %sp, -104, %sp
-    4464:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
-    4468:	f2 27 a0 48 	st  %i1, [ %fp + 0x48 ]
-    446c:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
-    4470:	c2 00 60 24 	ld  [ %g1 + 0x24 ], %g1
-    4474:	c2 27 bf f8 	st  %g1, [ %fp + -8 ]
-    4478:	7f ff fe 9e 	call  3ef0 <mmu_context>
+0000445c <threads_finish_switch>:
+    445c:	9d e3 bf 98 	save  %sp, -104, %sp
+    4460:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
+    4464:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
+    4468:	c2 00 60 30 	ld  [ %g1 + 0x30 ], %g1
+    446c:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
+    4470:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
+    4474:	80 a0 60 00 	cmp  %g1, 0
+    4478:	02 80 00 09 	be  449c <threads_finish_switch+0x40>
     447c:	01 00 00 00 	nop 
-    4480:	82 10 00 08 	mov  %o0, %g1
-    4484:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
-    4488:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
-    448c:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
-    4490:	c4 20 60 1c 	st  %g2, [ %g1 + 0x1c ]
-    4494:	c2 07 a0 48 	ld  [ %fp + 0x48 ], %g1
-    4498:	c4 00 60 1c 	ld  [ %g1 + 0x1c ], %g2
-    449c:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
-    44a0:	80 a0 80 01 	cmp  %g2, %g1
-    44a4:	02 80 00 07 	be  44c0 <threads_switch_to+0x60>
-    44a8:	01 00 00 00 	nop 
-    44ac:	c2 07 a0 48 	ld  [ %fp + 0x48 ], %g1
-    44b0:	c2 00 60 1c 	ld  [ %g1 + 0x1c ], %g1
-    44b4:	90 10 00 01 	mov  %g1, %o0
-    44b8:	7f ff fe 97 	call  3f14 <mmu_set_context>
-    44bc:	01 00 00 00 	nop 
-    44c0:	c2 07 a0 48 	ld  [ %fp + 0x48 ], %g1
-    44c4:	84 10 20 02 	mov  2, %g2
-    44c8:	c4 20 60 20 	st  %g2, [ %g1 + 0x20 ]
-    44cc:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
-    44d0:	c4 07 a0 48 	ld  [ %fp + 0x48 ], %g2
-    44d4:	c4 20 60 24 	st  %g2, [ %g1 + 0x24 ]
-    44d8:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
-    44dc:	c2 00 60 3c 	ld  [ %g1 + 0x3c ], %g1
-    44e0:	84 00 60 01 	add  %g1, 1, %g2
-    44e4:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
-    44e8:	c4 20 60 3c 	st  %g2, [ %g1 + 0x3c ]
-    44ec:	c4 07 bf f8 	ld  [ %fp + -8 ], %g2
-    44f0:	c2 07 a0 48 	ld  [ %fp + 0x48 ], %g1
-    44f4:	90 10 00 02 	mov  %g2, %o0
-    44f8:	92 10 00 01 	mov  %g1, %o1
-    44fc:	7f ff ff 05 	call  4110 <thread_context_switch>
-    4500:	01 00 00 00 	nop 
-    4504:	d0 07 a0 44 	ld  [ %fp + 0x44 ], %o0
-    4508:	7f ff ff c3 	call  4414 <threads_finish_switch>
-    450c:	01 00 00 00 	nop 
-    4510:	81 e8 00 00 	restore 
-    4514:	81 c3 e0 08 	retl 
-    4518:	01 00 00 00 	nop 
+    4480:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
+    4484:	c0 20 60 30 	clr  [ %g1 + 0x30 ]
+    4488:	7f ff fc 26 	call  3520 <memory_fence>
+    448c:	01 00 00 00 	nop 
+    4490:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
+    4494:	84 10 20 03 	mov  3, %g2
+    4498:	c4 20 60 20 	st  %g2, [ %g1 + 0x20 ]
+    449c:	81 e8 00 00 	restore 
+    44a0:	81 c3 e0 08 	retl 
+    44a4:	01 00 00 00 	nop 
 
-0000451c <threads_run>:
-    451c:	9d e3 bf 98 	save  %sp, -104, %sp
-    4520:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
-    4524:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
-    4528:	c2 27 bf f8 	st  %g1, [ %fp + -8 ]
-    452c:	7f ff fd 69 	call  3ad0 <interrupts_off>
-    4530:	01 00 00 00 	nop 
-    4534:	82 10 00 08 	mov  %o0, %g1
-    4538:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
-    453c:	7f ff ff 76 	call  4314 <threads_this_core>
-    4540:	01 00 00 00 	nop 
-    4544:	82 10 00 08 	mov  %o0, %g1
-    4548:	90 10 00 01 	mov  %g1, %o0
-    454c:	7f ff ff b2 	call  4414 <threads_finish_switch>
-    4550:	01 00 00 00 	nop 
-    4554:	d0 07 bf fc 	ld  [ %fp + -4 ], %o0
-    4558:	7f ff fd 6e 	call  3b10 <interrupts_restore>
-    455c:	01 00 00 00 	nop 
-    4560:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
-    4564:	c2 00 60 10 	ld  [ %g1 + 0x10 ], %g1
-    4568:	c4 07 bf f8 	ld  [ %fp + -8 ], %g2
-    456c:	c4 00 a0 14 	ld  [ %g2 + 0x14 ], %g2
-    4570:	90 10 00 02 	mov  %g2, %o0
-    4574:	9f c0 40 00 	call  %g1
+000044a8 <threads_switch_to>:
+    44a8:	9d e3 bf 98 	save  %sp, -104, %sp
+    44ac:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
+    44b0:	f2 27 a0 48 	st  %i1, [ %fp + 0x48 ]
+    44b4:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
+    44b8:	c2 00 60 24 	ld  [ %g1 + 0x24 ], %g1
+    44bc:	c2 27 bf f8 	st  %g1, [ %fp + -8 ]
+    44c0:	7f ff fe 8c 	call  3ef0 <mmu_context>
+    44c4:	01 00 00 00 	nop 
+    44c8:	82 10 00 08 	mov  %o0, %g1
+    44cc:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
+    44d0:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
+    44d4:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
+    44d8:	c4 20 60 1c 	st  %g2, [ %g1 + 0x1c ]
+    44dc:	c2 07 a0 48 	ld  [ %fp + 0x48 ], %g1
+    44e0:	c4 00 60 1c 	ld  [ %g1 + 0x1c ], %g2
+    44e4:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
+    44e8:	80 a0 80 01 	cmp  %g2, %g1
+    44ec:	02 80 00 07 	be  4508 <threads_switch_to+0x60>
+    44f0:	01 00 00 00 	nop 
+    44f4:	c2 07 a0 48 	ld  [ %fp + 0x48 ], %g1
+    44f8:	c2 00 60 1c 	ld  [ %g1 + 0x1c ], %g1
+    44fc:	90 10 00 01 	mov  %g1, %o0
+    4500:	7f ff fe 85 	call  3f14 <mmu_set_context>
+    4504:	01 00 00 00 	nop 
+    4508:	c2 07 a0 48 	ld  [ %fp + 0x48 ], %g1
+    450c:	84 10 20 02 	mov  2, %g2
+    4510:	c4 20 60 20 	st  %g2, [ %g1 + 0x20 ]
+    4514:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
+    4518:	c4 07 a0 48 	ld  [ %fp + 0x48 ], %g2
+    451c:	c4 20 60 24 	st  %g2, [ %g1 + 0x24 ]
+    4520:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
+    4524:	c2 00 60 3c 	ld  [ %g1 + 0x3c ], %g1
+    4528:	84 00 60 01 	add  %g1, 1, %g2
+    452c:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
+    4530:	c4 20 60 3c 	st  %g2, [ %g1 + 0x3c ]
+    4534:	c4 07 bf f8 	ld  [ %fp + -8 ], %g2
+    4538:	c2 07 a0 48 	ld  [ %fp + 0x48 ], %g1
+    453c:	90 10 00 02 	mov  %g2, %o0
+    4540:	92 10 00 01 	mov  %g1, %o1
+    4544:	7f ff fe f3 	call  4110 <thread_context_switch>
+    4548:	01 00 00 00 	nop 
+    454c:	d0 07 a0 44 	ld  [ %fp + 0x44 ], %o0
+    4550:	7f ff ff c3 	call  445c <threads_finish_switch>
+    4554:	01 00 00 00 	nop 
+    4558:	81 e8 00 00 	restore 
+    455c:	81 c3 e0 08 	retl 
+    4560:	01 00 00 00 	nop 
+
+00004564 <threads_run>:
+    4564:	9d e3 bf 98 	save  %sp, -104, %sp
+    4568:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
+    456c:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
+    4570:	c2 27 bf f8 	st  %g1, [ %fp + -8 ]
+    4574:	7f ff fd 57 	call  3ad0 <interrupts_off>
     4578:	01 00 00 00 	nop 
-    457c:	40 00 00 a4 	call  480c <thread_exit>
-    4580:	01 00 00 00 	nop 
-    4584:	81 e8 00 00 	restore 
-    4588:	81 c3 e0 08 	retl 
-    458c:	01 00 00 00 	nop 
-
-00004590 <threads_start_on_this_core>:
-    4590:	9d e3 bf 98 	save  %sp, -104, %sp
-    4594:	7f ff ff 60 	call  4314 <threads_this_core>
+    457c:	82 10 00 08 	mov  %o0, %g1
+    4580:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
+    4584:	7f ff ff 76 	call  435c <threads_this_core>
+    4588:	01 00 00 00 	nop 
+    458c:	82 10 00 08 	mov  %o0, %g1
+    4590:	90 10 00 01 	mov  %g1, %o0
+    4594:	7f ff ff b2 	call  445c <threads_finish_switch>
     4598:	01 00 00 00 	nop 
-    459c:	82 10 00 08 	mov  %o0, %g1
-    45a0:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
-    45a4:	7f ff fa cf 	call  30e0 <this_core_id>
-    45a8:	01 00 00 00 	nop 
-    45ac:	84 10 00 08 	mov  %o0, %g2
-    45b0:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
-    45b4:	c4 20 60 18 	st  %g2, [ %g1 + 0x18 ]
-    45b8:	7f ff fe 4e 	call  3ef0 <mmu_context>
-    45bc:	01 00 00 00 	nop 
-    45c0:	84 10 00 08 	mov  %o0, %g2
-    45c4:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
-    45c8:	c4 20 60 1c 	st  %g2, [ %g1 + 0x1c ]
-    45cc:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
-    45d0:	84 10 20 02 	mov  2, %g2
-    45d4:	c4 20 60 20 	st  %g2, [ %g1 + 0x20 ]
-    45d8:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
-    45dc:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
-    45e0:	c4 20 60 24 	st  %g2, [ %g1 + 0x24 ]
-    45e4:	03 00 00 14 	sethi  %hi(0x5000), %g1
-    45e8:	82 10 60 e8 	or  %g1, 0xe8, %g1	! 50e8 <__tbss_end>
-    45ec:	05 00 00 12 	sethi  %hi(0x4800), %g2
-    45f0:	84 10 a3 e4 	or  %g2, 0x3e4, %g2	! 4be4 <threads_preempt>
-    45f4:	c4 20 40 00 	st  %g2, [ %g1 ]
-    45f8:	03 00 00 14 	sethi  %hi(0x5000), %g1
-    45fc:	82 10 60 f4 	or  %g1, 0xf4, %g1	! 50f4 <ipi_tick_handler>
-    4600:	05 00 00 12 	sethi  %hi(0x4800), %g2
-    4604:	84 10 a2 ec 	or  %g2, 0x2ec, %g2	! 4aec <threads_tick_ipi>
-    4608:	c4 20 40 00 	st  %g2, [ %g1 ]
-    460c:	90 10 20 00 	clr  %o0
-    4610:	7f ff fd 6b 	call  3bbc <ipi_start_on_this_core>
-    4614:	01 00 00 00 	nop 
-    4618:	7f ff fb c2 	call  3520 <memory_fence>
-    461c:	01 00 00 00 	nop 
-    4620:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
-    4624:	84 10 20 01 	mov  1, %g2
-    4628:	c4 20 60 38 	st  %g2, [ %g1 + 0x38 ]
-    462c:	81 e8 00 00 	restore 
-    4630:	81 c3 e0 08 	retl 
-    4634:	01 00 00 00 	nop 
+    459c:	d0 07 bf fc 	ld  [ %fp + -4 ], %o0
+    45a0:	7f ff fd 5c 	call  3b10 <interrupts_restore>
+    45a4:	01 00 00 00 	nop 
+    45a8:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
+    45ac:	c2 00 60 10 	ld  [ %g1 + 0x10 ], %g1
+    45b0:	c4 07 bf f8 	ld  [ %fp + -8 ], %g2
+    45b4:	c4 00 a0 14 	ld  [ %g2 + 0x14 ], %g2
+    45b8:	90 10 00 02 	mov  %g2, %o0
+    45bc:	9f c0 40 00 	call  %g1
+    45c0:	01 00 00 00 	nop 
+    45c4:	40 00 00 a4 	call  4854 <thread_exit>
+    45c8:	01 00 00 00 	nop 
+    45cc:	81 e8 00 00 	restore 
+    45d0:	81 c3 e0 08 	retl 
+    45d4:	01 00 00 00 	nop 
 
-00004638 <thread_create_in_mmu_context>:
-    4638:	9d e3 bf 98 	save  %sp, -104, %sp
-    463c:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
-    4640:	f2 27 a0 48 	st  %i1, [ %fp + 0x48 ]
-    4644:	f4 27 a0 4c 	st  %i2, [ %fp + 0x4c ]
-    4648:	f6 27 a0 50 	st  %i3, [ %fp + 0x50 ]
-    464c:	f8 27 a0 54 	st  %i4, [ %fp + 0x54 ]
-    4650:	fa 27 a0 58 	st  %i5, [ %fp + 0x58 ]
-    4654:	7f ff ff 30 	call  4314 <threads_this_core>
-    4658:	01 00 00 00 	nop 
-    465c:	82 10 00 08 	mov  %o0, %g1
-    4660:	c2 27 bf f8 	st  %g1, [ %fp + -8 ]
-    4664:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
-    4668:	c4 07 a0 50 	ld  [ %fp + 0x50 ], %g2
-    466c:	c4 20 60 10 	st  %g2, [ %g1 + 0x10 ]
-    4670:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
-    4674:	c4 07 a0 54 	ld  [ %fp + 0x54 ], %g2
-    4678:	c4 20 60 14 	st  %g2, [ %g1 + 0x14 ]
-    467c:	7f ff fa 99 	call  30e0 <this_core_id>
-    4680:	01 00 00 00 	nop 
-    4684:	84 10 00 08 	mov  %o0, %g2
-    4688:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
-    468c:	c4 20 60 18 	st  %g2, [ %g1 + 0x18 ]
-    4690:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
-    4694:	c4 07 a0 58 	ld  [ %fp + 0x58 ], %g2
-    4698:	c4 20 60 1c 	st  %g2, [ %g1 + 0x1c ]
-    469c:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
-    46a0:	84 10 20 01 	mov  1, %g2
-    46a4:	c4 20 60 20 	st  %g2, [ %g1 + 0x20 ]
-    46a8:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
-    46ac:	90 10 00 01 	mov  %g1, %o0
-    46b0:	d2 07 a0 48 	ld  [ %fp + 0x48 ], %o1
-    46b4:	d4 07 a0 4c 	ld  [ %fp + 0x4c ], %o2
-    46b8:	03 00 00 11 	sethi  %hi(0x4400), %g1
-    46bc:	96 10 61 1c 	or  %g1, 0x11c, %o3	! 451c <threads_run>
-    46c0:	d8 07 a0 44 	ld  [ %fp + 0x44 ], %o4
-    46c4:	7f ff fe bd 	call  41b8 <thread_context_make>
+000045d8 <threads_start_on_this_core>:
+    45d8:	9d e3 bf 98 	save  %sp, -104, %sp
+    45dc:	7f ff ff 60 	call  435c <threads_this_core>
+    45e0:	01 00 00 00 	nop 
+    45e4:	82 10 00 08 	mov  %o0, %g1
+    45e8:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
+    45ec:	7f ff fa bd 	call  30e0 <this_core_id>
+    45f0:	01 00 00 00 	nop 
+    45f4:	84 10 00 08 	mov  %o0, %g2
+    45f8:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
+    45fc:	c4 20 60 18 	st  %g2, [ %g1 + 0x18 ]
+    4600:	7f ff fe 3c 	call  3ef0 <mmu_context>
+    4604:	01 00 00 00 	nop 
+    4608:	84 10 00 08 	mov  %o0, %g2
+    460c:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
+    4610:	c4 20 60 1c 	st  %g2, [ %g1 + 0x1c ]
+    4614:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
+    4618:	84 10 20 02 	mov  2, %g2
+    461c:	c4 20 60 20 	st  %g2, [ %g1 + 0x20 ]
+    4620:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
+    4624:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
+    4628:	c4 20 60 24 	st  %g2, [ %g1 + 0x24 ]
+    462c:	03 00 00 14 	sethi  %hi(0x5000), %g1
+    4630:	82 10 61 30 	or  %g1, 0x130, %g1	! 5130 <__tbss_end>
+    4634:	05 00 00 13 	sethi  %hi(0x4c00), %g2
+    4638:	84 10 a0 2c 	or  %g2, 0x2c, %g2	! 4c2c <threads_preempt>
+    463c:	c4 20 40 00 	st  %g2, [ %g1 ]
+    4640:	03 00 00 14 	sethi  %hi(0x5000), %g1
+    4644:	82 10 61 3c 	or  %g1, 0x13c, %g1	! 513c <ipi_tick_handler>
+    4648:	05 00 00 12 	sethi  %hi(0x4800), %g2
+    464c:	84 10 a3 34 	or  %g2, 0x334, %g2	! 4b34 <threads_tick_ipi>
+    4650:	c4 20 40 00 	st  %g2, [ %g1 ]
+    4654:	90 10 20 00 	clr  %o0
+    4658:	7f ff fd 59 	call  3bbc <ipi_start_on_this_core>
+    465c:	01 00 00 00 	nop 
+    4660:	7f ff fb b0 	call  3520 <memory_fence>
+    4664:	01 00 00 00 	nop 
+    4668:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
+    466c:	84 10 20 01 	mov  1, %g2
+    4670:	c4 20 60 38 	st  %g2, [ %g1 + 0x38 ]
+    4674:	81 e8 00 00 	restore 
+    4678:	81 c3 e0 08 	retl 
+    467c:	01 00 00 00 	nop 
+
+00004680 <thread_create_in_mmu_context>:
+    4680:	9d e3 bf 98 	save  %sp, -104, %sp
+    4684:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
+    4688:	f2 27 a0 48 	st  %i1, [ %fp + 0x48 ]
+    468c:	f4 27 a0 4c 	st  %i2, [ %fp + 0x4c ]
+    4690:	f6 27 a0 50 	st  %i3, [ %fp + 0x50 ]
+    4694:	f8 27 a0 54 	st  %i4, [ %fp + 0x54 ]
+    4698:	fa 27 a0 58 	st  %i5, [ %fp + 0x58 ]
+    469c:	7f ff ff 30 	call  435c <threads_this_core>
+    46a0:	01 00 00 00 	nop 
+    46a4:	82 10 00 08 	mov  %o0, %g1
+    46a8:	c2 27 bf f8 	st  %g1, [ %fp + -8 ]
+    46ac:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
+    46b0:	c4 07 a0 50 	ld  [ %fp + 0x50 ], %g2
+    46b4:	c4 20 60 10 	st  %g2, [ %g1 + 0x10 ]
+    46b8:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
+    46bc:	c4 07 a0 54 	ld  [ %fp + 0x54 ], %g2
+    46c0:	c4 20 60 14 	st  %g2, [ %g1 + 0x14 ]
+    46c4:	7f ff fa 87 	call  30e0 <this_core_id>
     46c8:	01 00 00 00 	nop 
-    46cc:	7f ff fd 01 	call  3ad0 <interrupts_off>
-    46d0:	01 00 00 00 	nop 
-    46d4:	82 10 00 08 	mov  %o0, %g1
-    46d8:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
-    46dc:	d0 07 bf f8 	ld  [ %fp + -8 ], %o0
-    46e0:	d2 07 a0 44 	ld  [ %fp + 0x44 ], %o1
-    46e4:	7f ff ff 1a 	call  434c <threads_enqueue>
-    46e8:	01 00 00 00 	nop 
-    46ec:	d0 07 bf fc 	ld  [ %fp + -4 ], %o0
-    46f0:	7f ff fd 08 	call  3b10 <interrupts_restore>
-    46f4:	01 00 00 00 	nop 
-    46f8:	81 e8 00 00 	restore 
-    46fc:	81 c3 e0 08 	retl 
-    4700:	01 00 00 00 	nop 
+    46cc:	84 10 00 08 	mov  %o0, %g2
+    46d0:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
+    46d4:	c4 20 60 18 	st  %g2, [ %g1 + 0x18 ]
+    46d8:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
+    46dc:	c4 07 a0 58 	ld  [ %fp + 0x58 ], %g2
+    46e0:	c4 20 60 1c 	st  %g2, [ %g1 + 0x1c ]
+    46e4:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
+    46e8:	84 10 20 01 	mov  1, %g2
+    46ec:	c4 20 60 20 	st  %g2, [ %g1 + 0x20 ]
+    46f0:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
+    46f4:	90 10 00 01 	mov  %g1, %o0
+    46f8:	d2 07 a0 48 	ld  [ %fp + 0x48 ], %o1
+    46fc:	d4 07 a0 4c 	ld  [ %fp + 0x4c ], %o2
+    4700:	03 00 00 11 	sethi  %hi(0x4400), %g1
+    4704:	96 10 61 64 	or  %g1, 0x164, %o3	! 4564 <threads_run>
+    4708:	d8 07 a0 44 	ld  [ %fp + 0x44 ], %o4
+    470c:	7f ff fe bd 	call  4200 <thread_context_make>
+    4710:	01 00 00 00 	nop 
+    4714:	7f ff fc ef 	call  3ad0 <interrupts_off>
+    4718:	01 00 00 00 	nop 
+    471c:	82 10 00 08 	mov  %o0, %g1
+    4720:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
+    4724:	d0 07 bf f8 	ld  [ %fp + -8 ], %o0
+    4728:	d2 07 a0 44 	ld  [ %fp + 0x44 ], %o1
+    472c:	7f ff ff 1a 	call  4394 <threads_enqueue>
+    4730:	01 00 00 00 	nop 
+    4734:	d0 07 bf fc 	ld  [ %fp + -4 ], %o0
+    4738:	7f ff fc f6 	call  3b10 <interrupts_restore>
+    473c:	01 00 00 00 	nop 
+    4740:	81 e8 00 00 	restore 
+    4744:	81 c3 e0 08 	retl 
+    4748:	01 00 00 00 	nop 
 
-00004704 <thread_create>:
-    4704:	9d e3 bf a0 	save  %sp, -96, %sp
-    4708:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
-    470c:	f2 27 a0 48 	st  %i1, [ %fp + 0x48 ]
-    4710:	f4 27 a0 4c 	st  %i2, [ %fp + 0x4c ]
-    4714:	f6 27 a0 50 	st  %i3, [ %fp + 0x50 ]
-    4718:	f8 27 a0 54 	st  %i4, [ %fp + 0x54 ]
-    471c:	7f ff fd f5 	call  3ef0 <mmu_context>
-    4720:	01 00 00 00 	nop 
-    4724:	82 10 00 08 	mov  %o0, %g1
-    4728:	d0 07 a0 44 	ld  [ %fp + 0x44 ], %o0
-    472c:	d2 07 a0 48 	ld  [ %fp + 0x48 ], %o1
-    4730:	d4 07 a0 4c 	ld  [ %fp + 0x4c ], %o2
-    4734:	d6 07 a0 50 	ld  [ %fp + 0x50 ], %o3
-    4738:	d8 07 a0 54 	ld  [ %fp + 0x54 ], %o4
-    473c:	9a 10 00 01 	mov  %g1, %o5
-    4740:	7f ff ff be 	call  4638 <thread_create_in_mmu_context>
-    4744:	01 00 00 00 	nop 
-    4748:	81 e8 00 00 	restore 
-    474c:	81 c3 e0 08 	retl 
-    4750:	01 00 00 00 	nop 
+0000474c <thread_create>:
+    474c:	9d e3 bf a0 	save  %sp, -96, %sp
+    4750:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
+    4754:	f2 27 a0 48 	st  %i1, [ %fp + 0x48 ]
+    4758:	f4 27 a0 4c 	st  %i2, [ %fp + 0x4c ]
+    475c:	f6 27 a0 50 	st  %i3, [ %fp + 0x50 ]
+    4760:	f8 27 a0 54 	st  %i4, [ %fp + 0x54 ]
+    4764:	7f ff fd e3 	call  3ef0 <mmu_context>
+    4768:	01 00 00 00 	nop 
+    476c:	82 10 00 08 	mov  %o0, %g1
+    4770:	d0 07 a0 44 	ld  [ %fp + 0x44 ], %o0
+    4774:	d2 07 a0 48 	ld  [ %fp + 0x48 ], %o1
+    4778:	d4 07 a0 4c 	ld  [ %fp + 0x4c ], %o2
+    477c:	d6 07 a0 50 	ld  [ %fp + 0x50 ], %o3
+    4780:	d8 07 a0 54 	ld  [ %fp + 0x54 ], %o4
+    4784:	9a 10 00 01 	mov  %g1, %o5
+    4788:	7f ff ff be 	call  4680 <thread_create_in_mmu_context>
+    478c:	01 00 00 00 	nop 
+    4790:	81 e8 00 00 	restore 
+    4794:	81 c3 e0 08 	retl 
+    4798:	01 00 00 00 	nop 
 
-00004754 <thread_yield>:
-    4754:	9d e3 bf 90 	save  %sp, -112, %sp
-    4758:	7f ff fe ef 	call  4314 <threads_this_core>
-    475c:	01 00 00 00 	nop 
-    4760:	82 10 00 08 	mov  %o0, %g1
-    4764:	c2 27 bf f4 	st  %g1, [ %fp + -12 ]
-    4768:	7f ff fc da 	call  3ad0 <interrupts_off>
-    476c:	01 00 00 00 	nop 
-    4770:	82 10 00 08 	mov  %o0, %g1
-    4774:	c2 27 bf f8 	st  %g1, [ %fp + -8 ]
-    4778:	c2 07 bf f4 	ld  [ %fp + -12 ], %g1
-    477c:	c2 00 60 38 	ld  [ %g1 + 0x38 ], %g1
-    4780:	80 a0 60 00 	cmp  %g1, 0
-    4784:	02 80 00 08 	be  47a4 <thread_yield+0x50>
-    4788:	01 00 00 00 	nop 
-    478c:	d0 07 bf f4 	ld  [ %fp + -12 ], %o0
-    4790:	7f ff ff 08 	call  43b0 <threads_dequeue>
-    4794:	01 00 00 00 	nop 
-    4798:	82 10 00 08 	mov  %o0, %g1
-    479c:	10 80 00 03 	b  47a8 <thread_yield+0x54>
-    47a0:	01 00 00 00 	nop 
-    47a4:	82 10 20 00 	clr  %g1	! 0 <_start>
-    47a8:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
-    47ac:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
-    47b0:	80 a0 60 00 	cmp  %g1, 0
-    47b4:	02 80 00 10 	be  47f4 <thread_yield+0xa0>
-    47b8:	01 00 00 00 	nop 
-    47bc:	c2 07 bf f4 	ld  [ %fp + -12 ], %g1
-    47c0:	c2 00 60 24 	ld  [ %g1 + 0x24 ], %g1
-    47c4:	84 10 20 01 	mov  1, %g2
-    47c8:	c4 20 60 20 	st  %g2, [ %g1 + 0x20 ]
-    47cc:	c2 07 bf f4 	ld  [ %fp + -12 ], %g1
-    47d0:	c2 00 60 24 	ld  [ %g1 + 0x24 ], %g1
+0000479c <thread_yield>:
+    479c:	9d e3 bf 90 	save  %sp, -112, %sp
+    47a0:	7f ff fe ef 	call  435c <threads_this_core>
+    47a4:	01 00 00 00 	nop 
+    47a8:	82 10 00 08 	mov  %o0, %g1
+    47ac:	c2 27 bf f4 	st  %g1, [ %fp + -12 ]
+    47b0:	7f ff fc c8 	call  3ad0 <interrupts_off>
+    47b4:	01 00 00 00 	nop 
+    47b8:	82 10 00 08 	mov  %o0, %g1
+    47bc:	c2 27 bf f8 	st  %g1, [ %fp + -8 ]
+    47c0:	c2 07 bf f4 	ld  [ %fp + -12 ], %g1
+    47c4:	c2 00 60 38 	ld  [ %g1 + 0x38 ], %g1
+    47c8:	80 a0 60 00 	cmp  %g1, 0
+    47cc:	02 80 00 08 	be  47ec <thread_yield+0x50>
+    47d0:	01 00 00 00 	nop 
     47d4:	d0 07 bf f4 	ld  [ %fp + -12 ], %o0
-    47d8:	92 10 00 01 	mov  %g1, %o1
-    47dc:	7f ff fe dc 	call  434c <threads_enqueue>
-    47e0:	01 00 00 00 	nop 
-    47e4:	d0 07 bf f4 	ld  [ %fp + -12 ], %o0
-    47e8:	d2 07 bf fc 	ld  [ %fp + -4 ], %o1
-    47ec:	7f ff ff 1d 	call  4460 <threads_switch_to>
-    47f0:	01 00 00 00 	nop 
-    47f4:	d0 07 bf f8 	ld  [ %fp + -8 ], %o0
-    47f8:	7f ff fc c6 	call  3b10 <interrupts_restore>
-    47fc:	01 00 00 00 	nop 
-    4800:	81 e8 00 00 	restore 
-    4804:	81 c3 e0 08 	retl 
-    4808:	01 00 00 00 	nop 
+    47d8:	7f ff ff 08 	call  43f8 <threads_dequeue>
+    47dc:	01 00 00 00 	nop 
+    47e0:	82 10 00 08 	mov  %o0, %g1
+    47e4:	10 80 00 03 	b  47f0 <thread_yield+0x54>
+    47e8:	01 00 00 00 	nop 
+    47ec:	82 10 20 00 	clr  %g1	! 0 <_start>
+    47f0:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
+    47f4:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
+    47f8:	80 a0 60 00 	cmp  %g1, 0
+    47fc:	02 80 00 10 	be  483c <thread_yield+0xa0>
+    4800:	01 00 00 00 	nop 
+    4804:	c2 07 bf f4 	ld  [ %fp + -12 ], %g1
+    4808:	c2 00 60 24 	ld  [ %g1 + 0x24 ], %g1
+    480c:	84 10 20 01 	mov  1, %g2
+    4810:	c4 20 60 20 	st  %g2, [ %g1 + 0x20 ]
+    4814:	c2 07 bf f4 	ld  [ %fp + -12 ], %g1
+    4818:	c2 00 60 24 	ld  [ %g1 + 0x24 ], %g1
+    481c:	d0 07 bf f4 	ld  [ %fp + -12 ], %o0
+    4820:	92 10 00 01 	mov  %g1, %o1
+    4824:	7f ff fe dc 	call  4394 <threads_enqueue>
+    4828:	01 00 00 00 	nop 
+    482c:	d0 07 bf f4 	ld  [ %fp + -12 ], %o0
+    4830:	d2 07 bf fc 	ld  [ %fp + -4 ], %o1
+    4834:	7f ff ff 1d 	call  44a8 <threads_switch_to>
+    4838:	01 00 00 00 	nop 
+    483c:	d0 07 bf f8 	ld  [ %fp + -8 ], %o0
+    4840:	7f ff fc b4 	call  3b10 <interrupts_restore>
+    4844:	01 00 00 00 	nop 
+    4848:	81 e8 00 00 	restore 
+    484c:	81 c3 e0 08 	retl 
+    4850:	01 00 00 00 	nop 
 
-0000480c <thread_exit>:
-    480c:	9d e3 bf 98 	save  %sp, -104, %sp
-    4810:	7f ff fe c1 	call  4314 <threads_this_core>
-    4814:	01 00 00 00 	nop 
-    4818:	82 10 00 08 	mov  %o0, %g1
-    481c:	c2 27 bf f8 	st  %g1, [ %fp + -8 ]
-    4820:	7f ff fc ac 	call  3ad0 <interrupts_off>
-    4824:	01 00 00 00 	nop 
-    4828:	d0 07 bf f8 	ld  [ %fp + -8 ], %o0
-    482c:	7f ff fe e1 	call  43b0 <threads_dequeue>
-    4830:	01 00 00 00 	nop 
-    4834:	82 10 00 08 	mov  %o0, %g1
-    4838:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
-    483c:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
-    4840:	80 a0 60 00 	cmp  %g1, 0
-    4844:	02 80 00 08 	be  4864 <thread_exit+0x58>
-    4848:	01 00 00 00 	nop 
-    484c:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
-    4850:	c4 00 60 24 	ld  [ %g1 + 0x24 ], %g2
-    4854:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
-    4858:	80 a0 80 01 	cmp  %g2, %g1
-    485c:	12 80 00 03 	bne  4868 <thread_exit+0x5c>
-    4860:	01 00 00 00 	nop 
-    4864:	91 d0 20 00 	ta  0
-    4868:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
-    486c:	c4 00 60 24 	ld  [ %g1 + 0x24 ], %g2
-    4870:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
-    4874:	c4 20 60 30 	st  %g2, [ %g1 + 0x30 ]
-    4878:	d0 07 bf f8 	ld  [ %fp + -8 ], %o0
-    487c:	d2 07 bf fc 	ld  [ %fp + -4 ], %o1
-    4880:	7f ff fe f8 	call  4460 <threads_switch_to>
-    4884:	01 00 00 00 	nop 
-    4888:	81 e8 00 00 	restore 
-    488c:	81 c3 e0 08 	retl 
+00004854 <thread_exit>:
+    4854:	9d e3 bf 98 	save  %sp, -104, %sp
+    4858:	7f ff fe c1 	call  435c <threads_this_core>
+    485c:	01 00 00 00 	nop 
+    4860:	82 10 00 08 	mov  %o0, %g1
+    4864:	c2 27 bf f8 	st  %g1, [ %fp + -8 ]
+    4868:	7f ff fc 9a 	call  3ad0 <interrupts_off>
+    486c:	01 00 00 00 	nop 
+    4870:	d0 07 bf f8 	ld  [ %fp + -8 ], %o0
+    4874:	7f ff fe e1 	call  43f8 <threads_dequeue>
+    4878:	01 00 00 00 	nop 
+    487c:	82 10 00 08 	mov  %o0, %g1
+    4880:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
+    4884:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
+    4888:	80 a0 60 00 	cmp  %g1, 0
+    488c:	02 80 00 08 	be  48ac <thread_exit+0x58>
     4890:	01 00 00 00 	nop 
-
-00004894 <thread_done>:
-    4894:	9d e3 bf a0 	save  %sp, -96, %sp
-    4898:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
-    489c:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
-    48a0:	82 00 60 20 	add  %g1, 0x20, %g1
-    48a4:	90 10 00 01 	mov  %g1, %o0
-    48a8:	7f ff fa 1b 	call  3114 <read_shared>
-    48ac:	01 00 00 00 	nop 
-    48b0:	82 10 00 08 	mov  %o0, %g1
-    48b4:	82 18 60 03 	xor  %g1, 3, %g1
-    48b8:	80 a0 00 01 	cmp  %g0, %g1
-    48bc:	82 60 3f ff 	subx  %g0, -1, %g1
-    48c0:	b0 10 00 01 	mov  %g1, %i0
-    48c4:	81 e8 00 00 	restore 
-    48c8:	81 c3 e0 08 	retl 
+    4894:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
+    4898:	c4 00 60 24 	ld  [ %g1 + 0x24 ], %g2
+    489c:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
+    48a0:	80 a0 80 01 	cmp  %g2, %g1
+    48a4:	12 80 00 03 	bne  48b0 <thread_exit+0x5c>
+    48a8:	01 00 00 00 	nop 
+    48ac:	91 d0 20 00 	ta  0
+    48b0:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
+    48b4:	c4 00 60 24 	ld  [ %g1 + 0x24 ], %g2
+    48b8:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
+    48bc:	c4 20 60 30 	st  %g2, [ %g1 + 0x30 ]
+    48c0:	d0 07 bf f8 	ld  [ %fp + -8 ], %o0
+    48c4:	d2 07 bf fc 	ld  [ %fp + -4 ], %o1
+    48c8:	7f ff fe f8 	call  44a8 <threads_switch_to>
     48cc:	01 00 00 00 	nop 
+    48d0:	81 e8 00 00 	restore 
+    48d4:	81 c3 e0 08 	retl 
+    48d8:	01 00 00 00 	nop 
 
-000048d0 <thread_join>:
-    48d0:	9d e3 bf a0 	save  %sp, -96, %sp
-    48d4:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
-    48d8:	10 80 00 04 	b  48e8 <thread_join+0x18>
-    48dc:	01 00 00 00 	nop 
-    48e0:	7f ff ff 9d 	call  4754 <thread_yield>
-    48e4:	01 00 00 00 	nop 
-    48e8:	d0 07 a0 44 	ld  [ %fp + 0x44 ], %o0
-    48ec:	7f ff ff ea 	call  4894 <thread_done>
-    48f0:	01 00 00 00 	nop 
-    48f4:	82 10 00 08 	mov  %o0, %g1
-    48f8:	80 a0 60 00 	cmp  %g1, 0
-    48fc:	02 bf ff f9 	be  48e0 <thread_join+0x10>
-    4900:	01 00 00 00 	nop 
-    4904:	81 e8 00 00 	restore 
-    4908:	81 c3 e0 08 	retl 
-    490c:	01 00 00 00 	nop 
+000048dc <thread_done>:
+    48dc:	9d e3 bf a0 	save  %sp, -96, %sp
+    48e0:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
+    48e4:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
+    48e8:	82 00 60 20 	add  %g1, 0x20, %g1
+    48ec:	90 10 00 01 	mov  %g1, %o0
+    48f0:	7f ff fa 09 	call  3114 <read_shared>
+    48f4:	01 00 00 00 	nop 
+    48f8:	82 10 00 08 	mov  %o0, %g1
+    48fc:	82 18 60 03 	xor  %g1, 3, %g1
+    4900:	80 a0 00 01 	cmp  %g0, %g1
+    4904:	82 60 3f ff 	subx  %g0, -1, %g1
+    4908:	b0 10 00 01 	mov  %g1, %i0
+    490c:	81 e8 00 00 	restore 
+    4910:	81 c3 e0 08 	retl 
+    4914:	01 00 00 00 	nop 
 
-00004910 <thread_mutex_lock>:
-    4910:	9d e3 bf a0 	save  %sp, -96, %sp
-    4914:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
-    4918:	10 80 00 04 	b  4928 <thread_mutex_lock+0x18>
-    491c:	01 00 00 00 	nop 
-    4920:	7f ff ff 8d 	call  4754 <thread_yield>
+00004918 <thread_join>:
+    4918:	9d e3 bf a0 	save  %sp, -96, %sp
+    491c:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
+    4920:	10 80 00 04 	b  4930 <thread_join+0x18>
     4924:	01 00 00 00 	nop 
-    4928:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
-    492c:	90 10 00 01 	mov  %g1, %o0
-    4930:	7f ff fb 1a 	call  3598 <try_acquire_mutex_using_ldstub>
-    4934:	01 00 00 00 	nop 
-    4938:	82 10 00 08 	mov  %o0, %g1
-    493c:	80 a0 60 00 	cmp  %g1, 0
-    4940:	02 bf ff f8 	be  4920 <thread_mutex_lock+0x10>
-    4944:	01 00 00 00 	nop 
-    4948:	81 e8 00 00 	restore 
-    494c:	81 c3 e0 08 	retl 
-    4950:	01 00 00 00 	nop 
+    4928:	7f ff ff 9d 	call  479c <thread_yield>
+    492c:	01 00 00 00 	nop 
+    4930:	d0 07 a0 44 	ld  [ %fp + 0x44 ], %o0
+    4934:	7f ff ff ea 	call  48dc <thread_done>
+    4938:	01 00 00 00 	nop 
+    493c:	82 10 00 08 	mov  %o0, %g1
+    4940:	80 a0 60 00 	cmp  %g1, 0
+    4944:	02 bf ff f9 	be  4928 <thread_join+0x10>
+    4948:	01 00 00 00 	nop 
+    494c:	81 e8 00 00 	restore 
+    4950:	81 c3 e0 08 	retl 
+    4954:	01 00 00 00 	nop 
 
-00004954 <thread_mutex_unlock>:
-    4954:	9d e3 bf a0 	save  %sp, -96, %sp
-    4958:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
-    495c:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
-    4960:	90 10 00 01 	mov  %g1, %o0
-    4964:	7f ff fb 1c 	call  35d4 <release_mutex_using_ldstub>
-    4968:	01 00 00 00 	nop 
-    496c:	81 e8 00 00 	restore 
-    4970:	81 c3 e0 08 	retl 
-    4974:	01 00 00 00 	nop 
+00004958 <thread_mutex_lock>:
+    4958:	9d e3 bf a0 	save  %sp, -96, %sp
+    495c:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
+    4960:	10 80 00 04 	b  4970 <thread_mutex_lock+0x18>
+    4964:	01 00 00 00 	nop 
+    4968:	7f ff ff 8d 	call  479c <thread_yield>
+    496c:	01 00 00 00 	nop 
+    4970:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
+    4974:	90 10 00 01 	mov  %g1, %o0
+    4978:	7f ff fb 08 	call  3598 <try_acquire_mutex_using_ldstub>
+    497c:	01 00 00 00 	nop 
+    4980:	82 10 00 08 	mov  %o0, %g1
+    4984:	80 a0 60 00 	cmp  %g1, 0
+    4988:	02 bf ff f8 	be  4968 <thread_mutex_lock+0x10>
+    498c:	01 00 00 00 	nop 
+    4990:	81 e8 00 00 	restore 
+    4994:	81 c3 e0 08 	retl 
+    4998:	01 00 00 00 	nop 
 
-00004978 <threads_timer_handler>:
-    4978:	9d e3 bf 98 	save  %sp, -104, %sp
-    497c:	7f ff f9 d9 	call  30e0 <this_core_id>
-    4980:	01 00 00 00 	nop 
-    4984:	82 10 00 08 	mov  %o0, %g1
-    4988:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
-    498c:	90 10 20 00 	clr  %o0
-    4990:	7f ff f9 ca 	call  30b8 <__ajit_write_timer_control_register_via_bypass__>
-    4994:	01 00 00 00 	nop 
-    4998:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
-    499c:	03 00 00 14 	sethi  %hi(0x5000), %g1
-    49a0:	86 10 61 18 	or  %g1, 0x118, %g3	! 5118 <threads_cores>
-    49a4:	82 10 00 02 	mov  %g2, %g1
-    49a8:	83 28 60 03 	sll  %g1, 3, %g1
-    49ac:	89 28 60 03 	sll  %g1, 3, %g4
-    49b0:	82 00 40 04 	add  %g1, %g4, %g1
-    49b4:	82 00 c0 01 	add  %g3, %g1, %g1
-    49b8:	c2 00 60 44 	ld  [ %g1 + 0x44 ], %g1
-    49bc:	86 00 60 01 	add  %g1, 1, %g3
-    49c0:	03 00 00 14 	sethi  %hi(0x5000), %g1
-    49c4:	88 10 61 18 	or  %g1, 0x118, %g4	! 5118 <threads_cores>
-    49c8:	82 10 00 02 	mov  %g2, %g1
-    49cc:	83 28 60 03 	sll  %g1, 3, %g1
-    49d0:	85 28 60 03 	sll  %g1, 3, %g2
-    49d4:	82 00 40 02 	add  %g1, %g2, %g1
-    49d8:	82 01 00 01 	add  %g4, %g1, %g1
-    49dc:	c6 20 60 44 	st  %g3, [ %g1 + 0x44 ]
-    49e0:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
-    49e4:	05 00 00 14 	sethi  %hi(0x5000), %g2
-    49e8:	84 10 a1 18 	or  %g2, 0x118, %g2	! 5118 <threads_cores>
-    49ec:	83 28 60 03 	sll  %g1, 3, %g1
-    49f0:	87 28 60 03 	sll  %g1, 3, %g3
-    49f4:	82 00 40 03 	add  %g1, %g3, %g1
-    49f8:	82 00 80 01 	add  %g2, %g1, %g1
-    49fc:	84 10 20 01 	mov  1, %g2
-    4a00:	c4 20 60 34 	st  %g2, [ %g1 + 0x34 ]
-    4a04:	c0 27 bf f8 	clr  [ %fp + -8 ]
-    4a08:	10 80 00 24 	b  4a98 <threads_timer_handler+0x120>
-    4a0c:	01 00 00 00 	nop 
-    4a10:	c4 07 bf f8 	ld  [ %fp + -8 ], %g2
-    4a14:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
-    4a18:	80 a0 80 01 	cmp  %g2, %g1
-    4a1c:	02 80 00 1c 	be  4a8c <threads_timer_handler+0x114>
-    4a20:	01 00 00 00 	nop 
-    4a24:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
-    4a28:	83 28 60 03 	sll  %g1, 3, %g1
-    4a2c:	85 28 60 03 	sll  %g1, 3, %g2
-    4a30:	82 00 40 02 	add  %g1, %g2, %g1
-    4a34:	84 00 60 38 	add  %g1, 0x38, %g2
-    4a38:	03 00 00 14 	sethi  %hi(0x5000), %g1
-    4a3c:	82 10 61 18 	or  %g1, 0x118, %g1	! 5118 <threads_cores>
+0000499c <thread_mutex_unlock>:
+    499c:	9d e3 bf a0 	save  %sp, -96, %sp
+    49a0:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
+    49a4:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
+    49a8:	90 10 00 01 	mov  %g1, %o0
+    49ac:	7f ff fb 0a 	call  35d4 <release_mutex_using_ldstub>
+    49b0:	01 00 00 00 	nop 
+    49b4:	81 e8 00 00 	restore 
+    49b8:	81 c3 e0 08 	retl 
+    49bc:	01 00 00 00 	nop 
+
+000049c0 <threads_timer_handler>:
+    49c0:	9d e3 bf 98 	save  %sp, -104, %sp
+    49c4:	7f ff f9 c7 	call  30e0 <this_core_id>
+    49c8:	01 00 00 00 	nop 
+    49cc:	82 10 00 08 	mov  %o0, %g1
+    49d0:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
+    49d4:	90 10 20 00 	clr  %o0
+    49d8:	7f ff f9 b8 	call  30b8 <__ajit_write_timer_control_register_via_bypass__>
+    49dc:	01 00 00 00 	nop 
+    49e0:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
+    49e4:	03 00 00 14 	sethi  %hi(0x5000), %g1
+    49e8:	86 10 61 60 	or  %g1, 0x160, %g3	! 5160 <threads_cores>
+    49ec:	82 10 00 02 	mov  %g2, %g1
+    49f0:	83 28 60 03 	sll  %g1, 3, %g1
+    49f4:	89 28 60 03 	sll  %g1, 3, %g4
+    49f8:	82 00 40 04 	add  %g1, %g4, %g1
+    49fc:	82 00 c0 01 	add  %g3, %g1, %g1
+    4a00:	c2 00 60 44 	ld  [ %g1 + 0x44 ], %g1
+    4a04:	86 00 60 01 	add  %g1, 1, %g3
+    4a08:	03 00 00 14 	sethi  %hi(0x5000), %g1
+    4a0c:	88 10 61 60 	or  %g1, 0x160, %g4	! 5160 <threads_cores>
+    4a10:	82 10 00 02 	mov  %g2, %g1
+    4a14:	83 28 60 03 	sll  %g1, 3, %g1
+    4a18:	85 28 60 03 	sll  %g1, 3, %g2
+    4a1c:	82 00 40 02 	add  %g1, %g2, %g1
+    4a20:	82 01 00 01 	add  %g4, %g1, %g1
+    4a24:	c6 20 60 44 	st  %g3, [ %g1 + 0x44 ]
+    4a28:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
+    4a2c:	05 00 00 14 	sethi  %hi(0x5000), %g2
+    4a30:	84 10 a1 60 	or  %g2, 0x160, %g2	! 5160 <threads_cores>
+    4a34:	83 28 60 03 	sll  %g1, 3, %g1
+    4a38:	87 28 60 03 	sll  %g1, 3, %g3
+    4a3c:	82 00 40 03 	add  %g1, %g3, %g1
     4a40:	82 00 80 01 	add  %g2, %g1, %g1
-    4a44:	90 10 00 01 	mov  %g1, %o0
-    4a48:	7f ff f9 b3 	call  3114 <read_shared>
-    4a4c:	01 00 00 00 	nop 
-    4a50:	82 10 00 08 	mov  %o0, %g1
-    4a54:	80 a0 60 00 	cmp  %g1, 0
-    4a58:	02 80 00 0d 	be  4a8c <threads_timer_handler+0x114>
-    4a5c:	01 00 00 00 	nop 
-    4a60:	d0 07 bf f8 	ld  [ %fp + -8 ], %o0
-    4a64:	7f ff fc b0 	call  3d24 <ipi_pending>
+    4a44:	84 10 20 01 	mov  1, %g2
+    4a48:	c4 20 60 34 	st  %g2, [ %g1 + 0x34 ]
+    4a4c:	c0 27 bf f8 	clr  [ %fp + -8 ]
+    4a50:	10 80 00 24 	b  4ae0 <threads_timer_handler+0x120>
+    4a54:	01 00 00 00 	nop 
+    4a58:	c4 07 bf f8 	ld  [ %fp + -8 ], %g2
+    4a5c:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
+    4a60:	80 a0 80 01 	cmp  %g2, %g1
+    4a64:	02 80 00 1c 	be  4ad4 <threads_timer_handler+0x114>
     4a68:	01 00 00 00 	nop 
-    4a6c:	82 10 00 08 	mov  %o0, %g1
-    4a70:	80 a0 60 00 	cmp  %g1, 0
-    4a74:	12 80 00 06 	bne  4a8c <threads_timer_handler+0x114>
-    4a78:	01 00 00 00 	nop 
-    4a7c:	d0 07 bf f8 	ld  [ %fp + -8 ], %o0
-    4a80:	92 10 3f f1 	mov  -15, %o1
-    4a84:	7f ff fc 84 	call  3c94 <ipi_try_send>
-    4a88:	01 00 00 00 	nop 
-    4a8c:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
-    4a90:	82 00 60 01 	inc  %g1
-    4a94:	c2 27 bf f8 	st  %g1, [ %fp + -8 ]
-    4a98:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
-    4a9c:	80 a0 60 03 	cmp  %g1, 3
-    4aa0:	08 bf ff dc 	bleu  4a10 <threads_timer_handler+0x98>
+    4a6c:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
+    4a70:	83 28 60 03 	sll  %g1, 3, %g1
+    4a74:	85 28 60 03 	sll  %g1, 3, %g2
+    4a78:	82 00 40 02 	add  %g1, %g2, %g1
+    4a7c:	84 00 60 38 	add  %g1, 0x38, %g2
+    4a80:	03 00 00 14 	sethi  %hi(0x5000), %g1
+    4a84:	82 10 61 60 	or  %g1, 0x160, %g1	! 5160 <threads_cores>
+    4a88:	82 00 80 01 	add  %g2, %g1, %g1
+    4a8c:	90 10 00 01 	mov  %g1, %o0
+    4a90:	7f ff f9 a1 	call  3114 <read_shared>
+    4a94:	01 00 00 00 	nop 
+    4a98:	82 10 00 08 	mov  %o0, %g1
+    4a9c:	80 a0 60 00 	cmp  %g1, 0
+    4aa0:	02 80 00 0d 	be  4ad4 <threads_timer_handler+0x114>
     4aa4:	01 00 00 00 	nop 
-    4aa8:	03 00 00 14 	sethi  %hi(0x5000), %g1
-    4aac:	82 10 62 38 	or  %g1, 0x238, %g1	! 5238 <threads_tick_counts>
-    4ab0:	c2 00 40 00 	ld  [ %g1 ], %g1
-    4ab4:	80 a0 60 00 	cmp  %g1, 0
-    4ab8:	02 80 00 0a 	be  4ae0 <threads_timer_handler+0x168>
-    4abc:	01 00 00 00 	nop 
-    4ac0:	03 00 00 14 	sethi  %hi(0x5000), %g1
-    4ac4:	82 10 62 38 	or  %g1, 0x238, %g1	! 5238 <threads_tick_counts>
-    4ac8:	c2 00 40 00 	ld  [ %g1 ], %g1
-    4acc:	82 00 40 01 	add  %g1, %g1, %g1
-    4ad0:	82 10 60 01 	or  %g1, 1, %g1
-    4ad4:	90 10 00 01 	mov  %g1, %o0
-    4ad8:	7f ff f9 78 	call  30b8 <__ajit_write_timer_control_register_via_bypass__>
-    4adc:	01 00 00 00 	nop 
-    4ae0:	81 e8 00 00 	restore 
-    4ae4:	81 c3 e0 08 	retl 
-    4ae8:	01 00 00 00 	nop 
+    4aa8:	d0 07 bf f8 	ld  [ %fp + -8 ], %o0
+    4aac:	7f ff fc 9e 	call  3d24 <ipi_pending>
+    4ab0:	01 00 00 00 	nop 
+    4ab4:	82 10 00 08 	mov  %o0, %g1
+    4ab8:	80 a0 60 00 	cmp  %g1, 0
+    4abc:	12 80 00 06 	bne  4ad4 <threads_timer_handler+0x114>
+    4ac0:	01 00 00 00 	nop 
+    4ac4:	d0 07 bf f8 	ld  [ %fp + -8 ], %o0
+    4ac8:	92 10 3f f1 	mov  -15, %o1
+    4acc:	7f ff fc 72 	call  3c94 <ipi_try_send>
+    4ad0:	01 00 00 00 	nop 
+    4ad4:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
+    4ad8:	82 00 60 01 	inc  %g1
+    4adc:	c2 27 bf f8 	st  %g1, [ %fp + -8 ]
+    4ae0:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
+    4ae4:	80 a0 60 03 	cmp  %g1, 3
+    4ae8:	08 bf ff dc 	bleu  4a58 <threads_timer_handler+0x98>
+    4aec:	01 00 00 00 	nop 
+    4af0:	03 00 00 14 	sethi  %hi(0x5000), %g1
+    4af4:	82 10 62 80 	or  %g1, 0x280, %g1	! 5280 <threads_tick_counts>
+    4af8:	c2 00 40 00 	ld  [ %g1 ], %g1
+    4afc:	80 a0 60 00 	cmp  %g1, 0
+    4b00:	02 80 00 0a 	be  4b28 <threads_timer_handler+0x168>
+    4b04:	01 00 00 00 	nop 
+    4b08:	03 00 00 14 	sethi  %hi(0x5000), %g1
+    4b0c:	82 10 62 80 	or  %g1, 0x280, %g1	! 5280 <threads_tick_counts>
+    4b10:	c2 00 40 00 	ld  [ %g1 ], %g1
+    4b14:	82 00 40 01 	add  %g1, %g1, %g1
+    4b18:	82 10 60 01 	or  %g1, 1, %g1
+    4b1c:	90 10 00 01 	mov  %g1, %o0
+    4b20:	7f ff f9 66 	call  30b8 <__ajit_write_timer_control_register_via_bypass__>
+    4b24:	01 00 00 00 	nop 
+    4b28:	81 e8 00 00 	restore 
+    4b2c:	81 c3 e0 08 	retl 
+    4b30:	01 00 00 00 	nop 
 
-00004aec <threads_tick_ipi>:
-    4aec:	9d e3 bf 98 	save  %sp, -104, %sp
-    4af0:	7f ff fe 09 	call  4314 <threads_this_core>
-    4af4:	01 00 00 00 	nop 
-    4af8:	82 10 00 08 	mov  %o0, %g1
-    4afc:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
-    4b00:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
-    4b04:	c2 00 60 44 	ld  [ %g1 + 0x44 ], %g1
-    4b08:	84 00 60 01 	add  %g1, 1, %g2
-    4b0c:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
-    4b10:	c4 20 60 44 	st  %g2, [ %g1 + 0x44 ]
-    4b14:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
-    4b18:	84 10 20 01 	mov  1, %g2
-    4b1c:	c4 20 60 34 	st  %g2, [ %g1 + 0x34 ]
-    4b20:	81 e8 00 00 	restore 
-    4b24:	81 c3 e0 08 	retl 
-    4b28:	01 00 00 00 	nop 
+00004b34 <threads_tick_ipi>:
+    4b34:	9d e3 bf 98 	save  %sp, -104, %sp
+    4b38:	7f ff fe 09 	call  435c <threads_this_core>
+    4b3c:	01 00 00 00 	nop 
+    4b40:	82 10 00 08 	mov  %o0, %g1
+    4b44:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
+    4b48:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
+    4b4c:	c2 00 60 44 	ld  [ %g1 + 0x44 ], %g1
+    4b50:	84 00 60 01 	add  %g1, 1, %g2
+    4b54:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
+    4b58:	c4 20 60 44 	st  %g2, [ %g1 + 0x44 ]
+    4b5c:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
+    4b60:	84 10 20 01 	mov  1, %g2
+    4b64:	c4 20 60 34 	st  %g2, [ %g1 + 0x34 ]
+    4b68:	81 e8 00 00 	restore 
+    4b6c:	81 c3 e0 08 	retl 
+    4b70:	01 00 00 00 	nop 
 
-00004b2c <threads_save_fpu>:
-    4b2c:	9d e3 bf a0 	save  %sp, -96, %sp
-    4b30:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
-    4b34:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
-    4b38:	c1 38 60 00 	std  %f0, [ %g1 ]
-    4b3c:	c5 38 60 08 	std  %f2, [ %g1 + 8 ]
-    4b40:	c9 38 60 10 	std  %f4, [ %g1 + 0x10 ]
-    4b44:	cd 38 60 18 	std  %f6, [ %g1 + 0x18 ]
-    4b48:	d1 38 60 20 	std  %f8, [ %g1 + 0x20 ]
-    4b4c:	d5 38 60 28 	std  %f10, [ %g1 + 0x28 ]
-    4b50:	d9 38 60 30 	std  %f12, [ %g1 + 0x30 ]
-    4b54:	dd 38 60 38 	std  %f14, [ %g1 + 0x38 ]
-    4b58:	e1 38 60 40 	std  %f16, [ %g1 + 0x40 ]
-    4b5c:	e5 38 60 48 	std  %f18, [ %g1 + 0x48 ]
-    4b60:	e9 38 60 50 	std  %f20, [ %g1 + 0x50 ]
-    4b64:	ed 38 60 58 	std  %f22, [ %g1 + 0x58 ]
-    4b68:	f1 38 60 60 	std  %f24, [ %g1 + 0x60 ]
-    4b6c:	f5 38 60 68 	std  %f26, [ %g1 + 0x68 ]
-    4b70:	f9 38 60 70 	std  %f28, [ %g1 + 0x70 ]
-    4b74:	fd 38 60 78 	std  %f30, [ %g1 + 0x78 ]
-    4b78:	c1 28 60 80 	st  %fsr, [ %g1 + 0x80 ]
-    4b7c:	81 e8 00 00 	restore 
-    4b80:	81 c3 e0 08 	retl 
-    4b84:	01 00 00 00 	nop 
+00004b74 <threads_save_fpu>:
+    4b74:	9d e3 bf a0 	save  %sp, -96, %sp
+    4b78:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
+    4b7c:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
+    4b80:	c1 38 60 00 	std  %f0, [ %g1 ]
+    4b84:	c5 38 60 08 	std  %f2, [ %g1 + 8 ]
+    4b88:	c9 38 60 10 	std  %f4, [ %g1 + 0x10 ]
+    4b8c:	cd 38 60 18 	std  %f6, [ %g1 + 0x18 ]
+    4b90:	d1 38 60 20 	std  %f8, [ %g1 + 0x20 ]
+    4b94:	d5 38 60 28 	std  %f10, [ %g1 + 0x28 ]
+    4b98:	d9 38 60 30 	std  %f12, [ %g1 + 0x30 ]
+    4b9c:	dd 38 60 38 	std  %f14, [ %g1 + 0x38 ]
+    4ba0:	e1 38 60 40 	std  %f16, [ %g1 + 0x40 ]
+    4ba4:	e5 38 60 48 	std  %f18, [ %g1 + 0x48 ]
+    4ba8:	e9 38 60 50 	std  %f20, [ %g1 + 0x50 ]
+    4bac:	ed 38 60 58 	std  %f22, [ %g1 + 0x58 ]
+    4bb0:	f1 38 60 60 	std  %f24, [ %g1 + 0x60 ]
+    4bb4:	f5 38 60 68 	std  %f26, [ %g1 + 0x68 ]
+    4bb8:	f9 38 60 70 	std  %f28, [ %g1 + 0x70 ]
+    4bbc:	fd 38 60 78 	std  %f30, [ %g1 + 0x78 ]
+    4bc0:	c1 28 60 80 	st  %fsr, [ %g1 + 0x80 ]
+    4bc4:	81 e8 00 00 	restore 
+    4bc8:	81 c3 e0 08 	retl 
+    4bcc:	01 00 00 00 	nop 
 
-00004b88 <threads_restore_fpu>:
-    4b88:	9d e3 bf a0 	save  %sp, -96, %sp
-    4b8c:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
-    4b90:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
-    4b94:	c1 18 60 00 	ldd  [ %g1 ], %f0
-    4b98:	c5 18 60 08 	ldd  [ %g1 + 8 ], %f2
-    4b9c:	c9 18 60 10 	ldd  [ %g1 + 0x10 ], %f4
-    4ba0:	cd 18 60 18 	ldd  [ %g1 + 0x18 ], %f6
-    4ba4:	d1 18 60 20 	ldd  [ %g1 + 0x20 ], %f8
-    4ba8:	d5 18 60 28 	ldd  [ %g1 + 0x28 ], %f10
-    4bac:	d9 18 60 30 	ldd  [ %g1 + 0x30 ], %f12
-    4bb0:	dd 18 60 38 	ldd  [ %g1 + 0x38 ], %f14
-    4bb4:	e1 18 60 40 	ldd  [ %g1 + 0x40 ], %f16
-    4bb8:	e5 18 60 48 	ldd  [ %g1 + 0x48 ], %f18
-    4bbc:	e9 18 60 50 	ldd  [ %g1 + 0x50 ], %f20
-    4bc0:	ed 18 60 58 	ldd  [ %g1 + 0x58 ], %f22
-    4bc4:	f1 18 60 60 	ldd  [ %g1 + 0x60 ], %f24
-    4bc8:	f5 18 60 68 	ldd  [ %g1 + 0x68 ], %f26
-    4bcc:	f9 18 60 70 	ldd  [ %g1 + 0x70 ], %f28
-    4bd0:	fd 18 60 78 	ldd  [ %g1 + 0x78 ], %f30
-    4bd4:	c1 08 60 80 	ld  [ %g1 + 0x80 ], %fsr
-    4bd8:	81 e8 00 00 	restore 
-    4bdc:	81 c3 e0 08 	retl 
-    4be0:	01 00 00 00 	nop 
-
-00004be4 <threads_preempt>:
-    4be4:	9d e3 bf 10 	save  %sp, -240, %sp
-    4be8:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
-    4bec:	7f ff fd ca 	call  4314 <threads_this_core>
-    4bf0:	01 00 00 00 	nop 
-    4bf4:	82 10 00 08 	mov  %o0, %g1
-    4bf8:	c2 27 bf f8 	st  %g1, [ %fp + -8 ]
-    4bfc:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
-    4c00:	c2 00 60 34 	ld  [ %g1 + 0x34 ], %g1
-    4c04:	80 a0 60 00 	cmp  %g1, 0
-    4c08:	02 80 00 3b 	be  4cf4 <threads_preempt+0x110>
-    4c0c:	01 00 00 00 	nop 
-    4c10:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
-    4c14:	c0 20 60 34 	clr  [ %g1 + 0x34 ]
-    4c18:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
-    4c1c:	c2 00 60 38 	ld  [ %g1 + 0x38 ], %g1
-    4c20:	80 a0 60 00 	cmp  %g1, 0
-    4c24:	02 80 00 37 	be  4d00 <threads_preempt+0x11c>
+00004bd0 <threads_restore_fpu>:
+    4bd0:	9d e3 bf a0 	save  %sp, -96, %sp
+    4bd4:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
+    4bd8:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
+    4bdc:	c1 18 60 00 	ldd  [ %g1 ], %f0
+    4be0:	c5 18 60 08 	ldd  [ %g1 + 8 ], %f2
+    4be4:	c9 18 60 10 	ldd  [ %g1 + 0x10 ], %f4
+    4be8:	cd 18 60 18 	ldd  [ %g1 + 0x18 ], %f6
+    4bec:	d1 18 60 20 	ldd  [ %g1 + 0x20 ], %f8
+    4bf0:	d5 18 60 28 	ldd  [ %g1 + 0x28 ], %f10
+    4bf4:	d9 18 60 30 	ldd  [ %g1 + 0x30 ], %f12
+    4bf8:	dd 18 60 38 	ldd  [ %g1 + 0x38 ], %f14
+    4bfc:	e1 18 60 40 	ldd  [ %g1 + 0x40 ], %f16
+    4c00:	e5 18 60 48 	ldd  [ %g1 + 0x48 ], %f18
+    4c04:	e9 18 60 50 	ldd  [ %g1 + 0x50 ], %f20
+    4c08:	ed 18 60 58 	ldd  [ %g1 + 0x58 ], %f22
+    4c0c:	f1 18 60 60 	ldd  [ %g1 + 0x60 ], %f24
+    4c10:	f5 18 60 68 	ldd  [ %g1 + 0x68 ], %f26
+    4c14:	f9 18 60 70 	ldd  [ %g1 + 0x70 ], %f28
+    4c18:	fd 18 60 78 	ldd  [ %g1 + 0x78 ], %f30
+    4c1c:	c1 08 60 80 	ld  [ %g1 + 0x80 ], %fsr
+    4c20:	81 e8 00 00 	restore 
+    4c24:	81 c3 e0 08 	retl 
     4c28:	01 00 00 00 	nop 
-    4c2c:	d0 07 bf f8 	ld  [ %fp + -8 ], %o0
-    4c30:	7f ff fd e0 	call  43b0 <threads_dequeue>
-    4c34:	01 00 00 00 	nop 
-    4c38:	82 10 00 08 	mov  %o0, %g1
-    4c3c:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
-    4c40:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
-    4c44:	80 a0 60 00 	cmp  %g1, 0
-    4c48:	02 80 00 31 	be  4d0c <threads_preempt+0x128>
-    4c4c:	01 00 00 00 	nop 
-    4c50:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
-    4c54:	c2 00 60 40 	ld  [ %g1 + 0x40 ], %g1
-    4c58:	84 00 60 01 	add  %g1, 1, %g2
-    4c5c:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
-    4c60:	c4 20 60 40 	st  %g2, [ %g1 + 0x40 ]
-    4c64:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
-    4c68:	c2 00 60 24 	ld  [ %g1 + 0x24 ], %g1
-    4c6c:	84 10 20 01 	mov  1, %g2
-    4c70:	c4 20 60 20 	st  %g2, [ %g1 + 0x20 ]
-    4c74:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
-    4c78:	c2 00 60 24 	ld  [ %g1 + 0x24 ], %g1
-    4c7c:	d0 07 bf f8 	ld  [ %fp + -8 ], %o0
-    4c80:	92 10 00 01 	mov  %g1, %o1
-    4c84:	7f ff fd b2 	call  434c <threads_enqueue>
-    4c88:	01 00 00 00 	nop 
-    4c8c:	c4 07 a0 44 	ld  [ %fp + 0x44 ], %g2
-    4c90:	03 00 00 04 	sethi  %hi(0x1000), %g1
-    4c94:	82 08 80 01 	and  %g2, %g1, %g1
-    4c98:	80 a0 60 00 	cmp  %g1, 0
-    4c9c:	02 80 00 10 	be  4cdc <threads_preempt+0xf8>
-    4ca0:	01 00 00 00 	nop 
-    4ca4:	82 07 bf 70 	add  %fp, -144, %g1
-    4ca8:	90 10 00 01 	mov  %g1, %o0
-    4cac:	7f ff ff a0 	call  4b2c <threads_save_fpu>
-    4cb0:	01 00 00 00 	nop 
-    4cb4:	d0 07 bf f8 	ld  [ %fp + -8 ], %o0
-    4cb8:	d2 07 bf fc 	ld  [ %fp + -4 ], %o1
-    4cbc:	7f ff fd e9 	call  4460 <threads_switch_to>
-    4cc0:	01 00 00 00 	nop 
-    4cc4:	82 07 bf 70 	add  %fp, -144, %g1
-    4cc8:	90 10 00 01 	mov  %g1, %o0
-    4ccc:	7f ff ff af 	call  4b88 <threads_restore_fpu>
+
+00004c2c <threads_preempt>:
+    4c2c:	9d e3 bf 10 	save  %sp, -240, %sp
+    4c30:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
+    4c34:	7f ff fd ca 	call  435c <threads_this_core>
+    4c38:	01 00 00 00 	nop 
+    4c3c:	82 10 00 08 	mov  %o0, %g1
+    4c40:	c2 27 bf f8 	st  %g1, [ %fp + -8 ]
+    4c44:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
+    4c48:	c2 00 60 34 	ld  [ %g1 + 0x34 ], %g1
+    4c4c:	80 a0 60 00 	cmp  %g1, 0
+    4c50:	02 80 00 3b 	be  4d3c <threads_preempt+0x110>
+    4c54:	01 00 00 00 	nop 
+    4c58:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
+    4c5c:	c0 20 60 34 	clr  [ %g1 + 0x34 ]
+    4c60:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
+    4c64:	c2 00 60 38 	ld  [ %g1 + 0x38 ], %g1
+    4c68:	80 a0 60 00 	cmp  %g1, 0
+    4c6c:	02 80 00 37 	be  4d48 <threads_preempt+0x11c>
+    4c70:	01 00 00 00 	nop 
+    4c74:	d0 07 bf f8 	ld  [ %fp + -8 ], %o0
+    4c78:	7f ff fd e0 	call  43f8 <threads_dequeue>
+    4c7c:	01 00 00 00 	nop 
+    4c80:	82 10 00 08 	mov  %o0, %g1
+    4c84:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
+    4c88:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
+    4c8c:	80 a0 60 00 	cmp  %g1, 0
+    4c90:	02 80 00 31 	be  4d54 <threads_preempt+0x128>
+    4c94:	01 00 00 00 	nop 
+    4c98:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
+    4c9c:	c2 00 60 40 	ld  [ %g1 + 0x40 ], %g1
+    4ca0:	84 00 60 01 	add  %g1, 1, %g2
+    4ca4:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
+    4ca8:	c4 20 60 40 	st  %g2, [ %g1 + 0x40 ]
+    4cac:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
+    4cb0:	c2 00 60 24 	ld  [ %g1 + 0x24 ], %g1
+    4cb4:	84 10 20 01 	mov  1, %g2
+    4cb8:	c4 20 60 20 	st  %g2, [ %g1 + 0x20 ]
+    4cbc:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
+    4cc0:	c2 00 60 24 	ld  [ %g1 + 0x24 ], %g1
+    4cc4:	d0 07 bf f8 	ld  [ %fp + -8 ], %o0
+    4cc8:	92 10 00 01 	mov  %g1, %o1
+    4ccc:	7f ff fd b2 	call  4394 <threads_enqueue>
     4cd0:	01 00 00 00 	nop 
-    4cd4:	10 80 00 0f 	b  4d10 <threads_preempt+0x12c>
-    4cd8:	01 00 00 00 	nop 
-    4cdc:	d0 07 bf f8 	ld  [ %fp + -8 ], %o0
-    4ce0:	d2 07 bf fc 	ld  [ %fp + -4 ], %o1
-    4ce4:	7f ff fd df 	call  4460 <threads_switch_to>
+    4cd4:	c4 07 a0 44 	ld  [ %fp + 0x44 ], %g2
+    4cd8:	03 00 00 04 	sethi  %hi(0x1000), %g1
+    4cdc:	82 08 80 01 	and  %g2, %g1, %g1
+    4ce0:	80 a0 60 00 	cmp  %g1, 0
+    4ce4:	02 80 00 10 	be  4d24 <threads_preempt+0xf8>
     4ce8:	01 00 00 00 	nop 
-    4cec:	10 80 00 09 	b  4d10 <threads_preempt+0x12c>
-    4cf0:	01 00 00 00 	nop 
-    4cf4:	01 00 00 00 	nop 
-    4cf8:	10 80 00 06 	b  4d10 <threads_preempt+0x12c>
-    4cfc:	01 00 00 00 	nop 
-    4d00:	01 00 00 00 	nop 
-    4d04:	10 80 00 03 	b  4d10 <threads_preempt+0x12c>
+    4cec:	82 07 bf 70 	add  %fp, -144, %g1
+    4cf0:	90 10 00 01 	mov  %g1, %o0
+    4cf4:	7f ff ff a0 	call  4b74 <threads_save_fpu>
+    4cf8:	01 00 00 00 	nop 
+    4cfc:	d0 07 bf f8 	ld  [ %fp + -8 ], %o0
+    4d00:	d2 07 bf fc 	ld  [ %fp + -4 ], %o1
+    4d04:	7f ff fd e9 	call  44a8 <threads_switch_to>
     4d08:	01 00 00 00 	nop 
-    4d0c:	01 00 00 00 	nop 
-    4d10:	81 e8 00 00 	restore 
-    4d14:	81 c3 e0 08 	retl 
+    4d0c:	82 07 bf 70 	add  %fp, -144, %g1
+    4d10:	90 10 00 01 	mov  %g1, %o0
+    4d14:	7f ff ff af 	call  4bd0 <threads_restore_fpu>
     4d18:	01 00 00 00 	nop 
-
-00004d1c <thread_stack>:
-    4d1c:	9d e3 bf a0 	save  %sp, -96, %sp
-    4d20:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
-    4d24:	d0 07 a0 44 	ld  [ %fp + 0x44 ], %o0
-    4d28:	13 00 00 08 	sethi  %hi(0x2000), %o1
-    4d2c:	7f ff fd 57 	call  4288 <thread_stack_of_this_core>
+    4d1c:	10 80 00 0f 	b  4d58 <threads_preempt+0x12c>
+    4d20:	01 00 00 00 	nop 
+    4d24:	d0 07 bf f8 	ld  [ %fp + -8 ], %o0
+    4d28:	d2 07 bf fc 	ld  [ %fp + -4 ], %o1
+    4d2c:	7f ff fd df 	call  44a8 <threads_switch_to>
     4d30:	01 00 00 00 	nop 
-    4d34:	82 10 00 08 	mov  %o0, %g1
-    4d38:	b0 10 00 01 	mov  %g1, %i0
-    4d3c:	81 e8 00 00 	restore 
-    4d40:	81 c3 e0 08 	retl 
+    4d34:	10 80 00 09 	b  4d58 <threads_preempt+0x12c>
+    4d38:	01 00 00 00 	nop 
+    4d3c:	01 00 00 00 	nop 
+    4d40:	10 80 00 06 	b  4d58 <threads_preempt+0x12c>
     4d44:	01 00 00 00 	nop 
+    4d48:	01 00 00 00 	nop 
+    4d4c:	10 80 00 03 	b  4d58 <threads_preempt+0x12c>
+    4d50:	01 00 00 00 	nop 
+    4d54:	01 00 00 00 	nop 
+    4d58:	81 e8 00 00 	restore 
+    4d5c:	81 c3 e0 08 	retl 
+    4d60:	01 00 00 00 	nop 
 
-00004d48 <sync_cores>:
-    4d48:	9d e3 bf a0 	save  %sp, -96, %sp
-    4d4c:	03 00 00 14 	sethi  %hi(0x5000), %g1
-    4d50:	90 10 62 3c 	or  %g1, 0x23c, %o0	! 523c <threads_test_barrier>
-    4d54:	92 10 20 04 	mov  4, %o1
-    4d58:	7f ff fa 44 	call  3668 <barrier_wait>
-    4d5c:	01 00 00 00 	nop 
-    4d60:	81 e8 00 00 	restore 
-    4d64:	81 c3 e0 08 	retl 
-    4d68:	01 00 00 00 	nop 
-
-00004d6c <worker>:
-    4d6c:	9d e3 bf 98 	save  %sp, -104, %sp
-    4d70:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
-    4d74:	c0 27 bf fc 	clr  [ %fp + -4 ]
-    4d78:	10 80 00 30 	b  4e38 <worker+0xcc>
-    4d7c:	01 00 00 00 	nop 
-    4d80:	03 00 00 15 	sethi  %hi(0x5400), %g1
-    4d84:	90 10 60 08 	or  %g1, 8, %o0	! 5408 <lock>
-    4d88:	7f ff fe e2 	call  4910 <thread_mutex_lock>
+00004d64 <thread_stack>:
+    4d64:	9d e3 bf a0 	save  %sp, -96, %sp
+    4d68:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
+    4d6c:	d0 07 a0 44 	ld  [ %fp + 0x44 ], %o0
+    4d70:	13 00 00 08 	sethi  %hi(0x2000), %o1
+    4d74:	7f ff fd 57 	call  42d0 <thread_stack_of_this_core>
+    4d78:	01 00 00 00 	nop 
+    4d7c:	82 10 00 08 	mov  %o0, %g1
+    4d80:	b0 10 00 01 	mov  %g1, %i0
+    4d84:	81 e8 00 00 	restore 
+    4d88:	81 c3 e0 08 	retl 
     4d8c:	01 00 00 00 	nop 
-    4d90:	03 00 00 15 	sethi  %hi(0x5400), %g1
-    4d94:	90 10 60 10 	or  %g1, 0x10, %o0	! 5410 <inside>
-    4d98:	7f ff f8 df 	call  3114 <read_shared>
-    4d9c:	01 00 00 00 	nop 
-    4da0:	82 10 00 08 	mov  %o0, %g1
-    4da4:	80 a0 60 00 	cmp  %g1, 0
-    4da8:	02 80 00 09 	be  4dcc <worker+0x60>
-    4dac:	01 00 00 00 	nop 
-    4db0:	03 00 00 15 	sethi  %hi(0x5400), %g1
-    4db4:	82 10 60 14 	or  %g1, 0x14, %g1	! 5414 <overlaps>
-    4db8:	c2 00 40 00 	ld  [ %g1 ], %g1
-    4dbc:	84 00 60 01 	add  %g1, 1, %g2
-    4dc0:	03 00 00 15 	sethi  %hi(0x5400), %g1
-    4dc4:	82 10 60 14 	or  %g1, 0x14, %g1	! 5414 <overlaps>
-    4dc8:	c4 20 40 00 	st  %g2, [ %g1 ]
-    4dcc:	03 00 00 15 	sethi  %hi(0x5400), %g1
-    4dd0:	82 10 60 10 	or  %g1, 0x10, %g1	! 5410 <inside>
-    4dd4:	84 10 20 01 	mov  1, %g2
-    4dd8:	c4 20 40 00 	st  %g2, [ %g1 ]
-    4ddc:	7f ff fe 5e 	call  4754 <thread_yield>
-    4de0:	01 00 00 00 	nop 
-    4de4:	03 00 00 15 	sethi  %hi(0x5400), %g1
-    4de8:	90 10 60 0c 	or  %g1, 0xc, %o0	! 540c <count>
-    4dec:	7f ff f8 ca 	call  3114 <read_shared>
-    4df0:	01 00 00 00 	nop 
-    4df4:	82 10 00 08 	mov  %o0, %g1
-    4df8:	84 00 60 01 	add  %g1, 1, %g2
-    4dfc:	03 00 00 15 	sethi  %hi(0x5400), %g1
-    4e00:	82 10 60 0c 	or  %g1, 0xc, %g1	! 540c <count>
-    4e04:	c4 20 40 00 	st  %g2, [ %g1 ]
+
+00004d90 <sync_cores>:
+    4d90:	9d e3 bf a0 	save  %sp, -96, %sp
+    4d94:	03 00 00 14 	sethi  %hi(0x5000), %g1
+    4d98:	90 10 62 84 	or  %g1, 0x284, %o0	! 5284 <threads_test_barrier>
+    4d9c:	92 10 20 04 	mov  4, %o1
+    4da0:	7f ff fa 32 	call  3668 <barrier_wait>
+    4da4:	01 00 00 00 	nop 
+    4da8:	81 e8 00 00 	restore 
+    4dac:	81 c3 e0 08 	retl 
+    4db0:	01 00 00 00 	nop 
+
+00004db4 <worker>:
+    4db4:	9d e3 bf 98 	save  %sp, -104, %sp
+    4db8:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
+    4dbc:	c0 27 bf fc 	clr  [ %fp + -4 ]
+    4dc0:	10 80 00 30 	b  4e80 <worker+0xcc>
+    4dc4:	01 00 00 00 	nop 
+    4dc8:	03 00 00 15 	sethi  %hi(0x5400), %g1
+    4dcc:	90 10 60 50 	or  %g1, 0x50, %o0	! 5450 <lock>
+    4dd0:	7f ff fe e2 	call  4958 <thread_mutex_lock>
+    4dd4:	01 00 00 00 	nop 
+    4dd8:	03 00 00 15 	sethi  %hi(0x5400), %g1
+    4ddc:	90 10 60 58 	or  %g1, 0x58, %o0	! 5458 <inside>
+    4de0:	7f ff f8 cd 	call  3114 <read_shared>
+    4de4:	01 00 00 00 	nop 
+    4de8:	82 10 00 08 	mov  %o0, %g1
+    4dec:	80 a0 60 00 	cmp  %g1, 0
+    4df0:	02 80 00 09 	be  4e14 <worker+0x60>
+    4df4:	01 00 00 00 	nop 
+    4df8:	03 00 00 15 	sethi  %hi(0x5400), %g1
+    4dfc:	82 10 60 5c 	or  %g1, 0x5c, %g1	! 545c <overlaps>
+    4e00:	c2 00 40 00 	ld  [ %g1 ], %g1
+    4e04:	84 00 60 01 	add  %g1, 1, %g2
     4e08:	03 00 00 15 	sethi  %hi(0x5400), %g1
-    4e0c:	82 10 60 10 	or  %g1, 0x10, %g1	! 5410 <inside>
-    4e10:	c0 20 40 00 	clr  [ %g1 ]
+    4e0c:	82 10 60 5c 	or  %g1, 0x5c, %g1	! 545c <overlaps>
+    4e10:	c4 20 40 00 	st  %g2, [ %g1 ]
     4e14:	03 00 00 15 	sethi  %hi(0x5400), %g1
-    4e18:	90 10 60 08 	or  %g1, 8, %o0	! 5408 <lock>
-    4e1c:	7f ff fe ce 	call  4954 <thread_mutex_unlock>
-    4e20:	01 00 00 00 	nop 
-    4e24:	7f ff fe 4c 	call  4754 <thread_yield>
+    4e18:	82 10 60 58 	or  %g1, 0x58, %g1	! 5458 <inside>
+    4e1c:	84 10 20 01 	mov  1, %g2
+    4e20:	c4 20 40 00 	st  %g2, [ %g1 ]
+    4e24:	7f ff fe 5e 	call  479c <thread_yield>
     4e28:	01 00 00 00 	nop 
-    4e2c:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
-    4e30:	82 00 60 01 	inc  %g1
-    4e34:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
-    4e38:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
-    4e3c:	80 a0 60 07 	cmp  %g1, 7
-    4e40:	08 bf ff d0 	bleu  4d80 <worker+0x14>
-    4e44:	01 00 00 00 	nop 
-    4e48:	81 e8 00 00 	restore 
-    4e4c:	81 c3 e0 08 	retl 
-    4e50:	01 00 00 00 	nop 
+    4e2c:	03 00 00 15 	sethi  %hi(0x5400), %g1
+    4e30:	90 10 60 54 	or  %g1, 0x54, %o0	! 5454 <count>
+    4e34:	7f ff f8 b8 	call  3114 <read_shared>
+    4e38:	01 00 00 00 	nop 
+    4e3c:	82 10 00 08 	mov  %o0, %g1
+    4e40:	84 00 60 01 	add  %g1, 1, %g2
+    4e44:	03 00 00 15 	sethi  %hi(0x5400), %g1
+    4e48:	82 10 60 54 	or  %g1, 0x54, %g1	! 5454 <count>
+    4e4c:	c4 20 40 00 	st  %g2, [ %g1 ]
+    4e50:	03 00 00 15 	sethi  %hi(0x5400), %g1
+    4e54:	82 10 60 58 	or  %g1, 0x58, %g1	! 5458 <inside>
+    4e58:	c0 20 40 00 	clr  [ %g1 ]
+    4e5c:	03 00 00 15 	sethi  %hi(0x5400), %g1
+    4e60:	90 10 60 50 	or  %g1, 0x50, %o0	! 5450 <lock>
+    4e64:	7f ff fe ce 	call  499c <thread_mutex_unlock>
+    4e68:	01 00 00 00 	nop 
+    4e6c:	7f ff fe 4c 	call  479c <thread_yield>
+    4e70:	01 00 00 00 	nop 
+    4e74:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
+    4e78:	82 00 60 01 	inc  %g1
+    4e7c:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
+    4e80:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
+    4e84:	80 a0 60 07 	cmp  %g1, 7
+    4e88:	08 bf ff d0 	bleu  4dc8 <worker+0x14>
+    4e8c:	01 00 00 00 	nop 
+    4e90:	81 e8 00 00 	restore 
+    4e94:	81 c3 e0 08 	retl 
+    4e98:	01 00 00 00 	nop 
 
-00004e54 <main>:
-    4e54:	9d e3 bf 90 	save  %sp, -112, %sp
-    4e58:	c0 27 bf f0 	clr  [ %fp + -16 ]
-    4e5c:	7f ff f8 a1 	call  30e0 <this_core_id>
-    4e60:	01 00 00 00 	nop 
-    4e64:	82 10 00 08 	mov  %o0, %g1
-    4e68:	c2 27 bf f4 	st  %g1, [ %fp + -12 ]
-    4e6c:	82 10 20 01 	mov  1, %g1
-    4e70:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
-    4e74:	7f ff fd c7 	call  4590 <threads_start_on_this_core>
-    4e78:	01 00 00 00 	nop 
-    4e7c:	c0 27 bf f8 	clr  [ %fp + -8 ]
-    4e80:	10 80 00 1b 	b  4eec <main+0x98>
-    4e84:	01 00 00 00 	nop 
-    4e88:	03 00 00 14 	sethi  %hi(0x5000), %g1
-    4e8c:	84 10 62 58 	or  %g1, 0x258, %g2	! 5258 <threads>
-    4e90:	c2 07 bf f4 	ld  [ %fp + -12 ], %g1
-    4e94:	86 58 60 6c 	smul  %g1, 0x6c, %g3
-    4e98:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
-    4e9c:	83 28 60 02 	sll  %g1, 2, %g1
-    4ea0:	89 28 60 03 	sll  %g1, 3, %g4
-    4ea4:	82 00 40 04 	add  %g1, %g4, %g1
-    4ea8:	82 00 c0 01 	add  %g3, %g1, %g1
-    4eac:	a0 00 80 01 	add  %g2, %g1, %l0
-    4eb0:	d0 07 bf f8 	ld  [ %fp + -8 ], %o0
-    4eb4:	7f ff ff 9a 	call  4d1c <thread_stack>
-    4eb8:	01 00 00 00 	nop 
-    4ebc:	82 10 00 08 	mov  %o0, %g1
-    4ec0:	90 10 00 10 	mov  %l0, %o0
-    4ec4:	92 10 00 01 	mov  %g1, %o1
-    4ec8:	15 00 00 08 	sethi  %hi(0x2000), %o2
-    4ecc:	03 00 00 13 	sethi  %hi(0x4c00), %g1
-    4ed0:	96 10 61 6c 	or  %g1, 0x16c, %o3	! 4d6c <worker>
-    4ed4:	98 10 20 00 	clr  %o4
-    4ed8:	7f ff fe 0b 	call  4704 <thread_create>
-    4edc:	01 00 00 00 	nop 
+00004e9c <main>:
+    4e9c:	9d e3 bf 90 	save  %sp, -112, %sp
+    4ea0:	c0 27 bf f0 	clr  [ %fp + -16 ]
+    4ea4:	7f ff f8 8f 	call  30e0 <this_core_id>
+    4ea8:	01 00 00 00 	nop 
+    4eac:	82 10 00 08 	mov  %o0, %g1
+    4eb0:	c2 27 bf f4 	st  %g1, [ %fp + -12 ]
+    4eb4:	82 10 20 01 	mov  1, %g1
+    4eb8:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
+    4ebc:	7f ff fd c7 	call  45d8 <threads_start_on_this_core>
+    4ec0:	01 00 00 00 	nop 
+    4ec4:	c0 27 bf f8 	clr  [ %fp + -8 ]
+    4ec8:	10 80 00 1b 	b  4f34 <main+0x98>
+    4ecc:	01 00 00 00 	nop 
+    4ed0:	03 00 00 14 	sethi  %hi(0x5000), %g1
+    4ed4:	84 10 62 a0 	or  %g1, 0x2a0, %g2	! 52a0 <threads>
+    4ed8:	c2 07 bf f4 	ld  [ %fp + -12 ], %g1
+    4edc:	86 58 60 6c 	smul  %g1, 0x6c, %g3
     4ee0:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
-    4ee4:	82 00 60 01 	inc  %g1
-    4ee8:	c2 27 bf f8 	st  %g1, [ %fp + -8 ]
-    4eec:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
-    4ef0:	80 a0 60 02 	cmp  %g1, 2
-    4ef4:	08 bf ff e5 	bleu  4e88 <main+0x34>
-    4ef8:	01 00 00 00 	nop 
-    4efc:	c0 27 bf f8 	clr  [ %fp + -8 ]
-    4f00:	10 80 00 12 	b  4f48 <main+0xf4>
-    4f04:	01 00 00 00 	nop 
-    4f08:	03 00 00 14 	sethi  %hi(0x5000), %g1
-    4f0c:	84 10 62 58 	or  %g1, 0x258, %g2	! 5258 <threads>
-    4f10:	c2 07 bf f4 	ld  [ %fp + -12 ], %g1
-    4f14:	86 58 60 6c 	smul  %g1, 0x6c, %g3
-    4f18:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
-    4f1c:	83 28 60 02 	sll  %g1, 2, %g1
-    4f20:	89 28 60 03 	sll  %g1, 3, %g4
-    4f24:	82 00 40 04 	add  %g1, %g4, %g1
-    4f28:	82 00 c0 01 	add  %g3, %g1, %g1
-    4f2c:	82 00 80 01 	add  %g2, %g1, %g1
-    4f30:	90 10 00 01 	mov  %g1, %o0
-    4f34:	7f ff fe 67 	call  48d0 <thread_join>
-    4f38:	01 00 00 00 	nop 
-    4f3c:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
-    4f40:	82 00 60 01 	inc  %g1
-    4f44:	c2 27 bf f8 	st  %g1, [ %fp + -8 ]
-    4f48:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
-    4f4c:	80 a0 60 02 	cmp  %g1, 2
-    4f50:	08 bf ff ee 	bleu  4f08 <main+0xb4>
-    4f54:	01 00 00 00 	nop 
-    4f58:	7f ff ff 7c 	call  4d48 <sync_cores>
-    4f5c:	01 00 00 00 	nop 
-    4f60:	03 00 00 15 	sethi  %hi(0x5400), %g1
-    4f64:	90 10 60 0c 	or  %g1, 0xc, %o0	! 540c <count>
-    4f68:	7f ff f8 6b 	call  3114 <read_shared>
-    4f6c:	01 00 00 00 	nop 
-    4f70:	82 10 00 08 	mov  %o0, %g1
-    4f74:	80 a0 60 60 	cmp  %g1, 0x60
-    4f78:	12 80 00 05 	bne  4f8c <main+0x138>
-    4f7c:	01 00 00 00 	nop 
-    4f80:	c2 07 bf f0 	ld  [ %fp + -16 ], %g1
-    4f84:	82 10 60 01 	or  %g1, 1, %g1
-    4f88:	c2 27 bf f0 	st  %g1, [ %fp + -16 ]
-    4f8c:	03 00 00 15 	sethi  %hi(0x5400), %g1
-    4f90:	90 10 60 14 	or  %g1, 0x14, %o0	! 5414 <overlaps>
-    4f94:	7f ff f8 60 	call  3114 <read_shared>
-    4f98:	01 00 00 00 	nop 
-    4f9c:	82 10 00 08 	mov  %o0, %g1
-    4fa0:	80 a0 60 00 	cmp  %g1, 0
-    4fa4:	12 80 00 05 	bne  4fb8 <main+0x164>
-    4fa8:	01 00 00 00 	nop 
-    4fac:	c2 07 bf f0 	ld  [ %fp + -16 ], %g1
-    4fb0:	82 10 60 02 	or  %g1, 2, %g1
-    4fb4:	c2 27 bf f0 	st  %g1, [ %fp + -16 ]
-    4fb8:	c0 27 bf f8 	clr  [ %fp + -8 ]
-    4fbc:	10 80 00 17 	b  5018 <main+0x1c4>
-    4fc0:	01 00 00 00 	nop 
-    4fc4:	03 00 00 14 	sethi  %hi(0x5000), %g1
-    4fc8:	84 10 62 58 	or  %g1, 0x258, %g2	! 5258 <threads>
-    4fcc:	c2 07 bf f4 	ld  [ %fp + -12 ], %g1
-    4fd0:	86 58 60 6c 	smul  %g1, 0x6c, %g3
-    4fd4:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
-    4fd8:	83 28 60 02 	sll  %g1, 2, %g1
-    4fdc:	89 28 60 03 	sll  %g1, 3, %g4
-    4fe0:	82 00 40 04 	add  %g1, %g4, %g1
-    4fe4:	82 00 c0 01 	add  %g3, %g1, %g1
-    4fe8:	82 00 80 01 	add  %g2, %g1, %g1
-    4fec:	90 10 00 01 	mov  %g1, %o0
-    4ff0:	7f ff fe 29 	call  4894 <thread_done>
-    4ff4:	01 00 00 00 	nop 
-    4ff8:	82 10 00 08 	mov  %o0, %g1
-    4ffc:	80 a0 60 00 	cmp  %g1, 0
-    5000:	12 80 00 03 	bne  500c <main+0x1b8>
-    5004:	01 00 00 00 	nop 
-    5008:	c0 27 bf fc 	clr  [ %fp + -4 ]
-    500c:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
-    5010:	82 00 60 01 	inc  %g1
-    5014:	c2 27 bf f8 	st  %g1, [ %fp + -8 ]
-    5018:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
-    501c:	80 a0 60 02 	cmp  %g1, 2
-    5020:	08 bf ff e9 	bleu  4fc4 <main+0x170>
-    5024:	01 00 00 00 	nop 
-    5028:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
-    502c:	80 a0 60 00 	cmp  %g1, 0
-    5030:	02 80 00 05 	be  5044 <main+0x1f0>
-    5034:	01 00 00 00 	nop 
-    5038:	c2 07 bf f0 	ld  [ %fp + -16 ], %g1
-    503c:	82 10 60 04 	or  %g1, 4, %g1
-    5040:	c2 27 bf f0 	st  %g1, [ %fp + -16 ]
-    5044:	d0 07 bf f0 	ld  [ %fp + -16 ], %o0
-    5048:	92 10 20 03 	mov  3, %o1
-    504c:	7f ff f9 0f 	call  3488 <report_and_halt>
-    5050:	01 00 00 00 	nop 
-    5054:	82 10 20 00 	clr  %g1	! 0 <_start>
-    5058:	b0 10 00 01 	mov  %g1, %i0
-    505c:	81 e8 00 00 	restore 
-    5060:	81 c3 e0 08 	retl 
-    5064:	01 00 00 00 	nop 
+    4ee4:	83 28 60 02 	sll  %g1, 2, %g1
+    4ee8:	89 28 60 03 	sll  %g1, 3, %g4
+    4eec:	82 00 40 04 	add  %g1, %g4, %g1
+    4ef0:	82 00 c0 01 	add  %g3, %g1, %g1
+    4ef4:	a0 00 80 01 	add  %g2, %g1, %l0
+    4ef8:	d0 07 bf f8 	ld  [ %fp + -8 ], %o0
+    4efc:	7f ff ff 9a 	call  4d64 <thread_stack>
+    4f00:	01 00 00 00 	nop 
+    4f04:	82 10 00 08 	mov  %o0, %g1
+    4f08:	90 10 00 10 	mov  %l0, %o0
+    4f0c:	92 10 00 01 	mov  %g1, %o1
+    4f10:	15 00 00 08 	sethi  %hi(0x2000), %o2
+    4f14:	03 00 00 13 	sethi  %hi(0x4c00), %g1
+    4f18:	96 10 61 b4 	or  %g1, 0x1b4, %o3	! 4db4 <worker>
+    4f1c:	98 10 20 00 	clr  %o4
+    4f20:	7f ff fe 0b 	call  474c <thread_create>
+    4f24:	01 00 00 00 	nop 
+    4f28:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
+    4f2c:	82 00 60 01 	inc  %g1
+    4f30:	c2 27 bf f8 	st  %g1, [ %fp + -8 ]
+    4f34:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
+    4f38:	80 a0 60 02 	cmp  %g1, 2
+    4f3c:	08 bf ff e5 	bleu  4ed0 <main+0x34>
+    4f40:	01 00 00 00 	nop 
+    4f44:	c0 27 bf f8 	clr  [ %fp + -8 ]
+    4f48:	10 80 00 12 	b  4f90 <main+0xf4>
+    4f4c:	01 00 00 00 	nop 
+    4f50:	03 00 00 14 	sethi  %hi(0x5000), %g1
+    4f54:	84 10 62 a0 	or  %g1, 0x2a0, %g2	! 52a0 <threads>
+    4f58:	c2 07 bf f4 	ld  [ %fp + -12 ], %g1
+    4f5c:	86 58 60 6c 	smul  %g1, 0x6c, %g3
+    4f60:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
+    4f64:	83 28 60 02 	sll  %g1, 2, %g1
+    4f68:	89 28 60 03 	sll  %g1, 3, %g4
+    4f6c:	82 00 40 04 	add  %g1, %g4, %g1
+    4f70:	82 00 c0 01 	add  %g3, %g1, %g1
+    4f74:	82 00 80 01 	add  %g2, %g1, %g1
+    4f78:	90 10 00 01 	mov  %g1, %o0
+    4f7c:	7f ff fe 67 	call  4918 <thread_join>
+    4f80:	01 00 00 00 	nop 
+    4f84:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
+    4f88:	82 00 60 01 	inc  %g1
+    4f8c:	c2 27 bf f8 	st  %g1, [ %fp + -8 ]
+    4f90:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
+    4f94:	80 a0 60 02 	cmp  %g1, 2
+    4f98:	08 bf ff ee 	bleu  4f50 <main+0xb4>
+    4f9c:	01 00 00 00 	nop 
+    4fa0:	7f ff ff 7c 	call  4d90 <sync_cores>
+    4fa4:	01 00 00 00 	nop 
+    4fa8:	03 00 00 15 	sethi  %hi(0x5400), %g1
+    4fac:	90 10 60 54 	or  %g1, 0x54, %o0	! 5454 <count>
+    4fb0:	7f ff f8 59 	call  3114 <read_shared>
+    4fb4:	01 00 00 00 	nop 
+    4fb8:	82 10 00 08 	mov  %o0, %g1
+    4fbc:	80 a0 60 60 	cmp  %g1, 0x60
+    4fc0:	12 80 00 05 	bne  4fd4 <main+0x138>
+    4fc4:	01 00 00 00 	nop 
+    4fc8:	c2 07 bf f0 	ld  [ %fp + -16 ], %g1
+    4fcc:	82 10 60 01 	or  %g1, 1, %g1
+    4fd0:	c2 27 bf f0 	st  %g1, [ %fp + -16 ]
+    4fd4:	03 00 00 15 	sethi  %hi(0x5400), %g1
+    4fd8:	90 10 60 5c 	or  %g1, 0x5c, %o0	! 545c <overlaps>
+    4fdc:	7f ff f8 4e 	call  3114 <read_shared>
+    4fe0:	01 00 00 00 	nop 
+    4fe4:	82 10 00 08 	mov  %o0, %g1
+    4fe8:	80 a0 60 00 	cmp  %g1, 0
+    4fec:	12 80 00 05 	bne  5000 <main+0x164>
+    4ff0:	01 00 00 00 	nop 
+    4ff4:	c2 07 bf f0 	ld  [ %fp + -16 ], %g1
+    4ff8:	82 10 60 02 	or  %g1, 2, %g1
+    4ffc:	c2 27 bf f0 	st  %g1, [ %fp + -16 ]
+    5000:	c0 27 bf f8 	clr  [ %fp + -8 ]
+    5004:	10 80 00 17 	b  5060 <main+0x1c4>
+    5008:	01 00 00 00 	nop 
+    500c:	03 00 00 14 	sethi  %hi(0x5000), %g1
+    5010:	84 10 62 a0 	or  %g1, 0x2a0, %g2	! 52a0 <threads>
+    5014:	c2 07 bf f4 	ld  [ %fp + -12 ], %g1
+    5018:	86 58 60 6c 	smul  %g1, 0x6c, %g3
+    501c:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
+    5020:	83 28 60 02 	sll  %g1, 2, %g1
+    5024:	89 28 60 03 	sll  %g1, 3, %g4
+    5028:	82 00 40 04 	add  %g1, %g4, %g1
+    502c:	82 00 c0 01 	add  %g3, %g1, %g1
+    5030:	82 00 80 01 	add  %g2, %g1, %g1
+    5034:	90 10 00 01 	mov  %g1, %o0
+    5038:	7f ff fe 29 	call  48dc <thread_done>
+    503c:	01 00 00 00 	nop 
+    5040:	82 10 00 08 	mov  %o0, %g1
+    5044:	80 a0 60 00 	cmp  %g1, 0
+    5048:	12 80 00 03 	bne  5054 <main+0x1b8>
+    504c:	01 00 00 00 	nop 
+    5050:	c0 27 bf fc 	clr  [ %fp + -4 ]
+    5054:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
+    5058:	82 00 60 01 	inc  %g1
+    505c:	c2 27 bf f8 	st  %g1, [ %fp + -8 ]
+    5060:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
+    5064:	80 a0 60 02 	cmp  %g1, 2
+    5068:	08 bf ff e9 	bleu  500c <main+0x170>
+    506c:	01 00 00 00 	nop 
+    5070:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
+    5074:	80 a0 60 00 	cmp  %g1, 0
+    5078:	02 80 00 05 	be  508c <main+0x1f0>
+    507c:	01 00 00 00 	nop 
+    5080:	c2 07 bf f0 	ld  [ %fp + -16 ], %g1
+    5084:	82 10 60 04 	or  %g1, 4, %g1
+    5088:	c2 27 bf f0 	st  %g1, [ %fp + -16 ]
+    508c:	d0 07 bf f0 	ld  [ %fp + -16 ], %o0
+    5090:	92 10 20 03 	mov  3, %o1
+    5094:	7f ff f8 fd 	call  3488 <report_and_halt>
+    5098:	01 00 00 00 	nop 
+    509c:	82 10 20 00 	clr  %g1	! 0 <_start>
+    50a0:	b0 10 00 01 	mov  %g1, %i0
+    50a4:	81 e8 00 00 	restore 
+    50a8:	81 c3 e0 08 	retl 
+    50ac:	01 00 00 00 	nop 
 
-00005068 <memcpy>:
-    5068:	9d e3 bf 90 	save  %sp, -112, %sp
-    506c:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
-    5070:	f2 27 a0 48 	st  %i1, [ %fp + 0x48 ]
-    5074:	f4 27 a0 4c 	st  %i2, [ %fp + 0x4c ]
-    5078:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
-    507c:	c2 27 bf f4 	st  %g1, [ %fp + -12 ]
-    5080:	c2 07 a0 48 	ld  [ %fp + 0x48 ], %g1
-    5084:	c2 27 bf f8 	st  %g1, [ %fp + -8 ]
-    5088:	c0 27 bf fc 	clr  [ %fp + -4 ]
-    508c:	10 80 00 0d 	b  50c0 <memcpy+0x58>
-    5090:	01 00 00 00 	nop 
-    5094:	c4 07 bf f4 	ld  [ %fp + -12 ], %g2
-    5098:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
-    509c:	82 00 80 01 	add  %g2, %g1, %g1
-    50a0:	c6 07 bf f8 	ld  [ %fp + -8 ], %g3
-    50a4:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
-    50a8:	84 00 c0 02 	add  %g3, %g2, %g2
-    50ac:	c4 08 80 00 	ldub  [ %g2 ], %g2
-    50b0:	c4 28 40 00 	stb  %g2, [ %g1 ]
-    50b4:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
-    50b8:	82 00 60 01 	inc  %g1
-    50bc:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
-    50c0:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
-    50c4:	c2 07 a0 4c 	ld  [ %fp + 0x4c ], %g1
-    50c8:	80 a0 80 01 	cmp  %g2, %g1
-    50cc:	0a bf ff f2 	bcs  5094 <memcpy+0x2c>
-    50d0:	01 00 00 00 	nop 
-    50d4:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
-    50d8:	b0 10 00 01 	mov  %g1, %i0
-    50dc:	81 e8 00 00 	restore 
-    50e0:	81 c3 e0 08 	retl 
-    50e4:	01 00 00 00 	nop 
+000050b0 <memcpy>:
+    50b0:	9d e3 bf 90 	save  %sp, -112, %sp
+    50b4:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
+    50b8:	f2 27 a0 48 	st  %i1, [ %fp + 0x48 ]
+    50bc:	f4 27 a0 4c 	st  %i2, [ %fp + 0x4c ]
+    50c0:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
+    50c4:	c2 27 bf f4 	st  %g1, [ %fp + -12 ]
+    50c8:	c2 07 a0 48 	ld  [ %fp + 0x48 ], %g1
+    50cc:	c2 27 bf f8 	st  %g1, [ %fp + -8 ]
+    50d0:	c0 27 bf fc 	clr  [ %fp + -4 ]
+    50d4:	10 80 00 0d 	b  5108 <memcpy+0x58>
+    50d8:	01 00 00 00 	nop 
+    50dc:	c4 07 bf f4 	ld  [ %fp + -12 ], %g2
+    50e0:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
+    50e4:	82 00 80 01 	add  %g2, %g1, %g1
+    50e8:	c6 07 bf f8 	ld  [ %fp + -8 ], %g3
+    50ec:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
+    50f0:	84 00 c0 02 	add  %g3, %g2, %g2
+    50f4:	c4 08 80 00 	ldub  [ %g2 ], %g2
+    50f8:	c4 28 40 00 	stb  %g2, [ %g1 ]
+    50fc:	c2 07 bf fc 	ld  [ %fp + -4 ], %g1
+    5100:	82 00 60 01 	inc  %g1
+    5104:	c2 27 bf fc 	st  %g1, [ %fp + -4 ]
+    5108:	c4 07 bf fc 	ld  [ %fp + -4 ], %g2
+    510c:	c2 07 a0 4c 	ld  [ %fp + 0x4c ], %g1
+    5110:	80 a0 80 01 	cmp  %g2, %g1
+    5114:	0a bf ff f2 	bcs  50dc <memcpy+0x2c>
+    5118:	01 00 00 00 	nop 
+    511c:	c2 07 a0 44 	ld  [ %fp + 0x44 ], %g1
+    5120:	b0 10 00 01 	mov  %g1, %i0
+    5124:	81 e8 00 00 	restore 
+    5128:	81 c3 e0 08 	retl 
+    512c:	01 00 00 00 	nop 
 
 Symbol table:
 
@@ -5869,7 +5887,7 @@ Symbol table '.symtab' contains 377 entries:
    Num:    Value  Size Type    Bind   Vis      Ndx Name
      0: 00000000     0 NOTYPE  LOCAL  DEFAULT  UND 
      1: 00000000     0 SECTION LOCAL  DEFAULT    1 
-     2: 000050e8     0 SECTION LOCAL  DEFAULT    2 
+     2: 00005130     0 SECTION LOCAL  DEFAULT    2 
      3: 0fffffa0     0 NOTYPE  LOCAL  DEFAULT  ABS STACK_TOP
      4: 00100000     0 NOTYPE  LOCAL  DEFAULT  ABS STACK_BYTES_PER_CORE
      5: ffff2c00     0 NOTYPE  LOCAL  DEFAULT  ABS BOOT_RELEASE_FLAG
@@ -6174,10 +6192,10 @@ Symbol table '.symtab' contains 377 entries:
    304: 00003b10    60 FUNC    LOCAL  DEFAULT    1 interrupts_restore
    305: 00003b4c    60 FUNC    LOCAL  DEFAULT    1 platform_lock
    306: 00003b88    52 FUNC    LOCAL  DEFAULT    1 platform_unlock
-   307: 000050ec     1 OBJECT  LOCAL  DEFAULT    2 console_lock
-   308: 000050ed     1 OBJECT  LOCAL  DEFAULT    2 ipi_lock
-   309: 000050f0     4 OBJECT  LOCAL  DEFAULT    2 ipi_program_handler
-   310: 000050f4     4 OBJECT  LOCAL  DEFAULT    2 ipi_tick_handler
+   307: 00005134     1 OBJECT  LOCAL  DEFAULT    2 console_lock
+   308: 00005135     1 OBJECT  LOCAL  DEFAULT    2 ipi_lock
+   309: 00005138     4 OBJECT  LOCAL  DEFAULT    2 ipi_program_handler
+   310: 0000513c     4 OBJECT  LOCAL  DEFAULT    2 ipi_tick_handler
    311: 00003bbc   216 FUNC    LOCAL  DEFAULT    1 ipi_start_on_this_core
    312: 00004028   232 FUNC    LOCAL  DEFAULT    1 platform_ipi_handler
    313: 00003c94   144 FUNC    LOCAL  DEFAULT    1 ipi_try_send
@@ -6187,60 +6205,60 @@ Symbol table '.symtab' contains 377 entries:
    317: 00003ef0    36 FUNC    LOCAL  DEFAULT    1 mmu_context
    318: 00003f14    32 FUNC    LOCAL  DEFAULT    1 mmu_set_context
    319: 00003f34   104 FUNC    LOCAL  DEFAULT    1 tlb_flush_page
-   320: 000050f8     1 OBJECT  LOCAL  DEFAULT    2 shootdown_lock
-   321: 000050fc     4 OBJECT  LOCAL  DEFAULT    2 shootdown_va
-   322: 00005100     4 OBJECT  LOCAL  DEFAULT    2 shootdown_context
-   323: 00005104     4 OBJECT  LOCAL  DEFAULT    2 shootdown_number
-   324: 00005108    16 OBJECT  LOCAL  DEFAULT    2 shootdown_done
+   320: 00005140     1 OBJECT  LOCAL  DEFAULT    2 shootdown_lock
+   321: 00005144     4 OBJECT  LOCAL  DEFAULT    2 shootdown_va
+   322: 00005148     4 OBJECT  LOCAL  DEFAULT    2 shootdown_context
+   323: 0000514c     4 OBJECT  LOCAL  DEFAULT    2 shootdown_number
+   324: 00005150    16 OBJECT  LOCAL  DEFAULT    2 shootdown_done
    325: 00003f9c   140 FUNC    LOCAL  DEFAULT    1 tlb_shootdown_answer
-   326: 000041b8   208 FUNC    LOCAL  DEFAULT    1 thread_context_make
-   327: 00004288   140 FUNC    LOCAL  DEFAULT    1 thread_stack_of_this_core
-   328: 00005118   288 OBJECT  LOCAL  DEFAULT    2 threads_cores
-   329: 00004314    56 FUNC    LOCAL  DEFAULT    1 threads_this_core
-   330: 0000434c   100 FUNC    LOCAL  DEFAULT    1 threads_enqueue
-   331: 000043b0   100 FUNC    LOCAL  DEFAULT    1 threads_dequeue
-   332: 00004414    76 FUNC    LOCAL  DEFAULT    1 threads_finish_switch
-   333: 00004460   188 FUNC    LOCAL  DEFAULT    1 threads_switch_to
-   334: 0000451c   116 FUNC    LOCAL  DEFAULT    1 threads_run
-   335: 00004590   168 FUNC    LOCAL  DEFAULT    1 threads_start_on_this_cor
-   336: 00004be4   312 FUNC    LOCAL  DEFAULT    1 threads_preempt
-   337: 00004aec    64 FUNC    LOCAL  DEFAULT    1 threads_tick_ipi
-   338: 00004638   204 FUNC    LOCAL  DEFAULT    1 thread_create_in_mmu_cont
-   339: 00004704    80 FUNC    LOCAL  DEFAULT    1 thread_create
-   340: 00004894    60 FUNC    LOCAL  DEFAULT    1 thread_done
-   341: 000048d0    64 FUNC    LOCAL  DEFAULT    1 thread_join
-   342: 00004910    68 FUNC    LOCAL  DEFAULT    1 thread_mutex_lock
-   343: 00004954    36 FUNC    LOCAL  DEFAULT    1 thread_mutex_unlock
-   344: 00005238     4 OBJECT  LOCAL  DEFAULT    2 threads_tick_counts
-   345: 00004978   372 FUNC    LOCAL  DEFAULT    1 threads_timer_handler
-   346: 00004b2c    92 FUNC    LOCAL  DEFAULT    1 threads_save_fpu
-   347: 00004b88    92 FUNC    LOCAL  DEFAULT    1 threads_restore_fpu
-   348: 00004d1c    44 FUNC    LOCAL  DEFAULT    1 thread_stack
-   349: 0000523c    28 OBJECT  LOCAL  DEFAULT    2 threads_test_barrier
-   350: 00004d48    36 FUNC    LOCAL  DEFAULT    1 sync_cores
-   351: 00005258   432 OBJECT  LOCAL  DEFAULT    2 threads
-   352: 00005408     1 OBJECT  LOCAL  DEFAULT    2 lock
-   353: 0000540c     4 OBJECT  LOCAL  DEFAULT    2 count
-   354: 00005410     4 OBJECT  LOCAL  DEFAULT    2 inside
-   355: 00005414     4 OBJECT  LOCAL  DEFAULT    2 overlaps
-   356: 00004d6c   232 FUNC    LOCAL  DEFAULT    1 worker
+   326: 00004200   208 FUNC    LOCAL  DEFAULT    1 thread_context_make
+   327: 000042d0   140 FUNC    LOCAL  DEFAULT    1 thread_stack_of_this_core
+   328: 00005160   288 OBJECT  LOCAL  DEFAULT    2 threads_cores
+   329: 0000435c    56 FUNC    LOCAL  DEFAULT    1 threads_this_core
+   330: 00004394   100 FUNC    LOCAL  DEFAULT    1 threads_enqueue
+   331: 000043f8   100 FUNC    LOCAL  DEFAULT    1 threads_dequeue
+   332: 0000445c    76 FUNC    LOCAL  DEFAULT    1 threads_finish_switch
+   333: 000044a8   188 FUNC    LOCAL  DEFAULT    1 threads_switch_to
+   334: 00004564   116 FUNC    LOCAL  DEFAULT    1 threads_run
+   335: 000045d8   168 FUNC    LOCAL  DEFAULT    1 threads_start_on_this_cor
+   336: 00004c2c   312 FUNC    LOCAL  DEFAULT    1 threads_preempt
+   337: 00004b34    64 FUNC    LOCAL  DEFAULT    1 threads_tick_ipi
+   338: 00004680   204 FUNC    LOCAL  DEFAULT    1 thread_create_in_mmu_cont
+   339: 0000474c    80 FUNC    LOCAL  DEFAULT    1 thread_create
+   340: 000048dc    60 FUNC    LOCAL  DEFAULT    1 thread_done
+   341: 00004918    64 FUNC    LOCAL  DEFAULT    1 thread_join
+   342: 00004958    68 FUNC    LOCAL  DEFAULT    1 thread_mutex_lock
+   343: 0000499c    36 FUNC    LOCAL  DEFAULT    1 thread_mutex_unlock
+   344: 00005280     4 OBJECT  LOCAL  DEFAULT    2 threads_tick_counts
+   345: 000049c0   372 FUNC    LOCAL  DEFAULT    1 threads_timer_handler
+   346: 00004b74    92 FUNC    LOCAL  DEFAULT    1 threads_save_fpu
+   347: 00004bd0    92 FUNC    LOCAL  DEFAULT    1 threads_restore_fpu
+   348: 00004d64    44 FUNC    LOCAL  DEFAULT    1 thread_stack
+   349: 00005284    28 OBJECT  LOCAL  DEFAULT    2 threads_test_barrier
+   350: 00004d90    36 FUNC    LOCAL  DEFAULT    1 sync_cores
+   351: 000052a0   432 OBJECT  LOCAL  DEFAULT    2 threads
+   352: 00005450     1 OBJECT  LOCAL  DEFAULT    2 lock
+   353: 00005454     4 OBJECT  LOCAL  DEFAULT    2 count
+   354: 00005458     4 OBJECT  LOCAL  DEFAULT    2 inside
+   355: 0000545c     4 OBJECT  LOCAL  DEFAULT    2 overlaps
+   356: 00004db4   232 FUNC    LOCAL  DEFAULT    1 worker
    357: 00000000     0 FILE    LOCAL  DEFAULT  ABS freestanding_stubs.c
-   358: 000041a8    16 FUNC    GLOBAL DEFAULT    1 thread_context_start
-   359: 0000480c   136 FUNC    GLOBAL DEFAULT    1 thread_exit
+   358: 000041f0    16 FUNC    GLOBAL DEFAULT    1 thread_context_start
+   359: 00004854   136 FUNC    GLOBAL DEFAULT    1 thread_exit
    360: 00003394   244 FUNC    GLOBAL DEFAULT    1 ajit_generic_interrupt_ha
-   361: 00004110   152 FUNC    GLOBAL DEFAULT    1 thread_context_switch
-   362: 00005068   128 FUNC    GLOBAL DEFAULT    1 memcpy
+   361: 00004110   224 FUNC    GLOBAL DEFAULT    1 thread_context_switch
+   362: 000050b0   128 FUNC    GLOBAL DEFAULT    1 memcpy
    363: 00000001     0 NOTYPE  GLOBAL DEFAULT  ABS __tls_align
-   364: 00005418    64 OBJECT  GLOBAL DEFAULT    2 ajit_global_interrupt_han
-   365: 00005458     0 NOTYPE  GLOBAL DEFAULT    2 __bss_end
-   366: 000050e8     0 NOTYPE  GLOBAL DEFAULT    1 __tbss_start
+   364: 00005460    64 OBJECT  GLOBAL DEFAULT    2 ajit_global_interrupt_han
+   365: 000054a0     0 NOTYPE  GLOBAL DEFAULT    2 __bss_end
+   366: 00005130     0 NOTYPE  GLOBAL DEFAULT    1 __tbss_start
    367: 00000000     0 NOTYPE  GLOBAL DEFAULT    1 _start
-   368: 000050e8     0 NOTYPE  GLOBAL DEFAULT    2 __bss_start
-   369: 000050e8     0 NOTYPE  GLOBAL DEFAULT    1 __tdata_start
-   370: 000050e8     0 NOTYPE  GLOBAL DEFAULT    1 __tdata_end
-   371: 00004e54   532 FUNC    GLOBAL DEFAULT    1 main
-   372: 00004754   184 FUNC    GLOBAL DEFAULT    1 thread_yield
-   373: 000050e8     0 NOTYPE  GLOBAL DEFAULT    2 thread_preempt_hook
+   368: 00005130     0 NOTYPE  GLOBAL DEFAULT    2 __bss_start
+   369: 00005130     0 NOTYPE  GLOBAL DEFAULT    1 __tdata_start
+   370: 00005130     0 NOTYPE  GLOBAL DEFAULT    1 __tdata_end
+   371: 00004e9c   532 FUNC    GLOBAL DEFAULT    1 main
+   372: 0000479c   184 FUNC    GLOBAL DEFAULT    1 thread_yield
+   373: 00005130     0 NOTYPE  GLOBAL DEFAULT    2 thread_preempt_hook
    374: 00003308    76 FUNC    GLOBAL DEFAULT    1 ajit_initialize_interrupt
-   375: 000050e8     0 NOTYPE  GLOBAL DEFAULT    1 __tbss_end
+   375: 00005130     0 NOTYPE  GLOBAL DEFAULT    1 __tbss_end
    376: 00003354    64 FUNC    GLOBAL DEFAULT    1 ajit_set_interrupt_handle

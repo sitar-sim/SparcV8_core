@@ -372,8 +372,8 @@ python3 validation/run_tests.py validation --config sparc_apara
 
 ```
 skipped 143 test(s) under validation/apara: sparc_apara has no apara_standalone
-skipped 118 test(s) under validation/multicore: sparc_apara has no multicore
-307/307 tests passed (261 skipped)
+skipped 122 test(s) under validation/multicore: sparc_apara has no multicore
+307/307 tests passed (265 skipped)
 ```
 
 The 307 tests are the SPARC tests and the 28 system tests. The runner

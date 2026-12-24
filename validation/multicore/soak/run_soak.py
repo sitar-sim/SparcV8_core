@@ -29,8 +29,8 @@ import vprj  # noqa: E402
 CONFIG = os.path.join(ROOT, 'model', 'system_models', 'multicore')
 CPP = os.path.join(CONFIG, 'cpp_model', 'executable', 'sparc_sim_cpp_multicore')
 SITAR = os.path.join(CONFIG, 'sitar_model', 'executable', 'sparc_sim_sitar_multicore')
-PROGRAMS = ('openmp_mix', 'openmp_mix_mmu_on', 'sync_mix')
-CYCLES_PER_ROUND = 2000000
+PROGRAMS = ('openmp_mix', 'openmp_mix_mmu_on', 'sync_mix', 'threads_mix', 'threads_mix_coop')
+CYCLES_PER_ROUND = 3000000   # the threads programs need about 2.1 million a round on the sitar_model with the caches off
 MIN_CYCLES = 40000000
 MODES = (('uncached', []), ('cached', ['--always-cacheable', '--coherent']))
 
@@ -98,6 +98,8 @@ def main():
     ap.add_argument('--sitar-rounds', type=int, default=40, help='rounds per program on the Sitar model (default 40)')
     ap.add_argument('--jobs', type=int, default=os.cpu_count(), help='runs at once (default: every processor)')
     ap.add_argument('--first-seed', type=int, default=100, help='the first SOAK_SEED (default 100)')
+    ap.add_argument('--programs', nargs='+', default=list(PROGRAMS), choices=list(PROGRAMS),
+                    help='only these programs (default: all)')
     args = ap.parse_args()
 
     deadline = time.time() + args.minutes * 60
@@ -110,7 +112,7 @@ def main():
         while True:
             # Keep every processor busy, adding a new seed's runs when there are too few waiting.
             if time.time() < deadline and len(pending) < args.jobs * 2:
-                for program in PROGRAMS:
+                for program in args.programs:
                     project = os.path.join(HERE, program, program + '.vprj')
                     base = vprj.parse_run_options(project)
                     long_build = build(program, seed, args.rounds, folder)

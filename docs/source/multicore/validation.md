@@ -219,8 +219,8 @@ Four more test what the MMU adds.
 
 `threads/` tests the [threads library](threads.md) and the preemption hook of the startup file.
 Each core runs threads of its own, and checks them itself. The first test uses the context switch
-alone, the next four the cooperative scheduler, the two after them an MMU context for each thread,
-and the last five preemption.
+alone, the next five the cooperative scheduler, the two after them an MMU context for each thread,
+and the last six preemption.
 
 | Test | Checks |
 |---|---|
@@ -228,6 +228,7 @@ and the last five preemption.
 | `threads/round_robin` | Three threads and the main thread take turns at `thread_yield()`, in the order they became ready, and new threads run on the stacks of finished ones. |
 | `threads/join_across_cores` | Each core joins a thread of another core, and reads the result it left. |
 | `threads/exit_and_reuse` | 40 short threads on each core, on four stacks used again and again, ending in each of the ways a thread can end. |
+| `threads/exit_then_stack_reused` | A core waits for a thread of another core to end, then at once writes over that thread's last frame, as a core that reused the stack would. Nothing may change it afterwards, so a thread must be marked done only once its core has left its stack. |
 | `threads/thread_mutex` | Threads on every core add to one count under `thread_mutex_lock()`, and yield while they hold it. |
 | `threads/mmu_context_per_thread` | Threads in different MMU contexts see their own page at the same virtual address, and a thread that changes its own context keeps it. |
 | `threads/mmu_context_preempted` | The same, with preemption, and threads that never yield. |
@@ -236,6 +237,23 @@ and the last five preemption.
 | `threads/preemption_keeps_fpu` | The same for the FPU's registers and `%fsr`, with a thread with the FPU off between those with it on. |
 | `threads/ipi_messages_together` | Ticks, TLB shootdowns and the program's own IPIs at once, through the one IPI handler. |
 | `threads/spin_lock_needs_preemption` | Threads spin on a plain mutex that never yields, so only a tick lets a holder on the same core run again. |
+| `threads/preemption_during_psr_update` | Threads at different call depths spend most of their time between reading the PSR and writing it back changed, as `interrupts_off()` does, while ticks preempt them. Each must resume in the register window it left. |
+
+The soak program `threads_mix` (see [below](#long-runs-of-random-work)) found a mistake in the
+library. Code that reads the PSR, changes a field and writes it back, as `interrupts_off()` does,
+can be preempted between the read and the write. The switch then resumed the thread in whatever
+register window the core was in, so the write put back a stale window pointer, and the thread went
+on in another window's registers. It showed after a few hundred rounds, as a core stopped on an
+illegal instruction. The switch now resumes each thread in the window it left, as the [threads
+page](threads.md#preemption) describes, and `preemption_during_psr_update` makes the race likely
+enough to fail at once on the old switch.
+
+The same soak program also showed a limit of preemption. On the sitar_model with the caches off, at a
+tick of 20000 counts, a core taking its ticks by IPI could spend nearly all its time taking them and
+switching, so that a thread there holding a lock others waited for hardly ran, and the run did not
+end (the [threads page](threads.md#preemption) explains why the other cores are the ones exposed).
+It ended at a tick of 40000, which `threads_mix` now uses. Whether a core should skip a tick that
+comes too soon after its last switch is an open question.
 
 One of these found a mistake in a test, not in the library. In an early `join_across_cores`, a core
 went on to the final barrier after joining the other core's thread, without joining its own. Its own
@@ -255,6 +273,8 @@ runs them for longer, as [below](#long-runs).
 | `soak/openmp_mix` | Random OpenMP work. Loops on random schedules, `ordered` with skipped blocks, chains of `nowait` work-shares longer than the ring, counters under every kind of lock, barriers, `copyprivate`, threadprivate variables, nested regions, tasks and `omp_test_lock`. |
 | `soak/openmp_mix_mmu_on` | The same with the MMU on, and with pages moved by TLB shootdowns while other threads read them. |
 | `soak/sync_mix` | Random use of `multicore_sync.h` and IPIs, without OpenMP. |
+| `soak/threads_mix` | Random use of the threads library, with preemption. Each round, each core creates 1 to 4 threads on stacks it used before, each with a random job: deep recursion that yields part way down, floating-point work across switches, counters under a thread mutex of its own core and under one shared by every core, `thread_exit()` from deep in a call chain, or work that never yields. The main thread joins them, and one thread of the next core. Guard words at the stacks' bottoms catch a thread that writes below its stack. |
+| `soak/threads_mix_coop` | The same without preemption, so that threads change only where they yield, join or wait for a mutex. |
 
 ### Checking that the tests can fail
 
@@ -308,8 +328,9 @@ Every wait for another core is bounded, so a broken model makes a test
 fail rather than run until its cycle limit.
 
 The libraries were checked the same way, with mistakes in the code. The script `check_mutants.py`
-makes 53 of them, in `omp.h`, `multicore_sync.h` and `multicore_platform.h`, one at a time in a
-temporary copy of the repository. It runs each one in six modes, which are the cpp_model under its
+makes 73 of them, 53 in `omp.h`, `multicore_sync.h` and `multicore_platform.h` and 20 in the threads
+library and the preemption hook of `crt0_multicore.s`, one at a time in a temporary copy of the
+repository. It runs each one in six modes, which are the cpp_model under its
 default schedule and under `rr:1`, the same two with coherent caches on, and the sitar_model with
 the caches off and on. Each mistake is caught in all six, with two exceptions. Both have a waiting
 core keep taking a lock instead of waiting without it. That starves the holder only if the cores
@@ -345,6 +366,26 @@ off). The table lists the mistakes in the runtime and where they were found.
 | Thread-local data is shared, or not initialized | `threadprivate`. |
 | Nesting too deep is not caught | `nested_too_deep`. |
 | Workers are not stopped at the end | Nearly every test, which then reach their cycle limit. |
+
+The 20 mistakes in the threads library are each caught in all six modes. Two more changes are not in
+the list, because no use of the library can tell them apart from the real code. The switch raises the
+interrupt level itself, but every caller in the library already holds interrupts off. The interrupt
+entry takes the window pointer of the window it returns from, but a thread always resumes in the
+window it trapped in.
+
+| Mistake in the threads library | First test to fail |
+|---|---|
+| The switch spills no windows, restores no interrupt level or FPU enable, or saves no return address | `context_ping_pong` |
+| The switch resumes a thread in the core's current window, not its own | `preemption_during_psr_update` |
+| Preemption saves no FPU registers, or the restore skips `%fsr` | `preemption_keeps_fpu` |
+| A yield drops the yielding thread from the queue, a finished thread is never marked done, or a join does not wait | `exit_and_reuse` |
+| Preemption drops the preempted thread from the queue | `ipi_messages_together` |
+| The queue runs the newest thread first | `preemption_during_psr_update` |
+| An exiting thread is marked done before its core has left its stack | `exit_then_stack_reused` |
+| The thread mutex takes no lock, or spins without yielding | `thread_mutex` |
+| The Timer is not started again, no ticks go to the other cores, or a tick asks for no switch | `ipi_messages_together` |
+| The MMU context is not switched | `mmu_context_per_thread` |
+| The interrupt entry never calls the preemption hook | `ipi_messages_together` |
 
 Running these mistakes is what showed two tests to be too weak. The critical section of
 `ticket_lock_order` was so short that the cores kept their order with no waiting at all, and no test
@@ -397,15 +438,19 @@ python3 validation/multicore/check_core_counts.py
 ```sh
 python3 validation/multicore/check_mutants.py --jobs 4
 python3 validation/multicore/check_mutants.py --only "semaphore waiters" --modes cpp cpp_rr1
+python3 validation/multicore/check_mutants.py --library threads --jobs 4
 ```
 
 This takes a long time, since a mistake that causes a hang runs each test to its cycle limit. It fails
 if a mistake is caught in no mode, or if a mistake no longer applies to the library's source.
+`--library` (`omp`, `sync`, `platform` or `threads`) checks one library's mistakes against its own
+tests only.
 
 ### Long runs
 
 ```sh
 python3 validation/multicore/soak/run_soak.py --minutes 30
+python3 validation/multicore/soak/run_soak.py --minutes 30 --programs threads_mix threads_mix_coop
 ```
 
 The script builds the programs of `soak/` with new seeds and more rounds, and runs them under the
@@ -413,6 +458,8 @@ schedules `rr:1`, `rr:4`, `rr:32`, `rr-fixed:1` and three random ones, with the 
 on the sitar_model. It prints the command for any run that fails, and keeps the programs so that the
 run can be repeated. Its `--rounds` and `--sitar-rounds` options make each run longer. With the
 defaults a run takes up to about 35 million cycles, and with `--rounds 2000` up to about 157 million.
+The threads programs are slower on the sitar_model with the caches off, up to about 96 million
+cycles with the defaults. `--programs` runs only the programs named.
 
 ### One core
 
@@ -438,12 +485,14 @@ The tests are thorough in what they check, but some things have not been tested.
   has run on a larger build.
 - **OpenMP on other cache shapes.** The cache options of the model have been tried on the atomics
   and coherence tests, not with OpenMP.
-- **Runs longer than these.** The programs of `soak/` have had 288 runs of the script above, about
-  7.6 billion cycles in all, and none failed. The longest single run took about 157 million cycles,
-  and a rarer interleaving could still be waiting beyond that.
-- **The threads library under long runs and deliberate mistakes.** The threads library is not
-  yet in `soak/` or `check_mutants.py`. Its tests have run in every mode above and on every core
-  count.
+- **Runs longer than these.** The OpenMP and synchronization programs of `soak/` have had 288 runs
+  of the script above, about 7.6 billion cycles in all, and none failed. The longest single run took
+  about 157 million cycles. The two threads programs have had 128 runs since the switch was fixed,
+  about 4.6 billion cycles, the longest about 96 million, and none failed. A rarer interleaving could
+  still be waiting beyond these.
+- **Preemption on a heavily loaded core.** A core that takes its ticks by IPI is not guaranteed
+  any time between them (see the [threads page](threads.md#preemption)). The tests and soak
+  programs use ticks long enough for their loads.
 - **Fairness.** Only the ticket lock's order is checked. No test measures whether a core can be
   held off by the others under a plain mutex.
 - **The cpp_model against the sitar_model.** Each is checked against a test's expected results.

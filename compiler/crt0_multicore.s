@@ -27,9 +27,10 @@
 ! sparc_common_routines/multicore_threads.h), and the hook may run other
 ! threads before it returns. Every register of the interrupted thread is
 ! then in its own trap window or on its own stack, so nothing else in the
-! entry changes, except that the return takes CWP from the PSR it returns
-! in, since a resumed thread may be in another window. Without the threads
-! library the word stays 0, and the entry runs as it does in
+! entry changes. The library's switch resumes each thread in the window it
+! left, so the return finds this thread in its own trap window. (The
+! return takes CWP from the PSR it returns in all the same.) Without the
+! threads library the word stays 0, and the entry runs as it does in
 ! crt0_interrupts.s.
 !
 ! Every core then calls the same main(), which reads its core ID
@@ -541,9 +542,9 @@ interrupt_window_ok:
 	nop
 	call	%g1			! hook(PSR at the interrupt)
 	mov	%l0, %o0
-	! The hook may have run other threads, and this thread may have been
-	! resumed in another window. Keep this window's CWP in %l0, so that
-	! the rest of this path works on this window, not the one it trapped in.
+	! The hook may have run other threads. This thread resumes in the window
+	! it trapped in, since the switch restores each thread's CWP, but the
+	! rest of this path takes this window's CWP into %l0 all the same.
 	rd	%psr, %g1
 	and	%g1, 0x1f, %g1
 	andn	%l0, 0x1f, %l0

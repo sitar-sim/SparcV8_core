@@ -49,11 +49,19 @@ OMP_TESTS = ['openmp/*', 'openmp_mmu/*', 'examples/openmp_matmul', 'soak/openmp_
 SYNC_TESTS = ['sync_library/*', 'atomics/*', 'soak/sync_mix', 'openmp/locks', 'openmp/sync_constructs', 'soak/openmp_mix']
 PLATFORM_TESTS = ['tlb_shootdown/*', 'interrupts/*', 'devices/*', 'openmp_mmu/shootdown_*', 'openmp/console_in_a_region',
                   'soak/openmp_mix_mmu_on', 'soak/sync_mix']
+THREADS_TESTS = ['threads/*', 'examples/threads_sum', 'soak/threads_mix', 'soak/threads_mix_coop']
 
 OMP = 'omp.h'
 SYNC = 'multicore_sync.h'
 PLATFORM = 'multicore_platform.h'
-TESTS_OF = {OMP: OMP_TESTS, SYNC: SYNC_TESTS, PLATFORM: PLATFORM_TESTS}
+THREADS = 'multicore_threads.h'
+CRT0 = 'compiler/crt0_multicore.s'   # a path from the repository's root, for a file outside sparc_common_routines
+TESTS_OF = {OMP: OMP_TESTS, SYNC: SYNC_TESTS, PLATFORM: PLATFORM_TESTS, THREADS: THREADS_TESTS, CRT0: THREADS_TESTS}
+LIBRARIES = {'omp': [OMP], 'sync': [SYNC], 'platform': [PLATFORM], 'threads': [THREADS, CRT0]}
+
+# The six window SAVEs and RESTOREs of thread_context_switch, which spill the old thread's windows.
+_STORED_PSR = '"\tst\t%l0, [%i0 + 8]\\n"\n'
+_SPILL = _STORED_PSR + '\t"\tsave\t%sp, -96, %sp\\n"\n' * 6 + '\t"\trestore\\n"\n' * 6
 
 # What each change is: a name, the file, the text and what replaces it.
 MUTANTS = [
@@ -112,6 +120,47 @@ MUTANTS = [
     ('IPI senders keep taking the lock', PLATFORM, "while (ipi_pending(destination_core))\n\t\t\t;\n", ""),
     ('platform lock leaves interrupts on', PLATFORM, "uint32_t level = interrupts_off();\n\tacquire_mutex_using_ldstub((int) lock);", "uint32_t level = 0;\n\tacquire_mutex_using_ldstub((int) lock);"),
     ('console takes no lock', PLATFORM, "uint32_t level = platform_lock(&console_lock);\n\t__ajit_serial_puts_via_bypass__((char*) s, 0xFFFFFFFFu);\n\tplatform_unlock(&console_lock, level);", "__ajit_serial_puts_via_bypass__((char*) s, 0xFFFFFFFFu);"),
+    # the threads library, and the preemption hook in crt0_multicore.s
+    ('switch spills no windows', THREADS, _SPILL, _STORED_PSR),
+    ('switch restores no interrupt level', THREADS, '"\tset\t0x1f00, %l3\\n"', '"\tset\t0x1000, %l3\\n"'),
+    ('switch restores no FPU enable', THREADS, '"\tset\t0x1f00, %l3\\n"', '"\tset\t0x0f00, %l3\\n"'),
+    # Not here: the switch leaving interrupts on (no PIL 15 while it runs). Every caller in the
+    # library, thread_yield(), thread_exit() and the preemption hook, already holds interrupts off,
+    # so the switch's own raise is a second defense that no use of the library reaches, and no
+    # test can catch its removal (it was caught in no mode).
+    ('switch saves no return address', THREADS, '\t"\tst\t%i7, [%i0 + 4]\\n"\n', ''),
+    ('switch resumes a thread in the current window', THREADS,
+     '"\tand\t%l2, 0x1f, %l3\\n"', '"\trd\t%psr, %l3\\n"\n\t"\tand\t%l3, 0x1f, %l3\\n"'),
+    ('preemption saves no FPU registers', THREADS, 'if (interrupted_psr & PSR_EF_BIT)', 'if (0)'),
+    ('FPU restore skips %fsr', THREADS, '\\n\\tld [%0 + 128], %%fsr"', '"'),
+    ('yield drops the current thread', THREADS,
+     "\t\tcore->current->state = THREAD_READY;\n\t\tthreads_enqueue(core, core->current);\n",
+     "\t\tcore->current->state = THREAD_READY;\n"),
+    ('preemption drops the current thread', THREADS,
+     "\tthreads_enqueue(core, core->current);\n\tif (interrupted_psr", "\tif (interrupted_psr"),
+    ('queue runs the newest first', THREADS,
+     "\tt->next = 0;\n\tif (core->tail)\n\t\tcore->tail->next = t;\n\telse\n\t\tcore->head = t;\n\tcore->tail = t;",
+     "\tt->next = core->head;\n\tcore->head = t;\n\tif (!core->tail)\n\t\tcore->tail = t;"),
+    ('exited thread done before its stack is free', THREADS,
+     "\tcore->exited = core->current;\n\tthreads_switch_to(core, next);",
+     "\tcore->current->state = THREAD_DONE;\n\tthreads_switch_to(core, next);"),
+    ('finished thread never marked done', THREADS, "\t\tt->state = THREAD_DONE;", "\t\t(void) t;"),
+    ('join does not wait', THREADS, "\twhile (!thread_done(t))\n\t\tthread_yield();", "\t(void) t;"),
+    ('thread mutex takes no lock', THREADS,
+     "\twhile (!try_acquire_mutex_using_ldstub((int) lock))\n\t\tthread_yield();", "\t(void) lock;"),
+    ('thread mutex spins without yielding', THREADS,
+     "\twhile (!try_acquire_mutex_using_ldstub((int) lock))\n\t\tthread_yield();",
+     "\twhile (!try_acquire_mutex_using_ldstub((int) lock))\n\t\t;"),
+    ('Timer not started again', THREADS,
+     "\tif (threads_tick_counts)\n\t\t__ajit_write_timer_control_register_via_bypass__((threads_tick_counts << 1) | 1u);", ""),
+    ('no ticks sent to other cores', THREADS, "ipi_try_send(c, (void*) IPI_MESSAGE_TICK);", ";"),
+    ('tick IPI asks for no switch', THREADS, "\tcore->ticks++;\n\tcore->need_switch = 1;", "\tcore->ticks++;"),
+    ('MMU context not switched', THREADS,
+     "\tif (next->mmu_context != context)\n\t\tmmu_set_context(next->mmu_context);", ""),
+    ('interrupt entry never calls the hook', CRT0,
+     "\tcall\t%g1\t\t\t! hook(PSR at the interrupt)", "\tnop\t\t\t\t! hook(PSR at the interrupt)"),
+    # Not here: the interrupt return keeping the trapped window's CWP. Since the switch resumes
+    # every thread in the window it left, that CWP is the current one anyway.
 ]
 
 
@@ -166,14 +215,19 @@ def check_mutant(mutant, modes, work):
     try:
         copy_repository(root)
         if library:
-            path = os.path.join(root, 'compiler', 'sparc_common_routines', library)
+            path = os.path.join(root, library) if '/' in library else \
+                os.path.join(root, 'compiler', 'sparc_common_routines', library)
             with open(path) as f:
                 source = f.read()
             if source.count(text) != 1:
                 return name, None
             with open(path, 'w') as f:
                 f.write(source.replace(text, replacement))
-        tests = find_tests(root, TESTS_OF[library] if library else OMP_TESTS + SYNC_TESTS + PLATFORM_TESTS)
+        if library in TESTS_OF:
+            patterns = TESTS_OF[library]
+        else:   # the unchanged libraries: every test, or one library's (a list of patterns)
+            patterns = text or (OMP_TESTS + SYNC_TESTS + PLATFORM_TESTS + THREADS_TESTS)
+        tests = find_tests(root, patterns)
         if not build_tests(root, tests):
             return name, {mode: '(does not build)' for mode in modes}
         caught = {}
@@ -193,17 +247,24 @@ def main():
     ap.add_argument('--jobs', type=int, default=os.cpu_count())
     ap.add_argument('--only', help='only the changes whose names contain this text')
     ap.add_argument('--modes', nargs='+', default=list(MODES), choices=list(MODES))
+    ap.add_argument('--library', choices=list(LIBRARIES),
+                    help='only the changes to this library, checked against its own tests')
     args = ap.parse_args()
 
     work = tempfile.mkdtemp(prefix='sparc_mutants_')
-    name, baseline = check_mutant(('unchanged', None, '', ''), args.modes, work)
+    patterns = []
+    if args.library:
+        for library in LIBRARIES[args.library]:
+            patterns += [p for p in TESTS_OF[library] if p not in patterns]
+    name, baseline = check_mutant(('unchanged', None, patterns, ''), args.modes, work)
     broken = {mode: test for mode, test in baseline.items() if test}
     if broken:
         sys.exit('ERROR: the unchanged libraries fail: %s' % broken)
     print('The unchanged libraries pass in every mode: %s' % ', '.join(args.modes))
     sys.stdout.flush()
 
-    mutants = [m for m in MUTANTS if not args.only or args.only in m[0]]
+    mutants = [m for m in MUTANTS if (not args.only or args.only in m[0]) and
+               (not args.library or m[1] in LIBRARIES[args.library])]
     not_caught = []
     not_applied = []
     per_mode_misses = {mode: 0 for mode in args.modes}

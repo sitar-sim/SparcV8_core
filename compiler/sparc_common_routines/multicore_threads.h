@@ -19,6 +19,11 @@
 // - Preemption owns the Timer, on the core that starts it. That core takes the Timer's
 //   interrupt and sends the other cores a tick by IPI, so a core with threads must not take
 //   the Timer's interrupt level itself.
+// - The core that owns the Timer starts it again only at the end of its handler, so its own
+//   threads always get a whole tick. The other cores get a tick IPI every period, however long
+//   they took over the last one. Where taking a tick and switching costs about a tick's length
+//   (with the caches off on the sitar_model, for example), their threads hardly run, and a lock
+//   one of them holds stays held. Choose a tick well above that cost.
 // - With preemption on, a thread can stop at any instruction. Data that two threads on one
 //   core share needs a lock, as it does across cores. thread_mutex_lock() yields while it
 //   waits, so it also works without preemption.
@@ -45,10 +50,12 @@
 //---------------------------------------------------------------------
 // A context is where a thread stopped: the stack pointer and return address of the function
 // that called thread_context_switch(), and its PSR. Everything else a thread needs is in its
-// register windows, and the switch writes them all to the thread's stack first. Only the
-// PSR's interrupt level (PIL) and FPU enable (EF) are restored, since the window pointer
-// belongs to the core, and the condition codes and the FPU's registers do not survive a call
-// under the SPARC calling convention.
+// register windows, and the switch writes them all to the thread's stack first. The PSR's
+// interrupt level (PIL), FPU enable (EF) and current window (CWP) are restored, so a thread
+// always resumes in the window it left. Code that reads the PSR, changes a field and writes it
+// back (as interrupts_off() does) may be preempted between the read and the write, and the
+// write would otherwise put back another window's CWP. The condition codes and the FPU's
+// registers do not survive a call under the SPARC calling convention.
 
 typedef struct
 {
@@ -72,11 +79,15 @@ void thread_context_start(void);
 // 3. Six more SAVEs make the core spill every window older than F, the caller's last, each
 //    to its own stack. After them, WIM marks F+1 invalid, and six RESTOREs return to F
 //    without a trap.
-// 4. Load the next thread: F's %fp is its caller's stack pointer, and %i7 its return address.
-//    F's %sp is set below it, where F was when that thread called the switch, in case an
-//    interrupt comes before the RESTORE.
-// 5. Write the next thread's PIL and EF into the PSR, keeping this window's CWP.
-// 6. RET and RESTORE. F+1 is invalid, so the RESTORE traps, and the underflow handler loads
+// 4. Every window is now on its stack, so any window may be the current one, with the one
+//    above it invalid. Set WIM to mark the window above the next thread's own window F' (its
+//    saved CWP) invalid, and move to F', keeping the next context's address in %g1 (a scratch
+//    register under the calling convention) across the change. PIL 15 holds every interrupt
+//    off meanwhile, since no device in this system uses level 15, the one PIL cannot mask.
+// 5. Load the next thread: F''s %fp is its caller's stack pointer, and %i7 its return address.
+//    F''s %sp is set below it, where F' was when that thread called the switch.
+// 6. Write the next thread's PIL and EF into the PSR.
+// 7. RET and RESTORE. F'+1 is invalid, so the RESTORE traps, and the underflow handler loads
 //    the next thread's caller window from its stack.
 __asm__(
 	"	.pushsection \".text\"\n"
@@ -106,9 +117,27 @@ __asm__(
 	"	restore\n"
 	"	restore\n"
 	"	restore\n"
-	"	ld	[%i1 + 0], %fp\n"
-	"	ld	[%i1 + 4], %i7\n"
-	"	ld	[%i1 + 8], %l2\n"
+	"	mov	%i1, %g1\n"
+	"	ld	[%g1 + 8], %l2\n"
+	"	and	%l2, 0x1f, %l3\n"
+	"	add	%l3, 1, %l4\n"
+	"	and	%l4, 7, %l4\n"
+	"	mov	1, %l5\n"
+	"	sll	%l5, %l4, %l5\n"
+	"	wr	%l5, %wim\n"
+	"	nop\n"
+	"	nop\n"
+	"	nop\n"
+	"	rd	%psr, %l0\n"
+	"	andn	%l0, 0x1f, %l0\n"
+	"	or	%l0, %l3, %l0\n"
+	"	wr	%l0, %psr\n"
+	"	nop\n"
+	"	nop\n"
+	"	nop\n"
+	"	ld	[%g1 + 0], %fp\n"
+	"	ld	[%g1 + 4], %i7\n"
+	"	ld	[%g1 + 8], %l2\n"
 	"	sub	%fp, 96, %sp\n"
 	"	set	0x1f00, %l3\n"
 	"	and	%l2, %l3, %l2\n"
