@@ -12700,7 +12700,7 @@ start_mmu_on_every_core.omp_fn.74:
 	st	%g1, [%fp-32]
 	ld	[%fp-28], %g1
 	ld	[%fp-32], %g2
-! 96 "validation/multicore/openmp_mmu/loop_schedules/../../../C/mmu/mmu_common.h" 1
+! 96 "validation/multicore/openmp_mmu/loop_schedules/../../../sparc_core/c/mmu/mmu_common.h" 1
 	sta %g1, [%g2] 0x04
 ! 0 "" 2
 	ld	[%fp+68], %g1
@@ -12716,7 +12716,7 @@ start_mmu_on_every_core.omp_fn.74:
 	st	%g1, [%fp-24]
 	ld	[%fp-20], %g1
 	ld	[%fp-24], %g2
-! 96 "validation/multicore/openmp_mmu/loop_schedules/../../../C/mmu/mmu_common.h" 1
+! 96 "validation/multicore/openmp_mmu/loop_schedules/../../../sparc_core/c/mmu/mmu_common.h" 1
 	sta %g1, [%g2] 0x04
 ! 0 "" 2
 	mov	1, %g1
@@ -12724,12 +12724,12 @@ start_mmu_on_every_core.omp_fn.74:
 	st	%g0, [%fp-16]
 	ld	[%fp-12], %g1
 	ld	[%fp-16], %g2
-! 96 "validation/multicore/openmp_mmu/loop_schedules/../../../C/mmu/mmu_common.h" 1
+! 96 "validation/multicore/openmp_mmu/loop_schedules/../../../sparc_core/c/mmu/mmu_common.h" 1
 	sta %g1, [%g2] 0x04
 ! 0 "" 2
 	st	%g0, [%fp-8]
 	ld	[%fp-8], %g1
-! 90 "validation/multicore/openmp_mmu/loop_schedules/../../../C/mmu/mmu_common.h" 1
+! 90 "validation/multicore/openmp_mmu/loop_schedules/../../../sparc_core/c/mmu/mmu_common.h" 1
 	lda [%g1] 0x04, %g1
 ! 0 "" 2
 	st	%g1, [%fp-4]

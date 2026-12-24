@@ -1,7 +1,7 @@
 // array_sum.c
 //
 // A first bare-metal C validation test, and the template every other
-// validation/C/ test follows: sums the elements of a small integer array
+// validation/sparc_core/c/ test follows: sums the elements of a small integer array
 // in a loop, then checks the result against a golden value computed once
 // on the host machine (here, by hand: 1+2+3+4+5=15) and hardcoded below.
 // Self-validating this way means the .vprj only ever has to check one
@@ -10,7 +10,7 @@
 //
 // See docs/writing_and_running_c_programs.md and compiler/crt0.s for how
 // this gets a working stack, trap table, and pass/fail halt convention,
-// the same way every validation/asm/ test does.
+// the same way every validation/sparc_core/asm/ test does.
 
 int main(void)
 {

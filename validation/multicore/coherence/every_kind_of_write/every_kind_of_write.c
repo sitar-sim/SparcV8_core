@@ -44,7 +44,7 @@ int main(void)
 	if (*LDSTUB_WORD == 0xFF000000u) ok |= 1 << 2;
 	if (*SWAP_WORD == 0xCAFEF00Du) ok |= 1 << 3;
 	//Core 0's own cached copy is not refreshed by a bypass store, as on one core
-	//(Ref validation/C/caches/stale_until_flush), so only the others check it.
+	//(Ref validation/sparc_core/c/caches/stale_until_flush), so only the others check it.
 	if (id == 0 || *BYPASS_WORD == 0xBEEF) ok |= 1 << 4;
 	report_and_halt(ok, 5);
 	return 0;

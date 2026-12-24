@@ -2,7 +2,7 @@
 //
 // Shared by every C test in validation/multicore/. Every core runs the
 // same main() (Ref compiler/crt0_multicore.s, which every test here
-// starts from) and reports for itself, the way validation/C/devices/
+// starts from) and reports for itself, the way validation/sparc_core/c/devices/
 // tests do on one core: %o0 = 1 if every one of its checks passed, else
 // 0, and %o1 = a bit per check. Then it halts with `ta 0`. The run ends
 // once every core has halted, and the .vprj checks each core's %o0/%o1

@@ -10,7 +10,7 @@
 #
 # Links crt0.s ahead of the test's own object. crt0.s sets up the stack,
 # enables traps, and installs the same 256-entry trap table every
-# validation/asm/ test has, then calls the test's main() (see crt0.s for
+# validation/sparc_core/asm/ test has, then calls the test's main() (see crt0.s for
 # why all of this is needed). The linker's entry point is overridden to
 # crt0.s's _start (sparc.ld's own ENTRY(main) is for assembly tests, which
 # are their own entry point with no separate startup code).

@@ -78,7 +78,7 @@ export SPARC_HOME=$(pwd)
 
 cd model/system_models/core_only/cpp_model
 ./build.sh
-./executable/sparc_sim_cpp_core_only $SPARC_HOME/validation/test_simple_ADD/test_simple_ADD.hex
+./executable/sparc_sim_cpp_core_only $SPARC_HOME/validation/sparc_core/test_simple_ADD/test_simple_ADD.hex
 
 $SPARC_HOME/validation/run_tests.py $SPARC_HOME/validation
 ```
@@ -93,9 +93,9 @@ a C program, and debugging with gdb.
   components (core, MMU, caches, memory, devices, APARA engine),
   `sitar_component_models/` the Sitar modules built around them, and
   `system_models/` one folder per configuration.
-- `validation/` holds the test suites (`asm/`, `C/`, `multicore/`,
-  `sparc_apara/`, `apara/`) and `run_tests.py`, which runs the suites a
-  configuration can run.
+- `validation/` holds the test suites, one folder per system under test
+  (`sparc_core/`, `apara/`, `sparc_apara/`, `multicore/`), and
+  `run_tests.py`, which runs the suites a configuration can run.
 - `compiler/` holds the SPARC cross-toolchain and its scripts, the
   startup files, bare-metal C routines for the devices and the APARA
   engine (`include/`), locks and other routines for multicore programs
@@ -127,11 +127,11 @@ included here at
 
 ## Acknowledgments
 
-Most of the functional validation suite under `validation/asm/` (and
+Most of the functional validation suite under `validation/sparc_core/asm/` (and
 the toolchain scripts that build and run it under `compiler/`) is
 adapted from the **AJIT processor project** (IIT Bombay), specifically
 its `ajit32` instruction-level verification suite. See
-`validation/asm/README.md` for details, per-file author credit, and the
+`validation/sparc_core/asm/README.md` for details, per-file author credit, and the
 quad-precision tests that are this project's own (AJIT's suite assumes
 quad operations are unimplemented, and this project implements them).
 The peripheral devices and the multicore system follow AJIT's

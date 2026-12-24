@@ -2,7 +2,7 @@
 
 This folder holds **AJIT processor project** tests (unmodified originals,
 copied from `tests/verification/ajit32/instruction_tests/` in the
-`ajit-toolchain` repository -- see `validation/asm/README.md` for
+`ajit-toolchain` repository -- see `validation/sparc_core/asm/README.md` for
 general AJIT attribution) that we've moved *out* of `validation/` because our
 model does not reproduce AJIT's own expected results for them, for specific,
 well-understood reasons described below. We believe **our model is the one
@@ -35,7 +35,7 @@ under here for the first time.
 
 **Our own model's accrued-inexact behavior is now also asserted directly
 against the manual, independent of this AJIT comparison** -- see
-`validation/asm/floating_point/fp_exceptions/accrued_inexact.s`. That test
+`validation/sparc_core/asm/floating_point/fp_exceptions/accrued_inexact.s`. That test
 doesn't compare against AJIT's expected values at all; it exercises a
 genuinely inexact op with `NXM=0` and checks `aexc.nxa` accumulates while
 `cexc.nxc` (the *current*-op-only field) gets overwritten by a later,
@@ -185,7 +185,7 @@ it), or a genuine gap worth fixing on AJIT's side. Until then, we're treating
 our own model's behavior here as correct and are not "fixing" these tests to
 match AJIT's values, since doing so would mean deliberately breaking IEEE 754
 conformance to match a reference we believe is the one that's actually wrong
--- and, as of `validation/asm/floating_point/fp_exceptions/accrued_inexact.s`,
+-- and, as of `validation/sparc_core/asm/floating_point/fp_exceptions/accrued_inexact.s`,
 this is no longer only an informal cross-check against the host FPU (see
 "Our own implementation computes this by..." above): it's a maintained,
 always-run assertion of the behavior we believe the manual requires.
@@ -273,7 +273,7 @@ originally captured, this second test doesn't actually exercise its own
 `.s` file's branch-delay-slot variant at all, independent of the PSR
 divergence above. We've preserved this exactly as-is in the copies here
 (this folder holds unmodified originals), but corrected it in
-`validation/asm/misc/rd_wr_psr/RDPSR_WRPSR_2.vprj` (which
+`validation/sparc_core/asm/misc/rd_wr_psr/RDPSR_WRPSR_2.vprj` (which
 also carries the `o0`/`o1`/`o3` fix above) so that the maintained copy of
 this test actually covers what it's named for.
 
@@ -397,7 +397,7 @@ We're not correcting these two `SOURCES` mismatches here since, unlike the
 `RDPSR_WRPSR_2` case in Issue 2, there's no maintained copy of these
 particular tests living on in `validation/` for the fix to matter to --
 `validation/`'s own quad-precision tests (see the top-level `README.md`'s
-Acknowledgments and `validation/asm/README.md`) are original tests written for
+Acknowledgments and `validation/sparc_core/asm/README.md`) are original tests written for
 this project, not adaptations of AJIT's `unimplemented/` suite, and already
 give real coverage of `FITOQ` and `FSUBQ` on their own. Flagging this purely
 in case it's useful to AJIT's own test-suite maintenance.

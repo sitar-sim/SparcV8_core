@@ -10,7 +10,7 @@ C tests start from `compiler/crt0_multicore.s` (their `.vprj`'s
 `STARTUP` line), which gives each core its own stack, has core 0 clear
 `.bss`, and holds the other cores until core 0 releases them. They
 include `multicore_common.h`, and every core reports for itself, as the
-`C/devices/` tests do on one core: `%o0` = 1 if all of its checks
+`sparc_core/c/devices/` tests do on one core: `%o0` = 1 if all of its checks
 passed, `%o1` = one bit per check. The run ends once every core has
 halted. A `.vprj` checks each core's registers with a core prefix
 (`core2.o0 = 1`; no prefix means core 0) and shared memory with `m[...]`

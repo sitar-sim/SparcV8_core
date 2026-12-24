@@ -25,7 +25,7 @@ class SparcLexer(RegexLexer):
     comment text as if it were code.
 
     Mnemonics vs. labels are told apart structurally, matching this
-    project's own convention (see any validation/asm/*.s file):
+    project's own convention (see any validation/sparc_core/asm/*.s file):
     instructions are indented, labels and directives are not.
     """
 
@@ -52,7 +52,7 @@ class SparcLexer(RegexLexer):
 
             # A second mnemonic packed onto the same line after a label
             # or a previous instruction, SPARC's trap tables do this
-            # (see validation/asm/*/traps/*.s):
+            # (see validation/sparc_core/asm/*/traps/*.s):
             #   HW_trap_0x00: mov 0x00, %g1; restore; ta 0; nop
             (r"(?<=[:;])[ \t]*([A-Za-z][A-Za-z0-9]*)", Keyword),
 

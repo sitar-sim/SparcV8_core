@@ -1478,7 +1478,7 @@ thread_context_make:
 	add	%g1, 4, %g1
 	ld	[%fp+84], %g2
 	st	%g2, [%g1]
-! 176 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_threads.h" 1
+! 181 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_threads.h" 1
 	rd %psr, %g1
 ! 0 "" 2
 	st	%g1, [%fp-8]
@@ -1946,7 +1946,7 @@ thread_exit:
 	bne	.LL149
 	 nop
 .LL148:
-! 384 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_threads.h" 1
+! 389 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_threads.h" 1
 	ta 0
 ! 0 "" 2
 .LL149:
@@ -2137,7 +2137,7 @@ threads_save_fpu:
 	save	%sp, -96, %sp
 	st	%i0, [%fp+68]
 	ld	[%fp+68], %g1
-! 461 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_threads.h" 1
+! 466 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_threads.h" 1
 	std %f0, [%g1 + 0]
 	std %f2, [%g1 + 8]
 	std %f4, [%g1 + 16]
@@ -2167,7 +2167,7 @@ threads_restore_fpu:
 	save	%sp, -96, %sp
 	st	%i0, [%fp+68]
 	ld	[%fp+68], %g1
-! 472 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_threads.h" 1
+! 477 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_threads.h" 1
 	ldd [%g1 + 0], %f0
 	ldd [%g1 + 8], %f2
 	ldd [%g1 + 16], %f4
@@ -2795,7 +2795,7 @@ main:
 	st	%g1, [%fp-24]
 	ld	[%fp-20], %g1
 	ld	[%fp-24], %g2
-! 96 "validation/multicore/threads/mmu_context_preempted/../mmu_context_per_thread/../../../C/mmu/mmu_common.h" 1
+! 96 "validation/multicore/threads/mmu_context_preempted/../mmu_context_per_thread/../../../sparc_core/c/mmu/mmu_common.h" 1
 	sta %g1, [%g2] 0x04
 ! 0 "" 2
 	st	%g0, [%fp-12]
@@ -2803,7 +2803,7 @@ main:
 	st	%g1, [%fp-16]
 	ld	[%fp-12], %g1
 	ld	[%fp-16], %g2
-! 96 "validation/multicore/threads/mmu_context_preempted/../mmu_context_per_thread/../../../C/mmu/mmu_common.h" 1
+! 96 "validation/multicore/threads/mmu_context_preempted/../mmu_context_per_thread/../../../sparc_core/c/mmu/mmu_common.h" 1
 	sta %g1, [%g2] 0x04
 ! 0 "" 2
 	mov	1, %g1
@@ -2811,7 +2811,7 @@ main:
 	st	%g0, [%fp-8]
 	ld	[%fp-4], %g1
 	ld	[%fp-8], %g2
-! 96 "validation/multicore/threads/mmu_context_preempted/../mmu_context_per_thread/../../../C/mmu/mmu_common.h" 1
+! 96 "validation/multicore/threads/mmu_context_preempted/../mmu_context_per_thread/../../../sparc_core/c/mmu/mmu_common.h" 1
 	sta %g1, [%g2] 0x04
 ! 0 "" 2
 	call	threads_start_on_this_core, 0

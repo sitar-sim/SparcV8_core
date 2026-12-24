@@ -46,10 +46,10 @@ build script.
 
 The following small SPARC assembly program puts two numbers in
 registers and adds them. It is in
-`$SPARC_HOME/validation/test_simple_ADD/test_simple_ADD.s`:
+`$SPARC_HOME/validation/sparc_core/test_simple_ADD/test_simple_ADD.s`:
 
 ```sparc
---8<-- "validation/test_simple_ADD/test_simple_ADD.s"
+--8<-- "validation/sparc_core/test_simple_ADD/test_simple_ADD.s"
 ```
 
 The simulator does not run assembly directly. It runs a memory image,
@@ -80,7 +80,7 @@ The following command, run in the same folder, runs the executable on
 the program's memory image:
 
 ```sh
-./executable/sparc_sim_cpp_core_only $SPARC_HOME/validation/test_simple_ADD/test_simple_ADD.hex
+./executable/sparc_sim_cpp_core_only $SPARC_HOME/validation/sparc_core/test_simple_ADD/test_simple_ADD.hex
 ```
 
 The executable loads the image, runs the program until it halts, and
@@ -130,8 +130,8 @@ same folder. The following command runs the check:
 
 ```sh
 ./executable/sparc_sim_cpp_core_only \
-    $SPARC_HOME/validation/test_simple_ADD/test_simple_ADD.hex \
-    $SPARC_HOME/validation/test_simple_ADD/test_simple_ADD.expected \
+    $SPARC_HOME/validation/sparc_core/test_simple_ADD/test_simple_ADD.hex \
+    $SPARC_HOME/validation/sparc_core/test_simple_ADD/test_simple_ADD.expected \
     --stats
 ```
 
@@ -207,7 +207,7 @@ This build produces a second executable,
 following command runs it on the program:
 
 ```sh
-./executable/sparc_sim_cpp_core_only_logging $SPARC_HOME/validation/test_simple_ADD/test_simple_ADD.hex
+./executable/sparc_sim_cpp_core_only_logging $SPARC_HOME/validation/sparc_core/test_simple_ADD/test_simple_ADD.hex
 ```
 
 In addition to the same output as before, this executable writes the
@@ -291,7 +291,7 @@ same way, in its own folder, with the following commands:
 ```sh
 cd $SPARC_HOME/model/system_models/core_only/sitar_model
 ./build.sh
-./executable/sparc_sim_sitar_core_only $SPARC_HOME/validation/test_simple_ADD/test_simple_ADD.hex
+./executable/sparc_sim_sitar_core_only $SPARC_HOME/validation/sparc_core/test_simple_ADD/test_simple_ADD.hex
 ```
 
 The output has the same form:
@@ -360,7 +360,7 @@ the following commands build and run the C++ model of `core_mmu`:
 ```sh
 cd $SPARC_HOME/model/system_models/core_mmu/cpp_model
 ./build.sh
-./executable/sparc_sim_cpp_core_mmu $SPARC_HOME/validation/test_simple_ADD/test_simple_ADD.hex
+./executable/sparc_sim_cpp_core_mmu $SPARC_HOME/validation/sparc_core/test_simple_ADD/test_simple_ADD.hex
 ```
 
 ---
@@ -381,13 +381,13 @@ of tests. The following command runs a small folder first:
 
 ```sh
 cd $SPARC_HOME
-validation/run_tests.py validation/asm/misc
+validation/run_tests.py validation/sparc_core/asm/misc
 ```
 
 ```
-[PASS] validation/asm/misc/flush/FLUSH.vprj
+[PASS] validation/sparc_core/asm/misc/flush/FLUSH.vprj
 ...
-[PASS] validation/asm/misc/stbar_unimp_nop_sethi/STBAR_UNIMP_NOP_SETHI.vprj
+[PASS] validation/sparc_core/asm/misc/stbar_unimp_nop_sethi/STBAR_UNIMP_NOP_SETHI.vprj
 
 13/13 tests passed
 ```
@@ -403,7 +403,7 @@ lists the folders it skips, which hold tests of components that the
 configuration does not have:
 
 ```
-skipped 13 test(s) under validation/C/caches: core_only has no caches
+skipped 13 test(s) under validation/sparc_core/c/caches: core_only has no caches
 ...
 241/241 tests passed (331 skipped)
 ```
@@ -434,7 +434,7 @@ outside the repository, and copy the first program into it:
 ```sh
 mkdir -p ~/sparc_programs
 cd ~/sparc_programs
-cp $SPARC_HOME/validation/test_simple_ADD/test_simple_ADD.s my_add.s
+cp $SPARC_HOME/validation/sparc_core/test_simple_ADD/test_simple_ADD.s my_add.s
 ```
 
 In `my_add.s`, change the line `mov 7, %l1` to `mov 30, %l1` with any
@@ -494,7 +494,7 @@ symbols, and start it in gdb on the first program:
 cd $SPARC_HOME/model/system_models/core_only/cpp_model
 ./build.sh --debug
 gdb -x $SPARC_HOME/debug/sparc.gdb --args \
-    ./executable/sparc_sim_cpp_core_only_debug $SPARC_HOME/validation/test_simple_ADD/test_simple_ADD.hex
+    ./executable/sparc_sim_cpp_core_only_debug $SPARC_HOME/validation/sparc_core/test_simple_ADD/test_simple_ADD.hex
 ```
 
 The following gdb session stops the model after the `add` instruction,

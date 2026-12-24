@@ -27,7 +27,7 @@ of `core_l1cache_mmu_devices/cpp_model/`'s island (`SparcStateMachine`
   environment does the same, which is how the single-core suites are
   run on this configuration (every suite except `validation/multicore/`,
   whose tests need all four cores):
-  `for d in asm C test_simple_ADD; do SPARC_RUN_CORES=1 validation/run_tests.py validation/$d --config multicore; done`.
+  `SPARC_RUN_CORES=1 validation/run_tests.py validation/sparc_core --config multicore`.
 - **`--stats`** prints each core's counters, then the shared memory's
   and devices' counters.
 

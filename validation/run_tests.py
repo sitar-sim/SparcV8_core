@@ -11,8 +11,8 @@ Phase 2 of the test pipeline. Recursively finds .vprj files under
 and reports a pass/fail summary.
 
 Point this at any subfolder to run only a subset of the suite, e.g.:
-    validation/run_tests.py validation/asm/floating_point
-    validation/run_tests.py validation/asm/integer_alu/Arithmetic
+    validation/run_tests.py validation/sparc_core/asm/floating_point
+    validation/run_tests.py validation/sparc_core/asm/integer_alu/Arithmetic
 
 By default this drives
 model/system_models/core_only/cpp_model/executable/sparc_sim_cpp_core_only

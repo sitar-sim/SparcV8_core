@@ -3,7 +3,7 @@
 Validating a processor model can mean different things: functional
 (does each instruction do the right thing), timing or microarchitectural
 (does it take the right number of cycles, in the right order), or both.
-This project's SPARC suite, in `validation/asm/` and `validation/C/`, is
+This project's SPARC suite, in `validation/sparc_core/asm/` and `validation/sparc_core/c/`, is
 purely **functional**. There are no SPARC timing tests here. Both models drive the exact same `SparcCore` (see
 [Models](index.md#models)), so this one suite validates both, and
 catches a regression in either.
@@ -11,9 +11,9 @@ catches a regression in either.
 It checks the core's instruction-level behavior against the SPARC V8
 manual, in two ways:
 
-- **`validation/asm/`**, hand-written assembly, each test targeting one
+- **`validation/sparc_core/asm/`**, hand-written assembly, each test targeting one
   instruction (or a small family of closely related ones) in isolation.
-- **`validation/C/`**, compiled from freestanding C, each test a small
+- **`validation/sparc_core/c/`**, compiled from freestanding C, each test a small
   self-validating program (a sort, an FFT, a checksum) exercising many
   instructions together the way a real program would.
 
@@ -40,7 +40,7 @@ and [Writing and Running C Programs](writing_and_running_c_programs.md).
 
 Every test is a matched set of files sharing one name, for example
 `ADD.s`, `ADD.hex`, `ADD.objdump`, `ADD.vprj`, and `ADD.expected`
-(`validation/asm/integer_alu/Arithmetic/Add/`). Only two of these are
+(`validation/sparc_core/asm/integer_alu/Arithmetic/Add/`). Only two of these are
 written by hand:
 
 - **`<name>.s` or `<name>.c`**, the source program.
@@ -64,7 +64,7 @@ script" below for why):
 In short, `.vprj` is what you write, once, by hand. `.expected` is what
 `run_tests.py` generates from it, fresh, every time the test runs. It's
 never edited directly, and isn't committed to git. The one exception is
-`validation/test_simple_ADD/test_simple_ADD.expected`, which is committed
+`validation/sparc_core/test_simple_ADD/test_simple_ADD.expected`, which is committed
 so that [Getting Started](getting_started.md#check-the-result-automatically)
 works right after cloning.
 
@@ -87,7 +87,7 @@ o2=0xFFFFFFFB
   word-aligned 32-bit read).
 - Either kind of line accepts an optional trailing mask
   (`m[0x148] = 0x00000021 0x00000021` checks only the bits set in the
-  mask. See `validation/asm/floating_point/fp_exceptions/accrued_inexact.s`
+  mask. See `validation/sparc_core/asm/floating_point/fp_exceptions/accrued_inexact.s`
   for a real example distinguishing individual FSR bits.)
 - On the `multicore` configuration a register check may name a core,
   as in `core2.o0=0x00000001`. A register check without a core prefix
@@ -144,8 +144,8 @@ validation/run_tests.py validation
 ```
 
 ```
-[PASS] validation/asm/misc/save_restore/SAVE.vprj
-[PASS] validation/asm/misc/stbar_unimp_nop_sethi/STBAR_UNIMP_NOP_SETHI.vprj
+[PASS] validation/sparc_core/asm/misc/save_restore/SAVE.vprj
+[PASS] validation/sparc_core/asm/misc/stbar_unimp_nop_sethi/STBAR_UNIMP_NOP_SETHI.vprj
 
 <passed>/<total> tests passed
 ```
@@ -158,8 +158,8 @@ You can point `run_tests.py` at any subset too, not just the
 `validation` root:
 
 ```sh
-validation/run_tests.py validation/asm/floating_point
-validation/run_tests.py validation/C
+validation/run_tests.py validation/sparc_core/asm/floating_point
+validation/run_tests.py validation/sparc_core/c
 ```
 
 It recurses to find `.vprj` files, so nesting is free. Tests the
@@ -178,7 +178,7 @@ configuration](#which-tests-run-on-which-configuration)).
 
 ```sh
 validation/run_tests.py validation --config core_mmu --sitar -v
-validation/run_tests.py validation/asm/control_transfer --max-cycles 50000
+validation/run_tests.py validation/sparc_core/asm/control_transfer --max-cycles 50000
 ```
 
 `validation/clean.sh [folder]` removes generated build byproducts (`.o`,
@@ -204,9 +204,9 @@ whole of `validation/`:
 configuration has, and lists the folders it skipped, with the reason:
 
 ```text
-skipped 13 test(s) under validation/C/caches: core_only has no caches
-skipped 9 test(s) under validation/C/devices: core_only has no devices
-skipped 16 test(s) under validation/C/mmu: core_only has no mmu
+skipped 13 test(s) under validation/sparc_core/c/caches: core_only has no caches
+skipped 9 test(s) under validation/sparc_core/c/devices: core_only has no devices
+skipped 16 test(s) under validation/sparc_core/c/mmu: core_only has no mmu
 skipped 143 test(s) under validation/apara: core_only has no apara_standalone
 skipped 122 test(s) under validation/multicore: core_only has no devices, multicore
 skipped 28 test(s) under validation/sparc_apara: core_only has no apara, devices
@@ -230,10 +230,10 @@ And the suites, with what they require, and where they run:
 
 | Folder | `REQUIRES` | Runs on |
 |---|---|---|
-| `asm/`, `C/` (the benchmarks), `test_simple_ADD/` | `sparc` | every SPARC configuration |
-| `C/mmu/` | `sparc mmu` | `core_mmu` and later |
-| `C/devices/` | `sparc devices` | `core_mmu_devices` and later |
-| `C/caches/` | `sparc caches` | `core_l1cache_mmu_devices`, `sparc_apara` |
+| `sparc_core/asm/`, `sparc_core/c/` (the benchmarks), `sparc_core/test_simple_ADD/` | `sparc` | every SPARC configuration |
+| `sparc_core/c/mmu/` | `sparc mmu` | `core_mmu` and later |
+| `sparc_core/c/devices/` | `sparc devices` | `core_mmu_devices` and later |
+| `sparc_core/c/caches/` | `sparc caches` | `core_l1cache_mmu_devices`, `sparc_apara`, `multicore` |
 | `sparc_apara/` | `sparc devices apara` | `sparc_apara` |
 | `multicore/` | `sparc devices multicore` | `multicore` |
 | `apara/` | `apara_standalone` | `apara`, with its own runner, `validation/apara/run_tests.py` |
@@ -272,7 +272,16 @@ Validation](multicore/validation.md#running-the-suite)).
 
 ## The test collection
 
-The SPARC suite has two sub-suites, side by side under `validation/`,
+The tests are grouped by the system they test, one folder each under
+`validation/`. `sparc_core/` tests one SPARC core, `apara/` the engine
+alone, `sparc_apara/` a SPARC core using an engine, and `multicore/`
+several cores sharing memory. A later system gets a folder of its own
+at the same level. (Until December 2026 the SPARC core's suites were
+`validation/asm/`, `validation/C/` and `validation/test_simple_ADD/`. A
+clone updated across that change may keep untracked build outputs in
+those old folders, which the runner ignores and which can be deleted.)
+
+The SPARC core's suite, `sparc_core/`, has two sub-suites side by side,
 both using the same `.vprj` format and the same two-phase pipeline
 above. The component suites follow in the next section.
 
@@ -286,7 +295,7 @@ above. The component suites follow in the next section.
     `control_transfer/`, `data_transfer/`, `misc/`. `compiler/assemble.sh`
     builds a test's `.s` into `.hex`/`.objdump`, called automatically by
     `build_hex.py` above.
-- **`C/`**  
+- **`c/`**  
     Self-validating bare-metal C mini-benchmarks, each compiled program
     exercising a sequence of C-level operations together (loops, arrays,
     structs, global variables) the way a real program would, rather than
@@ -314,7 +323,7 @@ above. The component suites follow in the next section.
     | `checksum` | Byte-array checksum |
     | `dot_product` | Integer vector dot product |
 
-Alongside them sits `test_simple_ADD/`, one more `.vprj` test, but its
+Alongside them sits `sparc_core/test_simple_ADD/`, one more `.vprj` test, but its
 main job is as the small worked example used throughout the docs (every
 configuration's `run_simple_test.sh` reads the files here directly, and
 `log_viewer/` symlinks to the reference trace produced here, rather than
@@ -324,7 +333,7 @@ keeping their own copies), see `validation/README.md`.
 
 ## Adding an asm test
 
-1. Pick an existing category folder under `validation/asm/`
+1. Pick an existing category folder under `validation/sparc_core/asm/`
    (`integer_alu/`, `floating_point/`, `control_transfer/`,
    `data_transfer/`, `misc/`), or add a new subfolder for a new, focused
    group of tests.
@@ -354,7 +363,7 @@ both recurse automatically.
 
 ## Adding a C test
 
-1. Add a new folder under `validation/C/`, one per test.
+1. Add a new folder under `validation/sparc_core/c/`, one per test.
 2. Write `<name>.c`, freestanding (no libc, see
    [Writing and Running C Programs](writing_and_running_c_programs.md)),
    following the same self-validating shape as the existing benchmarks:
@@ -379,16 +388,16 @@ itself: every opcode, exercised in isolation or as part of a larger C
 program. Alongside it, dedicated test suites validate individual
 components, each living in its own folder:
 
-- **`validation/C/mmu/`**  
+- **`validation/sparc_core/c/mmu/`**  
     The MMU: register access, page-table walks, TLB hit/miss/fill,
     faults (including the trap a faulting store must take), probe and
     flush, bypass. See [Model Components](model_components.md#mmu).
-- **`validation/C/devices/`**  
+- **`validation/sparc_core/c/devices/`**  
     The timer, interrupt controller (including interrupt delivery to a
     real trap handler, priority, masking, and IPIs), and serial device
     (output, polled and interrupt-driven input). Needs
     `core_mmu_devices`. See [Peripheral Devices](peripheral_devices.md).
-- **`validation/C/caches/`**  
+- **`validation/sparc_core/c/caches/`**  
     The L1 caches: write-through, staleness until a flush, device
     registers never cached, atomics on a cached line, and synonyms, in
     every combination of virtual address and context, with the MMU on.
@@ -434,7 +443,7 @@ model/system_models/core_mmu/cpp_model/build.sh
 then run the suite against it:
 
 ```sh
-validation/run_tests.py validation/C/mmu --config core_mmu
+validation/run_tests.py validation/sparc_core/c/mmu --config core_mmu
 ```
 
 This same suite runs unmodified on any other configuration that also
@@ -445,14 +454,14 @@ runner uses `core_only`, which has no MMU, and skips the whole suite.
 
 ## Credits: validation suite of the AJIT SPARC V8 processor
 
-Most of `validation/asm/`'s tests, and the scripts that build and run
+Most of `validation/sparc_core/asm/`'s tests, and the scripts that build and run
 this suite, are adapted from the **AJIT processor project** (IIT
 Bombay), specifically its `ajit32` instruction-level verification suite.
 Many more tests have since been added as part of this project (the
-quad-precision suite, the `validation/C/` benchmarks, and the MMU suite
+quad-precision suite, the `validation/sparc_core/c/` benchmarks, and the MMU suite
 above, none of which exist in AJIT's own tests). Tests adapted directly
 from AJIT carry their original author credit inline, and are listed as
-such in `validation/asm/README.md` and [Authors](authors.md). Tests
+such in `validation/sparc_core/asm/README.md` and [Authors](authors.md). Tests
 developed as part of this project are not AJIT-derived.
 
 A handful of specific, well-understood divergences between this model's

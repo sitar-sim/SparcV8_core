@@ -13,7 +13,7 @@
 
 #include <omp.h>
 #include "multicore_platform.h"
-#include "../../C/mmu/mmu_common.h"
+#include "../../sparc_core/c/mmu/mmu_common.h"
 #include "../openmp/openmp_common.h"
 
 #define MMU_CONTEXTS 4

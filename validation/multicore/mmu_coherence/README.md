@@ -22,4 +22,4 @@ physical address alone. Each test's `.vprj` has `RUN_OPTIONS = --coherent`.
 | `pte_update_through_stale_tlb` | Same | Shared | A store through a TLB entry that is out of date must set the M bit in the entry in memory, not write the old copy back. |
 | `pte_keeps_both_bits` | Same | Shared | One core stores and another loads, each walking at once. The entry ends with both R and M set. |
 
-The one-core versions of the same combinations are in `../../C/caches/synonyms/`.
+The one-core versions of the same combinations are in `../../sparc_core/c/caches/synonyms/`.

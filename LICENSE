@@ -13,7 +13,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 ----------------------------------------------------------------
 
-The functional validation suite under validation/asm/ is adapted from the
+The functional validation suite under validation/sparc_core/asm/ is adapted from the
 AJIT processor project (IIT Bombay) -- see AUTHORS and validation/README.md
 for attribution. Adapted test files retain their original author credit
 inline and are used with thanks (https://github.com/adhuliya/ajit-toolchain).

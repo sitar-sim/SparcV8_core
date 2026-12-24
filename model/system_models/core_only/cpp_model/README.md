@@ -31,7 +31,7 @@ correctness against.
   replaced by `.log`), viewable in `../../../../log_viewer/`.
 - **`run_simple_test.sh`** -- runs the default build against the bundled
   `test_simple_ADD` example (the canonical copy lives in
-  `../../../../validation/test_simple_ADD/`, not a local copy).
+  `../../../../validation/sparc_core/test_simple_ADD/`, not a local copy).
 - **`executable/`**, **`build/`** -- gitignored build output and scratch.
 - **`test_simple_ADD.log`** -- a tracked reference trace (from a
   `--logging` build run against `test_simple_ADD`), used by
@@ -73,7 +73,7 @@ instead (so both can exist in `executable/` at once -- see
 ```sh
 ./build.sh --logging
 ./executable/sparc_sim_cpp_core_only_logging \
-    ../../../../validation/test_simple_ADD/test_simple_ADD.hex
+    ../../../../validation/sparc_core/test_simple_ADD/test_simple_ADD.hex
 ```
 
 Writes `test_simple_ADD.log` into the current directory. Open it in
@@ -90,7 +90,7 @@ To write your own assembly or C program, see
 To run the full validation suite instead, from the repository root:
 
 ```sh
-validation/run_tests.py validation/asm
+validation/run_tests.py validation/sparc_core/asm
 ```
 
 See `../../../../validation/README.md` for the full pipeline.

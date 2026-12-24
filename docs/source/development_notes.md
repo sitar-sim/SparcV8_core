@@ -20,13 +20,14 @@ SparcV8_core/
                                   and sitar_model/ (Sitar-timed driver) subfolders.
     build_scripts/               Shared build logic every configuration's own build.sh invokes.
   validation/
-    asm/                Instruction-level assembly test suite.
-    C/                  Self-validating bare-metal C mini-benchmark suite, including the
-                          component suites C/mmu/, C/devices/ and C/caches/.
+    sparc_core/         One SPARC core, with or without the MMU, devices and caches.
+      asm/                Instruction-level assembly test suite.
+      c/                  Self-validating bare-metal C mini-benchmark suite, including the
+                            component suites c/mmu/, c/devices/ and c/caches/.
+      test_simple_ADD/    Canonical copy of the bundled walkthrough example.
     sparc_apara/        The SPARC using the APARA engine (sparc_apara only).
     apara/              The APARA engine's own test suites and their runner (apara only).
     multicore/          Programs that run on several cores at once (multicore only).
-    test_simple_ADD/    Canonical copy of the bundled walkthrough example.
   compiler/               SPARC V8 cross-toolchain + build scripts.
     include/                Bare-metal C routines for the devices and the APARA engine.
     apara/                  The APARA engine's assembler, disassembler and C compiler.
@@ -68,7 +69,7 @@ of truth for instruction behavior, closely following the SPARC V8 manual
 with section citations throughout. Both drivers call the same methods in
 the same order. A fix to an instruction's semantics, or a new
 instruction, belongs here, not in either driver. The fix then applies
-to both models automatically, and `validation/asm/` runs against both
+to both models automatically, and `validation/sparc_core/asm/` runs against both
 (see [Getting Started](getting_started.md)) and will catch a regression
 in either.
 

@@ -1,9 +1,9 @@
 # Writing and Running C Programs
 
 Hand-assembling an algorithm like a sort or an FFT one instruction at a
-time, the way `validation/asm/`'s tests do, is tedious once the program
+time, the way `validation/sparc_core/asm/`'s tests do, is tedious once the program
 is more than a handful of instructions long (see
-[Validation Suite](validation_suite.md)). `validation/C/` takes the
+[Validation Suite](validation_suite.md)). `validation/sparc_core/c/` takes the
 other approach. A test is written as ordinary, freestanding C, compiled
 with the bundled cross-toolchain, and run the same way. This page
 covers writing one, building and running it, and checking its result.
@@ -30,11 +30,11 @@ program writes characters to it, and the simulator prints them. See
 ## Structuring a test program
 
 A test is an ordinary, freestanding C `main()`. Every test in
-`validation/C/` has the same self-validating shape. It computes
+`validation/sparc_core/c/` has the same self-validating shape. It computes
 something, compares it against a golden value computed once on the host
 and written into the source, and reports pass (1) or fail (0) in
 `%o0`. The following is a real one in full,
-`validation/C/array_sum/array_sum.c`, which sums a small array:
+`validation/sparc_core/c/array_sum/array_sum.c`, which sums a small array:
 
 ```c
 --8<-- "docs/source/examples/array_sum/array_sum.c"
@@ -45,7 +45,7 @@ With the startup files `crt0.s`, `crt0_interrupts.s` and
 return into. (An OpenMP program is the exception. Its `main()` returns,
 and the OpenMP runtime ends the run, see [OpenMP
 Programs](multicore/openmp.md#how-a-program-runs).) A test ends with the
-same mechanism that `validation/asm/` tests use, described in full in
+same mechanism that `validation/sparc_core/asm/` tests use, described in full in
 [Writing and Running Assembly Programs](writing_and_running_assembly_programs.md#the-pass-fail-convention):
 a single line of inline assembly, `__asm__ volatile ("ta 0")`, at the end
 of `main()`.
@@ -56,7 +56,7 @@ file, with the entry point set to `crt0.s`'s own `_start`, and does the
 following:
 
 - enables traps and installs the same 256-entry trap table every
-  `validation/asm/` test installs,
+  `validation/sparc_core/asm/` test installs,
 - sets up a working stack (needed for any C function using a local
   variable, which `%sp` starting at `0` does not provide on its own),
 - initializes `%g1` as the pass/fail sentinel,
@@ -91,7 +91,7 @@ Checking the result is then a single line. Its `.vprj` only ever has to
 check that `%o0` is `1`:
 
 ```
---8<-- "validation/C/array_sum/array_sum.vprj"
+--8<-- "validation/sparc_core/c/array_sum/array_sum.vprj"
 ```
 
 !!! note "The alternative: checking memory directly"
@@ -100,11 +100,11 @@ check that `%o0` is `1`:
     symbol table, or `readelf -s array_sum.elf` directly) still works.
     It is the same
     [`REG`/`MEM` format](validation_suite.md#the-vprj-expected-results-format)
-    that `validation/asm/` uses. The golden value is then kept in two
+    that `validation/sparc_core/asm/` uses. The golden value is then kept in two
     places, the `.vprj` and the source, rather than one. Doing the
     comparison in C and reporting a single pass/fail flag avoids that,
     and makes each test a small benchmark that checks itself. The rest
-    of `validation/C/` has more worked examples.
+    of `validation/sparc_core/c/` has more worked examples.
 
 ---
 
@@ -221,7 +221,7 @@ it. See [Programming the Multicore System](multicore/programming.md), and
 
 ## Adding it to the validation suite
 
-C tests use the same two-phase pipeline as `validation/asm/` (see
+C tests use the same two-phase pipeline as `validation/sparc_core/asm/` (see
 [Validation Suite](validation_suite.md#the-validation-script)).
 `build_hex.py` picks `compiler/assemble.sh` or `compiler/compile_c.sh`
 automatically, based on whether a test's `SOURCES` line names a `.s` or

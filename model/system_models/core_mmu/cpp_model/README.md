@@ -27,7 +27,7 @@ for what the MMU implements.
   `test_simple_ADD` example. This exercises the MMU only in its
   disabled, pass-through state (`test_simple_ADD` never enables it or
   sets up page tables) -- it confirms the MMU-in-the-loop wiring itself
-  works, not translation. See `validation/C/mmu/` for real translation
+  works, not translation. See `validation/sparc_core/c/mmu/` for real translation
   coverage.
 - **`executable/`**, **`build/`** -- gitignored build output and scratch.
 

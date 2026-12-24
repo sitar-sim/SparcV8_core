@@ -20,7 +20,7 @@ repository:
 ```sh
 mkdir -p ~/sparc_programs
 cd ~/sparc_programs
-cp $SPARC_HOME/validation/test_simple_ADD/test_simple_ADD.s test_simple_SUB.s
+cp $SPARC_HOME/validation/sparc_core/test_simple_ADD/test_simple_ADD.s test_simple_SUB.s
 ```
 
 In `test_simple_SUB.s`, the line `add %l0, %l1, %o0` becomes
@@ -148,14 +148,14 @@ A typical test program has the following structure:
 
 The example `test_simple_SUB` has no trap table. It disables traps
 altogether (`wr %g0, %psr`), which is the simplest choice when nothing
-in the test can trap. A test meant for `validation/asm/` uses the full
+in the test can trap. A test meant for `validation/sparc_core/asm/` uses the full
 structure above instead. An unexpected trap is then caught and
 recorded, rather than stopping the processor in a way that looks like a
 normal end.
 
 !!! note "Copy the trap table, do not retype it"
     The 256-entry trap table is always the same. It can be copied
-    unchanged from any test under `validation/asm/`, and then only the
+    unchanged from any test under `validation/sparc_core/asm/`, and then only the
     slot that the test is about needs editing (see [The trap
     table](#the-trap-table) below).
 
@@ -184,7 +184,7 @@ It is expected, and is not a bug.
 Each slot is four instructions: `mov <tt>, %g1; restore; ta 0; nop`. A
 test that checks that a specific trap actually happens, rather than
 only detecting an unexpected one, replaces that one slot with its own
-code. For example, `validation/asm/floating_point/fp_exceptions/overflow.s`
+code. For example, `validation/sparc_core/asm/floating_point/fp_exceptions/overflow.s`
 replaces its `HW_trap_0x08` slot with `inc %g2; rett %r18; nop; nop`.
 This counts the trap and returns, with `rett`, to the instruction after
 the one that trapped, instead of halting. The test can therefore check
@@ -203,7 +203,7 @@ test](validation_suite.md#adding-an-asm-test).
 
 ---
 
-`validation/asm/README.md` credits the AJIT sources from which the
+`validation/sparc_core/asm/README.md` credits the AJIT sources from which the
 assembly tests were adapted. `docs/compliance/README.md` lists the
 specific, understood differences from AJIT's own reference results.
 They are kept apart from the maintained suite, since they are known

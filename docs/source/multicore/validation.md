@@ -146,7 +146,7 @@ so an invalidate has to find its line from the physical address alone. They run 
 | `mmu_coherence/pte_update_through_stale_tlb` | Same | Shared | A store through a TLB entry that is out of date must set the M bit in the entry in memory, not write the old copy back. |
 | `mmu_coherence/pte_keeps_both_bits` | Same | Shared | One core stores and another loads, each walking at once. The entry ends with both R and M set. |
 
-On one core, `validation/C/caches/synonyms/` covers the same combinations, with
+On one core, `validation/sparc_core/c/caches/synonyms/` covers the same combinations, with
 the MMU on and on every configuration with caches. Each test maps one physical page
 at two addresses, and writes through one with a store that misses, a store that hits,
 a byte store, `LDSTUB` and `SWAP`, and reads through the other. The test
@@ -301,10 +301,10 @@ model.
 | A fill in progress installs its line regardless | `fill_race` and `litmus_corr`, on the sitar_model only, since the cpp_model has no such race. |
 | The snoop filter never forgets | `snoop_filter`, in both models. |
 | The instruction cache is not invalidated | `instruction_cache`, in both models. |
-| An older copy of a line is not removed on a fill | `code_aliases` and three others in `C/caches/synonyms/`, in both models. |
-| The search for a line looks only in the set its physical address names | Most of `C/caches/synonyms/` and `mmu_coherence/`, in both models. |
-| A line keeps its virtual address in place of its physical address | Most of `C/caches/synonyms/` and `mmu_coherence/`, in both models. |
-| An atomic does not remove a copy under another address | Six of `C/caches/synonyms/`, in both models. |
+| An older copy of a line is not removed on a fill | `code_aliases` and three others in `sparc_core/c/caches/synonyms/`, in both models. |
+| The search for a line looks only in the set its physical address names | Most of `sparc_core/c/caches/synonyms/` and `mmu_coherence/`, in both models. |
+| A line keeps its virtual address in place of its physical address | Most of `sparc_core/c/caches/synonyms/` and `mmu_coherence/`, in both models. |
+| An atomic does not remove a copy under another address | Six of `sparc_core/c/caches/synonyms/`, in both models. |
 | A store through an uncached alias does not remove the cached copy | `uncached_alias`, in both models. |
 | A fault suppressed by the NF bit removes a line, as an uncached store does | `faulting_access_keeps_line`, in both models. |
 | An invalidate clears the whole set, not just the matching line | `same_va_diff_pa`, in both models. |
@@ -473,9 +473,7 @@ cycles with the defaults. `--programs` runs only the programs named.
 The single-core suites run on this configuration too, on core 0 alone.
 
 ```sh
-for d in asm C test_simple_ADD; do
-    SPARC_RUN_CORES=1 validation/run_tests.py validation/$d --config multicore
-done
+SPARC_RUN_CORES=1 validation/run_tests.py validation/sparc_core --config multicore
 ```
 
 With one core running, both models reproduce `core_l1cache_mmu_devices`

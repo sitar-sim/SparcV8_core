@@ -33,7 +33,7 @@ full design.
 - **`run_simple_test.sh`** -- runs the default build against the bundled
   `test_simple_ADD` example. Like `core_mmu/cpp_model/run_simple_test.sh`,
   this only exercises the MMU in its disabled, pass-through state. See
-  `validation/C/mmu/` for real translation coverage, run against this
+  `validation/sparc_core/c/mmu/` for real translation coverage, run against this
   driver via `--sitar --config core_mmu` (below).
 - **`executable/`**, **`build/`** -- gitignored build output and scratch.
 
@@ -86,9 +86,9 @@ To run the full validation suite (asm, C, and the MMU-specific suite)
 against this driver instead of `cpp_model`, from the repository root:
 
 ```sh
-validation/run_tests.py validation/asm --sitar --config core_mmu
-validation/run_tests.py validation/C --sitar --config core_mmu
-validation/run_tests.py validation/C/mmu --sitar --config core_mmu
+validation/run_tests.py validation/sparc_core/asm --sitar --config core_mmu
+validation/run_tests.py validation/sparc_core/c --sitar --config core_mmu
+validation/run_tests.py validation/sparc_core/c/mmu --sitar --config core_mmu
 ```
 
 To change a knob, edit `src/System.sitar`'s consolidated `init` block

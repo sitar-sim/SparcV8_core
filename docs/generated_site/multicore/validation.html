@@ -3126,7 +3126,7 @@ so an invalidate has to find its line from the physical address alone. They run 
 </tr>
 </tbody>
 </table>
-<p>On one core, <code>validation/C/caches/synonyms/</code> covers the same combinations, with
+<p>On one core, <code>validation/sparc_core/c/caches/synonyms/</code> covers the same combinations, with
 the MMU on and on every configuration with caches. Each test maps one physical page
 at two addresses, and writes through one with a store that misses, a store that hits,
 a byte store, <code>LDSTUB</code> and <code>SWAP</code>, and reads through the other. The test
@@ -3459,19 +3459,19 @@ model.</p>
 </tr>
 <tr>
 <td>An older copy of a line is not removed on a fill</td>
-<td><code>code_aliases</code> and three others in <code>C/caches/synonyms/</code>, in both models.</td>
+<td><code>code_aliases</code> and three others in <code>sparc_core/c/caches/synonyms/</code>, in both models.</td>
 </tr>
 <tr>
 <td>The search for a line looks only in the set its physical address names</td>
-<td>Most of <code>C/caches/synonyms/</code> and <code>mmu_coherence/</code>, in both models.</td>
+<td>Most of <code>sparc_core/c/caches/synonyms/</code> and <code>mmu_coherence/</code>, in both models.</td>
 </tr>
 <tr>
 <td>A line keeps its virtual address in place of its physical address</td>
-<td>Most of <code>C/caches/synonyms/</code> and <code>mmu_coherence/</code>, in both models.</td>
+<td>Most of <code>sparc_core/c/caches/synonyms/</code> and <code>mmu_coherence/</code>, in both models.</td>
 </tr>
 <tr>
 <td>An atomic does not remove a copy under another address</td>
-<td>Six of <code>C/caches/synonyms/</code>, in both models.</td>
+<td>Six of <code>sparc_core/c/caches/synonyms/</code>, in both models.</td>
 </tr>
 <tr>
 <td>A store through an uncached alias does not remove the cached copy</td>
@@ -3780,9 +3780,7 @@ The threads programs are slower on the sitar_model with the caches off, up to ab
 cycles with the defaults. <code>--programs</code> runs only the programs named.</p>
 <h3 id="one-core">One core<a class="headerlink" href="#one-core" title="Permanent link">&para;</a></h3>
 <p>The single-core suites run on this configuration too, on core 0 alone.</p>
-<div class="language-sh highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="k">for</span><span class="w"> </span>d<span class="w"> </span><span class="k">in</span><span class="w"> </span>asm<span class="w"> </span>C<span class="w"> </span>test_simple_ADD<span class="p">;</span><span class="w"> </span><span class="k">do</span>
-</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">    </span><span class="nv">SPARC_RUN_CORES</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>validation/run_tests.py<span class="w"> </span>validation/<span class="nv">$d</span><span class="w"> </span>--config<span class="w"> </span>multicore
-</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="k">done</span>
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nv">SPARC_RUN_CORES</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>validation/run_tests.py<span class="w"> </span>validation/sparc_core<span class="w"> </span>--config<span class="w"> </span>multicore
 </span></code></pre></div>
 <p>With one core running, both models reproduce <code>core_l1cache_mmu_devices</code>
 cycle for cycle, so these runs also check that the multicore models

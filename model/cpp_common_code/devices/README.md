@@ -33,4 +33,4 @@ and run on its own (the build line is in each file's header comment):
 `test_scratch_pad.cpp`.
 They live one folder down so the model build scripts' one-level
 `*/*.cpp` glob does not pick up their `main()`. Whole-system device
-tests, run as SPARC programs, are in `validation/C/devices/`.
+tests, run as SPARC programs, are in `validation/sparc_core/c/devices/`.

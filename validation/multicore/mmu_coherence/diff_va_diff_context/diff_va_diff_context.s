@@ -868,7 +868,7 @@ set_context:
 	st	%g1, [%fp-8]
 	ld	[%fp-4], %g1
 	ld	[%fp-8], %g2
-! 96 "validation/multicore/mmu_coherence/diff_va_diff_context/../../../C/mmu/mmu_common.h" 1
+! 96 "validation/multicore/mmu_coherence/diff_va_diff_context/../../../sparc_core/c/mmu/mmu_common.h" 1
 	sta %g1, [%g2] 0x04
 ! 0 "" 2
 	restore
@@ -895,7 +895,7 @@ start_mmu:
 	st	%g1, [%fp-16]
 	ld	[%fp-12], %g1
 	ld	[%fp-16], %g2
-! 96 "validation/multicore/mmu_coherence/diff_va_diff_context/../../../C/mmu/mmu_common.h" 1
+! 96 "validation/multicore/mmu_coherence/diff_va_diff_context/../../../sparc_core/c/mmu/mmu_common.h" 1
 	sta %g1, [%g2] 0x04
 ! 0 "" 2
 	ld	[%fp+68], %o0
@@ -906,7 +906,7 @@ start_mmu:
 	st	%g0, [%fp-8]
 	ld	[%fp-4], %g1
 	ld	[%fp-8], %g2
-! 96 "validation/multicore/mmu_coherence/diff_va_diff_context/../../../C/mmu/mmu_common.h" 1
+! 96 "validation/multicore/mmu_coherence/diff_va_diff_context/../../../sparc_core/c/mmu/mmu_common.h" 1
 	sta %g1, [%g2] 0x04
 ! 0 "" 2
 	restore

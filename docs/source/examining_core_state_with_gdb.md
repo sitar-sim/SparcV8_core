@@ -76,7 +76,7 @@ for when and why.
 
 This uses a small, frozen copy of the `array_sum` test committed
 alongside this page (`docs/source/examples/array_sum/`), rather than
-`validation/C/array_sum/` directly. It was built once with the toolchain
+`validation/sparc_core/c/array_sum/` directly. It was built once with the toolchain
 this repository vendors, so the addresses below stay correct regardless
 of which cross-compiler version you have installed. The source:
 

@@ -17,4 +17,4 @@ Both accept the cache options `--icache-lines`, `--icache-ways`,
 `--dcache-lines`, `--dcache-ways` and `--always-cacheable`, besides
 `core_mmu_devices`' own serial and timer options. See [Model
 Components](https://sitar-sim.github.io/SparcV8_core/model_components.html#caches)
-for what the caches do, and `validation/C/caches/` for their tests.
+for what the caches do, and `validation/sparc_core/c/caches/` for their tests.

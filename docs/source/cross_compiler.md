@@ -16,7 +16,7 @@ release:
 See [Installation](installation.md) step 4 to install it.
 
 It exists for one narrow purpose: building this project's own
-`validation/asm/` and `validation/C/` tests, with no setup beyond
+`validation/sparc_core/asm/` and `validation/sparc_core/c/` tests, with no setup beyond
 installing the bundled release. Two scripts, `compiler/assemble.sh` and
 `compiler/compile_c.sh`, drive it to build this project's own test
 programs (see

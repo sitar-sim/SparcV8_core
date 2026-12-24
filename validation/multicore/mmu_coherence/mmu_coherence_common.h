@@ -15,7 +15,7 @@
 
 #include "../multicore_common.h"
 #include "multicore_sync.h"
-#include "../../C/mmu/mmu_common.h"
+#include "../../sparc_core/c/mmu/mmu_common.h"
 
 #define CONTEXTS 4
 

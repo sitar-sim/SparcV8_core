@@ -22,7 +22,7 @@ python3 validation/run_tests.py validation/sparc_apara --config sparc_apara --si
 | `linalg/` | Linear algebra offloaded to the engine: a matrix product on four threads, SAXPY and a four-thread dot product compiled from C, and a dense layer from a C kernel tuned with the compiler's directives. |
 
 Every test reports like the device tests (`apara_common.h`, Ref
-`../C/devices/devices_common.h`): `%o0` = 1 if every check passed,
+`../sparc_core/c/devices/devices_common.h`): `%o0` = 1 if every check passed,
 `%o1` one bit per check, listed in the test's header comment. The SPARC
 program computes the expected results itself (with 32-bit integer
 arithmetic: there is no 64-bit multiply on the SPARC side, and the

@@ -10,7 +10,7 @@
 // Every core checks:
 //   0. a call chain deeper than the register windows returns the right value
 #include "../../multicore_common.h"
-#include "../../../C/mmu/mmu_common.h"
+#include "../../../sparc_core/c/mmu/mmu_common.h"
 
 #define DEPTH 40
 

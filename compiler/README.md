@@ -20,7 +20,7 @@ into a memory image loadable by the model (see `model/MemCore`).
 - `bin/sparc-elf-gcc`, `libexec/gcc/sparc-elf/4.4.3/cc1`,
   `lib/gcc/sparc-elf/4.4.3/include/` — a minimal, freestanding C compiler
   (GCC 4.4.3, `--with-newlib --without-headers`), just enough to build the
-  bare-metal C tests under `validation/C/`. See `compile_c.sh` and
+  bare-metal C tests under `validation/sparc_core/c/`. See `compile_c.sh` and
   `crt0.s` below for how it's actually used, and "Building your own
   toolchain" below for a different, better-supported path if you want to
   write more serious C programs of your own.
@@ -45,7 +45,7 @@ tools `assemble.sh` uses for `.s` sources. See the comment at the top of
 `compile_c.sh` for the full sequence, and `crt0.s` (linked ahead of every C
 test's own object, entry point overridden to its `_start`) for how a C
 test's `main()` gets a working stack, enabled traps, and the same 256-entry
-trap table and pass/fail halt convention every `validation/asm/` test uses
+trap table and pass/fail halt convention every `validation/sparc_core/asm/` test uses
 by hand.
 
 `crt0_interrupts.s` is an alternative startup file for programs that
@@ -110,7 +110,7 @@ only the zip is tracked.
 ## Building your own toolchain (optional)
 
 The bundled `sparc-elf-gcc` above exists for one narrow purpose: building
-this repo's own `validation/C/` tests, with no setup required. It's old
+this repo's own `validation/sparc_core/c/` tests, with no setup required. It's old
 (GCC 4.4.3, from 2010), 32-bit-x86-only, and freestanding-only (no C
 library at all). If you want to write and compile more serious C programs
 of your own against this model, rather than just regenerate the bundled

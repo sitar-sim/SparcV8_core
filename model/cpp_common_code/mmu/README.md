@@ -69,7 +69,7 @@ gives smaller numbers (2/8/16/64) -- see `MmuConfig.h`'s own comment for
 the discrepancy; the doc is treated as authoritative here.
 
 Verified these are genuine parameters, not just numbers that happen to
-work today: rebuilt and ran the full `validation/C/mmu/` suite (12
+work today: rebuilt and ran the full `validation/sparc_core/c/mmu/` suite (12
 tests) with each of `MMU_TLB_LEVEL0/1/2_ENTRIES`, `MMU_TLB_LEVEL3_WAYS`,
 and `MMU_TLB_LEVEL3_SETS` changed to a different value in turn (12/12
 passing every time, with one expected, documented exception --
@@ -115,7 +115,7 @@ speed detail -- disabling the TLB changes `MmuStats`' hit/miss/walk
 counters (see the worked example below), even though translation results
 themselves are unaffected either way.
 
-Verified: ran all 12 `validation/C/mmu/` tests with `MmuCore::tlbEnabled`
+Verified: ran all 12 `validation/sparc_core/c/mmu/` tests with `MmuCore::tlbEnabled`
 forced off (via the `MMU_TLB_ENABLED=0` environment variable `core_mmu`'s
 `sparc_sim.cpp` checks purely for this kind of manual testing -- not part
 of the documented CLI, and invisible to `run_tests.py`'s normal
@@ -144,7 +144,7 @@ later.
 
 ## Test coverage
 
-`validation/C/mmu/` (12 tests) covers translation (all four
+`validation/sparc_core/c/mmu/` (12 tests) covers translation (all four
 walk-termination levels), register read/write, the full
 access-permission fault matrix, all five probe types, the atomic
 load-store compliance deviation, selective flush by type, R/M-bit

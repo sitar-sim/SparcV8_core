@@ -6,35 +6,58 @@ only (no SPARC timing/pipeline tests); the APARA engine's own suites,
 
 ## What's here
 
-- `asm/` -- hand-written, opcode-level assembly tests. See `asm/README.md`.
-- `C/` -- bare-metal C tests. See `C/README.md`. Besides the
-  benchmarks, it holds one folder per component suite: `mmu/`,
-  `devices/`, `caches/`, each needing a configuration that has that
-  component.
+The suites are grouped by the system they test. Each top-level folder
+below is one system, and its `REQUIRES` file says which configurations
+can run it.
+
+| Folder | System under test | Configurations |
+|---|---|---|
+| `sparc_core/` | One SPARC core, with or without the MMU, devices and caches | every SPARC configuration (its component suites need more, see below) |
+| `apara/` | The APARA engine alone | `apara` |
+| `sparc_apara/` | One SPARC core using one APARA engine | `sparc_apara` |
+| `multicore/` | Several SPARC cores sharing memory and devices | `multicore` |
+
+A later system, such as several cores each using engines, gets a folder
+of its own at this level. Programs that measure rather than check, such
+as benchmarks and simulation speedups, are kept out of `validation/`.
+The shared tools stay at the top: `run_tests.py`, `build_hex.py`,
+`vprj.py` and `clean.sh`.
+
+Until December 2026 the SPARC core's suites were `validation/asm/`,
+`validation/C/` and `validation/test_simple_ADD/`. A clone updated across
+that change keeps its untracked build outputs (`.o`, `.elf`, `.expected`,
+logs) in those old folders. They hold no `.vprj`, so the runner never
+sees them, and the old folders can be deleted once they hold nothing of
+your own.
+
+- `sparc_core/asm/` -- hand-written, opcode-level assembly tests. See
+  `sparc_core/asm/README.md`.
+- `sparc_core/c/` -- bare-metal C tests. See `sparc_core/c/README.md`.
+  Besides the benchmarks, it holds one folder per component suite:
+  `mmu/`, `devices/`, `caches/`, each needing a configuration that has
+  that component.
+- `sparc_core/test_simple_ADD/` -- one more `.vprj` test, but its main
+  job is as the small example program used throughout the docs and every
+  configuration's own `run_simple_test.sh` script, which reads it from
+  here directly rather than keeping a duplicate `.s`/`.hex`/`.objdump`.
+  Its two reference traces (`test_simple_ADD.cpp_model.log`,
+  `test_simple_ADD.sitar_model.log`) run the other way: each is a
+  symlink back to `test_simple_ADD.log` in the `core_only` model folder
+  that actually produces it (a trace file is always named after the hex
+  file it ran, see `../docs/source/logging.md`), so building and running
+  the example there keeps the tracked trace here up to date directly,
+  nothing to manually copy. `log_viewer/test_simple_ADD.log` symlinks to
+  the cpp one, for the log viewer's own demo (same name throughout, not
+  a differently-named copy).
+- `apara/` -- the APARA engine's own tests (mcode and C programs,
+  functional and timing, hazards, the branch predictor), on the
+  standalone `apara` configuration, with their own runner,
+  `apara/run_tests.py`. See `apara/README.md`.
 - `sparc_apara/` -- C programs for the SPARC that use an APARA engine:
   setup, threads, interference, linear algebra (the `sparc_apara`
   configuration). See `sparc_apara/README.md`.
 - `multicore/` -- programs that run on several cores at once (the
   `multicore` configuration). See `multicore/README.md`.
-- `apara/` -- the APARA engine's own tests (mcode and C programs,
-  functional and timing, hazards, the branch predictor), on the
-  standalone `apara` configuration, with their own runner,
-  `apara/run_tests.py`. See `apara/README.md`.
-- `test_simple_ADD/` -- one more `.vprj` test, but its main job is as
-  the small example program used throughout the docs and both models'
-  own `run_simple_test.sh` scripts
-  (`model/system_models/core_only/cpp_model/`,
-  `model/system_models/core_only/sitar_model/`), which read it from here
-  directly rather than keeping their own duplicate `.s`/`.hex`/`.objdump`.
-  Its two reference traces (`test_simple_ADD.cpp_model.log`,
-  `test_simple_ADD.sitar_model.log`) run the other way: each is a
-  symlink back to `test_simple_ADD.log` in the model folder that
-  actually produces it (a trace file is always named after the hex file
-  it ran, see `../docs/source/logging.md`), so building and running the
-  example there keeps the tracked trace here up to date directly,
-  nothing to manually copy. `log_viewer/test_simple_ADD.log` symlinks to
-  the cpp one, for the log viewer's own demo (same name throughout, not
-  a differently-named copy).
 
 Every SPARC test is a `<TEST>.<s|c>` + `<TEST>.vprj` pair. `.vprj`
 lists the expected final state as `REG`/`MEM` checks. (The APARA
@@ -52,7 +75,7 @@ lists the folders it skipped, so the whole tree can be run against any
 configuration:
 
 ```bash
-python3 validation/run_tests.py validation --config core_only     # asm/, C/ benchmarks
+python3 validation/run_tests.py validation --config core_only     # sparc_core/ without its component suites
 python3 validation/run_tests.py validation --config sparc_apara   # everything but apara/
 python3 validation/apara/run_tests.py                             # apara/, on the apara configuration
 ```

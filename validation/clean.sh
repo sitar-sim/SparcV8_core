@@ -11,7 +11,7 @@
 # (see validation/README.md) specifically so the test suite can be run
 # without a cross-compiler installed; only .s/.c/.vprj changes should
 # require regenerating them, via build_hex.py. Also deliberately does NOT
-# remove C/'s compiler-generated .s or .objdump (see compiler/compile_c.sh)
+# remove sparc_core/c/'s compiler-generated .s or .objdump (see compiler/compile_c.sh)
 # -- unlike a .o/.elf, both are human-readable and committed on purpose, so
 # someone can step through a small C test's actual generated code without
 # needing the toolchain installed.

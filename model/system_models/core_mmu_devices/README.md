@@ -19,4 +19,4 @@ memory, the same way the AJIT processor organizes them.
 
 See [Model
 Configurations](https://sitar-sim.github.io/SparcV8_core/model_configurations.html)
-for the block diagram, and `validation/C/devices/` for the device tests.
+for the block diagram, and `validation/sparc_core/c/devices/` for the device tests.

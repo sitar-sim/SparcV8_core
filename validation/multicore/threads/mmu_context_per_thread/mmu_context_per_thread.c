@@ -17,7 +17,7 @@
 //   4. (PREEMPT) the threads were preempted, more than once each on average.
 
 #include "../threads_common.h"
-#include "../../../C/mmu/mmu_common.h"
+#include "../../../sparc_core/c/mmu/mmu_common.h"
 
 #define CONTEXTS 4
 #ifdef PREEMPT

@@ -4,7 +4,7 @@
 ! test's own compiled object by compile_c.sh (entry point overridden to
 ! _start there, via `sparc-elf-ld -e _start`).
 !
-! Does the same setup every validation/asm/ test does by hand (see "Anatomy
+! Does the same setup every validation/sparc_core/asm/ test does by hand (see "Anatomy
 ! of a test" in writing_and_running_assembly_programs.md): enables traps,
 ! points TBR at a full 256-entry trap table, and initializes %g1 as the
 ! pass/fail sentinel, so a C test's `ta 0` halts exactly the same way an
@@ -23,7 +23,7 @@
 ! already left CWP pointing at a window other than 0. Writing PSR (with
 ! a CWP field of 0) switches the window back to 0, which would silently
 ! hide any register value (including %sp) set beforehand in the old
-! window. Every validation/asm/ test structures things the same way,
+! window. Every validation/sparc_core/asm/ test structures things the same way,
 ! doing all of its own work only after this same PSR/TBR setup block.
 
 .global _start

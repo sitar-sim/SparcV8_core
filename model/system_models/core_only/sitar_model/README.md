@@ -38,7 +38,7 @@ comes from `SparcCore`.
   `sitar` CLI on `PATH` (see the sibling `sitar` repo).
 - **`run_simple_test.sh`** -- runs the default build against the bundled
   `test_simple_ADD` example (the canonical copy lives in
-  `../../../../validation/test_simple_ADD/`, not a local copy).
+  `../../../../validation/sparc_core/test_simple_ADD/`, not a local copy).
 - **`executable/`**, **`build/`** -- gitignored build output and scratch
   (`build/Output/` is the translated `.sitar` -> `.cpp`/`.h` output).
 - **`test_simple_ADD.log`** -- a tracked reference trace (from a
@@ -97,7 +97,7 @@ in `executable/` at once), and is run directly:
 ```sh
 ./build.sh --logging
 ./executable/sparc_sim_sitar_core_only_logging \
-    ../../../../validation/test_simple_ADD/test_simple_ADD.hex
+    ../../../../validation/sparc_core/test_simple_ADD/test_simple_ADD.hex
 ```
 
 This writes two files into the current directory, instead of Sitar's
@@ -141,5 +141,5 @@ To run the full validation suite instead, against this Sitar-timed model
 rather than the plain C++ one, from the repository root:
 
 ```sh
-validation/run_tests.py validation/asm --sitar
+validation/run_tests.py validation/sparc_core/asm --sitar
 ```

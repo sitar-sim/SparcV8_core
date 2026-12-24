@@ -2475,9 +2475,9 @@
 
 <h1 id="writing-and-running-c-programs">Writing and Running C Programs<a class="headerlink" href="#writing-and-running-c-programs" title="Permanent link">&para;</a></h1>
 <p>Hand-assembling an algorithm like a sort or an FFT one instruction at a
-time, the way <code>validation/asm/</code>'s tests do, is tedious once the program
+time, the way <code>validation/sparc_core/asm/</code>'s tests do, is tedious once the program
 is more than a handful of instructions long (see
-<a href="validation_suite.html">Validation Suite</a>). <code>validation/C/</code> takes the
+<a href="validation_suite.html">Validation Suite</a>). <code>validation/sparc_core/c/</code> takes the
 other approach. A test is written as ordinary, freestanding C, compiled
 with the bundled cross-toolchain, and run the same way. This page
 covers writing one, building and running it, and checking its result.</p>
@@ -2497,15 +2497,15 @@ program writes characters to it, and the simulator prints them. See
 <hr />
 <h2 id="structuring-a-test-program">Structuring a test program<a class="headerlink" href="#structuring-a-test-program" title="Permanent link">&para;</a></h2>
 <p>A test is an ordinary, freestanding C <code>main()</code>. Every test in
-<code>validation/C/</code> has the same self-validating shape. It computes
+<code>validation/sparc_core/c/</code> has the same self-validating shape. It computes
 something, compares it against a golden value computed once on the host
 and written into the source, and reports pass (1) or fail (0) in
 <code>%o0</code>. The following is a real one in full,
-<code>validation/C/array_sum/array_sum.c</code>, which sums a small array:</p>
+<code>validation/sparc_core/c/array_sum/array_sum.c</code>, which sums a small array:</p>
 <div class="language-c highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1">// array_sum.c</span>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1">//</span>
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1">// A first bare-metal C validation test, and the template every other</span>
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1">// validation/C/ test follows: sums the elements of a small integer array</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1">// validation/sparc_core/c/ test follows: sums the elements of a small integer array</span>
 </span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1">// in a loop, then checks the result against a golden value computed once</span>
 </span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1">// on the host machine (here, by hand: 1+2+3+4+5=15) and hardcoded below.</span>
 </span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1">// Self-validating this way means the .vprj only ever has to check one</span>
@@ -2514,7 +2514,7 @@ and written into the source, and reports pass (1) or fail (0) in
 </span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1">//</span>
 </span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1">// See docs/writing_and_running_c_programs.md and compiler/crt0.s for how</span>
 </span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1">// this gets a working stack, trap table, and pass/fail halt convention,</span>
-</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1">// the same way every validation/asm/ test does.</span>
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1">// the same way every validation/sparc_core/asm/ test does.</span>
 </span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
 </span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
 </span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="p">{</span>
@@ -2551,7 +2551,7 @@ and written into the source, and reports pass (1) or fail (0) in
 return into. (An OpenMP program is the exception. Its <code>main()</code> returns,
 and the OpenMP runtime ends the run, see <a href="multicore/openmp.html#how-a-program-runs">OpenMP
 Programs</a>.) A test ends with the
-same mechanism that <code>validation/asm/</code> tests use, described in full in
+same mechanism that <code>validation/sparc_core/asm/</code> tests use, described in full in
 <a href="writing_and_running_assembly_programs.html#the-pass-fail-convention">Writing and Running Assembly Programs</a>:
 a single line of inline assembly, <code>__asm__ volatile ("ta 0")</code>, at the end
 of <code>main()</code>.</p>
@@ -2561,7 +2561,7 @@ file, with the entry point set to <code>crt0.s</code>'s own <code>_start</code>,
 following:</p>
 <ul>
 <li>enables traps and installs the same 256-entry trap table every
-  <code>validation/asm/</code> test installs,</li>
+  <code>validation/sparc_core/asm/</code> test installs,</li>
 <li>sets up a working stack (needed for any C function using a local
   variable, which <code>%sp</code> starting at <code>0</code> does not provide on its own),</li>
 <li>initializes <code>%g1</code> as the pass/fail sentinel,</li>
@@ -2618,11 +2618,11 @@ via a <code>.vprj</code> <code>MEM</code> line (the address found in the <code>.
 symbol table, or <code>readelf -s array_sum.elf</code> directly) still works.
 It is the same
 <a href="validation_suite.html#the-vprj-expected-results-format"><code>REG</code>/<code>MEM</code> format</a>
-that <code>validation/asm/</code> uses. The golden value is then kept in two
+that <code>validation/sparc_core/asm/</code> uses. The golden value is then kept in two
 places, the <code>.vprj</code> and the source, rather than one. Doing the
 comparison in C and reporting a single pass/fail flag avoids that,
 and makes each test a small benchmark that checks itself. The rest
-of <code>validation/C/</code> has more worked examples.</p>
+of <code>validation/sparc_core/c/</code> has more worked examples.</p>
 </div>
 <hr />
 <h2 id="building-and-running-it">Building and running it<a class="headerlink" href="#building-and-running-it" title="Permanent link">&para;</a></h2>
@@ -2739,7 +2739,7 @@ it. See <a href="multicore/programming.html">Programming the Multicore System</a
 <a href="multicore/openmp.html">OpenMP Programs</a> for programs that use OpenMP's pragmas.</p>
 <hr />
 <h2 id="adding-it-to-the-validation-suite">Adding it to the validation suite<a class="headerlink" href="#adding-it-to-the-validation-suite" title="Permanent link">&para;</a></h2>
-<p>C tests use the same two-phase pipeline as <code>validation/asm/</code> (see
+<p>C tests use the same two-phase pipeline as <code>validation/sparc_core/asm/</code> (see
 <a href="validation_suite.html#the-validation-script">Validation Suite</a>).
 <code>build_hex.py</code> picks <code>compiler/assemble.sh</code> or <code>compiler/compile_c.sh</code>
 automatically, based on whether a test's <code>SOURCES</code> line names a <code>.s</code> or

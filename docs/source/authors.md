@@ -19,7 +19,7 @@ for that project's contributors.
 
 ## Credits
 
-The functional validation suite under `validation/asm/` is adapted from
+The functional validation suite under `validation/sparc_core/asm/` is adapted from
 the **AJIT processor project** (IIT Bombay), specifically its `ajit32`
 instruction-level verification suite:
 
@@ -35,7 +35,7 @@ above:
 - Aniket Deshmukh
 - Ashfaque Ahammed
 
-See `validation/asm/README.md` for which tests were adapted as-is versus
+See `validation/sparc_core/asm/README.md` for which tests were adapted as-is versus
 written new for this project (the quad-precision suite), and
 `docs/compliance/README.md` for a handful of specific, documented divergences
 between this model's behavior and AJIT's own reference results.

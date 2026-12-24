@@ -9,7 +9,7 @@ IIT Bombay
 Credits
 -------
 
-The functional validation suite under `validation/asm/` is adapted from the
+The functional validation suite under `validation/sparc_core/asm/` is adapted from the
 **AJIT processor project** (IIT Bombay), specifically its `ajit32`
 instruction-level verification suite:
 

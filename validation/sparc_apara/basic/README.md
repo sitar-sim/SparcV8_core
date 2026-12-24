@@ -6,7 +6,7 @@ run on a configuration that has one (`sparc_apara`). Each is a C program using
 (`kernel.mcode`, named by an `MCODE =` line of the test's `.vprj`;
 `validation/build_hex.py` turns it into `kernel.mcode.h`, Ref
 `compiler/apara/apara_obj_to_c.py`). Reporting is the same as
-`validation/C/devices/` (`../apara_common.h`). See `../README.md`.
+`validation/sparc_core/c/devices/` (`../apara_common.h`). See `../README.md`.
 
 | Test | Checks |
 |---|---|

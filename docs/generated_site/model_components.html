@@ -2599,7 +2599,7 @@ properties:</p>
 <li><strong>Not coherent by default</strong><br />
     The caches do not see memory changed behind their back, for example
     by a bypass store or, in <code>multicore</code>, by another core, so a program that does that must flush first (see
-    <code>validation/C/caches/stale_until_flush</code>). In particular,
+    <code>validation/sparc_core/c/caches/stale_until_flush</code>). In particular,
     self-modifying code must execute <code>FLUSH</code> before running the new
     instructions, as the SPARC manual requires. In <code>multicore</code>, the
     <code>--coherent</code> option removes a line from other cores' caches when a

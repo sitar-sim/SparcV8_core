@@ -2475,13 +2475,13 @@ for when and why.</p>
 <h2 id="a-first-walkthrough">A first walkthrough<a class="headerlink" href="#a-first-walkthrough" title="Permanent link">&para;</a></h2>
 <p>This uses a small, frozen copy of the <code>array_sum</code> test committed
 alongside this page (<code>docs/source/examples/array_sum/</code>), rather than
-<code>validation/C/array_sum/</code> directly. It was built once with the toolchain
+<code>validation/sparc_core/c/array_sum/</code> directly. It was built once with the toolchain
 this repository vendors, so the addresses below stay correct regardless
 of which cross-compiler version you have installed. The source:</p>
 <div class="language-c highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1">// array_sum.c</span>
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1">//</span>
 </span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1">// A first bare-metal C validation test, and the template every other</span>
-</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1">// validation/C/ test follows: sums the elements of a small integer array</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1">// validation/sparc_core/c/ test follows: sums the elements of a small integer array</span>
 </span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1">// in a loop, then checks the result against a golden value computed once</span>
 </span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1">// on the host machine (here, by hand: 1+2+3+4+5=15) and hardcoded below.</span>
 </span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1">// Self-validating this way means the .vprj only ever has to check one</span>
@@ -2490,7 +2490,7 @@ of which cross-compiler version you have installed. The source:</p>
 </span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c1">//</span>
 </span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c1">// See docs/writing_and_running_c_programs.md and compiler/crt0.s for how</span>
 </span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="c1">// this gets a working stack, trap table, and pass/fail halt convention,</span>
-</span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="c1">// the same way every validation/asm/ test does.</span>
+</span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="c1">// the same way every validation/sparc_core/asm/ test does.</span>
 </span><span id="__span-2-14"><a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>
 </span><span id="__span-2-15"><a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
 </span><span id="__span-2-16"><a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="p">{</span>

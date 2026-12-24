@@ -1,6 +1,6 @@
 # docs/source/examples/array_sum/
 
-A frozen copy of `validation/C/array_sum/`'s source, built once with this
+A frozen copy of `validation/sparc_core/c/array_sum/`'s source, built once with this
 repository's own vendored toolchain and committed here alongside its
 `.hex`, `.objdump` and `.expected` files. It is used by the walkthrough
 in [`docs/source/examining_core_state_with_gdb.md`](../../examining_core_state_with_gdb.md).

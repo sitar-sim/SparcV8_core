@@ -2514,7 +2514,7 @@ example is a copy of the program <code>test_simple_ADD</code>, changed to use
 repository:</p>
 <div class="language-sh highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>mkdir<span class="w"> </span>-p<span class="w"> </span>~/sparc_programs
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">cd</span><span class="w"> </span>~/sparc_programs
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>cp<span class="w"> </span><span class="nv">$SPARC_HOME</span>/validation/test_simple_ADD/test_simple_ADD.s<span class="w"> </span>test_simple_SUB.s
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>cp<span class="w"> </span><span class="nv">$SPARC_HOME</span>/validation/sparc_core/test_simple_ADD/test_simple_ADD.s<span class="w"> </span>test_simple_SUB.s
 </span></code></pre></div>
 <p>In <code>test_simple_SUB.s</code>, the line <code>add %l0, %l1, %o0</code> becomes
 <code>sub %l0, %l1, %o0</code>.</p>
@@ -2645,14 +2645,14 @@ convention</a> below describes them in full.</p>
 </span></code></pre></div>
 <p>The example <code>test_simple_SUB</code> has no trap table. It disables traps
 altogether (<code>wr %g0, %psr</code>), which is the simplest choice when nothing
-in the test can trap. A test meant for <code>validation/asm/</code> uses the full
+in the test can trap. A test meant for <code>validation/sparc_core/asm/</code> uses the full
 structure above instead. An unexpected trap is then caught and
 recorded, rather than stopping the processor in a way that looks like a
 normal end.</p>
 <div class="admonition note">
 <p class="admonition-title">Copy the trap table, do not retype it</p>
 <p>The 256-entry trap table is always the same. It can be copied
-unchanged from any test under <code>validation/asm/</code>, and then only the
+unchanged from any test under <code>validation/sparc_core/asm/</code>, and then only the
 slot that the test is about needs editing (see <a href="#the-trap-table">The trap
 table</a> below).</p>
 </div>
@@ -2678,7 +2678,7 @@ It is expected, and is not a bug.</p>
 <p>Each slot is four instructions: <code>mov &lt;tt&gt;, %g1; restore; ta 0; nop</code>. A
 test that checks that a specific trap actually happens, rather than
 only detecting an unexpected one, replaces that one slot with its own
-code. For example, <code>validation/asm/floating_point/fp_exceptions/overflow.s</code>
+code. For example, <code>validation/sparc_core/asm/floating_point/fp_exceptions/overflow.s</code>
 replaces its <code>HW_trap_0x08</code> slot with <code>inc %g2; rett %r18; nop; nop</code>.
 This counts the trap and returns, with <code>rett</code>, to the instruction after
 the one that trapped, instead of halting. The test can therefore check
@@ -2692,7 +2692,7 @@ checked again whenever the model changes, gets a <code>.vprj</code> file for the
 validation script. See <a href="validation_suite.html#adding-an-asm-test">Validation Suite: Adding an asm
 test</a>.</p>
 <hr />
-<p><code>validation/asm/README.md</code> credits the AJIT sources from which the
+<p><code>validation/sparc_core/asm/README.md</code> credits the AJIT sources from which the
 assembly tests were adapted. <code>docs/compliance/README.md</code> lists the
 specific, understood differences from AJIT's own reference results.
 They are kept apart from the maintained suite, since they are known

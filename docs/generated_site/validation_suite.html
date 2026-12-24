@@ -2585,16 +2585,16 @@
 <p>Validating a processor model can mean different things: functional
 (does each instruction do the right thing), timing or microarchitectural
 (does it take the right number of cycles, in the right order), or both.
-This project's SPARC suite, in <code>validation/asm/</code> and <code>validation/C/</code>, is
+This project's SPARC suite, in <code>validation/sparc_core/asm/</code> and <code>validation/sparc_core/c/</code>, is
 purely <strong>functional</strong>. There are no SPARC timing tests here. Both models drive the exact same <code>SparcCore</code> (see
 <a href="index.html#models">Models</a>), so this one suite validates both, and
 catches a regression in either.</p>
 <p>It checks the core's instruction-level behavior against the SPARC V8
 manual, in two ways:</p>
 <ul>
-<li><strong><code>validation/asm/</code></strong>, hand-written assembly, each test targeting one
+<li><strong><code>validation/sparc_core/asm/</code></strong>, hand-written assembly, each test targeting one
   instruction (or a small family of closely related ones) in isolation.</li>
-<li><strong><code>validation/C/</code></strong>, compiled from freestanding C, each test a small
+<li><strong><code>validation/sparc_core/c/</code></strong>, compiled from freestanding C, each test a small
   self-validating program (a sort, an FFT, a checksum) exercising many
   instructions together the way a real program would.</li>
 </ul>
@@ -2616,7 +2616,7 @@ and <a href="writing_and_running_c_programs.html">Writing and Running C Programs
 <h2 id="whats-in-a-test">What's in a test<a class="headerlink" href="#whats-in-a-test" title="Permanent link">&para;</a></h2>
 <p>Every test is a matched set of files sharing one name, for example
 <code>ADD.s</code>, <code>ADD.hex</code>, <code>ADD.objdump</code>, <code>ADD.vprj</code>, and <code>ADD.expected</code>
-(<code>validation/asm/integer_alu/Arithmetic/Add/</code>). Only two of these are
+(<code>validation/sparc_core/asm/integer_alu/Arithmetic/Add/</code>). Only two of these are
 written by hand:</p>
 <ul>
 <li><strong><code>&lt;name&gt;.s</code> or <code>&lt;name&gt;.c</code></strong>, the source program.</li>
@@ -2640,7 +2640,7 @@ script" below for why):</p>
 <p>In short, <code>.vprj</code> is what you write, once, by hand. <code>.expected</code> is what
 <code>run_tests.py</code> generates from it, fresh, every time the test runs. It's
 never edited directly, and isn't committed to git. The one exception is
-<code>validation/test_simple_ADD/test_simple_ADD.expected</code>, which is committed
+<code>validation/sparc_core/test_simple_ADD/test_simple_ADD.expected</code>, which is committed
 so that <a href="getting_started.html#check-the-result-automatically">Getting Started</a>
 works right after cloning.</p>
 <h3 id="the-vprj-expected-results-format">The <code>.vprj</code> expected-results format<a class="headerlink" href="#the-vprj-expected-results-format" title="Permanent link">&para;</a></h3>
@@ -2660,7 +2660,7 @@ works right after cloning.</p>
   word-aligned 32-bit read).</li>
 <li>Either kind of line accepts an optional trailing mask
   (<code>m[0x148] = 0x00000021 0x00000021</code> checks only the bits set in the
-  mask. See <code>validation/asm/floating_point/fp_exceptions/accrued_inexact.s</code>
+  mask. See <code>validation/sparc_core/asm/floating_point/fp_exceptions/accrued_inexact.s</code>
   for a real example distinguishing individual FSR bits.)</li>
 <li>On the <code>multicore</code> configuration a register check may name a core,
   as in <code>core2.o0=0x00000001</code>. A register check without a core prefix
@@ -2709,8 +2709,8 @@ cross-compiler installed at all.</p>
 </span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># phase 2: runs the already-built .hex against a model</span>
 </span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>validation/run_tests.py<span class="w"> </span>validation
 </span></code></pre></div>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>[PASS] validation/asm/misc/save_restore/SAVE.vprj
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>[PASS] validation/asm/misc/stbar_unimp_nop_sethi/STBAR_UNIMP_NOP_SETHI.vprj
+<div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>[PASS] validation/sparc_core/asm/misc/save_restore/SAVE.vprj
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>[PASS] validation/sparc_core/asm/misc/stbar_unimp_nop_sethi/STBAR_UNIMP_NOP_SETHI.vprj
 </span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
 </span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>&lt;passed&gt;/&lt;total&gt; tests passed
 </span></code></pre></div>
@@ -2719,8 +2719,8 @@ the existing suite. Phase 1 is only needed after adding or editing a
 <code>.s</code>/<code>.c</code> source, and also (re)generates that test's <code>.objdump</code>.</p>
 <p>You can point <code>run_tests.py</code> at any subset too, not just the
 <code>validation</code> root:</p>
-<div class="language-sh highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>validation/run_tests.py<span class="w"> </span>validation/asm/floating_point
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>validation/run_tests.py<span class="w"> </span>validation/C
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>validation/run_tests.py<span class="w"> </span>validation/sparc_core/asm/floating_point
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>validation/run_tests.py<span class="w"> </span>validation/sparc_core/c
 </span></code></pre></div>
 <p>It recurses to find <code>.vprj</code> files, so nesting is free. Tests the
 configuration cannot run are skipped, and listed at the end (see <a href="#which-tests-run-on-which-configuration">Which
@@ -2754,7 +2754,7 @@ configuration</a>).</p>
 </tbody>
 </table>
 <div class="language-sh highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>validation/run_tests.py<span class="w"> </span>validation<span class="w"> </span>--config<span class="w"> </span>core_mmu<span class="w"> </span>--sitar<span class="w"> </span>-v
-</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>validation/run_tests.py<span class="w"> </span>validation/asm/control_transfer<span class="w"> </span>--max-cycles<span class="w"> </span><span class="m">50000</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>validation/run_tests.py<span class="w"> </span>validation/sparc_core/asm/control_transfer<span class="w"> </span>--max-cycles<span class="w"> </span><span class="m">50000</span>
 </span></code></pre></div>
 <p><code>validation/clean.sh [folder]</code> removes generated build byproducts (<code>.o</code>,
 <code>.elf</code>, <code>.expected</code>) without touching <code>.hex</code>/<code>.s</code>/<code>.c</code>/<code>.vprj</code>/<code>.objdump</code>.</p>
@@ -2774,9 +2774,9 @@ whole of <code>validation/</code>:</p>
 </ul>
 <p><code>run_tests.py --config &lt;config&gt;</code> runs the tests whose requirements the
 configuration has, and lists the folders it skipped, with the reason:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>skipped 13 test(s) under validation/C/caches: core_only has no caches
-</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>skipped 9 test(s) under validation/C/devices: core_only has no devices
-</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>skipped 16 test(s) under validation/C/mmu: core_only has no mmu
+<div class="language-text highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>skipped 13 test(s) under validation/sparc_core/c/caches: core_only has no caches
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>skipped 9 test(s) under validation/sparc_core/c/devices: core_only has no devices
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>skipped 16 test(s) under validation/sparc_core/c/mmu: core_only has no mmu
 </span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>skipped 143 test(s) under validation/apara: core_only has no apara_standalone
 </span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>skipped 122 test(s) under validation/multicore: core_only has no devices, multicore
 </span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>skipped 28 test(s) under validation/sparc_apara: core_only has no apara, devices
@@ -2833,24 +2833,24 @@ configuration has, and lists the folders it skipped, with the reason:</p>
 </thead>
 <tbody>
 <tr>
-<td><code>asm/</code>, <code>C/</code> (the benchmarks), <code>test_simple_ADD/</code></td>
+<td><code>sparc_core/asm/</code>, <code>sparc_core/c/</code> (the benchmarks), <code>sparc_core/test_simple_ADD/</code></td>
 <td><code>sparc</code></td>
 <td>every SPARC configuration</td>
 </tr>
 <tr>
-<td><code>C/mmu/</code></td>
+<td><code>sparc_core/c/mmu/</code></td>
 <td><code>sparc mmu</code></td>
 <td><code>core_mmu</code> and later</td>
 </tr>
 <tr>
-<td><code>C/devices/</code></td>
+<td><code>sparc_core/c/devices/</code></td>
 <td><code>sparc devices</code></td>
 <td><code>core_mmu_devices</code> and later</td>
 </tr>
 <tr>
-<td><code>C/caches/</code></td>
+<td><code>sparc_core/c/caches/</code></td>
 <td><code>sparc caches</code></td>
-<td><code>core_l1cache_mmu_devices</code>, <code>sparc_apara</code></td>
+<td><code>core_l1cache_mmu_devices</code>, <code>sparc_apara</code>, <code>multicore</code></td>
 </tr>
 <tr>
 <td><code>sparc_apara/</code></td>
@@ -2894,7 +2894,15 @@ separate scripts that a regression never runs (see <a href="multicore/validation
 Validation</a>).</p>
 <hr />
 <h2 id="the-test-collection">The test collection<a class="headerlink" href="#the-test-collection" title="Permanent link">&para;</a></h2>
-<p>The SPARC suite has two sub-suites, side by side under <code>validation/</code>,
+<p>The tests are grouped by the system they test, one folder each under
+<code>validation/</code>. <code>sparc_core/</code> tests one SPARC core, <code>apara/</code> the engine
+alone, <code>sparc_apara/</code> a SPARC core using an engine, and <code>multicore/</code>
+several cores sharing memory. A later system gets a folder of its own
+at the same level. (Until December 2026 the SPARC core's suites were
+<code>validation/asm/</code>, <code>validation/C/</code> and <code>validation/test_simple_ADD/</code>. A
+clone updated across that change may keep untracked build outputs in
+those old folders, which the runner ignores and which can be deleted.)</p>
+<p>The SPARC core's suite, <code>sparc_core/</code>, has two sub-suites side by side,
 both using the same <code>.vprj</code> format and the same two-phase pipeline
 above. The component suites follow in the next section.</p>
 <ul>
@@ -2909,7 +2917,7 @@ above. The component suites follow in the next section.</p>
     builds a test's <code>.s</code> into <code>.hex</code>/<code>.objdump</code>, called automatically by
     <code>build_hex.py</code> above.</li>
 <li>
-<p><strong><code>C/</code></strong><br />
+<p><strong><code>c/</code></strong><br />
     Self-validating bare-metal C mini-benchmarks, each compiled program
     exercising a sequence of C-level operations together (loops, arrays,
     structs, global variables) the way a real program would, rather than
@@ -2975,7 +2983,7 @@ above. The component suites follow in the next section.</p>
 </table>
 </li>
 </ul>
-<p>Alongside them sits <code>test_simple_ADD/</code>, one more <code>.vprj</code> test, but its
+<p>Alongside them sits <code>sparc_core/test_simple_ADD/</code>, one more <code>.vprj</code> test, but its
 main job is as the small worked example used throughout the docs (every
 configuration's <code>run_simple_test.sh</code> reads the files here directly, and
 <code>log_viewer/</code> symlinks to the reference trace produced here, rather than
@@ -2983,7 +2991,7 @@ keeping their own copies), see <code>validation/README.md</code>.</p>
 <hr />
 <h2 id="adding-an-asm-test">Adding an asm test<a class="headerlink" href="#adding-an-asm-test" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Pick an existing category folder under <code>validation/asm/</code>
+<li>Pick an existing category folder under <code>validation/sparc_core/asm/</code>
    (<code>integer_alu/</code>, <code>floating_point/</code>, <code>control_transfer/</code>,
    <code>data_transfer/</code>, <code>misc/</code>), or add a new subfolder for a new, focused
    group of tests.</li>
@@ -3011,7 +3019,7 @@ both recurse automatically.</p>
 <hr />
 <h2 id="adding-a-c-test">Adding a C test<a class="headerlink" href="#adding-a-c-test" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Add a new folder under <code>validation/C/</code>, one per test.</li>
+<li>Add a new folder under <code>validation/sparc_core/c/</code>, one per test.</li>
 <li>Write <code>&lt;name&gt;.c</code>, freestanding (no libc, see
    <a href="writing_and_running_c_programs.html">Writing and Running C Programs</a>),
    following the same self-validating shape as the existing benchmarks:
@@ -3034,16 +3042,16 @@ itself: every opcode, exercised in isolation or as part of a larger C
 program. Alongside it, dedicated test suites validate individual
 components, each living in its own folder:</p>
 <ul>
-<li><strong><code>validation/C/mmu/</code></strong><br />
+<li><strong><code>validation/sparc_core/c/mmu/</code></strong><br />
     The MMU: register access, page-table walks, TLB hit/miss/fill,
     faults (including the trap a faulting store must take), probe and
     flush, bypass. See <a href="model_components.html#mmu">Model Components</a>.</li>
-<li><strong><code>validation/C/devices/</code></strong><br />
+<li><strong><code>validation/sparc_core/c/devices/</code></strong><br />
     The timer, interrupt controller (including interrupt delivery to a
     real trap handler, priority, masking, and IPIs), and serial device
     (output, polled and interrupt-driven input). Needs
     <code>core_mmu_devices</code>. See <a href="peripheral_devices.html">Peripheral Devices</a>.</li>
-<li><strong><code>validation/C/caches/</code></strong><br />
+<li><strong><code>validation/sparc_core/c/caches/</code></strong><br />
     The L1 caches: write-through, staleness until a flush, device
     registers never cached, atomics on a cached line, and synonyms, in
     every combination of virtual address and context, with the MMU on.
@@ -3084,21 +3092,21 @@ Started</a>):</p>
 <div class="language-sh highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>model/system_models/core_mmu/cpp_model/build.sh
 </span></code></pre></div>
 <p>then run the suite against it:</p>
-<div class="language-sh highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>validation/run_tests.py<span class="w"> </span>validation/C/mmu<span class="w"> </span>--config<span class="w"> </span>core_mmu
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>validation/run_tests.py<span class="w"> </span>validation/sparc_core/c/mmu<span class="w"> </span>--config<span class="w"> </span>core_mmu
 </span></code></pre></div>
 <p>This same suite runs unmodified on any other configuration that also
 includes an MMU, such as <code>core_mmu_devices</code>. Without <code>--config</code>, the
 runner uses <code>core_only</code>, which has no MMU, and skips the whole suite.</p>
 <hr />
 <h2 id="credits-validation-suite-of-the-ajit-sparc-v8-processor">Credits: validation suite of the AJIT SPARC V8 processor<a class="headerlink" href="#credits-validation-suite-of-the-ajit-sparc-v8-processor" title="Permanent link">&para;</a></h2>
-<p>Most of <code>validation/asm/</code>'s tests, and the scripts that build and run
+<p>Most of <code>validation/sparc_core/asm/</code>'s tests, and the scripts that build and run
 this suite, are adapted from the <strong>AJIT processor project</strong> (IIT
 Bombay), specifically its <code>ajit32</code> instruction-level verification suite.
 Many more tests have since been added as part of this project (the
-quad-precision suite, the <code>validation/C/</code> benchmarks, and the MMU suite
+quad-precision suite, the <code>validation/sparc_core/c/</code> benchmarks, and the MMU suite
 above, none of which exist in AJIT's own tests). Tests adapted directly
 from AJIT carry their original author credit inline, and are listed as
-such in <code>validation/asm/README.md</code> and <a href="authors.html">Authors</a>. Tests
+such in <code>validation/sparc_core/asm/README.md</code> and <a href="authors.html">Authors</a>. Tests
 developed as part of this project are not AJIT-derived.</p>
 <p>A handful of specific, well-understood divergences between this model's
 behavior and AJIT's own reference results are documented, with

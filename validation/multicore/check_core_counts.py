@@ -81,13 +81,13 @@ def copy_repository(destination):
     toolchain = os.path.join(ROOT, 'compiler', 'toolchain')
     if os.path.isdir(toolchain):
         os.symlink(toolchain, os.path.join(destination, 'compiler', 'toolchain'))
-    os.makedirs(os.path.join(destination, 'validation', 'C'))
+    os.makedirs(os.path.join(destination, 'validation', 'sparc_core', 'c'))
     for name in ('build_hex.py', 'run_tests.py', 'vprj.py'):
         shutil.copy(os.path.join(ROOT, 'validation', name), os.path.join(destination, 'validation', name))
     shutil.copytree(os.path.join(ROOT, 'validation', 'multicore'),
                     os.path.join(destination, 'validation', 'multicore'), ignore=skip)
-    shutil.copytree(os.path.join(ROOT, 'validation', 'C', 'mmu'),
-                    os.path.join(destination, 'validation', 'C', 'mmu'), ignore=skip)
+    shutil.copytree(os.path.join(ROOT, 'validation', 'sparc_core', 'c', 'mmu'),
+                    os.path.join(destination, 'validation', 'sparc_core', 'c', 'mmu'), ignore=skip)
 
 
 def replace_once(path, pattern, replacement):

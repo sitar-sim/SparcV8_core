@@ -3,13 +3,13 @@
 // Shared by every test in validation/sparc_apara/ (the APARA engine, from the
 // SPARC side, on the sparc_apara configuration). The engine routines come
 // from compiler/include/apara_access_routines.h. Each test reports as the
-// device tests do (Ref ../C/devices/devices_common.h): %o0 = 1 if every
+// device tests do (Ref ../sparc_core/c/devices/devices_common.h): %o0 = 1 if every
 // check passed, %o1 = a bit per check.
 
 #ifndef APARA_COMMON_H
 #define APARA_COMMON_H
 
-#include "../C/devices/devices_common.h"
+#include "../sparc_core/c/devices/devices_common.h"
 #include "apara_access_routines.h"
 
 // A main-memory word read straight from memory (not from the data

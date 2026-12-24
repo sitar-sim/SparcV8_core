@@ -2683,7 +2683,7 @@ build script.</p>
 <h2 id="a-first-program">A first program<a class="headerlink" href="#a-first-program" title="Permanent link">&para;</a></h2>
 <p>The following small SPARC assembly program puts two numbers in
 registers and adds them. It is in
-<code>$SPARC_HOME/validation/test_simple_ADD/test_simple_ADD.s</code>:</p>
+<code>$SPARC_HOME/validation/sparc_core/test_simple_ADD/test_simple_ADD.s</code>:</p>
 <div class="language-sparc highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1">! test_simple_ADD.s</span>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1">!</span>
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1">! The simplest possible SPARC V8 test program: add two numbers and put</span>
@@ -2730,7 +2730,7 @@ and build it:</p>
 <h2 id="run-the-program">Run the program<a class="headerlink" href="#run-the-program" title="Permanent link">&para;</a></h2>
 <p>The following command, run in the same folder, runs the executable on
 the program's memory image:</p>
-<div class="language-sh highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>./executable/sparc_sim_cpp_core_only<span class="w"> </span><span class="nv">$SPARC_HOME</span>/validation/test_simple_ADD/test_simple_ADD.hex
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>./executable/sparc_sim_cpp_core_only<span class="w"> </span><span class="nv">$SPARC_HOME</span>/validation/sparc_core/test_simple_ADD/test_simple_ADD.hex
 </span></code></pre></div>
 <p>The executable loads the image, runs the program until it halts, and
 prints the final state of the processor:</p>
@@ -2770,8 +2770,8 @@ program's <code>.vprj</code> file, <code>test_simple_ADD.vprj</code>, under <cod
 checks from a plain <code>.expected</code> file, <code>test_simple_ADD.expected</code>, in the
 same folder. The following command runs the check:</p>
 <div class="language-sh highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>./executable/sparc_sim_cpp_core_only<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">    </span><span class="nv">$SPARC_HOME</span>/validation/test_simple_ADD/test_simple_ADD.hex<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">    </span><span class="nv">$SPARC_HOME</span>/validation/test_simple_ADD/test_simple_ADD.expected<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">    </span><span class="nv">$SPARC_HOME</span>/validation/sparc_core/test_simple_ADD/test_simple_ADD.hex<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">    </span><span class="nv">$SPARC_HOME</span>/validation/sparc_core/test_simple_ADD/test_simple_ADD.expected<span class="w"> </span><span class="se">\</span>
 </span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">    </span>--stats
 </span></code></pre></div>
 <p>The executable then prints PASS or FAIL for each expected value, and an
@@ -2827,7 +2827,7 @@ folder, builds the version of the model that writes the trace:</p>
 <p>This build produces a second executable,
 <code>executable/sparc_sim_cpp_core_only_logging</code>, beside the first. The
 following command runs it on the program:</p>
-<div class="language-sh highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>./executable/sparc_sim_cpp_core_only_logging<span class="w"> </span><span class="nv">$SPARC_HOME</span>/validation/test_simple_ADD/test_simple_ADD.hex
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>./executable/sparc_sim_cpp_core_only_logging<span class="w"> </span><span class="nv">$SPARC_HOME</span>/validation/sparc_core/test_simple_ADD/test_simple_ADD.hex
 </span></code></pre></div>
 <p>In addition to the same output as before, this executable writes the
 trace to <code>test_simple_ADD.log</code> in the current folder. The trace file is
@@ -2901,7 +2901,7 @@ instruction, memory access and interconnect. It is built and run in the
 same way, in its own folder, with the following commands:</p>
 <div class="language-sh highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="nb">cd</span><span class="w"> </span><span class="nv">$SPARC_HOME</span>/model/system_models/core_only/sitar_model
 </span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>./build.sh
-</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>./executable/sparc_sim_sitar_core_only<span class="w"> </span><span class="nv">$SPARC_HOME</span>/validation/test_simple_ADD/test_simple_ADD.hex
+</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>./executable/sparc_sim_sitar_core_only<span class="w"> </span><span class="nv">$SPARC_HOME</span>/validation/sparc_core/test_simple_ADD/test_simple_ADD.hex
 </span></code></pre></div>
 <p>The output has the same form:</p>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>...
@@ -2984,7 +2984,7 @@ its own folder, and its executables are named after it. For example,
 the following commands build and run the C++ model of <code>core_mmu</code>:</p>
 <div class="language-sh highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="nb">cd</span><span class="w"> </span><span class="nv">$SPARC_HOME</span>/model/system_models/core_mmu/cpp_model
 </span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>./build.sh
-</span><span id="__span-14-3"><a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>./executable/sparc_sim_cpp_core_mmu<span class="w"> </span><span class="nv">$SPARC_HOME</span>/validation/test_simple_ADD/test_simple_ADD.hex
+</span><span id="__span-14-3"><a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>./executable/sparc_sim_cpp_core_mmu<span class="w"> </span><span class="nv">$SPARC_HOME</span>/validation/sparc_core/test_simple_ADD/test_simple_ADD.hex
 </span></code></pre></div>
 <hr />
 <h2 id="run-the-validation-suite">Run the validation suite<a class="headerlink" href="#run-the-validation-suite" title="Permanent link">&para;</a></h2>
@@ -2999,11 +2999,11 @@ no options. That build must therefore exist for each model under test.
 The runner is run from the repository's folder, and is given a folder
 of tests. The following command runs a small folder first:</p>
 <div class="language-sh highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="nb">cd</span><span class="w"> </span><span class="nv">$SPARC_HOME</span>
-</span><span id="__span-15-2"><a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>validation/run_tests.py<span class="w"> </span>validation/asm/misc
+</span><span id="__span-15-2"><a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>validation/run_tests.py<span class="w"> </span>validation/sparc_core/asm/misc
 </span></code></pre></div>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>[PASS] validation/asm/misc/flush/FLUSH.vprj
+<div class="language-text highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>[PASS] validation/sparc_core/asm/misc/flush/FLUSH.vprj
 </span><span id="__span-16-2"><a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>...
-</span><span id="__span-16-3"><a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>[PASS] validation/asm/misc/stbar_unimp_nop_sethi/STBAR_UNIMP_NOP_SETHI.vprj
+</span><span id="__span-16-3"><a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>[PASS] validation/sparc_core/asm/misc/stbar_unimp_nop_sethi/STBAR_UNIMP_NOP_SETHI.vprj
 </span><span id="__span-16-4"><a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>
 </span><span id="__span-16-5"><a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>13/13 tests passed
 </span></code></pre></div>
@@ -3013,7 +3013,7 @@ of tests. The following command runs a small folder first:</p>
 <p>The runner runs every test that the configuration supports. It also
 lists the folders it skips, which hold tests of components that the
 configuration does not have:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>skipped 13 test(s) under validation/C/caches: core_only has no caches
+<div class="language-text highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>skipped 13 test(s) under validation/sparc_core/c/caches: core_only has no caches
 </span><span id="__span-18-2"><a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>...
 </span><span id="__span-18-3"><a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>241/241 tests passed (331 skipped)
 </span></code></pre></div>
@@ -3034,7 +3034,7 @@ it can run. The following commands create a separate working folder,
 outside the repository, and copy the first program into it:</p>
 <div class="language-sh highlight"><pre><span></span><code><span id="__span-20-1"><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>mkdir<span class="w"> </span>-p<span class="w"> </span>~/sparc_programs
 </span><span id="__span-20-2"><a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a><span class="nb">cd</span><span class="w"> </span>~/sparc_programs
-</span><span id="__span-20-3"><a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>cp<span class="w"> </span><span class="nv">$SPARC_HOME</span>/validation/test_simple_ADD/test_simple_ADD.s<span class="w"> </span>my_add.s
+</span><span id="__span-20-3"><a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>cp<span class="w"> </span><span class="nv">$SPARC_HOME</span>/validation/sparc_core/test_simple_ADD/test_simple_ADD.s<span class="w"> </span>my_add.s
 </span></code></pre></div>
 <p>In <code>my_add.s</code>, change the line <code>mov 7, %l1</code> to <code>mov 30, %l1</code> with any
 text editor. The following commands then assemble the program and run
@@ -3076,7 +3076,7 @@ symbols, and start it in gdb on the first program:</p>
 <div class="language-sh highlight"><pre><span></span><code><span id="__span-24-1"><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="nb">cd</span><span class="w"> </span><span class="nv">$SPARC_HOME</span>/model/system_models/core_only/cpp_model
 </span><span id="__span-24-2"><a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>./build.sh<span class="w"> </span>--debug
 </span><span id="__span-24-3"><a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a>gdb<span class="w"> </span>-x<span class="w"> </span><span class="nv">$SPARC_HOME</span>/debug/sparc.gdb<span class="w"> </span>--args<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-24-4"><a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a><span class="w">    </span>./executable/sparc_sim_cpp_core_only_debug<span class="w"> </span><span class="nv">$SPARC_HOME</span>/validation/test_simple_ADD/test_simple_ADD.hex
+</span><span id="__span-24-4"><a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a><span class="w">    </span>./executable/sparc_sim_cpp_core_only_debug<span class="w"> </span><span class="nv">$SPARC_HOME</span>/validation/sparc_core/test_simple_ADD/test_simple_ADD.hex
 </span></code></pre></div>
 <p>The following gdb session stops the model after the <code>add</code> instruction,
 which is at PC <code>0x18</code> in the disassembly. It then prints three

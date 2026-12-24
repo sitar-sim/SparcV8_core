@@ -38,7 +38,7 @@ trace source adds.
    ```sh
    model/system_models/core_only/cpp_model/build.sh --logging
    model/system_models/core_only/cpp_model/executable/sparc_sim_cpp_core_only_logging \
-       validation/test_simple_ADD/test_simple_ADD.hex
+       validation/sparc_core/test_simple_ADD/test_simple_ADD.hex
    ```
    This writes `test_simple_ADD.log` into the current directory. A
    trace file is always named after the hex file that ran.
@@ -47,7 +47,7 @@ trace source adds.
    log_viewer/viewer.html`.
 3. Click **Load trace** and pick `test_simple_ADD.log`. Then click
    **Load objdump** and pick
-   `validation/test_simple_ADD/test_simple_ADD.objdump`, the matching
+   `validation/sparc_core/test_simple_ADD/test_simple_ADD.objdump`, the matching
    disassembly (see `../validation/README.md`).
 
 ### Example: viewing the bundled `test_simple_ADD` example
@@ -57,12 +57,12 @@ From the repository root:
 ```sh
 model/system_models/core_only/cpp_model/build.sh --logging
 model/system_models/core_only/cpp_model/executable/sparc_sim_cpp_core_only_logging \
-    validation/test_simple_ADD/test_simple_ADD.hex
+    validation/sparc_core/test_simple_ADD/test_simple_ADD.hex
 open log_viewer/viewer.html   # or: xdg-open log_viewer/viewer.html
 ```
 
 Then, in the viewer, load `test_simple_ADD.log` with **Load trace**,
-and `validation/test_simple_ADD/test_simple_ADD.objdump` with **Load
+and `validation/sparc_core/test_simple_ADD/test_simple_ADD.objdump` with **Load
 objdump**. The trace is in the repository root, since the commands
 above ran there.
 
@@ -71,8 +71,8 @@ above ran there.
 ```sh
 model/system_models/core_only/sitar_model/build.sh --logging
 model/system_models/core_only/sitar_model/executable/sparc_sim_sitar_core_only_logging \
-    validation/test_simple_ADD/test_simple_ADD.hex \
-    validation/test_simple_ADD/test_simple_ADD.expected
+    validation/sparc_core/test_simple_ADD/test_simple_ADD.hex \
+    validation/sparc_core/test_simple_ADD/test_simple_ADD.expected
 ```
 
 This writes two files into the current directory. `test_simple_ADD.log`

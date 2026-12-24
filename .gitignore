@@ -47,12 +47,12 @@ __pycache__/
 !/model/system_models/core_only/cpp_model/test_simple_ADD.log
 !/model/system_models/core_only/sitar_model/test_simple_ADD.log
 
-# validation/test_simple_ADD/ and log_viewer/ don't keep their own copies,
+# validation/sparc_core/test_simple_ADD/ and log_viewer/ don't keep their own copies,
 # they symlink to the two tracked files above (see validation/README.md
 # and log_viewer/README.md), but the symlinks themselves still need
 # their own exceptions, same *.log name, same rule.
-!/validation/test_simple_ADD/test_simple_ADD.cpp_model.log
-!/validation/test_simple_ADD/test_simple_ADD.sitar_model.log
+!/validation/sparc_core/test_simple_ADD/test_simple_ADD.cpp_model.log
+!/validation/sparc_core/test_simple_ADD/test_simple_ADD.sitar_model.log
 !/log_viewer/test_simple_ADD.log
 
 # mkdocs build resolves log_viewer/'s symlink into a real file at this
