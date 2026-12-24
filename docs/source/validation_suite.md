@@ -247,6 +247,27 @@ A new configuration needs only its `COMPONENTS` file to work with every
 existing suite. A new suite that needs more than the SPARC core gets a
 `REQUIRES` file.
 
+### Long tests
+
+Some tests take long, and are meant to be chosen rather than run in every
+regression. A `TIER` file that says `long` marks them, for its own folder
+and every folder below it. `run_tests.py` skips those tests unless it is
+given `--long`, or unless the folder it searches is the long folder or
+lies inside it, since naming that folder is itself the choice. It lists
+them with the other skipped folders:
+
+```text
+skipped 5 long test(s) under validation/multicore/soak: add --long, or run that folder itself
+
+117/117 tests passed (5 skipped)
+```
+
+Today only `multicore/soak/` is long. Its programs run once each, with a
+fixed seed. The longer checks, such as many seeds of the same programs,
+deliberate mistakes in the libraries and other numbers of cores, are
+separate scripts that a regression never runs (see [Multicore
+Validation](multicore/validation.md#running-the-suite)).
+
 ---
 
 ## The test collection

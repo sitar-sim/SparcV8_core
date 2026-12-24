@@ -113,6 +113,9 @@ existing tests:
   says so in a `REQUIRES` file, so that `validation/run_tests.py` runs
   each suite only on the configurations that can run it (see [Validation
   Suite](validation_suite.md#which-tests-run-on-which-configuration)).
+- A suite folder whose tests take long, and should be chosen rather than
+  run in every regression, gets a `TIER` file that says `long` (see
+  [Long tests](validation_suite.md#long-tests)).
 
 ---
 

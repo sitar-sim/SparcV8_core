@@ -28,6 +28,13 @@ what its tests need (e.g. "mmu"), and a configuration's COMPONENTS file
 something --config lacks are skipped, and listed at the end, so
 run_tests.py validation --config core_only is safe.
 
+Some tests take long and are meant to be chosen, not run in every
+regression: a folder's TIER file says "long" (the soak programs in
+validation/multicore/soak, for example). Their tests are skipped unless
+--long is given, or unless the folder searched is that long folder or
+lies inside it, since naming it is itself the choice. Skipped long tests
+are listed at the end too.
+
 Pass --config NAME (default: core_only) to instead drive another
 system_models configuration, e.g. --config core_mmu runs against
 model/system_models/core_mmu/cpp_model/executable/sparc_sim_cpp_core_mmu
@@ -93,6 +100,8 @@ def main():
                           "of its cpp_model's (the default)")
     ap.add_argument('--config', default='core_only',
                      help="which system_models configuration to drive (default: core_only)")
+    ap.add_argument('--long', action='store_true',
+                     help="also run the tests in folders whose TIER file says 'long' (skipped by default)")
     args = ap.parse_args()
 
     if 'apara_standalone' in (vprj.config_components(args.config) or set()):
@@ -130,6 +139,20 @@ def main():
                 runnable.append(v)
         vprj_files = runnable
 
+    # Long tests (a TIER file that says "long"), unless asked for: by --long,
+    # or by searching that folder itself or a folder inside it.
+    if not args.long:
+        root = os.path.abspath(args.root)
+        regular = []
+        for v in vprj_files:
+            folder = vprj.long_folder(v)
+            if folder and not (root == folder or root.startswith(folder + os.sep)):
+                key = (os.path.relpath(folder, vprj.REPO_ROOT), None)
+                skipped[key] = skipped.get(key, 0) + 1
+            else:
+                regular.append(v)
+        vprj_files = regular
+
     env = vprj.subprocess_env()
     passed_count = 0
     failed = []
@@ -152,8 +175,11 @@ def main():
                 print("    " + line)
 
     total = len(vprj_files)
-    for (folder, missing), n in sorted(skipped.items()):
-        print("skipped %d test(s) under %s: %s has no %s" % (n, folder, args.config, missing))
+    for (folder, missing), n in sorted(skipped.items(), key=lambda item: (item[0][0], item[0][1] or '')):
+        if missing is None:
+            print("skipped %d long test(s) under %s: add --long, or run that folder itself" % (n, folder))
+        else:
+            print("skipped %d test(s) under %s: %s has no %s" % (n, folder, args.config, missing))
     print("\n%d/%d tests passed" % (passed_count, total) +
           (" (%d skipped)" % sum(skipped.values()) if skipped else ""))
     if failed:

@@ -1958,6 +1958,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../apara/c_tutorial.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Writing C for the Engine
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../apara/compiler.html" class="md-nav__link">
         
   
@@ -2549,9 +2577,11 @@ into that thread.</p>
 <li>Six more <code>SAVE</code> instructions make the core spill every older window to its own stack, the
    caller's last, through the usual window overflow handler of <code>crt0_multicore.s</code>. After them, the
    window above its own is the invalid one.</li>
-<li>It stores the caller's stack pointer, return address and PSR in the thread's context, and loads
-   the next thread's.</li>
-<li>It writes the next thread's PIL and FPU enable into the PSR, keeping the current window pointer.</li>
+<li>It stores the caller's stack pointer, return address and PSR in the thread's context.</li>
+<li>Every window is now on its stack, so any window can be the current one. It moves to the window
+   the next thread left, its saved window pointer (CWP), and marks the window above it invalid.</li>
+<li>It loads the next thread's stack pointer and return address, and writes its PIL and FPU enable
+   into the PSR.</li>
 <li>It returns. The <code>RESTORE</code> finds the window above invalid, and the window underflow handler loads
    the next thread's window from its stack.</li>
 </ol>
@@ -2575,8 +2605,13 @@ stopped it.</p>
 <ul>
 <li><strong>The FPU.</strong> A tick can stop a thread in the middle of floating-point code, so the hook saves
   <code>%f0-%f31</code> and <code>%fsr</code>, on the thread's stack, when the thread had the FPU on.</li>
-<li><strong>The window pointer.</strong> A resumed thread can be in a different register window from the one it
-  trapped in, so the interrupt entry returns in the window it is in, not the one it trapped in.</li>
+<li><strong>The window pointer.</strong> A thread resumes in the register window it left (step 4 above), so it
+  returns from its interrupt in the window it trapped in. This matters to any code that reads the
+  PSR, changes a field and writes it back, as <code>interrupts_off()</code> does. A tick can stop it between
+  the read and the write, and if the thread then resumed in another window, the write would put
+  back a stale window pointer. An earlier version of the switch kept the core's current window
+  instead, and the soak program <code>threads_mix</code> found the race after a few hundred rounds (see
+  <a href="validation.html#threads">Multicore Validation Suite</a>).</li>
 <li><strong>Programs without threads.</strong> The hook is in <code>.bss</code>, so it stays 0 unless the library sets it,
   and the interrupt entry then runs as it did before.</li>
 </ul>
@@ -2584,6 +2619,13 @@ stopped it.</p>
 cycles, and many more with the caches off on the sitar_model, where every instruction fetch crosses
 the shared bus. The tests use 20000 Timer counts. A much shorter tick leaves a core switching most
 of the time, and its threads hardly run.</p>
+<p>The cores that take their ticks by IPI are the first to suffer. The core that owns the Timer starts
+it again only at the end of its handler, so its own threads always get a whole tick. The others get
+a tick IPI every period, however long they spent taking the last one. When taking a tick and
+switching costs a core about a tick's length, its threads stop making progress. A thread there that
+holds a lock others wait for then holds it almost for ever, and the program looks hung. The soak
+program <code>threads_mix</code>, with four busy cores and the caches off on the sitar_model, did this at 20000
+counts, and finishes at 40000, which it now uses.</p>
 <hr />
 <h2 id="mmu-contexts">MMU contexts<a class="headerlink" href="#mmu-contexts" title="Permanent link">&para;</a></h2>
 <p>A thread created with <code>thread_create_in_mmu_context()</code> runs in its own MMU context. At each switch
@@ -2619,9 +2661,10 @@ else the same.</p>
   halts.</li>
 </ul>
 <p>The tests in <code>validation/multicore/threads/</code> check the switch, the scheduler, MMU contexts and
-preemption on every core, in every mode the suite runs in. See <a href="validation.html#threads">Multicore Validation
-Suite</a>. Long runs of random work and deliberate mistakes in this library, as
-<code>soak/</code> and <code>check_mutants.py</code> do for the other libraries, are still to be done.</p>
+preemption on every core, in every mode the suite runs in. The soak programs <code>threads_mix</code> and
+<code>threads_mix_coop</code> run random mixes of threads for longer, and <code>check_mutants.py</code> checks that the
+tests catch deliberate mistakes in the library. See <a href="validation.html#threads">Multicore Validation
+Suite</a>.</p>
 
 
 

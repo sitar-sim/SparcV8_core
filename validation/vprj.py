@@ -231,6 +231,20 @@ def requiring_folder(vprj_path, missing):
         d = os.path.dirname(d)
 
 
+def long_folder(vprj_path):
+    """The outermost folder (from validation/ down) whose TIER file says
+    'long', or None. Its tests run only when asked for (see run_tests.py)."""
+    found = None
+    d = os.path.dirname(os.path.abspath(vprj_path))
+    while True:
+        f = os.path.join(d, 'TIER')
+        if os.path.isfile(f) and 'long' in read_words(f):
+            found = d
+        if d == VALIDATION_ROOT or os.path.dirname(d) == d:
+            return found
+        d = os.path.dirname(d)
+
+
 def config_components(config):
     """What a configuration contains (its COMPONENTS file), or None if it
     has none."""

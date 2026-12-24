@@ -60,6 +60,17 @@ python3 validation/apara/run_tests.py                             # apara/, on t
 A new configuration needs only its `COMPONENTS` file; a new suite, a
 `REQUIRES` file if it needs more than the SPARC core.
 
+A folder whose `TIER` file says `long` holds tests meant to be chosen,
+not run in every regression (today, `multicore/soak/`). `run_tests.py`
+skips them unless given `--long`, or unless the folder it searches is
+that folder or lies inside it:
+
+```bash
+python3 validation/run_tests.py validation/multicore --config multicore          # skips soak/
+python3 validation/run_tests.py validation/multicore --config multicore --long   # includes it
+python3 validation/run_tests.py validation/multicore/soak --config multicore     # soak/ alone
+```
+
 ## Scripts
 
 Roughly in the order you'd use them:

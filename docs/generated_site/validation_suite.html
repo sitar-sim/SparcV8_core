@@ -1437,6 +1437,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Which tests run on which configuration">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#long-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Long tests
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2012,6 +2029,34 @@
   
   
     <li class="md-nav__item">
+      <a href="apara/c_tutorial.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Writing C for the Engine
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="apara/compiler.html" class="md-nav__link">
         
   
@@ -2442,6 +2487,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Which tests run on which configuration">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#long-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Long tests
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2715,11 +2777,11 @@ configuration has, and lists the folders it skipped, with the reason:</p>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>skipped 13 test(s) under validation/C/caches: core_only has no caches
 </span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>skipped 9 test(s) under validation/C/devices: core_only has no devices
 </span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>skipped 16 test(s) under validation/C/mmu: core_only has no mmu
-</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>skipped 108 test(s) under validation/apara: core_only has no apara_standalone
-</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>skipped 105 test(s) under validation/multicore: core_only has no devices, multicore
-</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>skipped 26 test(s) under validation/sparc_apara: core_only has no apara, devices
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>skipped 143 test(s) under validation/apara: core_only has no apara_standalone
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>skipped 122 test(s) under validation/multicore: core_only has no devices, multicore
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>skipped 28 test(s) under validation/sparc_apara: core_only has no apara, devices
 </span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>
-</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>241/241 tests passed (277 skipped)
+</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>241/241 tests passed (331 skipped)
 </span></code></pre></div>
 <p>The components, and which configuration has which:</p>
 <table>
@@ -2814,6 +2876,22 @@ Validation Suite</a>). <code>run_tests.py
 <p>A new configuration needs only its <code>COMPONENTS</code> file to work with every
 existing suite. A new suite that needs more than the SPARC core gets a
 <code>REQUIRES</code> file.</p>
+<h3 id="long-tests">Long tests<a class="headerlink" href="#long-tests" title="Permanent link">&para;</a></h3>
+<p>Some tests take long, and are meant to be chosen rather than run in every
+regression. A <code>TIER</code> file that says <code>long</code> marks them, for its own folder
+and every folder below it. <code>run_tests.py</code> skips those tests unless it is
+given <code>--long</code>, or unless the folder it searches is the long folder or
+lies inside it, since naming that folder is itself the choice. It lists
+them with the other skipped folders:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>skipped 5 long test(s) under validation/multicore/soak: add --long, or run that folder itself
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>117/117 tests passed (5 skipped)
+</span></code></pre></div>
+<p>Today only <code>multicore/soak/</code> is long. Its programs run once each, with a
+fixed seed. The longer checks, such as many seeds of the same programs,
+deliberate mistakes in the libraries and other numbers of cores, are
+separate scripts that a regression never runs (see <a href="multicore/validation.html#running-the-suite">Multicore
+Validation</a>).</p>
 <hr />
 <h2 id="the-test-collection">The test collection<a class="headerlink" href="#the-test-collection" title="Permanent link">&para;</a></h2>
 <p>The SPARC suite has two sub-suites, side by side under <code>validation/</code>,
@@ -3003,10 +3081,10 @@ components, each living in its own folder:</p>
 <p>For example, to run the MMU validation suite on <code>core_mmu</code>, build that
 configuration first (see <a href="getting_started.html#the-other-configurations">Getting
 Started</a>):</p>
-<div class="language-sh highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>model/system_models/core_mmu/cpp_model/build.sh
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>model/system_models/core_mmu/cpp_model/build.sh
 </span></code></pre></div>
 <p>then run the suite against it:</p>
-<div class="language-sh highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>validation/run_tests.py<span class="w"> </span>validation/C/mmu<span class="w"> </span>--config<span class="w"> </span>core_mmu
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>validation/run_tests.py<span class="w"> </span>validation/C/mmu<span class="w"> </span>--config<span class="w"> </span>core_mmu
 </span></code></pre></div>
 <p>This same suite runs unmodified on any other configuration that also
 includes an MMU, such as <code>core_mmu_devices</code>. Without <code>--config</code>, the

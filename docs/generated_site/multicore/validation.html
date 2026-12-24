@@ -2113,6 +2113,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../apara/c_tutorial.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Writing C for the Engine
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../apara/compiler.html" class="md-nav__link">
         
   
@@ -3267,8 +3295,8 @@ Four more test what the MMU adds.</p>
 <h3 id="threads">Threads<a class="headerlink" href="#threads" title="Permanent link">&para;</a></h3>
 <p><code>threads/</code> tests the <a href="threads.html">threads library</a> and the preemption hook of the startup file.
 Each core runs threads of its own, and checks them itself. The first test uses the context switch
-alone, the next four the cooperative scheduler, the two after them an MMU context for each thread,
-and the last five preemption.</p>
+alone, the next five the cooperative scheduler, the two after them an MMU context for each thread,
+and the last six preemption.</p>
 <table>
 <thead>
 <tr>
@@ -3292,6 +3320,10 @@ and the last five preemption.</p>
 <tr>
 <td><code>threads/exit_and_reuse</code></td>
 <td>40 short threads on each core, on four stacks used again and again, ending in each of the ways a thread can end.</td>
+</tr>
+<tr>
+<td><code>threads/exit_then_stack_reused</code></td>
+<td>A core waits for a thread of another core to end, then at once writes over that thread's last frame, as a core that reused the stack would. Nothing may change it afterwards, so a thread must be marked done only once its core has left its stack.</td>
 </tr>
 <tr>
 <td><code>threads/thread_mutex</code></td>
@@ -3325,8 +3357,26 @@ and the last five preemption.</p>
 <td><code>threads/spin_lock_needs_preemption</code></td>
 <td>Threads spin on a plain mutex that never yields, so only a tick lets a holder on the same core run again.</td>
 </tr>
+<tr>
+<td><code>threads/preemption_during_psr_update</code></td>
+<td>Threads at different call depths spend most of their time between reading the PSR and writing it back changed, as <code>interrupts_off()</code> does, while ticks preempt them. Each must resume in the register window it left.</td>
+</tr>
 </tbody>
 </table>
+<p>The soak program <code>threads_mix</code> (see <a href="#long-runs-of-random-work">below</a>) found a mistake in the
+library. Code that reads the PSR, changes a field and writes it back, as <code>interrupts_off()</code> does,
+can be preempted between the read and the write. The switch then resumed the thread in whatever
+register window the core was in, so the write put back a stale window pointer, and the thread went
+on in another window's registers. It showed after a few hundred rounds, as a core stopped on an
+illegal instruction. The switch now resumes each thread in the window it left, as the <a href="threads.html#preemption">threads
+page</a> describes, and <code>preemption_during_psr_update</code> makes the race likely
+enough to fail at once on the old switch.</p>
+<p>The same soak program also showed a limit of preemption. On the sitar_model with the caches off, at a
+tick of 20000 counts, a core taking its ticks by IPI could spend nearly all its time taking them and
+switching, so that a thread there holding a lock others waited for hardly ran, and the run did not
+end (the <a href="threads.html#preemption">threads page</a> explains why the other cores are the ones exposed).
+It ended at a tick of 40000, which <code>threads_mix</code> now uses. Whether a core should skip a tick that
+comes too soon after its last switch is an open question.</p>
 <p>One of these found a mistake in a test, not in the library. In an early <code>join_across_cores</code>, a core
 went on to the final barrier after joining the other core's thread, without joining its own. Its own
 thread then never ran again, and the core joining it waited for ever. Without preemption a core's
@@ -3335,8 +3385,10 @@ caches, whose timing finished the other core's thread first.</p>
 <h3 id="long-runs-of-random-work">Long runs of random work<a class="headerlink" href="#long-runs-of-random-work" title="Permanent link">&para;</a></h3>
 <p>A short test meets few of the interleavings that the cores can produce. Each program in <code>soak/</code>
 chooses its work from a random generator started at <code>SOAK_SEED</code>, so a failure can be run again
-exactly, and checks its own results. The suite runs each one briefly, and the script <code>run_soak.py</code>
-runs them for longer, as <a href="#long-runs">below</a>.</p>
+exactly, and checks its own results. The folder is marked long (see <a href="../validation_suite.html#long-tests">Long
+tests</a>), so a run of the whole suite skips it. Naming the
+folder, or adding <code>--long</code>, runs each program once with its default seed, and the script
+<code>run_soak.py</code> runs them for longer, as <a href="#long-runs">below</a>.</p>
 <table>
 <thead>
 <tr>
@@ -3356,6 +3408,14 @@ runs them for longer, as <a href="#long-runs">below</a>.</p>
 <tr>
 <td><code>soak/sync_mix</code></td>
 <td>Random use of <code>multicore_sync.h</code> and IPIs, without OpenMP.</td>
+</tr>
+<tr>
+<td><code>soak/threads_mix</code></td>
+<td>Random use of the threads library, with preemption. Each round, each core creates 1 to 4 threads on stacks it used before, each with a random job: deep recursion that yields part way down, floating-point work across switches, counters under a thread mutex of its own core and under one shared by every core, <code>thread_exit()</code> from deep in a call chain, or work that never yields. The main thread joins them, and one thread of the next core. Guard words at the stacks' bottoms catch a thread that writes below its stack.</td>
+</tr>
+<tr>
+<td><code>soak/threads_mix_coop</code></td>
+<td>The same without preemption, so that threads change only where they yield, join or wait for a mutex.</td>
 </tr>
 </tbody>
 </table>
@@ -3485,8 +3545,9 @@ is not an outcome any litmus test forbids.</p>
 <p>Every wait for another core is bounded, so a broken model makes a test
 fail rather than run until its cycle limit.</p>
 <p>The libraries were checked the same way, with mistakes in the code. The script <code>check_mutants.py</code>
-makes 53 of them, in <code>omp.h</code>, <code>multicore_sync.h</code> and <code>multicore_platform.h</code>, one at a time in a
-temporary copy of the repository. It runs each one in six modes, which are the cpp_model under its
+makes 73 of them, 53 in <code>omp.h</code>, <code>multicore_sync.h</code> and <code>multicore_platform.h</code> and 20 in the threads
+library and the preemption hook of <code>crt0_multicore.s</code>, one at a time in a temporary copy of the
+repository. It runs each one in six modes, which are the cpp_model under its
 default schedule and under <code>rr:1</code>, the same two with coherent caches on, and the sitar_model with
 the caches off and on. Each mistake is caught in all six, with two exceptions. Both have a waiting
 core keep taking a lock instead of waiting without it. That starves the holder only if the cores
@@ -3601,6 +3662,65 @@ off). The table lists the mistakes in the runtime and where they were found.</p>
 </tr>
 </tbody>
 </table>
+<p>The 20 mistakes in the threads library are each caught in all six modes. Two more changes are not in
+the list, because no use of the library can tell them apart from the real code. The switch raises the
+interrupt level itself, but every caller in the library already holds interrupts off. The interrupt
+entry takes the window pointer of the window it returns from, but a thread always resumes in the
+window it trapped in.</p>
+<table>
+<thead>
+<tr>
+<th>Mistake in the threads library</th>
+<th>First test to fail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The switch spills no windows, restores no interrupt level or FPU enable, or saves no return address</td>
+<td><code>context_ping_pong</code></td>
+</tr>
+<tr>
+<td>The switch resumes a thread in the core's current window, not its own</td>
+<td><code>preemption_during_psr_update</code></td>
+</tr>
+<tr>
+<td>Preemption saves no FPU registers, or the restore skips <code>%fsr</code></td>
+<td><code>preemption_keeps_fpu</code></td>
+</tr>
+<tr>
+<td>A yield drops the yielding thread from the queue, a finished thread is never marked done, or a join does not wait</td>
+<td><code>exit_and_reuse</code></td>
+</tr>
+<tr>
+<td>Preemption drops the preempted thread from the queue</td>
+<td><code>ipi_messages_together</code></td>
+</tr>
+<tr>
+<td>The queue runs the newest thread first</td>
+<td><code>preemption_during_psr_update</code></td>
+</tr>
+<tr>
+<td>An exiting thread is marked done before its core has left its stack</td>
+<td><code>exit_then_stack_reused</code></td>
+</tr>
+<tr>
+<td>The thread mutex takes no lock, or spins without yielding</td>
+<td><code>thread_mutex</code></td>
+</tr>
+<tr>
+<td>The Timer is not started again, no ticks go to the other cores, or a tick asks for no switch</td>
+<td><code>ipi_messages_together</code></td>
+</tr>
+<tr>
+<td>The MMU context is not switched</td>
+<td><code>mmu_context_per_thread</code></td>
+</tr>
+<tr>
+<td>The interrupt entry never calls the preemption hook</td>
+<td><code>ipi_messages_together</code></td>
+</tr>
+</tbody>
+</table>
 <p>Running these mistakes is what showed two tests to be too weak. The critical section of
 <code>ticket_lock_order</code> was so short that the cores kept their order with no waiting at all, and no test
 had a handler take the lock of the code it interrupts. The first test now stays in its lock for a
@@ -3610,6 +3730,10 @@ while, and <code>handler_takes_the_same_lock</code> was added.</p>
 <div class="language-sh highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>validation/run_tests.py<span class="w"> </span>validation/multicore<span class="w"> </span>--config<span class="w"> </span>multicore
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>validation/run_tests.py<span class="w"> </span>validation/multicore<span class="w"> </span>--config<span class="w"> </span>multicore<span class="w"> </span>--sitar
 </span></code></pre></div>
+<p>These skip the five programs of <code>soak/</code>, which are marked long. Add <code>--long</code> to run them too, or
+run <code>validation/multicore/soak</code> by itself. On a laptop the suite takes under a minute on the
+cpp_model and about 12 minutes on the sitar_model, and the soak programs about a minute and a half
+more there.</p>
 <p>The tests are written to pass whatever the interleaving of the cores,
 whether or not the caches are in use, and whether or not they are coherent.
 Running them under several cpp scheduling strategies, with the caches on,
@@ -3637,17 +3761,23 @@ core, are listed in the script with the reason.</p>
 <h3 id="checking-the-libraries-with-mistakes">Checking the libraries with mistakes<a class="headerlink" href="#checking-the-libraries-with-mistakes" title="Permanent link">&para;</a></h3>
 <div class="language-sh highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>python3<span class="w"> </span>validation/multicore/check_mutants.py<span class="w"> </span>--jobs<span class="w"> </span><span class="m">4</span>
 </span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>python3<span class="w"> </span>validation/multicore/check_mutants.py<span class="w"> </span>--only<span class="w"> </span><span class="s2">&quot;semaphore waiters&quot;</span><span class="w"> </span>--modes<span class="w"> </span>cpp<span class="w"> </span>cpp_rr1
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>python3<span class="w"> </span>validation/multicore/check_mutants.py<span class="w"> </span>--library<span class="w"> </span>threads<span class="w"> </span>--jobs<span class="w"> </span><span class="m">4</span>
 </span></code></pre></div>
 <p>This takes a long time, since a mistake that causes a hang runs each test to its cycle limit. It fails
-if a mistake is caught in no mode, or if a mistake no longer applies to the library's source.</p>
+if a mistake is caught in no mode, or if a mistake no longer applies to the library's source.
+<code>--library</code> (<code>omp</code>, <code>sync</code>, <code>platform</code> or <code>threads</code>) checks one library's mistakes against its own
+tests only.</p>
 <h3 id="long-runs">Long runs<a class="headerlink" href="#long-runs" title="Permanent link">&para;</a></h3>
 <div class="language-sh highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>python3<span class="w"> </span>validation/multicore/soak/run_soak.py<span class="w"> </span>--minutes<span class="w"> </span><span class="m">30</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>python3<span class="w"> </span>validation/multicore/soak/run_soak.py<span class="w"> </span>--minutes<span class="w"> </span><span class="m">30</span><span class="w"> </span>--programs<span class="w"> </span>threads_mix<span class="w"> </span>threads_mix_coop
 </span></code></pre></div>
 <p>The script builds the programs of <code>soak/</code> with new seeds and more rounds, and runs them under the
 schedules <code>rr:1</code>, <code>rr:4</code>, <code>rr:32</code>, <code>rr-fixed:1</code> and three random ones, with the caches off and on, and
 on the sitar_model. It prints the command for any run that fails, and keeps the programs so that the
 run can be repeated. Its <code>--rounds</code> and <code>--sitar-rounds</code> options make each run longer. With the
-defaults a run takes up to about 35 million cycles, and with <code>--rounds 2000</code> up to about 157 million.</p>
+defaults a run takes up to about 35 million cycles, and with <code>--rounds 2000</code> up to about 157 million.
+The threads programs are slower on the sitar_model with the caches off, up to about 96 million
+cycles with the defaults. <code>--programs</code> runs only the programs named.</p>
 <h3 id="one-core">One core<a class="headerlink" href="#one-core" title="Permanent link">&para;</a></h3>
 <p>The single-core suites run on this configuration too, on core 0 alone.</p>
 <div class="language-sh highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="k">for</span><span class="w"> </span>d<span class="w"> </span><span class="k">in</span><span class="w"> </span>asm<span class="w"> </span>C<span class="w"> </span>test_simple_ADD<span class="p">;</span><span class="w"> </span><span class="k">do</span>
@@ -3665,12 +3795,14 @@ did not change what a single core does.</p>
   has run on a larger build.</li>
 <li><strong>OpenMP on other cache shapes.</strong> The cache options of the model have been tried on the atomics
   and coherence tests, not with OpenMP.</li>
-<li><strong>Runs longer than these.</strong> The programs of <code>soak/</code> have had 288 runs of the script above, about
-  7.6 billion cycles in all, and none failed. The longest single run took about 157 million cycles,
-  and a rarer interleaving could still be waiting beyond that.</li>
-<li><strong>The threads library under long runs and deliberate mistakes.</strong> The threads library is not
-  yet in <code>soak/</code> or <code>check_mutants.py</code>. Its tests have run in every mode above and on every core
-  count.</li>
+<li><strong>Runs longer than these.</strong> The OpenMP and synchronization programs of <code>soak/</code> have had 288 runs
+  of the script above, about 7.6 billion cycles in all, and none failed. The longest single run took
+  about 157 million cycles. The two threads programs have had 128 runs since the switch was fixed,
+  about 4.6 billion cycles, the longest about 96 million, and none failed. A rarer interleaving could
+  still be waiting beyond these.</li>
+<li><strong>Preemption on a heavily loaded core.</strong> A core that takes its ticks by IPI is not guaranteed
+  any time between them (see the <a href="threads.html#preemption">threads page</a>). The tests and soak
+  programs use ticks long enough for their loads.</li>
 <li><strong>Fairness.</strong> Only the ticket lock's order is checked. No test measures whether a core can be
   held off by the others under a plain mutex.</li>
 <li><strong>The cpp_model against the sitar_model.</strong> Each is checked against a test's expected results.

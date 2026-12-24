@@ -39,8 +39,10 @@ validation/run_tests.py validation/multicore --config multicore
 validation/run_tests.py validation/multicore --config multicore --sitar
 ```
 
+These skip `soak/`, which its `TIER` file marks long. Add `--long`, or run `soak/` by name.
+
 Two scripts here do longer checks. `check_core_counts.py` runs the suite on builds with other
-numbers of cores. `check_mutants.py` makes 53 deliberate mistakes in the libraries, and checks that
+numbers of cores. `check_mutants.py` makes 73 deliberate mistakes in the libraries, and checks that
 the suite catches each one in six modes. Each works on a temporary copy of the repository.
 
 With the MMU off nothing is cached, so on the sitar_model every

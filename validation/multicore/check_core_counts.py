@@ -161,7 +161,7 @@ def failures(output):
 def run_suite(runner_root, destination, model, extra_env):
     command = [sys.executable, os.path.join(runner_root, 'validation', 'run_tests.py'),
                os.path.join(destination, 'validation', 'multicore'), '--config', 'multicore',
-               '--max-cycles', str(MIN_CYCLE_LIMIT)]
+               '--max-cycles', str(MIN_CYCLE_LIMIT), '--long']
     if model == 'sitar':
         command.append('--sitar')
     output = sh(command, destination, dict(os.environ, **extra_env))

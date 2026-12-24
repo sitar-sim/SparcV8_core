@@ -2,8 +2,10 @@
 
 Long runs of random work, to give rare interleavings a chance to happen. Each program picks its work
 from a generator started at `SOAK_SEED`, so a failure can be run again exactly, and each checks its
-own results. The suite runs each one briefly. `run_soak.py` runs them for as long as it is asked to,
-with more rounds and new seeds, on many schedules.
+own results. This folder's `TIER` file marks it long, so a run of the whole of `validation/` or
+`validation/multicore` skips it unless given `--long`. Running this folder by name runs each program
+once with its default seed. `run_soak.py` runs them for as long as it is asked to, with more rounds and
+new seeds, on many schedules.
 
 | Test | What it does |
 |---|---|

@@ -1,0 +1,5 @@
+# Long-running tests: validation/run_tests.py skips them unless given
+# --long, or unless this folder (or one inside it) is the folder it
+# searches. Each program here runs once with its default seed. Many
+# seeds and rounds are run_soak.py's job.
+long

@@ -1845,6 +1845,34 @@
   
   
     <li class="md-nav__item">
+      <a href="c_tutorial.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Writing C for the Engine
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="compiler.html" class="md-nav__link">
         
   
@@ -2774,10 +2802,12 @@ sources, the rest from the findings since.</p>
   <code>OperatorClassification.txt</code> disagree. The model uses the assembler's
   numbering (<code>isa/parameters.aa</code>) and keys its latencies by instruction
   class, not opcode.</li>
-<li><strong>D2, memory operations per bundle.</strong> The microarch doc says at most two
-  (one per DMEM port); the slot rules, <code>mcode_align</code> and the reference
-  documentation allow four. The model allows four, two ports, same-bank
-  accesses one after another.</li>
+<li><strong>D2, memory operations per bundle (settled).</strong> The microarch doc says
+  at most two (one per DMEM port), while the slot rules, <code>mcode_align</code> and
+  the reference documentation allow four. The engine's designer confirmed
+  that a bundle may hold four, of which two proceed in parallel, one on
+  each bank's port, and the others wait behind them. This is what the
+  model does, and the C compiler checks only the limit of four.</li>
 <li><strong>D3, slot rules.</strong> The model enforces the microarch doc's (and the
   assembler produces them).</li>
 <li><strong>D4, EXEC's structure.</strong> "Holds one bundle until the slowest finishes"
@@ -2812,7 +2842,9 @@ documents are contradictory, ambiguous, or describe a design property
 worth a decision: for example, whether <code>$set</code> inserts or replaces, the
 limits of <code>$pack</code> and <code>$dot</code>, the branch predictor training only on
 mispredicts, returns being predicted by the BTB alone, the throughput
-limit of two REGFILE tokens, and the lack of an atomic read-modify-write.
+limit of two REGFILE tokens, the lack of an atomic read-modify-write, and
+a return-address stack that cannot be read or spilled, which limits a
+thread to 64 nested calls.
 They are listed, each with the test that shows it, in
 <code>docs/compliance/apara_specification_findings.md</code>.</p>
 

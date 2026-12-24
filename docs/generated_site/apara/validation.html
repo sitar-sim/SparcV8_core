@@ -1845,6 +1845,34 @@
   
   
     <li class="md-nav__item">
+      <a href="c_tutorial.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Writing C for the Engine
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="compiler.html" class="md-nav__link">
         
   
@@ -2066,6 +2094,17 @@
     <span class="md-ellipsis">
       
         Running the tests
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#checking-the-c-tests-on-the-host" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Checking the C tests on the host
       
     </span>
   </a>
@@ -2469,6 +2508,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#checking-the-c-tests-on-the-host" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Checking the C tests on the host
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#adding-a-test" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2611,14 +2661,14 @@ SPARC tests, and the runner <code>validation/run_tests.py</code>, are described 
 <td><a href="https://github.com/sitar-sim/SparcV8_core/tree/main/validation/apara/"><code>validation/apara/</code></a></td>
 <td><code>apara</code></td>
 <td><a href="https://github.com/sitar-sim/SparcV8_core/blob/main/validation/apara/run_tests.py"><code>validation/apara/run_tests.py</code></a></td>
-<td>108</td>
+<td>143</td>
 </tr>
 <tr>
 <td>System suites</td>
 <td><a href="https://github.com/sitar-sim/SparcV8_core/tree/main/validation/sparc_apara/"><code>validation/sparc_apara/</code></a></td>
 <td><code>sparc_apara</code></td>
 <td><a href="https://github.com/sitar-sim/SparcV8_core/blob/main/validation/run_tests.py"><code>validation/run_tests.py</code></a> <code>--config sparc_apara</code></td>
-<td>26</td>
+<td>28</td>
 </tr>
 </tbody>
 </table>
@@ -2700,6 +2750,16 @@ images</a>).</p>
 <td><a href="https://github.com/sitar-sim/SparcV8_core/tree/main/validation/apara/c_programs/"><code>c_programs/</code></a></td>
 <td>11</td>
 <td>Programs compiled from C with the <a href="compiler.html">C compiler</a>. They cover the language's features, sorting, a prime sieve, and linear algebra.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/sitar-sim/SparcV8_core/tree/main/validation/apara/c_stack/"><code>c_stack/</code></a></td>
+<td>13</td>
+<td>The compiler's registers, frames and calls, mostly on pieces of linear algebra and ML work: a 36-accumulator matrix tile and a float tile (spills), a dense layer whose running statistics are saved around calls, a tree reduction, top-k by quicksort, a convolution and a merge sort with local arrays, recursion (direct, tree-shaped, mutual), a chain of 20 calls, the 64-call limit of the return-address stack, and four threads each on its own stack. <code>make_tests.py</code> writes the tests and computes their expected results.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/sitar-sim/SparcV8_core/tree/main/validation/apara/c_directives/"><code>c_directives/</code></a></td>
+<td>22</td>
+<td>ML and linear algebra kernels, each in a plain version and in one tuned with the compiler's <a href="compiler.html#controlling-what-runs-in-parallel">directives for parallel work</a>: GEMV, GEMM, a 3x3 convolution, an FIR filter, requantization, 2x2 max pooling, argmax, layer normalization, SAXPY, bank placement and stepping loads. Both versions must give the same results, and the folder's <code>README.md</code> compares their cycles.</td>
 </tr>
 <tr>
 <td><a href="https://github.com/sitar-sim/SparcV8_core/tree/main/validation/apara/deviations/"><code>deviations/</code></a></td>
@@ -2844,14 +2904,16 @@ or <code>FAIL</code>. It then prints a summary for each suite:</p>
 </span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>...
 </span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>  asm_errors     21/21 passed
 </span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>  c_programs     11/11 passed
-</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>  deviations     8/8 passed
-</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>  hazards        10/10 passed
-</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>  isa            29/29 passed
-</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>  kernels        6/6 passed
-</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>  predictor      6/6 passed
-</span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>  sequences      7/7 passed
-</span><span id="__span-5-11"><a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>  timing         10/10 passed
-</span><span id="__span-5-12"><a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>OVERALL: 108 passed, 0 failed
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>  c_directives   22/22 passed
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>  c_stack        13/13 passed
+</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>  deviations     8/8 passed
+</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>  hazards        10/10 passed
+</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>  isa            29/29 passed
+</span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>  kernels        6/6 passed
+</span><span id="__span-5-11"><a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>  predictor      6/6 passed
+</span><span id="__span-5-12"><a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>  sequences      7/7 passed
+</span><span id="__span-5-13"><a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>  timing         10/10 passed
+</span><span id="__span-5-14"><a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>OVERALL: 143 passed, 0 failed
 </span></code></pre></div>
 <p>With <code>--sitar</code>, the runner also checks the timing keys <code>CYCLES</code>,
 <code>MISPREDICTS</code>, <code>BTB_PREDICTIONS</code> and <code>HAZARDS_UNLOCKED</code>. The runner can
@@ -2863,6 +2925,26 @@ also be given one suite, or one <code>.vprj</code>:</p>
 <p>A failing test can be run again by hand, with the files the runner left
 in <code>validation/apara/build/&lt;test&gt;/</code>, and the options of <a href="running.html#running-a-program">Running a
 program</a>, such as <code>--trace</code>.</p>
+<h3 id="checking-the-c-tests-on-the-host">Checking the C tests on the host<a class="headerlink" href="#checking-the-c-tests-on-the-host" title="Permanent link">&para;</a></h3>
+<p><code>check_c_on_host.py</code> runs the C tests a second way, without the engine.
+It compiles each program with the host's C compiler and
+<code>compiler/apara/include/apara.h</code>, runs its entry functions thread by
+thread with the <code>.vprj</code>'s arguments, lays the global variables out as the
+engine's DMEM would hold them, and compares them with the <code>.vprj</code>'s
+expected results:</p>
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nb">cd</span><span class="w"> </span><span class="nv">$SPARC_HOME</span>
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>python3<span class="w"> </span>validation/apara/check_c_on_host.py
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>PASS  c_programs/control.vprj
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>...
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>SKIP  c_programs/inline_asm.vprj  (inline mcode)
+</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>...
+</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>host check: 44 passed, 0 failed, 2 skipped
+</span></code></pre></div>
+<p>The host shares no code with the compiler, so a test that passes here
+and on the engine has expected results that two implementations of C
+agree on. Programs with inline mcode, and tests that expect a thread to
+stop with an error (the 64-call limit), are skipped.</p>
 <h3 id="adding-a-test">Adding a test<a class="headerlink" href="#adding-a-test" title="Permanent link">&para;</a></h3>
 <p>To add a test, write a source file and its <code>.vprj</code> in a suite's folder,
 and run the suite. Nothing needs to be registered, because the runner
@@ -2898,8 +2980,8 @@ programs. The tests are grouped in five folders:</p>
 </tr>
 <tr>
 <td><a href="https://github.com/sitar-sim/SparcV8_core/tree/main/validation/sparc_apara/threads/"><code>threads/</code></a></td>
-<td>5</td>
-<td>The same program on 1, 2, 3 and 4 threads, each on its own slice of the data, and threads started and restarted at different times.</td>
+<td>6</td>
+<td>The same program on 1, 2, 3 and 4 threads, each on its own slice of the data, threads started and restarted at different times, and a recursive C kernel on four threads, each on its own stack (<code>c_stacks</code>).</td>
 </tr>
 <tr>
 <td><a href="https://github.com/sitar-sim/SparcV8_core/tree/main/validation/sparc_apara/interference/"><code>interference/</code></a></td>
@@ -2908,8 +2990,8 @@ programs. The tests are grouped in five folders:</p>
 </tr>
 <tr>
 <td><a href="https://github.com/sitar-sim/SparcV8_core/tree/main/validation/sparc_apara/linalg/"><code>linalg/</code></a></td>
-<td>3</td>
-<td>Linear algebra offloaded to the engine. The tests are an 8x8 matrix product on four threads, SAXPY in floating point, and a four-thread dot product compiled from C.</td>
+<td>4</td>
+<td>Linear algebra offloaded to the engine. The tests are an 8x8 matrix product on four threads, SAXPY in floating point, a four-thread dot product compiled from C, and a dense layer from a C kernel tuned with the compiler's directives (<code>gemv_directives</code>).</td>
 </tr>
 </tbody>
 </table>
@@ -2947,13 +3029,13 @@ following sources:</p>
 </table>
 <p>Its <code>.vprj</code> names the SPARC program, its engine program, and the
 expected registers:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>SOURCES = dma_dot_product.c
-</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>MCODE = kernel.mcode
-</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
-</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>
-</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>RESULTS =
-</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>o0=0x00000001
-</span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>o1=0x0000000f
+<div class="language-text highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>SOURCES = dma_dot_product.c
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>MCODE = kernel.mcode
+</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>
+</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>
+</span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>RESULTS =
+</span><span id="__span-9-6"><a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>o0=0x00000001
+</span><span id="__span-9-7"><a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>o1=0x0000000f
 </span></code></pre></div>
 <p>The line <code>MCODE = kernel.mcode</code> names an engine program. The build
 script writes its C header, <code>kernel.mcode.h</code>, before it compiles the
@@ -3006,20 +3088,20 @@ computes the expected results itself.</p>
 <h3 id="running-the-tests_1">Running the tests<a class="headerlink" href="#running-the-tests_1" title="Permanent link">&para;</a></h3>
 <p>The system suites run with the general runner, on <code>--config sparc_apara</code>.
 The Sitar model needs a larger cycle limit than the default:</p>
-<div class="language-sh highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nb">cd</span><span class="w"> </span><span class="nv">$SPARC_HOME</span>
-</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>python3<span class="w"> </span>validation/run_tests.py<span class="w"> </span>validation/sparc_apara<span class="w"> </span>--config<span class="w"> </span>sparc_apara
-</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>python3<span class="w"> </span>validation/run_tests.py<span class="w"> </span>validation/sparc_apara<span class="w"> </span>--config<span class="w"> </span>sparc_apara<span class="w"> </span>--sitar<span class="w"> </span>--max-cycles<span class="w"> </span><span class="m">50000000</span>
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="nb">cd</span><span class="w"> </span><span class="nv">$SPARC_HOME</span>
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>python3<span class="w"> </span>validation/run_tests.py<span class="w"> </span>validation/sparc_apara<span class="w"> </span>--config<span class="w"> </span>sparc_apara
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>python3<span class="w"> </span>validation/run_tests.py<span class="w"> </span>validation/sparc_apara<span class="w"> </span>--config<span class="w"> </span>sparc_apara<span class="w"> </span>--sitar<span class="w"> </span>--max-cycles<span class="w"> </span><span class="m">50000000</span>
 </span></code></pre></div>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>[PASS] validation/sparc_apara/basic/dma_dot_product/dma_dot_product.vprj
-</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>...
-</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>[PASS] validation/sparc_apara/threads/threads_4/threads_4.vprj
-</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>
-</span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>26/26 tests passed
+<div class="language-text highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>[PASS] validation/sparc_apara/basic/dma_dot_product/dma_dot_product.vprj
+</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>...
+</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>[PASS] validation/sparc_apara/threads/threads_4/threads_4.vprj
+</span><span id="__span-11-4"><a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>
+</span><span id="__span-11-5"><a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>28/28 tests passed
 </span></code></pre></div>
 <p>One folder, or one test's folder, can be given instead:</p>
-<div class="language-sh highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="nb">cd</span><span class="w"> </span><span class="nv">$SPARC_HOME</span>
-</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>python3<span class="w"> </span>validation/run_tests.py<span class="w"> </span>validation/sparc_apara/basic<span class="w"> </span>--config<span class="w"> </span>sparc_apara
-</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>python3<span class="w"> </span>validation/run_tests.py<span class="w"> </span>validation/sparc_apara/basic/dma_dot_product<span class="w"> </span>--config<span class="w"> </span>sparc_apara
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="nb">cd</span><span class="w"> </span><span class="nv">$SPARC_HOME</span>
+</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>python3<span class="w"> </span>validation/run_tests.py<span class="w"> </span>validation/sparc_apara/basic<span class="w"> </span>--config<span class="w"> </span>sparc_apara
+</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>python3<span class="w"> </span>validation/run_tests.py<span class="w"> </span>validation/sparc_apara/basic/dma_dot_product<span class="w"> </span>--config<span class="w"> </span>sparc_apara
 </span></code></pre></div>
 <p>A test's memory image can also be run by hand, as in <a href="system_programming.html#an-example-offloading-a-dot-product">An example:
 offloading a dot product</a>.</p>
@@ -3028,8 +3110,8 @@ offloading a dot product</a>.</p>
 <p>After a change to a test's C program or engine program, the following
 command rebuilds the memory images of a folder of tests. It writes the
 engine programs' headers, then compiles each SPARC program:</p>
-<div class="language-sh highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="nb">cd</span><span class="w"> </span><span class="nv">$SPARC_HOME</span>
-</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>python3<span class="w"> </span>validation/build_hex.py<span class="w"> </span>validation/sparc_apara
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="nb">cd</span><span class="w"> </span><span class="nv">$SPARC_HOME</span>
+</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>python3<span class="w"> </span>validation/build_hex.py<span class="w"> </span>validation/sparc_apara
 </span></code></pre></div>
 <p>The runner then runs the new images. Rebuilt <code>.hex</code> files should be
 committed together with the changed sources.</p>
@@ -3037,9 +3119,9 @@ committed together with the changed sources.</p>
 <p>To add a test, make a new folder in one of the five folders, with the
 SPARC program, its engine programs, and a <code>.vprj</code> that names them. Then
 build it and run it:</p>
-<div class="language-sh highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="nb">cd</span><span class="w"> </span><span class="nv">$SPARC_HOME</span>
-</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>python3<span class="w"> </span>validation/build_hex.py<span class="w"> </span>validation/sparc_apara/basic/my_test
-</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>python3<span class="w"> </span>validation/run_tests.py<span class="w"> </span>validation/sparc_apara/basic/my_test<span class="w"> </span>--config<span class="w"> </span>sparc_apara
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="nb">cd</span><span class="w"> </span><span class="nv">$SPARC_HOME</span>
+</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>python3<span class="w"> </span>validation/build_hex.py<span class="w"> </span>validation/sparc_apara/basic/my_test
+</span><span id="__span-14-3"><a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>python3<span class="w"> </span>validation/run_tests.py<span class="w"> </span>validation/sparc_apara/basic/my_test<span class="w"> </span>--config<span class="w"> </span>sparc_apara
 </span></code></pre></div>
 <p><a href="system_programming.html#writing-a-new-program">Writing a new program</a>
 builds such a test step by step. The file <code>validation/sparc_apara/REQUIRES</code>
@@ -3054,15 +3136,17 @@ configuration</a>).</p>
 <code>validation/</code>, because its SPARC core is the one of
 <code>core_l1cache_mmu_devices</code>. The following command runs every test that
 the configuration can run, on the C++ model:</p>
-<div class="language-sh highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="nb">cd</span><span class="w"> </span><span class="nv">$SPARC_HOME</span>
-</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>python3<span class="w"> </span>validation/run_tests.py<span class="w"> </span>validation<span class="w"> </span>--config<span class="w"> </span>sparc_apara
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="nb">cd</span><span class="w"> </span><span class="nv">$SPARC_HOME</span>
+</span><span id="__span-15-2"><a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>python3<span class="w"> </span>validation/run_tests.py<span class="w"> </span>validation<span class="w"> </span>--config<span class="w"> </span>sparc_apara
 </span></code></pre></div>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>skipped 108 test(s) under validation/apara: sparc_apara has no apara_standalone
-</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>291/291 tests passed (108 skipped)
+<div class="language-text highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>skipped 143 test(s) under validation/apara: sparc_apara has no apara_standalone
+</span><span id="__span-16-2"><a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>skipped 122 test(s) under validation/multicore: sparc_apara has no multicore
+</span><span id="__span-16-3"><a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>307/307 tests passed (265 skipped)
 </span></code></pre></div>
-<p>The 291 tests are the SPARC tests and the 26 system tests. The runner
-skips the 108 engine tests of <code>validation/apara/</code>, which only their own
-runner runs.</p>
+<p>The 307 tests are the SPARC tests and the 28 system tests. The runner
+skips the 143 engine tests of <code>validation/apara/</code>, which only their own
+runner runs, and the multicore tests, which need a multicore
+configuration.</p>
 
 
 

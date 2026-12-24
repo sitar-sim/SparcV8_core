@@ -265,8 +265,10 @@ caches, whose timing finished the other core's thread first.
 
 A short test meets few of the interleavings that the cores can produce. Each program in `soak/`
 chooses its work from a random generator started at `SOAK_SEED`, so a failure can be run again
-exactly, and checks its own results. The suite runs each one briefly, and the script `run_soak.py`
-runs them for longer, as [below](#long-runs).
+exactly, and checks its own results. The folder is marked long (see [Long
+tests](../validation_suite.md#long-tests)), so a run of the whole suite skips it. Naming the
+folder, or adding `--long`, runs each program once with its default seed, and the script
+`run_soak.py` runs them for longer, as [below](#long-runs).
 
 | Test | What it does |
 |---|---|
@@ -400,6 +402,11 @@ while, and `handler_takes_the_same_lock` was added.
 validation/run_tests.py validation/multicore --config multicore
 validation/run_tests.py validation/multicore --config multicore --sitar
 ```
+
+These skip the five programs of `soak/`, which are marked long. Add `--long` to run them too, or
+run `validation/multicore/soak` by itself. On a laptop the suite takes under a minute on the
+cpp_model and about 12 minutes on the sitar_model, and the soak programs about a minute and a half
+more there.
 
 The tests are written to pass whatever the interleaving of the cores,
 whether or not the caches are in use, and whether or not they are coherent.

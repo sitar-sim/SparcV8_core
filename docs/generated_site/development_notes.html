@@ -1843,6 +1843,34 @@
   
   
     <li class="md-nav__item">
+      <a href="apara/c_tutorial.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Writing C for the Engine
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="apara/compiler.html" class="md-nav__link">
         
   
@@ -2528,6 +2556,9 @@ existing tests:</p>
   says so in a <code>REQUIRES</code> file, so that <code>validation/run_tests.py</code> runs
   each suite only on the configurations that can run it (see <a href="validation_suite.html#which-tests-run-on-which-configuration">Validation
   Suite</a>).</li>
+<li>A suite folder whose tests take long, and should be chosen rather than
+  run in every regression, gets a <code>TIER</code> file that says <code>long</code> (see
+  <a href="validation_suite.html#long-tests">Long tests</a>).</li>
 </ul>
 <hr />
 <h2 id="compatibility-with-the-ajit-processor">Compatibility with the AJIT Processor<a class="headerlink" href="#compatibility-with-the-ajit-processor" title="Permanent link">&para;</a></h2>
