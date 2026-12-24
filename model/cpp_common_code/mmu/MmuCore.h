@@ -75,8 +75,8 @@ class MmuCore : public VirtualMemoryInterface
 		//Model-configuration: is an MMU present at all for this core.
 		//Independent of "enabled" (the Control Register's own E bit,
 		//read/written like any other register through this same
-		//interface) -- see Plan_SoC_Integration_Roadmap.md's
-		//architecture point 2.
+		//interface). Presence is a build-time choice, and
+		//enabled is runtime state in the E bit (Appendix H).
 		bool mmuIsPresent;
 
 		//True (the default): each hardware thread keeps its own
@@ -305,7 +305,7 @@ class MmuCore : public VirtualMemoryInterface
 		//---------------------------------------------------------------
 		// Walk-in-progress and walk-result state. Promoted from what
 		// were function-local variables in walkPageTables()/translate()
-		// (Ref Plan_MMU_integration.md's "Sitar timing model" section):
+		// (Ref https://sitar-sim.github.io/SparcV8_core/model_configuration_settings.html#mmu-core_mmu-and-later):
 		// a walk now spans multiple physical-access boundaries (one
 		// beginWalk()/recordWalkStep() sequence per level visited), so
 		// this state has to survive between those calls rather than

@@ -127,8 +127,8 @@ procedure Mmu
 	$
 
 	//--------------------------------------------------------
-	//Latency knobs -- Ref Plan_MMU_integration.md's "Sitar timing model"
-	//section for what real hardware cost each stands in for. Plain
+	//Latency knobs. Ref https://sitar-sim.github.io/SparcV8_core/model_configuration_settings.html#mmu-core_mmu-and-later
+	//for what real hardware cost each stands in for. Plain
 	//runtime fields, default 0, matching VirtualMainMemoryInterface.delay's own
 	//convention -- never compile-time constants. Set from Core.sitar's
 	//consolidated knob block, not here (Ref that file's own comment).

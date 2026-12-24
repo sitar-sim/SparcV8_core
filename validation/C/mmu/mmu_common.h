@@ -169,8 +169,7 @@ static inline __attribute__((always_inline)) unsigned int make_ptd(void* table_a
 }
 
 // Leaf PTE encoding (Ref H.3.2): PPN in bits[31:8] (= phys_addr[35:12],
-// but physical addresses never exceed 32 bits in this model -- Ref
-// Notes_multi_core_modeling.md), R=M=0 (freshly created, unreferenced),
+// but physical addresses never exceed 32 bits in this model), R=M=0 (freshly created, unreferenced),
 // C in bit 7, ACC in bits[4:2], ET=2 (PTE) in bits[1:0]. Works uniformly
 // for an ordinary 4KB leaf or a huge-page leaf at level 0/1/2, as long
 // as phys_addr is aligned to that level's own mapping granularity

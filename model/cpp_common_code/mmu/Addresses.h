@@ -35,8 +35,8 @@ namespace MmuControlBits
 	const uint32_t NF_BIT  = 1; //No Fault
 	const uint32_t PSO_BIT = 7;
 
-	//SC[23:8] is fully implementation-defined (spec-legal either way, see
-	//Plan_MMU_integration.md's "Deviations" section, item 4). Which bit,
+	//SC[23:8] is fully implementation-defined (spec-legal either way, Ref
+	//Appendix H.3). Which bit,
 	//within that range, means "always cacheable regardless of the PTE's
 	//C bit" is a modeling choice, not a spec value -- lives in
 	//MmuConfig.h alongside this model's other structural parameters.

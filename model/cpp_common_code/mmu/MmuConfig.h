@@ -75,7 +75,7 @@ static const int MMU_TLB_LEVEL3_SETS = 32;
 // SC field -- anywhere outside that collides with a spec-mandated bit
 // instead of an implementation-defined one). Bit 8 matches the AJIT
 // model this was ported from; an older AJIT generation used bit 11
-// instead (Ref Plan_MMU_integration.md's "Deviations" item 4) -- drift
+// instead. That is drift
 // between AJIT generations, not a spec requirement either way.
 static const int MMU_CONTROL_ALWAYS_CACHEABLE_BIT = 8;
 

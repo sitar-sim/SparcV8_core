@@ -147,8 +147,8 @@ void MmuCore::handleReadAccess(uint32_t address, uint32_t asi, bool isInstructio
 
 	if (asiIsCacheTagOrData((uint8_t) asi) || asiIsIcacheFlush((uint8_t) asi) || asiIsDcacheFlush((uint8_t) asi))
 	{
-		//No cache present in this configuration yet -- a no-op, matching
-		//"gated on cache presence" in Plan_MMU_integration.md. Once the
+		//No cache present in this configuration yet, so this is a no-op.
+		//Cache operations are gated on cache presence. Once the
 		//caches block exists, this dispatches to it instead.
 		return;
 	}
@@ -174,7 +174,7 @@ void MmuCore::handleReadAccess(uint32_t address, uint32_t asi, bool isInstructio
 		//Optional and implementation-dependent per the manual; not
 		//implemented here. Ajit exit()s the whole simulator on access --
 		//failing gracefully (returning 0, no fault) instead is one of
-		//the documented deviations in Plan_MMU_integration.md.
+		//this model's deliberate deviations from Ajit.
 		log("MMU_DIAGNOSTIC_UNIMPLEMENTED", "asi=" + std::to_string(asi));
 		return;
 	}
@@ -204,8 +204,7 @@ void MmuCore::handleReadAccess(uint32_t address, uint32_t asi, bool isInstructio
 bool MmuCore::untranslatedCacheable(uint32_t asi) const
 {
 	//AJIT: cacheable = (always-cacheable bit set) && !pass-through ASI,
-	//when the access is not translated (Ref Mmu.c, and
-	//Plan_MMU_integration.md's deviation 6).
+	//when the access is not translated (Ref Mmu.c).
 	return !asiMmuPassThrough((uint8_t) asi) && alwaysCacheable();
 }
 

@@ -1,18 +1,17 @@
 # Claude Code's local/personal settings -- not shared project config
 .claude/settings.local.json
 
-# Local, personal day-to-day progress tracking -- not shared project
-# status. See docs/source/development_notes.md's "Reporting issues"
-# section.
-/TODO.md
+# Local-only working files: plans, notes, TODO, design discussions and
+# backups of docs pages. They are kept in local/ and never committed.
+/local/
 
-# AI-collaboration working notes and integration plan files -- local
-# working documents only, never part of the public repository.
+# Guard: the same kinds of files, if made at the root by habit, are
+# ignored too. Move them into local/.
+/TODO.md
 /AI_Collaboration_Notes.md
 /Notes_*.md
 /Plan_*.md
-
-# Local backups of docs pages before a rewrite, kept only for reverting.
+/APARA_compiler_design_discussion.*
 /docs/backup/
 
 # Project-local Claude Code skill, not part of the public repository.
