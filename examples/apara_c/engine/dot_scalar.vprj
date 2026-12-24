@@ -1,0 +1,6 @@
+SOURCES = dot.c
+THREADS = scalar
+
+RESULTS =
+error = 0x2000000
+m[result] = 0xffffffffffffcdc0
