@@ -1,5 +1,5 @@
 
-validation/C/mmu/mmu_disabled_bypass/mmu_disabled_bypass.elf:     file format elf32-sparc
+mmu_disabled_bypass.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

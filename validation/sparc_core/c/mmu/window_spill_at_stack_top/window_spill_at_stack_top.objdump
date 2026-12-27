@@ -1,5 +1,5 @@
 
-validation/C/mmu/window_spill_at_stack_top/window_spill_at_stack_top.elf:     file format elf32-sparc
+window_spill_at_stack_top.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:
@@ -23,14 +23,14 @@ Disassembly of section .text:
       3c:	01 00 00 00 	nop 
       40:	01 00 00 00 	nop 
       44:	1d 03 ff ff 	sethi  %hi(0xffffc00), %sp
-      48:	9c 13 a3 a0 	or  %sp, 0x3a0, %sp	! fffffa0 <__bss_end+0xfffbf60>
+      48:	9c 13 a3 a0 	or  %sp, 0x3a0, %sp	! fffffa0 <ajit_global_interrupt_handlers+0xfffbfa0>
       4c:	82 10 2b ad 	mov  0xbad, %g1
       50:	40 00 0c f7 	call  342c <main>
       54:	01 00 00 00 	nop 
 
 00000058 <not_reached>:
       58:	03 00 00 37 	sethi  %hi(0xdc00), %g1
-      5c:	82 10 62 ad 	or  %g1, 0x2ad, %g1	! dead <__bss_end+0x9e6d>
+      5c:	82 10 62 ad 	or  %g1, 0x2ad, %g1	! dead <ajit_global_interrupt_handlers+0x9ead>
       60:	91 d0 20 00 	ta  0
       64:	01 00 00 00 	nop 
       68:	01 00 00 00 	nop 
@@ -3713,7 +3713,7 @@ Disassembly of section .text:
     317c:	f0 27 a0 44 	st  %i0, [ %fp + 0x44 ]
     3180:	c4 07 a0 44 	ld  [ %fp + 0x44 ], %g2
     3184:	03 00 00 3f 	sethi  %hi(0xfc00), %g1
-    3188:	82 10 63 ff 	or  %g1, 0x3ff, %g1	! ffff <__bss_end+0xbfbf>
+    3188:	82 10 63 ff 	or  %g1, 0x3ff, %g1	! ffff <ajit_global_interrupt_handlers+0xbfff>
     318c:	82 08 80 01 	and  %g2, %g1, %g1
     3190:	b0 10 00 01 	mov  %g1, %i0
     3194:	81 e8 00 00 	restore 
@@ -3970,7 +3970,7 @@ Disassembly of section .text:
     3548:	c4 07 bf b4 	ld  [ %fp + -76 ], %g2
     354c:	c4 20 40 00 	st  %g2, [ %g1 ]
     3550:	03 00 00 0e 	sethi  %hi(0x3800), %g1
-    3554:	82 10 60 00 	mov  %g1, %g1	! 3800 <__bss_start>
+    3554:	82 10 60 00 	mov  %g1, %g1	! 3800 <context_table>
     3558:	c2 27 bf dc 	st  %g1, [ %fp + -36 ]
     355c:	03 00 00 0f 	sethi  %hi(0x3c00), %g1
     3560:	82 10 60 00 	mov  %g1, %g1	! 3c00 <l1_table>
@@ -4057,7 +4057,7 @@ Disassembly of section .text:
 Symbol table:
 
 
-Symbol table '.symtab' contains 291 entries:
+Symbol table '.symtab' contains 289 entries:
    Num:    Value  Size Type    Bind   Vis      Ndx Name
      0: 00000000     0 NOTYPE  LOCAL  DEFAULT  UND 
      1: 00000000     0 SECTION LOCAL  DEFAULT    1 
@@ -4344,9 +4344,7 @@ Symbol table '.symtab' contains 291 entries:
    282: 000032e4   244 FUNC    GLOBAL DEFAULT    1 ajit_generic_interrupt_ha
    283: 00003618   128 FUNC    GLOBAL DEFAULT    1 memcpy
    284: 00004000    64 OBJECT  GLOBAL DEFAULT    2 ajit_global_interrupt_han
-   285: 00004040     0 NOTYPE  GLOBAL DEFAULT    2 __bss_end
-   286: 00000000     0 NOTYPE  GLOBAL DEFAULT    1 _start
-   287: 00003800     0 NOTYPE  GLOBAL DEFAULT    2 __bss_start
-   288: 0000342c   492 FUNC    GLOBAL DEFAULT    1 main
-   289: 00003258    76 FUNC    GLOBAL DEFAULT    1 ajit_initialize_interrupt
-   290: 000032a4    64 FUNC    GLOBAL DEFAULT    1 ajit_set_interrupt_handle
+   285: 00000000     0 NOTYPE  GLOBAL DEFAULT    1 _start
+   286: 0000342c   492 FUNC    GLOBAL DEFAULT    1 main
+   287: 00003258    76 FUNC    GLOBAL DEFAULT    1 ajit_initialize_interrupt
+   288: 000032a4    64 FUNC    GLOBAL DEFAULT    1 ajit_set_interrupt_handle

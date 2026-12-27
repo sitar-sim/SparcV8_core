@@ -1,5 +1,5 @@
 
-validation/asm/data_transfer/ld_st/iu_ld_st/store/std/stdTV.elf:     file format elf32-sparc
+stdTV.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

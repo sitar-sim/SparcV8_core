@@ -1,5 +1,5 @@
 
-validation/asm/control_transfer/iu/jump/JMPL.elf:     file format elf32-sparc
+JMPL.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

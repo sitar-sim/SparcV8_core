@@ -1,5 +1,5 @@
 
-validation/sparc_apara/basic/exception/exception.elf:     file format elf32-sparc
+exception.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

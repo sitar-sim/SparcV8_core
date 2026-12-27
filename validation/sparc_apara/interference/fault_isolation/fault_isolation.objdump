@@ -1,5 +1,5 @@
 
-validation/sparc_apara/interference/fault_isolation/fault_isolation.elf:     file format elf32-sparc
+fault_isolation.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

@@ -1,5 +1,5 @@
 
-validation/C/mmu/huge_page_levels/huge_page_levels.elf:     file format elf32-sparc
+huge_page_levels.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

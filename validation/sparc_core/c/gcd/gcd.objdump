@@ -1,5 +1,5 @@
 
-validation/C/gcd/gcd.elf:     file format elf32-sparc
+gcd.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

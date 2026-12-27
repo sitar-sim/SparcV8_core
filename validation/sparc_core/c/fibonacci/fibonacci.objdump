@@ -1,5 +1,5 @@
 
-validation/C/fibonacci/fibonacci.elf:     file format elf32-sparc
+fibonacci.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

@@ -1,5 +1,5 @@
 
-validation/C/mmu/register_rw/register_rw.elf:     file format elf32-sparc
+register_rw.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

@@ -1,5 +1,5 @@
 
-validation/asm/data_transfer/ld_st/iu_ld_st/load/ldsba/ldsba.elf:     file format elf32-sparc
+ldsba.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

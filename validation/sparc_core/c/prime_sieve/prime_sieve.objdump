@@ -1,5 +1,5 @@
 
-validation/C/prime_sieve/prime_sieve.elf:     file format elf32-sparc
+prime_sieve.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

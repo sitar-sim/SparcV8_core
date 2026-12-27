@@ -1,5 +1,5 @@
 
-validation/asm/misc/flush/FLUSH.elf:     file format elf32-sparc
+FLUSH.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

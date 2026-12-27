@@ -1,5 +1,5 @@
 
-validation/asm/floating_point/sqrt/fsqrtd.elf:     file format elf32-sparc
+fsqrtd.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

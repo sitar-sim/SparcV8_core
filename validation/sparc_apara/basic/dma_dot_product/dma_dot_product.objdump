@@ -1,5 +1,5 @@
 
-validation/sparc_apara/basic/dma_dot_product/dma_dot_product.elf:     file format elf32-sparc
+dma_dot_product.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

@@ -1,5 +1,5 @@
 
-validation/C/mmu/atomic_dual_check/atomic_dual_check.elf:     file format elf32-sparc
+atomic_dual_check.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

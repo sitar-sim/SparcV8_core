@@ -1,5 +1,5 @@
 
-validation/asm/data_transfer/ld_st/fp_ld_st/store/stdfq/stdfq.elf:     file format elf32-sparc
+stdfq.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

@@ -1,5 +1,5 @@
 
-validation/C/mmu/fsr_iaccess_priority/fsr_iaccess_priority.elf:     file format elf32-sparc
+fsr_iaccess_priority.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

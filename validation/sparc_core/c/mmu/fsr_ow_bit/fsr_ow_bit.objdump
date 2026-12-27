@@ -1,5 +1,5 @@
 
-validation/C/mmu/fsr_ow_bit/fsr_ow_bit.elf:     file format elf32-sparc
+fsr_ow_bit.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

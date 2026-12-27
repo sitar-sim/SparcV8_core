@@ -1,5 +1,5 @@
 
-validation/asm/misc/save_restore/RESTORE.elf:     file format elf32-sparc
+RESTORE.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

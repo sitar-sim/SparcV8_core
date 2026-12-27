@@ -1,5 +1,5 @@
 
-validation/asm/control_transfer/fp/branch/fbo.elf:     file format elf32-sparc
+fbo.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

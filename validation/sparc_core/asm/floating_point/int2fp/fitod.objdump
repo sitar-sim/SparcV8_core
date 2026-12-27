@@ -1,5 +1,5 @@
 
-validation/asm/floating_point/int2fp/fitod.elf:     file format elf32-sparc
+fitod.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

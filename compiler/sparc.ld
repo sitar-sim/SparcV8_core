@@ -12,6 +12,12 @@
  * .tdata and .tbss hold thread-local variables, which only OpenMP's threadprivate
  * uses. Their symbols let the OpenMP runtime set up each core's copy (Ref
  * sparc_common_routines/omp.h). A program with no such variables has both empty.
+ *
+ * Every symbol here is given with PROVIDE, so it is defined only in a program
+ * that refers to it. The others keep a symbol table of their own symbols only.
+ * This matters for the .objdump listings. objdump labels a small constant with
+ * the nearest symbol below it, and __tls_align (a small absolute value) would
+ * otherwise label constants in every program.
  */
 
 ENTRY(main)
@@ -22,10 +28,10 @@ SECTIONS
 	.text   : { *(.text) *(.text.*) }
 	.rodata : { *(.rodata) *(.rodata.*) }
 	.data   : { *(.data) *(.data.*) }
-	.tdata  : { __tdata_start = .; *(.tdata) *(.tdata.*) __tdata_end = .; }
-	.tbss   : { __tbss_start = .; *(.tbss) *(.tbss.*) *(.tcommon) __tbss_end = .; }
-	__tls_align = MAX(ALIGNOF(.tdata), ALIGNOF(.tbss));
-	.bss    : { __bss_start = .; *(.bss) *(.bss.*) *(COMMON) __bss_end = .; }
+	.tdata  : { PROVIDE(__tdata_start = .); *(.tdata) *(.tdata.*) PROVIDE(__tdata_end = .); }
+	.tbss   : { PROVIDE(__tbss_start = .); *(.tbss) *(.tbss.*) *(.tcommon) PROVIDE(__tbss_end = .); }
+	PROVIDE(__tls_align = MAX(ALIGNOF(.tdata), ALIGNOF(.tbss)));
+	.bss    : { PROVIDE(__bss_start = .); *(.bss) *(.bss.*) *(COMMON) PROVIDE(__bss_end = .); }
 
 	/DISCARD/ : { *(.comment) *(.note.*) }
 }

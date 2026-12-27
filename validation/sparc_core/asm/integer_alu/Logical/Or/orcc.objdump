@@ -1,5 +1,5 @@
 
-validation/asm/integer_alu/Logical/Or/orcc.elf:     file format elf32-sparc
+orcc.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

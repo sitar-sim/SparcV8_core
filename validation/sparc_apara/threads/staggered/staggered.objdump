@@ -1,5 +1,5 @@
 
-validation/sparc_apara/threads/staggered/staggered.elf:     file format elf32-sparc
+staggered.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

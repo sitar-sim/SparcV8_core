@@ -5,7 +5,7 @@
 	.proc	016
 __ajit_read_core_thread_id_word__:
 	save	%sp, -104, %sp
-! 66 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/include/ajit_access_routines.h" 1
+! 66 "compiler/include/ajit_access_routines.h" 1
 	rd %asr29, %g1
 ! 0 "" 2
 	st	%g1, [%fp-4]

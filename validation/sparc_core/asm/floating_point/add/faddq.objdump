@@ -1,5 +1,5 @@
 
-validation/asm/floating_point/add/faddq.elf:     file format elf32-sparc
+faddq.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

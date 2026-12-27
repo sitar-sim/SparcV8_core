@@ -1,5 +1,5 @@
 
-validation/asm/misc/rd_wr_wim/RDWIM_WRWIM.elf:     file format elf32-sparc
+RDWIM_WRWIM.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

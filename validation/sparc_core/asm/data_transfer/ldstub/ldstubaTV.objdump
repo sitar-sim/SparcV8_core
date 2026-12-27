@@ -1,5 +1,5 @@
 
-validation/asm/data_transfer/ldstub/ldstubaTV.elf:     file format elf32-sparc
+ldstubaTV.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

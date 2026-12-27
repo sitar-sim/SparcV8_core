@@ -1,5 +1,5 @@
 
-validation/C/devices/timer_poll/timer_poll.elf:     file format elf32-sparc
+timer_poll.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

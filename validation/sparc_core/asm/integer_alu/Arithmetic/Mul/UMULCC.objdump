@@ -1,5 +1,5 @@
 
-validation/asm/integer_alu/Arithmetic/Mul/UMULCC.elf:     file format elf32-sparc
+UMULCC.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

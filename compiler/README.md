@@ -2,7 +2,8 @@
 
 Prebuilt SPARC v8 cross-tools, plus the scripts (`assemble.sh`,
 `compile_c.sh`) that drive them, used to turn assembly and C test programs
-into a memory image loadable by the model (see `model/MemCore`).
+into a memory image loadable by the model (see
+`model/cpp_common_code/MemCore.h`).
 
 ## What's here
 
@@ -47,6 +48,16 @@ test's own object, entry point overridden to its `_start`) for how a C
 test's `main()` gets a working stack, enabled traps, and the same 256-entry
 trap table and pass/fail halt convention every `validation/sparc_core/asm/` test uses
 by hand.
+
+The generated `.s` and `.objdump` files are committed, so both are made
+to read the same on every machine. Before each inline asm block, `gcc`
+writes a comment naming the source file and line the block came from,
+with the file named as `gcc` was given it. `compile_c.sh` therefore runs
+`gcc` from the repository root, with the input and the include folders
+given relative to that root. Both scripts run `objdump` on the bare file
+name, since the listing's first line names the file. `sparc.ld` also gives
+its symbols with `PROVIDE`, so a program's symbol table holds only the
+linker symbols it uses.
 
 `crt0_interrupts.s` is an alternative startup file for programs that
 take interrupts: it also handles register-window overflow/underflow and

@@ -1,5 +1,5 @@
 
-validation/sparc_apara/interference/host_while_running/host_while_running.elf:     file format elf32-sparc
+host_while_running.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

@@ -1,5 +1,5 @@
 
-validation/sparc_apara/setup/reload_program/reload_program.elf:     file format elf32-sparc
+reload_program.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

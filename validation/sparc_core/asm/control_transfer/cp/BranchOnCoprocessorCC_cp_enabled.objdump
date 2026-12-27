@@ -1,5 +1,5 @@
 
-validation/asm/control_transfer/cp/BranchOnCoprocessorCC_cp_enabled.elf:     file format elf32-sparc
+BranchOnCoprocessorCC_cp_enabled.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

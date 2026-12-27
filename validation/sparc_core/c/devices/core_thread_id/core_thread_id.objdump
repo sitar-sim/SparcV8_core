@@ -1,5 +1,5 @@
 
-validation/C/devices/core_thread_id/core_thread_id.elf:     file format elf32-sparc
+core_thread_id.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

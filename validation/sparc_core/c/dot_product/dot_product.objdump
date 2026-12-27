@@ -1,5 +1,5 @@
 
-validation/C/dot_product/dot_product.elf:     file format elf32-sparc
+dot_product.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

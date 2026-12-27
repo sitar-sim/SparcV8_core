@@ -1,5 +1,5 @@
 
-validation/C/array_sum/array_sum.elf:     file format elf32-sparc
+array_sum.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

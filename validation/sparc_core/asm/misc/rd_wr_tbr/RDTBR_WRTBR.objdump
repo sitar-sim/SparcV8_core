@@ -1,5 +1,5 @@
 
-validation/asm/misc/rd_wr_tbr/RDTBR_WRTBR.elf:     file format elf32-sparc
+RDTBR_WRTBR.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

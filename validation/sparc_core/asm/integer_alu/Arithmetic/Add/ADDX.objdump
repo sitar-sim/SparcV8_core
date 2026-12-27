@@ -1,5 +1,5 @@
 
-validation/asm/integer_alu/Arithmetic/Add/ADDX.elf:     file format elf32-sparc
+ADDX.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

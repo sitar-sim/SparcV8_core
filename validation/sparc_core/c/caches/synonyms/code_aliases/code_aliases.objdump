@@ -1,5 +1,5 @@
 
-validation/C/caches/synonyms/code_aliases/code_aliases.elf:     file format elf32-sparc
+code_aliases.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:
@@ -19,14 +19,14 @@ Disassembly of section .text:
       2c:	01 00 00 00 	nop 
       30:	01 00 00 00 	nop 
       34:	1d 03 ff ff 	sethi  %hi(0xffffc00), %sp
-      38:	9c 13 a3 f0 	or  %sp, 0x3f0, %sp	! ffffff0 <__bss_end+0xfff8ff0>
+      38:	9c 13 a3 f0 	or  %sp, 0x3f0, %sp	! ffffff0 <other_frame+0xfff9ff0>
       3c:	82 10 2b ad 	mov  0xbad, %g1
       40:	40 00 09 e3 	call  27cc <main>
       44:	01 00 00 00 	nop 
 
 00000048 <not_reached>:
       48:	03 00 00 37 	sethi  %hi(0xdc00), %g1
-      4c:	82 10 62 ad 	or  %g1, 0x2ad, %g1	! dead <__bss_end+0x6ead>
+      4c:	82 10 62 ad 	or  %g1, 0x2ad, %g1	! dead <other_frame+0x7ead>
       50:	91 d0 20 00 	ta  0
       54:	01 00 00 00 	nop 
       58:	01 00 00 00 	nop 
@@ -2691,7 +2691,7 @@ Disassembly of section .text:
     21e4:	84 10 a0 01 	or  %g2, 1, %g2
     21e8:	86 10 00 02 	mov  %g2, %g3
     21ec:	05 00 00 0c 	sethi  %hi(0x3000), %g2
-    21f0:	84 10 a0 00 	mov  %g2, %g2	! 3000 <__bss_start>
+    21f0:	84 10 a0 00 	mov  %g2, %g2	! 3000 <context_table>
     21f4:	83 28 60 02 	sll  %g1, 2, %g1
     21f8:	c6 20 80 01 	st  %g3, [ %g2 + %g1 ]
     21fc:	c2 07 bf c0 	ld  [ %fp + -64 ], %g1
@@ -2751,7 +2751,7 @@ Disassembly of section .text:
 000022c8 <enable_mmu>:
     22c8:	9d e3 bf 88 	save  %sp, -120, %sp
     22cc:	03 00 00 0c 	sethi  %hi(0x3000), %g1
-    22d0:	82 10 60 00 	mov  %g1, %g1	! 3000 <__bss_start>
+    22d0:	82 10 60 00 	mov  %g1, %g1	! 3000 <context_table>
     22d4:	c2 27 bf e8 	st  %g1, [ %fp + -24 ]
     22d8:	c2 07 bf e8 	ld  [ %fp + -24 ], %g1
     22dc:	c2 27 bf ec 	st  %g1, [ %fp + -20 ]
@@ -2892,7 +2892,7 @@ Disassembly of section .text:
     24e8:	c2 07 a0 4c 	ld  [ %fp + 0x4c ], %g1
     24ec:	86 00 60 02 	add  %g1, 2, %g3
     24f0:	03 00 3f ff 	sethi  %hi(0xfffc00), %g1
-    24f4:	82 10 63 ff 	or  %g1, 0x3ff, %g1	! ffffff <__bss_end+0xff8fff>
+    24f4:	82 10 63 ff 	or  %g1, 0x3ff, %g1	! ffffff <other_frame+0xff9fff>
     24f8:	86 08 c0 01 	and  %g3, %g1, %g3
     24fc:	03 2a c0 00 	sethi  %hi(0xab000000), %g1
     2500:	82 10 c0 01 	or  %g3, %g1, %g1
@@ -3091,12 +3091,12 @@ Disassembly of section .text:
     27ec:	c0 27 bf fc 	clr  [ %fp + -4 ]
     27f0:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     27f4:	05 20 70 f8 	sethi  %hi(0x81c3e000), %g2
-    27f8:	84 10 a0 08 	or  %g2, 8, %g2	! 81c3e008 <__bss_end+0x81c37008>
+    27f8:	84 10 a0 08 	or  %g2, 8, %g2	! 81c3e008 <other_frame+0x81c38008>
     27fc:	c4 20 40 00 	st  %g2, [ %g1 ]
     2800:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     2804:	82 00 60 04 	add  %g1, 4, %g1
     2808:	05 24 04 08 	sethi  %hi(0x90102000), %g2
-    280c:	84 10 a0 01 	or  %g2, 1, %g2	! 90102001 <__bss_end+0x900fb001>
+    280c:	84 10 a0 01 	or  %g2, 1, %g2	! 90102001 <other_frame+0x900fc001>
     2810:	c4 20 40 00 	st  %g2, [ %g1 ]
     2814:	7f ff fd fb 	call  2000 <build_tables>
     2818:	01 00 00 00 	nop 
@@ -3136,7 +3136,7 @@ Disassembly of section .text:
     28a0:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     28a4:	82 00 60 04 	add  %g1, 4, %g1
     28a8:	05 24 04 08 	sethi  %hi(0x90102000), %g2
-    28ac:	84 10 a0 02 	or  %g2, 2, %g2	! 90102002 <__bss_end+0x900fb002>
+    28ac:	84 10 a0 02 	or  %g2, 2, %g2	! 90102002 <other_frame+0x900fc002>
     28b0:	c4 20 40 00 	st  %g2, [ %g1 ]
     28b4:	c2 07 bf f0 	ld  [ %fp + -16 ], %g1
     28b8:	9f c0 40 00 	call  %g1
@@ -3151,7 +3151,7 @@ Disassembly of section .text:
     28dc:	c2 07 bf f8 	ld  [ %fp + -8 ], %g1
     28e0:	82 00 60 04 	add  %g1, 4, %g1
     28e4:	05 24 04 08 	sethi  %hi(0x90102000), %g2
-    28e8:	84 10 a0 03 	or  %g2, 3, %g2	! 90102003 <__bss_end+0x900fb003>
+    28e8:	84 10 a0 03 	or  %g2, 3, %g2	! 90102003 <other_frame+0x900fc003>
     28ec:	c4 20 40 00 	st  %g2, [ %g1 ]
     28f0:	c2 07 bf f4 	ld  [ %fp + -12 ], %g1
     28f4:	9f c0 40 00 	call  %g1
@@ -3210,7 +3210,7 @@ Disassembly of section .text:
 Symbol table:
 
 
-Symbol table '.symtab' contains 282 entries:
+Symbol table '.symtab' contains 280 entries:
    Num:    Value  Size Type    Bind   Vis      Ndx Name
      0: 00000000     0 NOTYPE  LOCAL  DEFAULT  UND 
      1: 00000000     0 SECTION LOCAL  DEFAULT    1 
@@ -3490,7 +3490,5 @@ Symbol table '.symtab' contains 282 entries:
    275: 00002778    84 FUNC    LOCAL  DEFAULT    1 report_and_halt
    276: 00000000     0 FILE    LOCAL  DEFAULT  ABS freestanding_stubs.c
    277: 0000293c   128 FUNC    GLOBAL DEFAULT    1 memcpy
-   278: 00007000     0 NOTYPE  GLOBAL DEFAULT    2 __bss_end
-   279: 00000000     0 NOTYPE  GLOBAL DEFAULT    1 _start
-   280: 00003000     0 NOTYPE  GLOBAL DEFAULT    2 __bss_start
-   281: 000027cc   368 FUNC    GLOBAL DEFAULT    1 main
+   278: 00000000     0 NOTYPE  GLOBAL DEFAULT    1 _start
+   279: 000027cc   368 FUNC    GLOBAL DEFAULT    1 main

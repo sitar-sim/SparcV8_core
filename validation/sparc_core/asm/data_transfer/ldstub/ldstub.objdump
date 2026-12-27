@@ -1,5 +1,5 @@
 
-validation/asm/data_transfer/ldstub/ldstub.elf:     file format elf32-sparc
+ldstub.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

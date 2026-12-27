@@ -7,7 +7,7 @@ __ajit_load_ubyte_mmu_bypass__:
 	save	%sp, -104, %sp
 	st	%i0, [%fp+68]
 	ld	[%fp+68], %g1
-! 54 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/include/ajit_access_routines.h" 1
+! 54 "compiler/include/ajit_access_routines.h" 1
 	lduba [%g1] 32, %g1
 ! 0 "" 2
 	st	%g1, [%fp-4]

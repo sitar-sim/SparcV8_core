@@ -1,5 +1,5 @@
 
-validation/asm/integer_alu/Arithmetic/TaggedAdd/TADDccTV.elf:     file format elf32-sparc
+TADDccTV.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

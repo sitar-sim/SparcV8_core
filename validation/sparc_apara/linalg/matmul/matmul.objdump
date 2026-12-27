@@ -1,5 +1,5 @@
 
-validation/sparc_apara/linalg/matmul/matmul.elf:     file format elf32-sparc
+matmul.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

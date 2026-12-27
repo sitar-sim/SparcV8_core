@@ -1,5 +1,5 @@
 
-validation/asm/control_transfer/iu/traps/trap_number_wraparound/trap_number_wraparound.elf:     file format elf32-sparc
+trap_number_wraparound.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

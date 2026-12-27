@@ -81,14 +81,30 @@ case "$CRT0_SOURCE" in
 	*/*) ;;
 	*) CRT0_SOURCE="$SCRIPT_DIR/$CRT0_SOURCE" ;;
 esac
-INCLUDE_DIR="$SCRIPT_DIR/include"
 sparc-elf-as -Av8 -am "$CRT0_SOURCE" -o "$PREFIX.crt0.o"
-sparc-elf-gcc -S -O0 -Wall -mcpu=v8 -ffreestanding -nostdlib $COMPILE_OPTIONS -I"$INCLUDE_DIR" -I"$SCRIPT_DIR/sparc_common_routines" "$INPUT" -o "$PREFIX.s"
+
+# gcc writes a comment line such as `! 35 "compiler/include/x.h" 1` before
+# each inline asm block, naming the file and line the block came from. The
+# file is named as gcc was given it. So gcc is run from the repository root,
+# with the input and the include folders given relative to that root. The
+# generated .s then names files the same way on every machine, whatever the
+# clone's location and whatever folder this script was called from.
+REPO_ROOT="$(dirname "$SCRIPT_DIR")"
+relative_to_root() {
+	python3 -c 'import os, sys; print(os.path.relpath(os.path.abspath(sys.argv[1]), sys.argv[2]))' "$1" "$REPO_ROOT"
+}
+INPUT_FROM_ROOT="$(relative_to_root "$INPUT")"
+OUTPUT_FROM_ROOT="$(relative_to_root "$PREFIX.s")"
+(cd "$REPO_ROOT" && sparc-elf-gcc -S -O0 -Wall -mcpu=v8 -ffreestanding -nostdlib $COMPILE_OPTIONS \
+	-Icompiler/include -Icompiler/sparc_common_routines "$INPUT_FROM_ROOT" -o "$OUTPUT_FROM_ROOT")
 sparc-elf-as -Av8 -am "$PREFIX.s" -o "$PREFIX.o"
 sparc-elf-ld -T "$SCRIPT_DIR/sparc.ld" -e _start "$PREFIX.crt0.o" "$PREFIX.o" "$STUBS_OBJ" -o "$PREFIX.elf"
 sparc-elf-readelf --hex-dump=.text --hex-dump=.rodata --hex-dump=.data --hex-dump=.tdata "$PREFIX.elf" \
 	| python3 "$SCRIPT_DIR/hexdump_to_memimage.py" > "$PREFIX.hex"
-sparc-elf-objdump -d "$PREFIX.elf" > "$PREFIX.objdump"
+# objdump runs in the output folder on the bare file name, since its first
+# line names the file as given. The listing then reads the same wherever the
+# build was started from.
+(cd "$(dirname "$PREFIX")" && sparc-elf-objdump -d "$(basename "$PREFIX").elf") > "$PREFIX.objdump"
 echo "" >> "$PREFIX.objdump"
 echo "Symbol table:" >> "$PREFIX.objdump"
 echo "" >> "$PREFIX.objdump"

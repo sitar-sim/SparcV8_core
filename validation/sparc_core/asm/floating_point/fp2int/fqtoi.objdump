@@ -1,5 +1,5 @@
 
-validation/asm/floating_point/fp2int/fqtoi.elf:     file format elf32-sparc
+fqtoi.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

@@ -1,5 +1,5 @@
 
-validation/asm/floating_point/mul/fdmulq.elf:     file format elf32-sparc
+fdmulq.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

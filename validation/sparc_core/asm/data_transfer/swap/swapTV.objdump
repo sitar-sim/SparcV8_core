@@ -1,5 +1,5 @@
 
-validation/asm/data_transfer/swap/swapTV.elf:     file format elf32-sparc
+swapTV.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

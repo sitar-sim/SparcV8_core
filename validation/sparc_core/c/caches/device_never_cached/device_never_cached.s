@@ -9,7 +9,7 @@ __ajit_store_word_mmu_bypass__:
 	st	%i1, [%fp+72]
 	ld	[%fp+68], %g1
 	ld	[%fp+72], %g2
-! 35 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/include/ajit_access_routines.h" 1
+! 35 "compiler/include/ajit_access_routines.h" 1
 	sta %g1, [%g2] 32
 ! 0 "" 2
 	restore

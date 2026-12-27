@@ -1,5 +1,5 @@
 
-validation/asm/control_transfer/iu/branch/bpos.elf:     file format elf32-sparc
+bpos.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

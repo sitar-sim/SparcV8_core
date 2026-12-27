@@ -1,5 +1,5 @@
 
-validation/asm/floating_point/cmp/fcmpeq.elf:     file format elf32-sparc
+fcmpeq.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

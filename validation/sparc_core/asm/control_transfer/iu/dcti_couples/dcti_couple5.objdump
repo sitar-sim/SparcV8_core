@@ -1,5 +1,5 @@
 
-validation/asm/control_transfer/iu/dcti_couples/dcti_couple5.elf:     file format elf32-sparc
+dcti_couple5.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

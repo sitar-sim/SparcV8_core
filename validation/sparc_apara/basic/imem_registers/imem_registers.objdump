@@ -1,5 +1,5 @@
 
-validation/sparc_apara/basic/imem_registers/imem_registers.elf:     file format elf32-sparc
+imem_registers.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

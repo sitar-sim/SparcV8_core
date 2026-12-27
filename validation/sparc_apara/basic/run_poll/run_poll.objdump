@@ -1,5 +1,5 @@
 
-validation/sparc_apara/basic/run_poll/run_poll.elf:     file format elf32-sparc
+run_poll.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

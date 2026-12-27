@@ -1,5 +1,5 @@
 
-validation/asm/misc/rd_wr_psr/RDPSR_WRPSR_2.elf:     file format elf32-sparc
+RDPSR_WRPSR_2.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

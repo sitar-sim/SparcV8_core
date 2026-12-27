@@ -9,7 +9,7 @@ __ajit_store_word_mmu_bypass__:
 	st	%i1, [%fp+72]
 	ld	[%fp+68], %g1
 	ld	[%fp+72], %g2
-! 35 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/include/ajit_access_routines.h" 1
+! 35 "compiler/include/ajit_access_routines.h" 1
 	sta %g1, [%g2] 32
 ! 0 "" 2
 	restore
@@ -23,7 +23,7 @@ __ajit_load_word_mmu_bypass__:
 	save	%sp, -104, %sp
 	st	%i0, [%fp+68]
 	ld	[%fp+68], %g1
-! 41 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/include/ajit_access_routines.h" 1
+! 41 "compiler/include/ajit_access_routines.h" 1
 	lda [%g1] 32, %g1
 ! 0 "" 2
 	st	%g1, [%fp-4]
@@ -43,7 +43,7 @@ __ajit_store_ubyte_mmu_bypass__:
 	stb	%g1, [%fp+68]
 	ldub	[%fp+68], %g1
 	ld	[%fp+72], %g2
-! 48 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/include/ajit_access_routines.h" 1
+! 48 "compiler/include/ajit_access_routines.h" 1
 	stba %g1, [%g2] 32
 ! 0 "" 2
 	restore
@@ -55,7 +55,7 @@ __ajit_store_ubyte_mmu_bypass__:
 	.proc	016
 __ajit_read_core_thread_id_word__:
 	save	%sp, -104, %sp
-! 66 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/include/ajit_access_routines.h" 1
+! 66 "compiler/include/ajit_access_routines.h" 1
 	rd %asr29, %g1
 ! 0 "" 2
 	st	%g1, [%fp-4]
@@ -327,7 +327,7 @@ read_shared_byte:
 	save	%sp, -104, %sp
 	st	%i0, [%fp+68]
 	ld	[%fp+68], %g1
-! 38 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_core.h" 1
+! 38 "compiler/sparc_common_routines/multicore_core.h" 1
 	lduba [%g1] 0x20, %g1
 ! 0 "" 2
 	st	%g1, [%fp-4]
@@ -344,7 +344,7 @@ atomic_ldstub:
 	save	%sp, -104, %sp
 	st	%i0, [%fp+68]
 	ld	[%fp+68], %g1
-! 44 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_sync.h" 1
+! 44 "compiler/sparc_common_routines/multicore_sync.h" 1
 	ldstub [%g1], %g1
 ! 0 "" 2
 	st	%g1, [%fp-4]
@@ -363,7 +363,7 @@ atomic_swap:
 	st	%i1, [%fp+72]
 	ld	[%fp+68], %g2
 	ld	[%fp+72], %g1
-! 52 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_sync.h" 1
+! 52 "compiler/sparc_common_routines/multicore_sync.h" 1
 	swap [%g2], %g1
 ! 0 "" 2
 	st	%g1, [%fp+72]
@@ -378,7 +378,7 @@ atomic_swap:
 	.proc	020
 memory_fence:
 	save	%sp, -96, %sp
-! 61 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_sync.h" 1
+! 61 "compiler/sparc_common_routines/multicore_sync.h" 1
 	stbar
 ! 0 "" 2
 	restore
@@ -757,7 +757,7 @@ ajit_generic_interrupt_handler:
 	cmp	%g1, 0
 	be	.LL82
 	 nop
-! 149 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/include/ajit_mt_irc.h" 1
+! 149 "compiler/include/ajit_mt_irc.h" 1
 	ta 0
 ! 0 "" 2
 .LL82:
@@ -903,7 +903,7 @@ omp_halt_this_core:
 	st	%i1, [%fp+72]
 	ld	[%fp+68], %g1
 	ld	[%fp+72], %g2
-! 225 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/omp.h" 1
+! 225 "compiler/sparc_common_routines/omp.h" 1
 	mov %g1, %o0
 	mov %g2, %o1
 	ta 0
@@ -4075,7 +4075,7 @@ omp_take_census:
 	.proc	020
 omp_enable_fpu:
 	save	%sp, -104, %sp
-! 1067 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/omp.h" 1
+! 1067 "compiler/sparc_common_routines/omp.h" 1
 	rd %psr, %g1
 ! 0 "" 2
 	st	%g1, [%fp-4]
@@ -4084,7 +4084,7 @@ omp_enable_fpu:
 	or	%g2, %g1, %g1
 	st	%g1, [%fp-4]
 	ld	[%fp-4], %g1
-! 1069 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/omp.h" 1
+! 1069 "compiler/sparc_common_routines/omp.h" 1
 	wr %g1, %psr
 	nop
 	nop
@@ -4170,7 +4170,7 @@ omp_set_up_thread_local_variables:
 	blu	.LL387
 	 nop
 	ld	[%fp-4], %g1
-! 1091 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/omp.h" 1
+! 1091 "compiler/sparc_common_routines/omp.h" 1
 	mov %g1, %g7
 ! 0 "" 2
 	restore
@@ -4408,7 +4408,7 @@ __ajit_clear_ipi_interrupt__:
 interrupts_off:
 	save	%sp, -104, %sp
 	mov	3840, %g3
-! 37 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_platform.h" 1
+! 37 "compiler/sparc_common_routines/multicore_platform.h" 1
 	rd %psr, %g2
 	or %g2, %g3, %g1
 	wr %g1, %psr
@@ -4433,7 +4433,7 @@ interrupts_restore:
 	st	%i0, [%fp+68]
 	ld	[%fp+68], %g2
 	mov	3840, %g3
-! 52 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_platform.h" 1
+! 52 "compiler/sparc_common_routines/multicore_platform.h" 1
 	rd %psr, %g1
 	andn %g1, %g3, %g1
 	or %g1, %g2, %g1
@@ -4649,7 +4649,7 @@ ipi_receive:
 mmu_context:
 	save	%sp, -104, %sp
 	mov	512, %g1
-! 202 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_platform.h" 1
+! 202 "compiler/sparc_common_routines/multicore_platform.h" 1
 	lda [%g1] 0x04, %g1
 ! 0 "" 2
 	st	%g1, [%fp-4]
@@ -4667,7 +4667,7 @@ mmu_set_context:
 	st	%i0, [%fp+68]
 	ld	[%fp+68], %g1
 	mov	512, %g2
-! 208 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_platform.h" 1
+! 208 "compiler/sparc_common_routines/multicore_platform.h" 1
 	sta %g1, [%g2] 0x04
 ! 0 "" 2
 	restore
@@ -4694,7 +4694,7 @@ tlb_flush_page:
 	 nop
 	ld	[%fp+68], %g1
 	and	%g1, -4096, %g1
-! 223 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_platform.h" 1
+! 223 "compiler/sparc_common_routines/multicore_platform.h" 1
 	sta %g0, [%g1] 0x03
 ! 0 "" 2
 	ld	[%fp-4], %o0

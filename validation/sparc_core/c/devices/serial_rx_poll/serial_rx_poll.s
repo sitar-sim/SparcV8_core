@@ -9,7 +9,7 @@ __ajit_store_word_mmu_bypass__:
 	st	%i1, [%fp+72]
 	ld	[%fp+68], %g1
 	ld	[%fp+72], %g2
-! 35 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/include/ajit_access_routines.h" 1
+! 35 "compiler/include/ajit_access_routines.h" 1
 	sta %g1, [%g2] 32
 ! 0 "" 2
 	restore
@@ -23,7 +23,7 @@ __ajit_load_word_mmu_bypass__:
 	save	%sp, -104, %sp
 	st	%i0, [%fp+68]
 	ld	[%fp+68], %g1
-! 41 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/include/ajit_access_routines.h" 1
+! 41 "compiler/include/ajit_access_routines.h" 1
 	lda [%g1] 32, %g1
 ! 0 "" 2
 	st	%g1, [%fp-4]
@@ -43,7 +43,7 @@ __ajit_store_ubyte_mmu_bypass__:
 	stb	%g1, [%fp+68]
 	ldub	[%fp+68], %g1
 	ld	[%fp+72], %g2
-! 48 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/include/ajit_access_routines.h" 1
+! 48 "compiler/include/ajit_access_routines.h" 1
 	stba %g1, [%g2] 32
 ! 0 "" 2
 	restore
@@ -57,7 +57,7 @@ __ajit_load_ubyte_mmu_bypass__:
 	save	%sp, -104, %sp
 	st	%i0, [%fp+68]
 	ld	[%fp+68], %g1
-! 54 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/include/ajit_access_routines.h" 1
+! 54 "compiler/include/ajit_access_routines.h" 1
 	lduba [%g1] 32, %g1
 ! 0 "" 2
 	st	%g1, [%fp-4]

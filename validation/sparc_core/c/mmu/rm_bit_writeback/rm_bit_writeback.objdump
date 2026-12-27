@@ -1,5 +1,5 @@
 
-validation/C/mmu/rm_bit_writeback/rm_bit_writeback.elf:     file format elf32-sparc
+rm_bit_writeback.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

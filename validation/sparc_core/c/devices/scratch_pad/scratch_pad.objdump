@@ -1,5 +1,5 @@
 
-C/devices/scratch_pad/scratch_pad.elf:     file format elf32-sparc
+scratch_pad.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

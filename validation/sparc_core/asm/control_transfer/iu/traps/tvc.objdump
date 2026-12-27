@@ -1,5 +1,5 @@
 
-validation/asm/control_transfer/iu/traps/tvc.elf:     file format elf32-sparc
+tvc.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

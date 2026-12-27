@@ -1,5 +1,5 @@
 
-validation/C/integer_sort/integer_sort.elf:     file format elf32-sparc
+integer_sort.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

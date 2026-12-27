@@ -1,5 +1,5 @@
 
-validation/multicore/openmp/tasks/tasks.elf:     file format elf32-sparc
+tasks.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:
@@ -7720,7 +7720,7 @@ Disassembly of section .text:
 Symbol table:
 
 
-Symbol table '.symtab' contains 442 entries:
+Symbol table '.symtab' contains 441 entries:
    Num:    Value  Size Type    Bind   Vis      Ndx Name
      0: 00000000     0 NOTYPE  LOCAL  DEFAULT  UND 
      1: 00000000     0 SECTION LOCAL  DEFAULT    1 
@@ -8111,56 +8111,55 @@ Symbol table '.symtab' contains 442 entries:
    386: 000077c0    64 OBJECT  GLOBAL DEFAULT    4 ajit_global_interrupt_han
    387: 00007800     0 NOTYPE  GLOBAL DEFAULT    4 __bss_end
    388: 000056c0   216 FUNC    GLOBAL DEFAULT    1 GOMP_task
-   389: 00006bc4     0 NOTYPE  GLOBAL DEFAULT    3 __tbss_start
-   390: 00004b90    36 FUNC    GLOBAL DEFAULT    1 GOMP_atomic_end
-   391: 000059b0    32 FUNC    GLOBAL DEFAULT    1 omp_get_thread_limit
-   392: 0000522c    96 FUNC    GLOBAL DEFAULT    1 GOMP_parallel_loop_static
-   393: 00005118    60 FUNC    GLOBAL DEFAULT    1 GOMP_loop_ordered_dynamic
-   394: 00004b6c    36 FUNC    GLOBAL DEFAULT    1 GOMP_atomic_start
-   395: 0000590c    24 FUNC    GLOBAL DEFAULT    1 omp_get_nested
-   396: 00005858    48 FUNC    GLOBAL DEFAULT    1 omp_get_thread_num
-   397: 000054e8    24 FUNC    GLOBAL DEFAULT    1 GOMP_sections_end_nowait
-   398: 000062f0   672 FUNC    GLOBAL DEFAULT    1 omp_program_main
-   399: 00005c54    20 FUNC    GLOBAL DEFAULT    1 omp_destroy_nest_lock
-   400: 00005798    16 FUNC    GLOBAL DEFAULT    1 GOMP_taskwait
-   401: 00005888    32 FUNC    GLOBAL DEFAULT    1 omp_get_num_procs
-   402: 00005d18   104 FUNC    GLOBAL DEFAULT    1 omp_unset_nest_lock
-   403: 00000000     0 NOTYPE  GLOBAL DEFAULT    1 _start
-   404: 000057a8    56 FUNC    GLOBAL DEFAULT    1 omp_set_num_threads
-   405: 00004e1c   108 FUNC    GLOBAL DEFAULT    1 GOMP_loop_ordered_static_
-   406: 000050a0    60 FUNC    GLOBAL DEFAULT    1 GOMP_loop_runtime_next
-   407: 000059fc    36 FUNC    GLOBAL DEFAULT    1 omp_get_level
-   408: 00005c28    44 FUNC    GLOBAL DEFAULT    1 omp_init_nest_lock
-   409: 00005500    92 FUNC    GLOBAL DEFAULT    1 GOMP_parallel_sections_st
-   410: 000050dc    60 FUNC    GLOBAL DEFAULT    1 GOMP_loop_ordered_static_
-   411: 00004b24    36 FUNC    GLOBAL DEFAULT    1 GOMP_critical_name_start
-   412: 0000555c   108 FUNC    GLOBAL DEFAULT    1 GOMP_single_start
-   413: 00006bc4     0 NOTYPE  GLOBAL DEFAULT    4 __bss_start
-   414: 00006bc4     0 NOTYPE  GLOBAL DEFAULT    3 __tdata_start
-   415: 00006bc4     0 NOTYPE  GLOBAL DEFAULT    3 __tdata_end
-   416: 00006080   320 FUNC    GLOBAL DEFAULT    1 main
-   417: 00005b74    28 FUNC    GLOBAL DEFAULT    1 omp_init_lock
-   418: 000059d0    20 FUNC    GLOBAL DEFAULT    1 omp_set_max_active_levels
-   419: 000058cc    20 FUNC    GLOBAL DEFAULT    1 omp_set_dynamic
-   420: 00004b00    36 FUNC    GLOBAL DEFAULT    1 GOMP_critical_end
-   421: 00004ef4   108 FUNC    GLOBAL DEFAULT    1 GOMP_loop_ordered_guided_
-   422: 000059e4    24 FUNC    GLOBAL DEFAULT    1 omp_get_max_active_levels
-   423: 00005190    60 FUNC    GLOBAL DEFAULT    1 GOMP_loop_ordered_runtime
-   424: 00004cb8   108 FUNC    GLOBAL DEFAULT    1 GOMP_loop_dynamic_start
-   425: 00004ab4    40 FUNC    GLOBAL DEFAULT    1 GOMP_barrier
-   426: 00004adc    36 FUNC    GLOBAL DEFAULT    1 GOMP_critical_start
-   427: 00004b48    36 FUNC    GLOBAL DEFAULT    1 GOMP_critical_name_end
-   428: 00006bc4     0 NOTYPE  GLOBAL DEFAULT    4 thread_preempt_hook
-   429: 000034c8    76 FUNC    GLOBAL DEFAULT    1 ajit_initialize_interrupt
-   430: 000054b0    32 FUNC    GLOBAL DEFAULT    1 GOMP_sections_next
-   431: 00004e88   108 FUNC    GLOBAL DEFAULT    1 GOMP_loop_ordered_dynamic
-   432: 00005adc   152 FUNC    GLOBAL DEFAULT    1 omp_get_team_size
-   433: 00006bc4     0 NOTYPE  GLOBAL DEFAULT    3 __tbss_end
-   434: 00005d80   188 FUNC    GLOBAL DEFAULT    1 omp_test_nest_lock
-   435: 00005bec    60 FUNC    GLOBAL DEFAULT    1 omp_test_lock
-   436: 0000566c    84 FUNC    GLOBAL DEFAULT    1 GOMP_single_copy_end
-   437: 00005964    76 FUNC    GLOBAL DEFAULT    1 omp_get_schedule
-   438: 00003514    64 FUNC    GLOBAL DEFAULT    1 ajit_set_interrupt_handle
-   439: 00005810    72 FUNC    GLOBAL DEFAULT    1 omp_get_max_threads
-   440: 00005ba4    36 FUNC    GLOBAL DEFAULT    1 omp_set_lock
-   441: 00005a44   152 FUNC    GLOBAL DEFAULT    1 omp_get_ancestor_thread_n
+   389: 00004b90    36 FUNC    GLOBAL DEFAULT    1 GOMP_atomic_end
+   390: 000059b0    32 FUNC    GLOBAL DEFAULT    1 omp_get_thread_limit
+   391: 0000522c    96 FUNC    GLOBAL DEFAULT    1 GOMP_parallel_loop_static
+   392: 00005118    60 FUNC    GLOBAL DEFAULT    1 GOMP_loop_ordered_dynamic
+   393: 00004b6c    36 FUNC    GLOBAL DEFAULT    1 GOMP_atomic_start
+   394: 0000590c    24 FUNC    GLOBAL DEFAULT    1 omp_get_nested
+   395: 00005858    48 FUNC    GLOBAL DEFAULT    1 omp_get_thread_num
+   396: 000054e8    24 FUNC    GLOBAL DEFAULT    1 GOMP_sections_end_nowait
+   397: 000062f0   672 FUNC    GLOBAL DEFAULT    1 omp_program_main
+   398: 00005c54    20 FUNC    GLOBAL DEFAULT    1 omp_destroy_nest_lock
+   399: 00005798    16 FUNC    GLOBAL DEFAULT    1 GOMP_taskwait
+   400: 00005888    32 FUNC    GLOBAL DEFAULT    1 omp_get_num_procs
+   401: 00005d18   104 FUNC    GLOBAL DEFAULT    1 omp_unset_nest_lock
+   402: 00000000     0 NOTYPE  GLOBAL DEFAULT    1 _start
+   403: 000057a8    56 FUNC    GLOBAL DEFAULT    1 omp_set_num_threads
+   404: 00004e1c   108 FUNC    GLOBAL DEFAULT    1 GOMP_loop_ordered_static_
+   405: 000050a0    60 FUNC    GLOBAL DEFAULT    1 GOMP_loop_runtime_next
+   406: 000059fc    36 FUNC    GLOBAL DEFAULT    1 omp_get_level
+   407: 00005c28    44 FUNC    GLOBAL DEFAULT    1 omp_init_nest_lock
+   408: 00005500    92 FUNC    GLOBAL DEFAULT    1 GOMP_parallel_sections_st
+   409: 000050dc    60 FUNC    GLOBAL DEFAULT    1 GOMP_loop_ordered_static_
+   410: 00004b24    36 FUNC    GLOBAL DEFAULT    1 GOMP_critical_name_start
+   411: 0000555c   108 FUNC    GLOBAL DEFAULT    1 GOMP_single_start
+   412: 00006bc4     0 NOTYPE  GLOBAL DEFAULT    4 __bss_start
+   413: 00006bc4     0 NOTYPE  GLOBAL DEFAULT    3 __tdata_start
+   414: 00006bc4     0 NOTYPE  GLOBAL DEFAULT    3 __tdata_end
+   415: 00006080   320 FUNC    GLOBAL DEFAULT    1 main
+   416: 00005b74    28 FUNC    GLOBAL DEFAULT    1 omp_init_lock
+   417: 000059d0    20 FUNC    GLOBAL DEFAULT    1 omp_set_max_active_levels
+   418: 000058cc    20 FUNC    GLOBAL DEFAULT    1 omp_set_dynamic
+   419: 00004b00    36 FUNC    GLOBAL DEFAULT    1 GOMP_critical_end
+   420: 00004ef4   108 FUNC    GLOBAL DEFAULT    1 GOMP_loop_ordered_guided_
+   421: 000059e4    24 FUNC    GLOBAL DEFAULT    1 omp_get_max_active_levels
+   422: 00005190    60 FUNC    GLOBAL DEFAULT    1 GOMP_loop_ordered_runtime
+   423: 00004cb8   108 FUNC    GLOBAL DEFAULT    1 GOMP_loop_dynamic_start
+   424: 00004ab4    40 FUNC    GLOBAL DEFAULT    1 GOMP_barrier
+   425: 00004adc    36 FUNC    GLOBAL DEFAULT    1 GOMP_critical_start
+   426: 00004b48    36 FUNC    GLOBAL DEFAULT    1 GOMP_critical_name_end
+   427: 00006bc4     0 NOTYPE  GLOBAL DEFAULT    4 thread_preempt_hook
+   428: 000034c8    76 FUNC    GLOBAL DEFAULT    1 ajit_initialize_interrupt
+   429: 000054b0    32 FUNC    GLOBAL DEFAULT    1 GOMP_sections_next
+   430: 00004e88   108 FUNC    GLOBAL DEFAULT    1 GOMP_loop_ordered_dynamic
+   431: 00005adc   152 FUNC    GLOBAL DEFAULT    1 omp_get_team_size
+   432: 00006bc4     0 NOTYPE  GLOBAL DEFAULT    3 __tbss_end
+   433: 00005d80   188 FUNC    GLOBAL DEFAULT    1 omp_test_nest_lock
+   434: 00005bec    60 FUNC    GLOBAL DEFAULT    1 omp_test_lock
+   435: 0000566c    84 FUNC    GLOBAL DEFAULT    1 GOMP_single_copy_end
+   436: 00005964    76 FUNC    GLOBAL DEFAULT    1 omp_get_schedule
+   437: 00003514    64 FUNC    GLOBAL DEFAULT    1 ajit_set_interrupt_handle
+   438: 00005810    72 FUNC    GLOBAL DEFAULT    1 omp_get_max_threads
+   439: 00005ba4    36 FUNC    GLOBAL DEFAULT    1 omp_set_lock
+   440: 00005a44   152 FUNC    GLOBAL DEFAULT    1 omp_get_ancestor_thread_n

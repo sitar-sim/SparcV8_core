@@ -1,5 +1,5 @@
 
-validation/asm/data_transfer/ld_st/fp_ld_st/load/lddf/lddf.elf:     file format elf32-sparc
+lddf.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

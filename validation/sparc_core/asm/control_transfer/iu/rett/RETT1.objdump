@@ -1,5 +1,5 @@
 
-validation/asm/control_transfer/iu/rett/RETT1.elf:     file format elf32-sparc
+RETT1.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

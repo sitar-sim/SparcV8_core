@@ -1,5 +1,5 @@
 
-validation/asm/integer_alu/Logical/And/andncc.elf:     file format elf32-sparc
+andncc.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

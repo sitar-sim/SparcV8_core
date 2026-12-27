@@ -1,5 +1,5 @@
 
-validation/sparc_apara/setup/cold_state/cold_state.elf:     file format elf32-sparc
+cold_state.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

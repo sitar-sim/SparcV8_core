@@ -1,5 +1,5 @@
 
-validation/C/mmu/store_fault_traps_stb/store_fault_traps_stb.elf:     file format elf32-sparc
+store_fault_traps_stb.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:
@@ -19,14 +19,14 @@ Disassembly of section .text:
       2c:	01 00 00 00 	nop 
       30:	01 00 00 00 	nop 
       34:	1d 03 ff ff 	sethi  %hi(0xffffc00), %sp
-      38:	9c 13 a3 f0 	or  %sp, 0x3f0, %sp	! ffffff0 <__bss_end+0xfffd3f0>
+      38:	9c 13 a3 f0 	or  %sp, 0x3f0, %sp	! ffffff0 <l1_table+0xfffd7f0>
       3c:	82 10 2b ad 	mov  0xbad, %g1
       40:	40 00 07 f0 	call  2000 <main>
       44:	01 00 00 00 	nop 
 
 00000048 <not_reached>:
       48:	03 00 00 37 	sethi  %hi(0xdc00), %g1
-      4c:	82 10 62 ad 	or  %g1, 0x2ad, %g1	! dead <__bss_end+0xb2ad>
+      4c:	82 10 62 ad 	or  %g1, 0x2ad, %g1	! dead <l1_table+0xb6ad>
       50:	91 d0 20 00 	ta  0
       54:	01 00 00 00 	nop 
       58:	01 00 00 00 	nop 
@@ -2651,10 +2651,10 @@ Disassembly of section .text:
     2144:	82 10 60 01 	or  %g1, 1, %g1
     2148:	84 10 00 01 	mov  %g1, %g2
     214c:	03 00 00 09 	sethi  %hi(0x2400), %g1
-    2150:	82 10 60 00 	mov  %g1, %g1	! 2400 <__bss_start>
+    2150:	82 10 60 00 	mov  %g1, %g1	! 2400 <context_table>
     2154:	c4 20 40 00 	st  %g2, [ %g1 ]
     2158:	03 00 00 09 	sethi  %hi(0x2400), %g1
-    215c:	82 10 60 00 	mov  %g1, %g1	! 2400 <__bss_start>
+    215c:	82 10 60 00 	mov  %g1, %g1	! 2400 <context_table>
     2160:	c2 27 bf e8 	st  %g1, [ %fp + -24 ]
     2164:	c2 07 bf e8 	ld  [ %fp + -24 ], %g1
     2168:	c2 27 bf ec 	st  %g1, [ %fp + -20 ]
@@ -2721,7 +2721,7 @@ Disassembly of section .text:
 Symbol table:
 
 
-Symbol table '.symtab' contains 271 entries:
+Symbol table '.symtab' contains 269 entries:
    Num:    Value  Size Type    Bind   Vis      Ndx Name
      0: 00000000     0 NOTYPE  LOCAL  DEFAULT  UND 
      1: 00000000     0 SECTION LOCAL  DEFAULT    1 
@@ -2990,7 +2990,5 @@ Symbol table '.symtab' contains 271 entries:
    264: 00002800  1024 OBJECT  LOCAL  DEFAULT    2 l1_table
    265: 00000000     0 FILE    LOCAL  DEFAULT  ABS freestanding_stubs.c
    266: 000021d0   128 FUNC    GLOBAL DEFAULT    1 memcpy
-   267: 00002c00     0 NOTYPE  GLOBAL DEFAULT    2 __bss_end
-   268: 00000000     0 NOTYPE  GLOBAL DEFAULT    1 _start
-   269: 00002400     0 NOTYPE  GLOBAL DEFAULT    2 __bss_start
-   270: 00002000   464 FUNC    GLOBAL DEFAULT    1 main
+   267: 00000000     0 NOTYPE  GLOBAL DEFAULT    1 _start
+   268: 00002000   464 FUNC    GLOBAL DEFAULT    1 main

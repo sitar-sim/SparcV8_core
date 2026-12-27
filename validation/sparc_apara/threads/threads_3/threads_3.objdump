@@ -1,5 +1,5 @@
 
-validation/sparc_apara/threads/threads_3/threads_3.elf:     file format elf32-sparc
+threads_3.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

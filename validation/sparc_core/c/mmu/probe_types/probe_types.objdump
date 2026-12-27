@@ -1,5 +1,5 @@
 
-validation/C/mmu/probe_types/probe_types.elf:     file format elf32-sparc
+probe_types.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

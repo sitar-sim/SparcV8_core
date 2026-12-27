@@ -1,5 +1,5 @@
 
-validation/sparc_apara/interference/shared_counter/shared_counter.elf:     file format elf32-sparc
+shared_counter.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

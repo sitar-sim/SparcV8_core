@@ -1,5 +1,5 @@
 
-validation/sparc_apara/basic/four_threads/four_threads.elf:     file format elf32-sparc
+four_threads.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

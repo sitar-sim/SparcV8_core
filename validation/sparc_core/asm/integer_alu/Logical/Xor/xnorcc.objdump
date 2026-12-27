@@ -1,5 +1,5 @@
 
-validation/asm/integer_alu/Logical/Xor/xnorcc.elf:     file format elf32-sparc
+xnorcc.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

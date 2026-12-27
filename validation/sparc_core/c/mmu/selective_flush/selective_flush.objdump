@@ -1,5 +1,5 @@
 
-validation/C/mmu/selective_flush/selective_flush.elf:     file format elf32-sparc
+selective_flush.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

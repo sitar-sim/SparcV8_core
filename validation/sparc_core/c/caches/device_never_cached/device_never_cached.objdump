@@ -1,5 +1,5 @@
 
-validation/C/caches/device_never_cached/device_never_cached.elf:     file format elf32-sparc
+device_never_cached.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

@@ -1,5 +1,5 @@
 
-validation/C/caches/atomic_on_cached_line/atomic_on_cached_line.elf:     file format elf32-sparc
+atomic_on_cached_line.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

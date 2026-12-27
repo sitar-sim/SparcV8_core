@@ -1,5 +1,5 @@
 
-validation/C/mmu/basic_translation/basic_translation.elf:     file format elf32-sparc
+basic_translation.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

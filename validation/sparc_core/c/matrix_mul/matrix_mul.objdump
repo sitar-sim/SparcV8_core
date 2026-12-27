@@ -1,5 +1,5 @@
 
-validation/C/matrix_mul/matrix_mul.elf:     file format elf32-sparc
+matrix_mul.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

@@ -9,7 +9,7 @@ __ajit_store_word_mmu_bypass__:
 	st	%i1, [%fp+72]
 	ld	[%fp+68], %g1
 	ld	[%fp+72], %g2
-! 35 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/include/ajit_access_routines.h" 1
+! 35 "compiler/include/ajit_access_routines.h" 1
 	sta %g1, [%g2] 32
 ! 0 "" 2
 	restore
@@ -23,7 +23,7 @@ __ajit_load_word_mmu_bypass__:
 	save	%sp, -104, %sp
 	st	%i0, [%fp+68]
 	ld	[%fp+68], %g1
-! 41 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/include/ajit_access_routines.h" 1
+! 41 "compiler/include/ajit_access_routines.h" 1
 	lda [%g1] 32, %g1
 ! 0 "" 2
 	st	%g1, [%fp-4]
@@ -38,7 +38,7 @@ __ajit_load_word_mmu_bypass__:
 	.proc	016
 __ajit_read_core_thread_id_word__:
 	save	%sp, -104, %sp
-! 66 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/include/ajit_access_routines.h" 1
+! 66 "compiler/include/ajit_access_routines.h" 1
 	rd %asr29, %g1
 ! 0 "" 2
 	st	%g1, [%fp-4]
@@ -113,7 +113,7 @@ read_shared_byte:
 	save	%sp, -104, %sp
 	st	%i0, [%fp+68]
 	ld	[%fp+68], %g1
-! 38 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_core.h" 1
+! 38 "compiler/sparc_common_routines/multicore_core.h" 1
 	lduba [%g1] 0x20, %g1
 ! 0 "" 2
 	st	%g1, [%fp-4]
@@ -371,7 +371,7 @@ ajit_generic_interrupt_handler:
 	cmp	%g1, 0
 	be	.LL37
 	 nop
-! 149 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/include/ajit_mt_irc.h" 1
+! 149 "compiler/include/ajit_mt_irc.h" 1
 	ta 0
 ! 0 "" 2
 .LL37:
@@ -424,7 +424,7 @@ atomic_ldstub:
 	save	%sp, -104, %sp
 	st	%i0, [%fp+68]
 	ld	[%fp+68], %g1
-! 44 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_sync.h" 1
+! 44 "compiler/sparc_common_routines/multicore_sync.h" 1
 	ldstub [%g1], %g1
 ! 0 "" 2
 	st	%g1, [%fp-4]
@@ -443,7 +443,7 @@ atomic_swap:
 	st	%i1, [%fp+72]
 	ld	[%fp+68], %g2
 	ld	[%fp+72], %g1
-! 52 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_sync.h" 1
+! 52 "compiler/sparc_common_routines/multicore_sync.h" 1
 	swap [%g2], %g1
 ! 0 "" 2
 	st	%g1, [%fp+72]
@@ -458,7 +458,7 @@ atomic_swap:
 	.proc	020
 memory_fence:
 	save	%sp, -96, %sp
-! 61 "/media/nehak/work/1_Research/SparcV8_model.git/compiler/sparc_common_routines/multicore_sync.h" 1
+! 61 "compiler/sparc_common_routines/multicore_sync.h" 1
 	stbar
 ! 0 "" 2
 	restore

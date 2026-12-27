@@ -1,5 +1,5 @@
 
-validation/sparc_apara/setup/load_verify/load_verify.elf:     file format elf32-sparc
+load_verify.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

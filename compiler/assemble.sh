@@ -28,7 +28,10 @@ sparc-elf-as -Av8 -am "$INPUT" -o "$PREFIX.o"
 sparc-elf-ld -T "$SCRIPT_DIR/sparc.ld" -e main "$PREFIX.o" -o "$PREFIX.elf"
 sparc-elf-readelf --hex-dump=.text --hex-dump=.rodata --hex-dump=.data "$PREFIX.elf" \
 	| python3 "$SCRIPT_DIR/hexdump_to_memimage.py" > "$PREFIX.hex"
-sparc-elf-objdump -d "$PREFIX.elf" > "$PREFIX.objdump"
+# objdump runs in the output folder on the bare file name, since its first
+# line names the file as given. The listing then reads the same wherever the
+# build was started from.
+(cd "$(dirname "$PREFIX")" && sparc-elf-objdump -d "$(basename "$PREFIX").elf") > "$PREFIX.objdump"
 echo "" >> "$PREFIX.objdump"
 echo "Symbol table:" >> "$PREFIX.objdump"
 echo "" >> "$PREFIX.objdump"

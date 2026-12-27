@@ -1,5 +1,5 @@
 
-validation/sparc_apara/interference/dma_while_running/dma_while_running.elf:     file format elf32-sparc
+dma_while_running.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

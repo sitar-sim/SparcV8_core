@@ -1,5 +1,5 @@
 
-validation/asm/floating_point/fpmove/fabss.elf:     file format elf32-sparc
+fabss.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

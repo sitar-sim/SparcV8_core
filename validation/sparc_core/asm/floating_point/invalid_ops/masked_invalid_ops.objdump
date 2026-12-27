@@ -1,5 +1,5 @@
 
-validation/asm/floating_point/invalid_ops/masked_invalid_ops.elf:     file format elf32-sparc
+masked_invalid_ops.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

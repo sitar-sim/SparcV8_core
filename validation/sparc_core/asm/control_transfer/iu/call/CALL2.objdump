@@ -1,5 +1,5 @@
 
-validation/asm/control_transfer/iu/call/CALL2.elf:     file format elf32-sparc
+CALL2.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

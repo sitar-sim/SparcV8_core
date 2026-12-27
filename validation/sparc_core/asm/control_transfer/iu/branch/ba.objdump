@@ -1,5 +1,5 @@
 
-validation/asm/control_transfer/iu/branch/ba.elf:     file format elf32-sparc
+ba.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

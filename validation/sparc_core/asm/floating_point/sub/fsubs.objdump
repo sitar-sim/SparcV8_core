@@ -1,5 +1,5 @@
 
-validation/asm/floating_point/sub/fsubs.elf:     file format elf32-sparc
+fsubs.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

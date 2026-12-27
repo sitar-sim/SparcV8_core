@@ -1,5 +1,5 @@
 
-validation/C/mmu/access_fault_matrix/access_fault_matrix.elf:     file format elf32-sparc
+access_fault_matrix.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

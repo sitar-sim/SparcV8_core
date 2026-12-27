@@ -1,5 +1,5 @@
 
-validation/asm/misc/illegal_instruction/illegal_instruction.elf:     file format elf32-sparc
+illegal_instruction.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:

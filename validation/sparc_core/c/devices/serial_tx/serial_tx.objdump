@@ -1,5 +1,5 @@
 
-validation/C/devices/serial_tx/serial_tx.elf:     file format elf32-sparc
+serial_tx.elf:     file format elf32-sparc
 
 
 Disassembly of section .text:
