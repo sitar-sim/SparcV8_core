@@ -163,7 +163,7 @@ int main(int argc, char** argv)
 	//other module gets (see sitar_module.cpp's setLogPrefix()) turned
 	//off, so the result is directly loadable into log_viewer/ with no
 	//extraction/stripping needed first. Same filename convention as
-	//the cpp model's --logging build -- see model/cpp_model/sparc_sim.cpp.
+	//the cpp model's --logging build (Ref core_only/cpp_model/src/sparc_sim.cpp).
 	std::string traceFile = traceFileName(hexFile);
 	std::ofstream sparcTraceFile(traceFile.c_str());
 	if (sparcTraceFile.is_open())

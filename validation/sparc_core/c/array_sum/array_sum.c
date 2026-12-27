@@ -8,7 +8,7 @@
 // thing -- that %o0 is 1 -- rather than re-embedding (and risking a
 // second, independent typo in) the actual expected sum.
 //
-// See docs/writing_and_running_c_programs.md and compiler/crt0.s for how
+// See docs/source/writing_and_running_c_programs.md and compiler/crt0.s for how
 // this gets a working stack, trap table, and pass/fail halt convention,
 // the same way every validation/sparc_core/asm/ test does.
 

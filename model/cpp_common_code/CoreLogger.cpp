@@ -77,9 +77,9 @@ std::string CoreLogger::print_state()
 
 #ifdef SPARC_LOGGING_ENABLED
 
-//Column order fixed here matches model/log_viewer/'s expectations exactly
-//-- see that directory's README once it exists. Any change here needs a
-//matching change to the viewer.
+//Column order fixed here matches log_viewer/'s expectations exactly (Ref
+//log_viewer/README.md). Any change here needs a matching change to the
+//viewer.
 static const char* TRACE_HEADER =
 	"seq\ttime\tpc\tevent\tdetail\t"
 	"mode\twim\ty\ttbr\tnpc\t"

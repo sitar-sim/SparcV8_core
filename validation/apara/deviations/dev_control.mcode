@@ -1,5 +1,5 @@
 // Control where this model deviates from the APARA reference model
-// (Ref docs/apara, deviations): $return pops the return-address stack
+// (Ref docs/source/apara/deviations.md): $return pops the return-address stack
 // (so calls nest), an unsigned test compares unsigned values, and a
 // $cmov increment is a signed 2-bit value.
 

@@ -181,8 +181,9 @@ top-level folders are organized as follows.
     two testbenches that drive it (`cpp_model/`, `sitar_model/`). See
     [Model Components](model_components.md).
 - **`validation/`**  
-    The functional validation suite, assembly and C tests, the
-    component suites, the programs for several cores
+    The functional validation suites, grouped by the system they test:
+    the assembly, C and component tests of one SPARC core
+    (`validation/sparc_core/`), the programs for several cores
     (`validation/multicore/`), the tests of the SPARC using the APARA
     engine (`validation/sparc_apara/`), and the APARA engine's own suites
     (`validation/apara/`). Each suite runs on the configurations that

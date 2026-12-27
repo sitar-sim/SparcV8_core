@@ -6,7 +6,7 @@
 //
 //Formats one SparcCore instance's state into a trace of architectural
 //events (fetch, trap, memory access), one line per event, in the
-//tab-separated format the browser-based viewer in model/log_viewer/
+//tab-separated format the browser-based viewer in log_viewer/
 //understands. Owned by SparcCore itself, so any driver holding a
 //SparcCore gets one for free.
 //

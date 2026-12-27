@@ -17,7 +17,7 @@ Five independent issues are documented here so far:
 1. [FSR accrued-inexact (`aexc.nxa`) tracking](#issue-1-fsr-accrued-inexact-aexcnxa-tracking) -- 10 floating-point tests.
 2. [PSR `impl`/`ver` fields writable by `WRPSR`](#issue-2-psr-implver-fields-writable-by-wrpsr) -- 2 `RDPSR`/`WRPSR` tests.
 3. [Quad-precision (`FADDQ` etc.) is implemented here, unimplemented in AJIT](#issue-3-quad-precision-faddq-etc-is-implemented-here-unimplemented-in-ajit) -- 14 tests.
-4. [Atomic load-store (LDSTUB/SWAP) permission-fault checking](#issue-4-atomic-load-store-ldstubswap-permission-fault-checking) -- design-level deviation in the MMU, not yet backed by a side-by-side test pair (see the issue for why).
+4. [Atomic load-store (LDSTUB/SWAP) permission-fault checking](#issue-4-atomic-load-store-ldstubswap-permission-fault-checking) -- a design difference in the MMU, with no failing test pair (see the issue for why).
 5. [Cache invalidation without a reverse lookup table](#issue-5-cache-invalidation-without-a-reverse-lookup-table) -- a documented design difference in the multicore caches, with no failing test.
 
 The APARA engine's findings are in their own file,
@@ -414,16 +414,17 @@ useful to fix upstream.
 
 ## Issue 4: Atomic load-store (LDSTUB/SWAP) permission-fault checking
 
-Unlike the three issues above, this one isn't evidenced by a side-by-side
-`.vprj` pair yet -- it was found while porting the MMU block
-(`model/cpp_common_code/mmu/`), before this project's own MMU-specific
-validation tests existed to demonstrate it directly. It's recorded here
-now, in the same spirit as the others, because it's a genuine, understood
-functional divergence from AJIT's own MMU (`mmu/src/Mmu.c`, branch
-`marshal`), not because we have a failing/passing test pair to point at
-yet. We'll add one (`docs/compliance/instruction_tests/mmu/...` or
-similar) once the MMU validation suite exists and can exercise the
-specific page-permission setup this needs.
+This issue is a design difference found while porting the MMU block
+(`model/cpp_common_code/mmu/`) and reading AJIT's own MMU (`mmu/src/Mmu.c`,
+branch `marshal`). Unlike the three issues above, it has no failing test
+pair, and AJIT's behavior is described from its source.
+
+`validation/sparc_core/c/mmu/atomic_dual_check/` tests this model's side.
+It executes `LDSTUB` on a page that permits loads but not stores, and
+checks that a store protection fault is recorded and that memory is
+unchanged. It does not tell the two designs apart, since AJIT's write half
+would also fault without writing. The difference is whether the read
+happens first, which the test does not observe.
 
 ### What AJIT's MMU actually does
 

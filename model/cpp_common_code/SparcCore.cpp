@@ -106,7 +106,7 @@ SparcCore::SparcCore()
 // instruction it encounters.
 //
 // The top-level fetch-decode-execute sequencing now lives in driver code outside
-// this file (e.g. model/cpp_model/SparcStateMachine.cpp, for zero-latency
+// this file (e.g. model/cpp_common_code/SparcStateMachine.cpp, for zero-latency
 // functional testing). Such drivers call SparcCore's methods (instructionFetch,
 // decoder.decode, checkInstructionException, dispatch_instruction/executeInstruction,
 // execute_Pre/PostLoad, execute_Pre/PostStore, execute_Pre/PostAtomicLoadStore,

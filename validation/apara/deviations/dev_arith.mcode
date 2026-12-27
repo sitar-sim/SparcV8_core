@@ -1,5 +1,5 @@
 // Arithmetic where this model deviates from the APARA reference model
-// (Ref docs/apara, deviations): reductions start from their operation's
+// (Ref docs/source/apara/deviations.md): reductions start from their operation's
 // identity, unsigned reduction elements are zero-extended, a float $dot
 // accumulates, float casts and $fsqrt are implemented, a cast from a
 // 64-bit source is truncated, a 4-byte load at offset 4 reads the low
