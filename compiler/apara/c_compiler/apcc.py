@@ -179,12 +179,19 @@ def tokenize(text):
                 body = [t for t in tokenize_plain(d.group(2), line)]
                 defines[d.group(1)] = body
         elif kind != 'ws':
-            if kind == 'id' and s in defines:
-                for t in defines[s]:
-                    toks.append(Tok(t.kind, t.text, line))
-            else:
-                toks.append(Tok(kind, s, line))
+            toks += expand(Tok(kind, s, line), defines, ())
     return toks
+
+
+def expand(tok, defines, inside):
+    """The tokens a token stands for. A macro's text may use other macros,
+    also ones defined after it, but never itself."""
+    if tok.kind != 'id' or tok.text not in defines or tok.text in inside:
+        return [tok]
+    out = []
+    for t in defines[tok.text]:
+        out += expand(Tok(t.kind, t.text, tok.line), defines, inside + (tok.text,))
+    return out
 
 
 def tokenize_plain(text, line):
@@ -808,8 +815,9 @@ class NeedStack(Exception):
 
 class Compiler:
     def __init__(self, globals_, functions, optimize=1, dmem_base=0, reserve_sp=False,
-                 stack_size=2048, stack_threads=4):
+                 stack_size=2048, stack_threads=4, trace=None):
         self.optimize = optimize
+        self.trace = trace or (lambda stage, f, code: None)
         self.dmem_base = dmem_base
         self.reserve_sp = reserve_sp
         self.stack_size, self.stack_threads = stack_size, stack_threads
@@ -987,8 +995,11 @@ class Compiler:
         return self.add(Ins(text, dst, src, kind))
 
     def new_label(self, what):
-        self.label_count += 1
-        return 'L%d_%s' % (self.label_count, what)
+        while True:
+            self.label_count += 1
+            name = 'L%d_%s' % (self.label_count, what)
+            if name not in self.functions:   # a function's name is a label too
+                return name
 
     def place_label(self, name):
         self.code.append(Ins(name, kind='label'))
@@ -1997,6 +2008,7 @@ class Compiler:
             self.leave(False)
 
     def compile(self):
+        self.trace('start', None, [])
         for name in self.functions:
             self.generate(self.functions[name])
         if any(f.arrays for f in self.functions.values()) and not self.reserve_sp:
@@ -2004,12 +2016,16 @@ class Compiler:
         self.colors = [r for r in range(1, 32) if not (self.reserve_sp and r == SP)]
         for group in self.groups:   # callees first
             for name in group:
-                self.bind_calls(self.functions[name])
-                Allocator(self, self.functions[name]).run()
+                f = self.functions[name]
+                self.bind_calls(f)
+                self.trace('generated', f, f.code)
+                Allocator(self, f).run()
+                self.trace('allocated', f, f.code)
             writes = set()
             for name in group:
                 f = self.functions[name]
                 self.finish(f)
+                self.trace('finished', f, f.code)
                 writes |= f.writes
             for name in group:
                 f = self.functions[name]
@@ -2030,6 +2046,7 @@ class Compiler:
                 self.default_stack_pointer(f)
             code += f.code
         self.stats = []
+        self.trace('program', None, code)
         return schedule(code, self.optimize, self.stats)
 
     def report(self):
@@ -2141,10 +2158,10 @@ class Compiler:
                     out.append(ins)
                 else:
                     a = Ins('$set $r%d 0 _h%x' % (rb, off), dst=[rb])
-                    b = Ins('+ $r%d ($i64) $r%d $r31' % (rb, rb), dst=[rb], src=[rb, SP])
-                    for x in (a, b):
-                        x.line, x.depth = ins.line, ins.depth
-                        out.append(x)
+                    a.line, a.depth = ins.line, ins.depth
+                    ins.text, ins.kind = '+ $r%d ($i64) $r%d $r31' % (rb, rb), 'alu'
+                    ins.dst, ins.src = {rb}, {rb, SP}
+                    out += [a, ins]
                 continue
             if ins.kind == 'ctl' and ins.text == '$return' and f.frame:
                 out += [x for x in frame_adjust('+', f.frame, ins)]
@@ -2923,6 +2940,8 @@ def unroll_loop(s, is_local, functions):
                  (x.kind == 'assign' and x.target.kind == 'var' and x.target.name == var)]
         if len(inits) == 1:
             first = const_eval(inits[0].init if inits[0].kind == 'local' else inits[0].value)
+            if isinstance(first, int) and not 0 <= first <= 127:   # may change when stored in the variable's type
+                first = convert_constant(first, inits[0].ctype) if inits[0].kind == 'local' else None
     limit = const_eval(c.right)
     if isinstance(first, int) and isinstance(limit, int):
         span = {'<': limit - first, '<=': limit - first + 1, '>': first - limit, '>=': first - limit + 1}[c.op]
@@ -2993,23 +3012,30 @@ class Result:
         self.mcode, self.data_lines, self.symbols = mcode, data_lines, symbols
 
 
-def compile_source(text, filename='<source>', optimize=1, dmem_base=0, stack_size=2048, stack_threads=4):
+def compile_source(text, filename='<source>', optimize=1, dmem_base=0, stack_size=2048, stack_threads=4,
+                   trace=None):
     """Compiles C text. Returns a Result: mcode text, data-file lines
     (DMEM offsets), {global name: DMEM byte offset}, the entry functions,
     and the stacks: uses_stack, and stack_tops[t], thread t's initial
     $r31 (an address, including dmem_base). dmem_base: the address the
     engine's program uses for DMEM byte 0 (0 for the standalone engine; the
     DMEM window's address in a system, where only that window is local).
+    trace, if given, is called as trace(stage, function, code) with the
+    instructions after each stage, for the compiler's own tests (Ref
+    tests/checkers/): 'generated', 'allocated' and 'finished' for each
+    function, and 'program' for the whole program just before scheduling.
+    'start' comes first, and again if the program is compiled a second
+    time, with a stack.
     Raises CompileError (with the file name in its message)."""
     try:
         if stack_size % 32 or stack_size <= 0:
             raise CompileError(0, 'the stack size must be a positive multiple of 32 bytes')
         globals_, functions = Parser(tokenize(text)).program()
         try:
-            c = Compiler(globals_, functions, optimize, dmem_base, False, stack_size, stack_threads)
+            c = Compiler(globals_, functions, optimize, dmem_base, False, stack_size, stack_threads, trace)
             code = c.compile()
         except NeedStack:
-            c = Compiler(globals_, functions, optimize, dmem_base, True, stack_size, stack_threads)
+            c = Compiler(globals_, functions, optimize, dmem_base, True, stack_size, stack_threads, trace)
             code = c.compile()
         try:
             bundles, labels, _ = mcode.assemble(code)

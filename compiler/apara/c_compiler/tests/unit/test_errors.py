@@ -8,6 +8,36 @@ class Errors(CompilerTest):
     def test_undefined(self):
         self.check('void main(void) { x = 1; }', 'x is not defined')
 
+    def test_syntax(self):
+        self.check('void main(void) { int64_t a = ; }', "unexpected ';'")
+        self.check('void main(void) { int64_t a = 1 }', "expected ','")
+        self.check('void main(void) { 1 = 2; }', 'cannot assign')
+        self.check('void main(void) { ', 'end of file')
+        self.check('int64_t a @;', "unexpected character '@'")
+
+    def test_the_line_is_named(self):
+        self.check('int64_t o;\nvoid main(void)\n{\n    o = y;\n}\n', 'test.c:4: y is not defined')
+
+    def test_names_and_dimensions(self):
+        self.check('int64_t a[2][2]; int64_t o; void main(void) { o = a[1]; }', 'a')
+        self.check('int64_t a; int64_t o; void main(void) { o = a[1]; }', 'a is not an array')
+        self.check('int64_t a; int64_t a; void main(void) {}', 'a is defined twice')
+        self.check('void f(void) {} void f(void) {} void main(void) {}', 'a function is defined twice')
+        self.check('void main(void) { f(); }', 'calls f, which is not defined')
+        self.check('int64_t a[0]; void main(void) {}', 'must be positive')
+        self.check('int64_t a[2] = {1, 2, 3}; void main(void) {}', 'too many initializers')
+        self.check('int64_t a[9000]; void main(void) {}', 'does not fit in DMEM')
+        self.check('int64_t n; int64_t a = n; void main(void) {}', 'must be a constant')
+
+    def test_floats_where_integers_are_needed(self):
+        for e in ('d % 2', 'd & 1', '~d', 'd << 1'):
+            self.check('double d; int64_t o; void main(void) { o = %s; }' % e, 'integer')
+
+    def test_arguments(self):
+        self.check('int64_t f(int64_t a) { return a; } int64_t o; void main(void) { o = f(1, 2); }', 'f')
+        self.check('int64_t o; void main(void) { o = __dot("vi9", 1, 2); }', 'vector type')
+        self.check('int64_t o; void main(void) { o = __slice(o, o, 0); }', 'constant bit positions')
+
     def test_no_entry(self):
         self.check('void f(void) {}', 'no entry function')
 

@@ -41,6 +41,56 @@ class Directives(CompilerTest):
         self.assertIn('--1]', r.mcode)
 
 
+class Meaning(CompilerTest):
+    """A directive never changes a program's results."""
+
+    def test_bundles(self):
+        self.results('int64_t A[4] = {1, 2, 3, 4}; int64_t o[4]; void main(void) { int64_t x0 = 1, x1 = 2, x2 = 3, s = 0; '
+                     'for (int64_t i = 0; i < 4; i++) { __bundle { s += A[i] * 3; x2 = x1; x1 = x0; x0 = A[i]; } } '
+                     'o[0] = s; o[1] = x0; o[2] = x1; o[3] = x2; }', o=[30, 4, 3, 2])
+
+    def test_a_load_and_a_store_in_one_bundle(self):
+        self.results('int64_t A[4] = {1, 2, 3, 4}; int64_t o; void main(void) { int64_t x; '
+                     '__bundle { x = A[1]; A[1] = 9; A[2] = 8; } o = x; }', o=2, A=[1, 9, 8, 4])
+
+    def test_unrolled_loops(self):
+        # each form of the loop, each with trip counts around a multiple of n
+        forms = [('i = 0; i < N; i++', lambda N: range(0, N)), ('i = 0; i <= N; i += 2', lambda N: range(0, N + 1, 2)),
+                 ('i = N; i > 0; i--', lambda N: range(N, 0, -1)), ('i = N; i >= 0; i -= 3', lambda N: range(N, -1, -3))]
+        for form, values in forms:
+            for n in (2, 3, 4):
+                for N in (0, 1, 3, 4, 5, 8):
+                    want = 0
+                    for v in values(N):
+                        want = want * 7 + v + 1
+                    for limit in (str(N), 'n'):
+                        loop = form.replace('N', limit)
+                        with self.subTest('__unroll(%d) %s, N = %d' % (n, loop, N)):
+                            self.results('int64_t g = %d; int64_t o; void main(void) { int64_t n = g; '
+                                         '__unroll(%d) for (int64_t %s) o = o * 7 + i + 1; }' % (N, n, loop), o=want)
+
+    def test_the_loop_variable_after_an_unrolled_loop(self):
+        self.results('int64_t o[2]; void main(void) { int64_t i; __unroll(4) for (i = 0; i < 4; i++) ; o[0] = i; '
+                     '__unroll(4) for (i = 0; i < 6; i++) ; o[1] = i; }', o=[4, 6])
+
+    def test_a_narrow_loop_variable(self):
+        # 300 does not fit in uint8_t: the loop starts at 44
+        self.results('int64_t o; void main(void) { __unroll(4) for (uint8_t i = 300; i < 50; i++) o++; }', o=6)
+
+    def test_nested_unrolling(self):
+        want = 0
+        for i in range(5):
+            for j in range(i):
+                want = want * 3 + i + j
+        self.results('int64_t o; void main(void) { __unroll(2) for (int64_t i = 0; i < 5; i++) { '
+                     '__unroll(3) for (int64_t j = 0; j < i; j++) o = o * 3 + i + j; } }', o=want)
+
+    def test_stepping_transfers(self):
+        self.results('int64_t A[6] = {1, 2, 3, 4, 5, 6}; int64_t B[6]; int64_t o[2]; void main(void) { int64_t p = 0, q = 40; '
+                     'for (int64_t i = 0; i < 6; i++) { int64_t v = __ld64_inc(&A[0], p, 1); __st64_inc(&B[0], q, -1, v); } '
+                     'o[0] = p; o[1] = q; }', B=[6, 5, 4, 3, 2, 1], o=[48, -8])
+
+
 class Refusals(CompilerTest):
     """What the directives refuse, and the reason they give."""
 

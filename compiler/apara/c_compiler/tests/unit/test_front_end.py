@@ -41,6 +41,38 @@ class Language(CompilerTest):
                    'for (int64_t i = 0; i < 2; i++) out++; for (int64_t i = 0; i < 2; i++) out++; }')
 
 
+    def test_tokens(self):
+        kinds = [(t.kind, t.text) for t in apcc.tokenize('a<<=0x1Fu; /* x\n y */ b>=.5e-3f // z\n"s\\n"')]
+        self.assertEqual(kinds, [('id', 'a'), ('op', '<<='), ('num', '0x1Fu'), ('op', ';'), ('id', 'b'), ('op', '>='),
+                                 ('num', '.5e-3f'), ('str', '"s\\n"')])
+        self.assertEqual([t.line for t in apcc.tokenize('a /* \n\n */ b\nc')], [1, 3, 4])   # for the error messages
+
+    def test_numbers(self):
+        for text, want in (('10', ('int', 10, False)), ('10UL', ('int', 10, True)), ('0xfF', ('int', 255, False)),
+                           ('0xffffffffffffffff', ('int', (1 << 64) - 1, True)), ('1.5', ('float', 1.5, False)),
+                           ('1.5f', ('float', 1.5, True)), ('2e3', ('float', 2000.0, False)), ('.5', ('float', 0.5, False))):
+            self.assertEqual(apcc.parse_number(text), want, text)
+
+    def test_type_names(self):
+        for text, want in (('unsigned long long', 'uint64_t'), ('long long', 'int64_t'), ('unsigned', 'uint32_t'),
+                           ('signed char', 'int8_t'), ('const unsigned short', 'uint16_t'), ('int', 'int32_t')):
+            p = apcc.Parser(apcc.tokenize(text))
+            self.assertEqual((repr(p.type_name()), p.peek()), (want, None), text)
+
+    def test_defines(self):
+        self.results('#define N 4\n#define TWICE_N (2 * N)\n#include "apara.h"\nint64_t A[N]; int64_t o; '
+                     'void main(void) { for (int64_t i = 0; i < N; i++) A[i] = TWICE_N; o = TWICE_N * 3; }', A=[8] * 4, o=24)
+        self.results('#define A B\n#define B A\nint64_t A; void main(void) { A = 3; }', A=3)   # ends, as in C
+
+    def test_a_name_hides_an_outer_one(self):
+        self.results('int64_t x = 1; int64_t o[4]; void main(void) { o[0] = x; int64_t x = 2; { int64_t x = 3; o[1] = x; } '
+                     'o[2] = x; for (int64_t x = 9; x < 10; x++) o[3] = x; o[2] += x * 10; }', o=[1, 3, 22, 9])
+
+    def test_initializers(self):
+        self.results('int16_t a[2][2] = {{1, -2}, {3}}; double d = -0.5; uint8_t c = 0x80 + 1; int64_t n = -(1L << 40); '
+                     'float f[2] = {1, 2.5f}; void main(void) {}', a=[1, -2, 3, 0], d=-0.5, c=129, n=-(1 << 40), f=[1.0, 2.5])
+
+
 class Constants(CompilerTest):
     """Constant expressions, computed with their C types."""
 
