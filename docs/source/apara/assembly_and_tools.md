@@ -50,7 +50,8 @@ Suite](validation.md#a-test)).
     one line or span several.
 - **Labels**  
     A bundle may have a label (`sum:`), which branches and calls can name
-    as their target.
+    as their target. A label starts with a letter or `_`, and may also
+    hold digits and dots.
 - **Comments**  
     `//` starts a comment, to the end of the line.
 - **Instructions**  
@@ -68,7 +69,8 @@ written into bundles the engine can run. It does this in seven steps:
    allowed for its type.
 2. **Checks each bundle**: at most 8 instructions, at most one
    branch/call/return, at most 4 loads and stores, at most one divide or
-   square root, and no register written by two instructions.
+   square root, and no register written by two instructions. The program
+   must also fit in the engine's 4096 words of IMEM.
 3. **Closes** each bundle, filling it with `$null`s up to its size: 8
    slots if it holds a control transfer, load or store, divide, or square
    root, otherwise the smallest power of two that fits.
@@ -112,8 +114,11 @@ python3 compiler/apara/apara_as.py prog.mcode --aligned prog.aligned.mcode --lis
 ```
 
 The disassembler writes mcode to standard output, and names branch and
-call targets `L_<address>`. Its output assembles back to the same object
-file.
+call targets `L_<address>`. For an object file written by the assembler,
+the output assembles back to the same object file. Other object files may
+hold words that mcode cannot express, which are shown as `$null` with a
+comment. The disassembler checks its output, and prints a warning if it
+does not assemble back to the object file.
 
 ```bash
 python3 compiler/apara/apara_dis.py prog.obj
@@ -123,9 +128,16 @@ python3 compiler/apara/apara_dis.py prog.obj
 System](system_programming.md#carrying-the-engines-program), and
 `apcc.py` in [The C Compiler](compiler.md).
 
-`python3 compiler/apara/test_mcode.py` runs the assembler's and
-disassembler's own unit tests. The `validation/apara/asm_errors/` suite
-tests the assembler's checks. Each of its programs breaks one rule on
+The tools have their own tests, in `compiler/apara/assembler_tests/`. They
+cover the encodings, the error messages, the disassembler and the
+command-line tools, and need no simulator.
+
+```bash
+python3 compiler/apara/assembler_tests/run_tests.py
+```
+
+The `validation/apara/asm_errors/` suite tests the assembler's checks as
+part of the validation runs. Each of its programs breaks one rule on
 purpose, and passes only when the assembler rejects it with the expected
 message.
 
@@ -144,8 +156,10 @@ Some messages, and what they mean:
 | `immediate 600 is out of range (-512 to 511)` | Immediates are 10-bit signed. |
 | `a bundle holds at most one divide or square root` | The engine has one divider, shared by divides and square roots. |
 | `floats have only + - * /` | No logic operations or shifts on float types. |
-| `the registers from $r30 run past $r31` | A `$u256` transfer needs 4 consecutive registers. |
+| `the registers from $r30 run past $r31` | A `$u256` transfer needs 4 consecutive registers. The same check covers `$cast` and `$pack`. |
 | `a vector cast changes the element width by one step` | `($vi8)` to `($vi32)` needs two casts. |
+| `write ($vi16) for the elements of a vector result` | The source of a `$cast` is a vector, and its destination type has no `v`. |
+| `the program needs 5000 IMEM words, and the engine has 4096` | The program is too large. The line given is the first bundle past the end. |
 | `undefined label x` | A misspelled label. |
 
 ---

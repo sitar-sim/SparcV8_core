@@ -3099,7 +3099,8 @@ scalars, or both are vectors.</p>
 <li><strong>A vector cast</strong> converts every element, and may change the element
   width by one step at most (<code>$vi8</code> to <code>$vi16</code>, for example, but not to
   <code>$vi32</code>). Widening doubles the data, so it writes two registers, <code>$rd</code>
-  and <code>$rd+1</code>. Narrowing reads two, <code>$rs2</code> and <code>$rs2+1</code>.</li>
+  and <code>$rd+1</code>. Narrowing reads two, <code>$rs2</code> and <code>$rs2+1</code>. Neither pair may
+  run past <code>$r31</code>.</li>
 </ul>
 <h3 id="moving-and-arranging-bits">Moving and arranging bits<a class="headerlink" href="#moving-and-arranging-bits" title="Permanent link">&para;</a></h3>
 <div class="language-mcode highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="k">$set</span>   <span class="k">$rd</span> <span class="nl">index</span> <span class="nl">value</span>          <span class="c1">// $rd = value &lt;&lt; (8*index); value 16 bits, index 0 to 7</span>
@@ -3113,7 +3114,8 @@ scalars, or both are vectors.</p>
 <li><strong><code>$pack</code></strong> gathers fields from consecutive registers: <code>$pack 64 $r8 16
   $r2</code> builds <code>$r8</code> from the low 16 bits of <code>$r2</code>, <code>$r3</code>, <code>$r4</code>, and
   <code>$r5</code>, with <code>$r2</code>'s field in the most significant position. A <code>P</code>
-  larger than 64 writes <code>P/64</code> registers.</li>
+  larger than 64 writes <code>P/64</code> registers. The registers read and written
+  may not run past <code>$r31</code>.</li>
 <li><strong><code>$cmov</code></strong> is a conditional move. It tests its <strong>last</strong> register,
   <code>$rs2</code>, against 0. An optional increment (<code>++1</code>, <code>--1</code>, <code>--2</code>) is
   added to <code>$rs2</code> after the test, which makes <code>$cmov</code> useful as a loop

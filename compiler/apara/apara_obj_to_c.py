@@ -30,8 +30,10 @@ thread needs its stack pointer, $r31, set before it starts:
     #define KERNEL_STACK_TOP(t) (0x01010000u - (uint32_t) (t) * 0x800u)
 
 apara_start_c_thread(t, pc, KERNEL_STACK_TOP(t)) does both. (For a
-program without a stack, KERNEL_USES_STACK is 0.) validation/build_hex.py runs this for each
-`MCODE = <file>` line of a test's .vprj.
+program without a stack, KERNEL_USES_STACK is 0.) Two names that give the
+same macro, such as the labels `loop` and `LOOP`, are an error.
+validation/build_hex.py runs this for each `MCODE = <file>` line of a
+test's .vprj.
 """
 
 import argparse
@@ -53,9 +55,10 @@ def main():
     a = ap.parse_args()
 
     name = a.name or re.sub(r'\W', '_', os.path.basename(a.source).split('.')[0])
+    if not re.match(r'^[A-Za-z_]\w*$', name, re.ASCII):
+        sys.exit('error: %r cannot start a C name, choose one with --name' % name)
     try:
-        with open(a.source) as f:
-            text = f.read()
+        text = mcode.read_source(a.source)
     except OSError as e:
         sys.exit('error: %s' % e)
     labels, symbols, image_words, stack = {}, {}, [], None
@@ -80,6 +83,7 @@ def main():
             words = mcode.read_object(text)
         else:
             bundles, labels, warnings = mcode.assemble(text)
+            mcode.check_size(bundles)
             for line, msg in warnings:
                 sys.stderr.write('%s:%d: warning: %s\n' % (a.source, line, msg))
             words = mcode.object_words(bundles)
@@ -114,9 +118,20 @@ def main():
                     '#define %s_STACK_TOP(t) (0x%08xu - (uint32_t) (t) * 0x%xu)' % (
                         name.upper(), stack.stack_tops[0], stack.stack_size)]
     out += ['', '#endif', '']
+    macros = {}
+    for line in out:
+        m = re.match(r'#define (\w+)', line)
+        if m and macros.setdefault(m.group(1), line) != line:
+            sys.exit('error: %s: two names give the macro %s, rename one (%r and %r)'
+                     % (a.source, m.group(1), macros[m.group(1)], line))
+        elif m and out.count(line) > 1:
+            sys.exit('error: %s: two names give the macro %s, rename one' % (a.source, m.group(1)))
     output = a.output or a.source + '.h'
-    with open(output, 'w') as f:
-        f.write('\n'.join(out))
+    try:
+        with open(output, 'w') as f:
+            f.write('\n'.join(out))
+    except OSError as e:
+        sys.exit('error: %s' % e)
     return 0
 
 

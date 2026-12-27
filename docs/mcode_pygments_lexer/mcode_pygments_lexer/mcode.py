@@ -28,7 +28,7 @@ class McodeLexer(RegexLexer):
             (r"//.*$", Comment.Single),
             (r"\|\|", Keyword.Pseudo),                  # bundle start
             (r";", Keyword.Pseudo),                     # bundle end
-            (r"^[A-Za-z][A-Za-z0-9_.]*(?=\s*:)", Name.Label),
+            (r"^[A-Za-z_][A-Za-z0-9_.]*(?=\s*:)", Name.Label),
             (r"\$r[0-9]+\b", Name.Variable),            # registers
             (r"\$v?[iuf][0-9]+\b", Keyword.Type),       # types
             (r"\$goto\b", Keyword),
@@ -38,6 +38,6 @@ class McodeLexer(RegexLexer):
             (r"-?[0-9]+", Number.Integer),
             (r"\+\+|--|==|>=|<=|!=|<<|>>|~\||~&|~\^|[?+\-*/|&^<>]", Operator),
             (r"[()\[\]:]", Punctuation),
-            (r"[A-Za-z][A-Za-z0-9_.]*", Name.Label),    # label references
+            (r"[A-Za-z_][A-Za-z0-9_.]*", Name.Label),    # label references
         ],
     }

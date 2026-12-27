@@ -4,8 +4,9 @@ Used by apara_as.py (assembler), apara_dis.py (disassembler) and the
 tests. Our own implementation of the language defined by the APARA
 reference tools (engine_isp/assembler/grammar/isa.g and the reference
 mcode_align/mcode_assemble in the APARA repository): for any program the
-reference tools accept, the object file is the same, word for word,
-except where docs/source/apara/deviations.md says otherwise.
+reference tools assemble correctly, the object file is the same, word for
+word. Programs that break a rule of the language, which the reference tools
+partly let through, are errors here (check_instruction, check_bundle).
 
 A program is a sequence of bundles:
 
@@ -34,6 +35,8 @@ Assembling a program (the order of the reference tools' passes):
 """
 
 import re
+
+IMEM_WORDS = 4096   # the engine's instruction memory
 
 # ----------------------------------------------------------------------
 # ISA tables (Ref the APARA ISA, engine_isp/isa/isa.txt)
@@ -111,10 +114,10 @@ _TOKEN_RE = re.compile(r'''
     (?P<comment>//[^\n]*) |
     (?P<reg>\$r[0-9]+\b) |
     (?P<kw>\$[a-z][a-z0-9]*) |
-    (?P<hex>_h[0-9a-fA-F]+) |
+    (?P<hex>_h[0-9a-fA-F]+(?![A-Za-z0-9_.])) |
     (?P<nint>-[0-9]+) |
     (?P<uint>[0-9]+) |
-    (?P<ident>[A-Za-z][A-Za-z0-9_.]*) |
+    (?P<ident>[A-Za-z_][A-Za-z0-9_.]*) |
     (?P<sym>\|\||\+\+|--|==|>=|<=|!=|<<|>>|~\||~&|~\^|[;:()\[\]?+\-*/|&^<>])
 ''', re.VERBOSE)
 
@@ -184,6 +187,7 @@ class Instruction:
         return 1 if self.type.bits <= 64 else self.type.bits // 64
 
     def cast_counts(self):
+        """(registers read, registers written) by a CAST."""
         i = o = 1
         if self.src_type.vector:
             if self.type.bits < self.src_type.bits:
@@ -192,16 +196,19 @@ class Instruction:
                 o = self.type.bits // self.src_type.bits
         return i, o
 
+    def pack_counts(self):
+        """(registers read, registers written) by a PACK."""
+        return self.packed_bits // self.word_bits, max(1, self.packed_bits // 64)
+
     def written_registers(self):
         """Registers this instruction writes (for the one-writer rule)."""
         op, w = self.op, []
         if op in ALU_OPERATORS or op in ('DOT', 'FSQRT', 'VREDUCE', 'SET', 'SLICE'):
             w = [self.rd]
         elif op == 'CAST':
-            w = [(self.rd + k) & 31 for k in range(self.cast_counts()[1])]
+            w = [self.rd + k for k in range(self.cast_counts()[1])]
         elif op == 'PACK':
-            n = 1 if self.packed_bits < 64 else self.packed_bits // 64
-            w = [(self.rd + k) & 31 for k in range(n)]
+            w = [self.rd + k for k in range(self.pack_counts()[1])]
         elif op == 'CMOV':
             w = [self.rd] + ([self.rs2] if self.increment else [])
         elif op == 'BRANCH':
@@ -421,7 +428,7 @@ class Parser:
 
     def ident(self, what):
         t = self.next(what)
-        if t.kind != 'ident':
+        if t.kind not in ('ident', 'hex'):  # "_h12" is a number in a $set, and a name here
             raise AsmError(t.line, 'expected %s, found %r' % (what, t.text))
         return t.text
 
@@ -434,7 +441,7 @@ class Parser:
     def bundle(self):
         label = None
         line = self.line()
-        if self.peek().kind == 'ident' and self.peek(1) is not None and self.peek(1).text == ':':
+        if self.peek().kind in ('ident', 'hex') and self.peek(1) is not None and self.peek(1).text == ':':
             label = self.next().text
             self.next()
         self.expect('||')
@@ -594,6 +601,9 @@ def check_instruction(i, warnings):
     def in_range(v, lo, hi, what):
         need(lo <= v <= hi, '%s %d is out of range (%d to %d)' % (what, v, lo, hi))
 
+    def in_registers(first, count):
+        need(first + count <= 32, 'the registers from $r%d run past $r31' % first)
+
     if i.vector:
         need(t.vector, 'a $v instruction needs a vector type')
     elif op in ALU_OPERATORS:
@@ -609,7 +619,7 @@ def check_instruction(i, warnings):
         need(not (t.float and i.increment), 'no increment with a float test type')
     if op in ('LOAD', 'STORE'):
         need(t.bits >= 8, 'a load or store moves at least 8 bits')
-        need(i.rd + i.transfer_registers() <= 32, 'the registers from $r%d run past $r31' % i.rd)
+        in_registers(i.rd, i.transfer_registers())
         if i.imm is not None:
             in_range(i.imm, -512, 511, 'offset')
         else:
@@ -618,10 +628,14 @@ def check_instruction(i, warnings):
             warnings.append((i.line, 'a load/store moves one %d-bit element of a vector type' % t.bits))
     if op == 'CAST':
         s = i.src_type
-        need(t.vector == s.vector, 'a cast is scalar to scalar or vector to vector')
+        need(t.vector == s.vector, 'a cast is scalar to scalar or vector to vector' +
+             (', write ($v%s) for the elements of a vector result' % t.name[1:]
+              if s.vector and '$v' + t.name[1:] in TYPES else ''))
         need(t.bits <= 64 and s.bits <= 64, 'a cast converts types of at most 64 bits')
         a, b = i.cast_counts()
         need(a <= 2 and b <= 2, 'a vector cast changes the element width by one step')
+        in_registers(i.rs2, a)
+        in_registers(i.rd, b)
     if op == 'FSQRT':
         need(t.float and not t.vector and t.bits in (32, 64), '$fsqrt takes ($f32) or ($f64)')
     if op == 'VREDUCE':
@@ -634,6 +648,10 @@ def check_instruction(i, warnings):
             need(v > 0 and v & (v - 1) == 0, 'the %s must be a power of two' % what)
         need(i.word_bits <= 64 and i.word_bits <= i.packed_bits <= 256,
              'pack needs word width <= 64 and word width <= packed width <= 256')
+        a, b = i.pack_counts()
+        need(a <= 32, 'this pack reads %d registers, and there are 32' % a)
+        in_registers(i.rs2, a)
+        in_registers(i.rd, b)
     if op == 'SET':
         in_range(i.byte_index, 0, 7, 'byte index')
         in_range(i.value, -32768, 65535, 'value')
@@ -692,11 +710,14 @@ def place(bundles):
     """Returns the bundles with $null pad bundles inserted so each starts
     at a multiple of its size, and sets their addresses."""
     out, address, pads = [], 0, 0
+    labels = {b.label for b in bundles}
     for b in bundles:
         size = len(b.instructions)
         gap = (size - address % size) % size
         while gap > 0:
             n = 4 if gap >= 4 and address % 4 == 0 else 2 if gap >= 2 and address % 2 == 0 else 1
+            while 'pad_%d__%d' % (n, pads) in labels:  # a name the program uses
+                pads += 1
             p = Bundle('pad_%d__%d' % (n, pads), b.line)
             p.pad = True
             p.instructions = [Instruction('NULL', b.line) for _ in range(n)]
@@ -731,6 +752,12 @@ def resolve_labels(bundles):
     return labels
 
 
+def read_source(path):
+    """An mcode file's text. Comments may hold any bytes."""
+    with open(path, encoding='utf-8', errors='replace') as f:
+        return f.read()
+
+
 def assemble(text):
     """Returns (bundles, labels, warnings): placed bundles, encodable.
     Raises AsmError on the first error."""
@@ -746,6 +773,15 @@ def assemble(text):
     bundles = place(bundles)
     labels = resolve_labels(bundles)
     return bundles, labels, warnings
+
+
+def check_size(bundles):
+    """Raises AsmError if the placed program does not fit in IMEM."""
+    for b in bundles:
+        if b.address + len(b.instructions) > IMEM_WORDS:
+            last = bundles[-1]
+            raise AsmError(b.line, 'the program needs %d IMEM words, and the engine has %d (this bundle is the '
+                                   'first past the end)' % (last.address + len(last.instructions), IMEM_WORDS))
 
 
 def object_words(bundles):
@@ -840,12 +876,21 @@ def decode(word):
     if op in ('BRANCH', 'CMOV', 'CAST', 'FSQRT', 'VREDUCE', 'DOT', 'LOAD', 'STORE') or op in ALU_OPERATORS:
         if i.type is None or (op == 'CAST' and i.src_type is None):
             return None
+    # Two fields the engine reads in the light of another one.
+    if op in ('BRANCH', 'CMOV') and i.type.float:
+        i.increment = 0  # a float test has no increment
+    if op == 'CAST' and i.type.vector != i.src_type.vector:
+        # the source says whether it is a vector cast
+        name = '$v' + i.type.name[1:] if i.src_type.vector else '$' + i.type.name[2:]
+        if name not in TYPES:
+            return None
+        i.type = Type(name)
     return i
 
 
 def read_object(text):
     """[(word index, word)] from object-file text."""
-    words = []
+    words, lines = [], {}
     for n, line in enumerate(text.splitlines(), 1):
         line = line.split('!', 1)[0].strip()
         if not line:
@@ -853,12 +898,51 @@ def read_object(text):
         m = re.match(r'^([0-9a-fA-F]+)\s*:\s*(?:0x)?([0-9a-fA-F]+)$', line)
         if not m:
             raise AsmError(n, 'expected "<index>: <word>"')
-        words.append((int(m.group(1), 16), int(m.group(2), 16)))
+        index, word = int(m.group(1), 16), int(m.group(2), 16)
+        if index >= IMEM_WORDS:
+            raise AsmError(n, 'word index 0x%x is beyond IMEM (%d words)' % (index, IMEM_WORDS))
+        if word > 0xFFFFFFFF:
+            raise AsmError(n, 'instruction word 0x%x is wider than 32 bits' % word)
+        if index in lines:
+            raise AsmError(n, 'word index 0x%x is given twice (also at line %d)' % (index, lines[index]))
+        lines[index] = n
+        words.append((index, word))
     return words
 
 
+def _has_text(i):
+    """Whether the instruction can be written in mcode: conditions 0
+    (always) and 7 (never), for example, have no symbol."""
+    try:
+        parsed = Parser(tokenize('|| %s ;' % i.text('L'))).program()[0].instructions[0]
+        check_instruction(parsed, [])
+    except AsmError:
+        return False
+    return parsed.op == i.op
+
+
+def disassembly_problem(words, text):
+    """Why `text`, disassembled from `words`, does not assemble back to
+    them, or None if it does."""
+    try:
+        again = dict(object_words(assemble(text)[0]))
+    except AsmError as e:
+        return 'line %d of the output: %s' % (e.line, e.message)
+    words = dict(words)
+    for a in sorted(set(words) | set(again)):
+        if words.get(a) != again.get(a):
+            show = lambda w: 'nothing' if w is None else '%08x' % w
+            return 'word 0x%x is %s in the object file, and %s when assembled again' % (
+                a, show(words.get(a)), show(again.get(a)))
+    return None
+
+
 def disassemble(words):
-    """Assembly text for object-file words (bundles cut at start bits)."""
+    """Assembly text for object-file words (bundles cut at start bits). A
+    word that has no mcode form is shown as $null, with a comment, so that
+    the words after it keep their places. For an object file the assembler
+    wrote, the text assembles back to the same words. For any other, ask
+    disassembly_problem()."""
     words = sorted(words)
     bundles, current = [], None
     for addr, w in words:
@@ -872,6 +956,8 @@ def disassemble(words):
         ins = []
         for addr, w in ws:
             i = decode(w & 0x7FFFFFFF)
+            if i is not None and not _has_text(i):
+                i = None
             if i is not None and i.label is not None:
                 targets.add(addr + i.jump)
             ins.append((addr, w, i))
@@ -883,7 +969,7 @@ def disassemble(words):
         out.append('    ||   // %#x' % start)
         for addr, w, i in ins:
             if i is None:
-                out.append('        // %#x: %08x is not an instruction' % (addr, w))
+                out.append('        $null   // %#x: %08x has no mcode form' % (addr, w))
             else:
                 tgt = 'L_%x' % (addr + i.jump) if i.label is not None else None
                 out.append('        ' + i.text(tgt))

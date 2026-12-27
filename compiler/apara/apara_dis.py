@@ -5,8 +5,12 @@
 
 Reads an object file ("<word index>: <word>" lines) and writes it as
 mcode source (default: standard output). A bundle starts at each word
-with bit 31 set; branch and call targets get labels L_<address>. The
-output assembles back to the same object file.
+with bit 31 set, and branch and call targets get labels L_<address>. The
+output of the assembler comes back as mcode that assembles to the same
+object file. Other object files may hold words with no mcode form (shown
+as $null, with a comment), or bundles the assembler would arrange in
+another way. The tool checks this, and prints a warning if its output does
+not assemble back to the object file.
 """
 
 import argparse
@@ -23,16 +27,22 @@ def main():
     ap.add_argument('-o', '--output')
     a = ap.parse_args()
     try:
-        with open(a.object) as f:
-            words = mcode.read_object(f.read())
+        words = mcode.read_object(mcode.read_source(a.object))
     except OSError as e:
         sys.exit('error: %s' % e)
     except mcode.AsmError as e:
         sys.exit('%s:%d: error: %s' % (a.object, e.line, e.message))
     text = mcode.disassemble(words)
+    problem = mcode.disassembly_problem(words, text)
+    if problem:
+        sys.stderr.write('%s: warning: the output does not assemble back to this object file: %s\n'
+                         % (a.object, problem))
     if a.output:
-        with open(a.output, 'w') as f:
-            f.write(text)
+        try:
+            with open(a.output, 'w') as f:
+                f.write(text)
+        except OSError as e:
+            sys.exit('error: %s' % e)
     else:
         sys.stdout.write(text)
     return 0

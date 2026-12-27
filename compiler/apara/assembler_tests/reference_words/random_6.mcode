@@ -1,0 +1,131 @@
+L0.b:
+    || / $r23 ($f32) $r26 $r5
+       $vreduce + $r2 ($vu8) $r12
+       $pack 4 $r12 4 $r1
+       $pack 32 $r27 32 $r19
+       $pack 64 $r5 64 $r12 ;
+L1:
+    || $fsqrt $r19 ($f32) $r24
+       $halt ;
+L2_x:
+    || $st ($vf16) [$r0 + $r1 --4] $r19
+       $pack 8 $r24 4 $r9
+       $ld ($u128) $r12 [$r3 + -133]
+       $ld ($vu32) $r30 [$r5 + $r4 ++12] ;
+L3_x:
+    || $slice $r12 57 10 $r17
+       $null
+       $halt
+       $ld ($i8) $r28 [$r7 + $r23]
+       $cast ($vi8) $r29 ($vi4) $r26 ;
+L4:
+    || $fsqrt $r30 ($f64) $r31
+       $st ($vu8) [$r29 + $r10] $r24
+       $ld ($f16) $r7 [$r28 + -396]
+       $pack 16 $r31 8 $r27
+       - $r0 ($f64) $r27 $r17
+       ? ($u16) $r23 > $goto L21.b
+       $dot $accumulate $r9 ($vu8) $r6 $r6
+       ~^ $r1 ($i16) $r8 -1 ;
+L5:
+    || $null
+       $halt
+       $null
+       $null ;
+L6:
+    || $halt
+       * $r2 ($f32) $r5 0
+       $call $r17
+       $slice $r23 56 56 $r5
+       $dot $r11 ($vf16) $r23 $r2 ;
+L7.b:
+    || $v * $r27 ($vi8) $r4 $r10 ;
+L8.b:
+    || $ld ($vu32) $r1 [$r4 + -250]
+       $st ($vi16) [$r11 + 64] $r24
+       $dot $r8 ($i8) $r10 $r20
+       $dot $r24 ($vi16) $r20 $r24
+       ? ($u8) $r23 < --1 $goto L21.b
+       $ld ($u8) $r3 [$r8 + $r0]
+       $ld ($vf32) $r14 [$r6 + 240] ;
+L9_x:
+    || $dot $accumulate $r5 ($i32) $r4 $r3
+       $st ($u128) [$r7 + $r1] $r21
+       $slice $r16 50 36 $r14
+       $v * $r13 ($vi4) $r0 $r16 $replicate
+       ? ($u64) $r7 > $goto L24.b
+       >> $r22 ($u4) $r8 -512
+       & $r29 ($i4) $r16 $r0 ;
+L10.b:
+    || $fsqrt $r14 ($f32) $r8
+       $slice $r15 47 23 $r27 ;
+L11_x:
+    || $fsqrt $r16 ($f32) $r19
+       ~| $r6 ($i32) $r0 $r11
+       ? ($i16) $r30 > ++1 $goto L20.b
+       $set $r0 5 _hc53e
+       $slice $r20 40 32 $r18
+       $pack 16 $r14 8 $r0
+       $vreduce + $r5 ($vu16) $r26
+       $dot $r12 ($i4) $r26 $r8 ;
+L12_x:
+    || $call $r31
+       $cast ($vf4) $r17 ($vf8) $r20
+       * $r7 ($i64) $r5 $r9 ;
+L13:
+    || $ld ($u32) $r8 [$r10 + $r11]
+       $halt ;
+L14_x:
+    || $st ($vf16) [$r12 + $r21 ++7] $r4
+       $fsqrt $r0 ($f32) $r1
+       $halt
+       $null
+       $cast ($i64) $r6 ($f64) $r24
+       $cast ($f32) $r23 ($f32) $r9
+       $st ($f64) [$r30 + 316] $r9
+       $ld ($vu32) $r12 [$r8 + $r30] ;
+L15_x:
+    || $null
+       $cast ($u32) $r22 ($f16) $r18
+       $fsqrt $r28 ($f32) $r15 ;
+L16:
+    || $call L15_x ;
+L17.b:
+    || $cast ($i32) $r19 ($u64) $r12 ;
+L18_x:
+    || $fsqrt $r3 ($f64) $r19
+       $pack 32 $r10 32 $r0
+       * $r30 ($f32) $r14 511 ;
+L19.b:
+    || $set $r5 6 38926
+       ~^ $r17 ($u64) $r14 $r28
+       << $r23 ($u16) $r19 4
+       $slice $r6 60 47 $r10
+       $fsqrt $r3 ($f64) $r3
+       + $r11 ($f4) $r16 $r27
+       $pack 128 $r8 64 $r22
+       $vreduce + $r24 ($vi8) $r25 ;
+L20.b:
+    || $st ($f16) [$r28 + 14] $r15
+       + $r14 ($f64) $r18 511 ;
+L21.b:
+    || $ld ($f8) $r16 [$r8 + -269] ;
+L22:
+    || $v + $r17 ($vu16) $r8 $r9
+       - $r31 ($f16) $r28 -1
+       $cast ($vu32) $r11 ($vi32) $r7
+       $dot $r25 ($vi32) $r22 $r29
+       $fsqrt $r12 ($f32) $r1
+       $slice $r7 33 31 $r20
+       $pack 4 $r16 4 $r27
+       $set $r23 0 _h8646 ;
+L23:
+    || $ld ($f16) $r27 [$r30 + $r10]
+       $null
+       $cast ($u8) $r0 ($u16) $r6
+       ^ $r22 ($u16) $r23 -459
+       $ld ($u16) $r14 [$r4 + $r7 ++9]
+       $fsqrt $r16 ($f64) $r23
+       & $r31 ($u64) $r22 $r11 ;
+L24.b:
+    || / $r1 ($u32) $r30 $r2 ;

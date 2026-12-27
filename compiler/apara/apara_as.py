@@ -12,8 +12,8 @@ reference assembler (mcode_assemble) writes it.
 --aligned writes the program after bundle closing, placement and lane
 arrangement (what the reference mcode_align prints, in our layout);
 --listing writes each word's address and encoding next to its
-instruction. Errors are reported as "<file>:<line>: error: <message>";
-the exit status is 1 if there was one.
+instruction. Errors are reported as "<file>:<line>: error: <message>",
+and the exit status is then 1. No output is written if there was an error.
 
 The language and the assembly passes: Ref mcode.py and docs/source/apara/.
 """
@@ -45,28 +45,34 @@ def main():
     ap.add_argument('--listing', help='also write a listing here')
     a = ap.parse_args()
 
+    out = a.output or (os.path.splitext(a.source)[0] + '.obj')
+    for path in (out, a.aligned, a.listing):
+        if path and os.path.realpath(path) == os.path.realpath(a.source):
+            sys.exit('error: %s is the source file, name another output' % path)
     try:
-        with open(a.source) as f:
-            text = f.read()
+        text = mcode.read_source(a.source)
     except OSError as e:
         sys.exit('error: %s' % e)
     try:
         bundles, labels, warnings = mcode.assemble(text)
+        mcode.check_size(bundles)
     except mcode.AsmError as e:
         sys.stderr.write('%s:%d: error: %s\n' % (a.source, e.line, e.message))
         return 1
     for line, msg in warnings:
         sys.stderr.write('%s:%d: warning: %s\n' % (a.source, line, msg))
 
-    out = a.output or (os.path.splitext(a.source)[0] + '.obj')
-    with open(out, 'w') as f:
-        f.write(mcode.format_object(mcode.object_words(bundles)))
-    if a.aligned:
-        with open(a.aligned, 'w') as f:
-            f.write(mcode.format_source(bundles))
-    if a.listing:
-        with open(a.listing, 'w') as f:
-            f.write(listing(bundles))
+    try:
+        with open(out, 'w') as f:
+            f.write(mcode.format_object(mcode.object_words(bundles)))
+        if a.aligned:
+            with open(a.aligned, 'w') as f:
+                f.write(mcode.format_source(bundles))
+        if a.listing:
+            with open(a.listing, 'w') as f:
+                f.write(listing(bundles))
+    except OSError as e:
+        sys.exit('error: %s' % e)
     return 0
 
 

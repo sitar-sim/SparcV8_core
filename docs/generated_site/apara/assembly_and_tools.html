@@ -2527,7 +2527,8 @@ Suite</a>).</p>
     one line or span several.</li>
 <li><strong>Labels</strong><br />
     A bundle may have a label (<code>sum:</code>), which branches and calls can name
-    as their target.</li>
+    as their target. A label starts with a letter or <code>_</code>, and may also
+    hold digits and dots.</li>
 <li><strong>Comments</strong><br />
 <code>//</code> starts a comment, to the end of the line.</li>
 <li><strong>Instructions</strong><br />
@@ -2543,7 +2544,8 @@ written into bundles the engine can run. It does this in seven steps:</p>
    allowed for its type.</li>
 <li><strong>Checks each bundle</strong>: at most 8 instructions, at most one
    branch/call/return, at most 4 loads and stores, at most one divide or
-   square root, and no register written by two instructions.</li>
+   square root, and no register written by two instructions. The program
+   must also fit in the engine's 4096 words of IMEM.</li>
 <li><strong>Closes</strong> each bundle, filling it with <code>$null</code>s up to its size: 8
    slots if it holds a control transfer, load or store, divide, or square
    root, otherwise the smallest power of two that fits.</li>
@@ -2605,21 +2607,28 @@ encoding and instruction.</p>
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>python3<span class="w"> </span>compiler/apara/apara_as.py<span class="w"> </span>prog.mcode<span class="w"> </span>--aligned<span class="w"> </span>prog.aligned.mcode<span class="w"> </span>--listing<span class="w"> </span>prog.lst
 </span></code></pre></div>
 <p>The disassembler writes mcode to standard output, and names branch and
-call targets <code>L_&lt;address&gt;</code>. Its output assembles back to the same object
-file.</p>
+call targets <code>L_&lt;address&gt;</code>. For an object file written by the assembler,
+the output assembles back to the same object file. Other object files may
+hold words that mcode cannot express, which are shown as <code>$null</code> with a
+comment. The disassembler checks its output, and prints a warning if it
+does not assemble back to the object file.</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>python3<span class="w"> </span>compiler/apara/apara_dis.py<span class="w"> </span>prog.obj
 </span></code></pre></div>
 <p><code>apara_obj_to_c.py</code> is described in <a href="system_programming.html#carrying-the-engines-program">Programming the
 System</a>, and
 <code>apcc.py</code> in <a href="compiler.html">The C Compiler</a>.</p>
-<p><code>python3 compiler/apara/test_mcode.py</code> runs the assembler's and
-disassembler's own unit tests. The <code>validation/apara/asm_errors/</code> suite
-tests the assembler's checks. Each of its programs breaks one rule on
+<p>The tools have their own tests, in <code>compiler/apara/assembler_tests/</code>. They
+cover the encodings, the error messages, the disassembler and the
+command-line tools, and need no simulator.</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>python3<span class="w"> </span>compiler/apara/assembler_tests/run_tests.py
+</span></code></pre></div>
+<p>The <code>validation/apara/asm_errors/</code> suite tests the assembler's checks as
+part of the validation runs. Each of its programs breaks one rule on
 purpose, and passes only when the assembler rejects it with the expected
 message.</p>
 <h3 id="error-messages">Error messages<a class="headerlink" href="#error-messages" title="Permanent link">&para;</a></h3>
 <p>Any error stops the assembly, with the file, the line, and the reason:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>prog.mcode:12: error: $r2 is written twice in this bundle (also at line 11)
+<div class="language-text highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>prog.mcode:12: error: $r2 is written twice in this bundle (also at line 11)
 </span></code></pre></div>
 <p>Some messages, and what they mean:</p>
 <table>
@@ -2644,11 +2653,19 @@ message.</p>
 </tr>
 <tr>
 <td><code>the registers from $r30 run past $r31</code></td>
-<td>A <code>$u256</code> transfer needs 4 consecutive registers.</td>
+<td>A <code>$u256</code> transfer needs 4 consecutive registers. The same check covers <code>$cast</code> and <code>$pack</code>.</td>
 </tr>
 <tr>
 <td><code>a vector cast changes the element width by one step</code></td>
 <td><code>($vi8)</code> to <code>($vi32)</code> needs two casts.</td>
+</tr>
+<tr>
+<td><code>write ($vi16) for the elements of a vector result</code></td>
+<td>The source of a <code>$cast</code> is a vector, and its destination type has no <code>v</code>.</td>
+</tr>
+<tr>
+<td><code>the program needs 5000 IMEM words, and the engine has 4096</code></td>
+<td>The program is too large. The line given is the first bundle past the end.</td>
 </tr>
 <tr>
 <td><code>undefined label x</code></td>

@@ -244,7 +244,8 @@ scalars, or both are vectors.
 - **A vector cast** converts every element, and may change the element
   width by one step at most (`$vi8` to `$vi16`, for example, but not to
   `$vi32`). Widening doubles the data, so it writes two registers, `$rd`
-  and `$rd+1`. Narrowing reads two, `$rs2` and `$rs2+1`.
+  and `$rd+1`. Narrowing reads two, `$rs2` and `$rs2+1`. Neither pair may
+  run past `$r31`.
 
 ### Moving and arranging bits
 
@@ -260,7 +261,8 @@ $cmov  (type) $rs1 cond [incr] $rd $rs2   // if $rs2 cond 0, then $rd = $rs1
 - **`$pack`** gathers fields from consecutive registers: `$pack 64 $r8 16
   $r2` builds `$r8` from the low 16 bits of `$r2`, `$r3`, `$r4`, and
   `$r5`, with `$r2`'s field in the most significant position. A `P`
-  larger than 64 writes `P/64` registers.
+  larger than 64 writes `P/64` registers. The registers read and written
+  may not run past `$r31`.
 - **`$cmov`** is a conditional move. It tests its **last** register,
   `$rs2`, against 0. An optional increment (`++1`, `--1`, `--2`) is
   added to `$rs2` after the test, which makes `$cmov` useful as a loop

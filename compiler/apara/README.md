@@ -29,7 +29,8 @@ C compiler, which has its own folder, `c_compiler/`.
   and, if the program uses a stack, each thread's stack top).
   `validation/build_hex.py` runs it for each `MCODE = <file>` line of a
   test's `.vprj`.
-- **`test_mcode.py`** -- the assembler's and disassembler's unit tests.
+- **`assembler_tests/`** -- the tests of the assembler, the disassembler and
+  `apara_obj_to_c.py`: `python3 compiler/apara/assembler_tests/run_tests.py`.
 - **`vim/mcode.vim`** -- vim syntax highlighting.
 
 See [APARA Assembly Language and

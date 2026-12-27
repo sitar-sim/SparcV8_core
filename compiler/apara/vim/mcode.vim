@@ -10,7 +10,7 @@ endif
 syn match   mcodeComment   "//.*$" contains=mcodeDirective
 syn match   mcodeDirective "//@.*$" contained
 syn match   mcodeBundle    "||\|;"
-syn match   mcodeLabel     "^\s*\a[A-Za-z0-9_.]*\ze\s*:"
+syn match   mcodeLabel     "^\s*[A-Za-z_][A-Za-z0-9_.]*\ze\s*:"
 syn match   mcodeRegister  "\$r\d\+\>"
 syn match   mcodeType      "\$v\=[iuf]\d\+\>"
 syn match   mcodeKeyword   "\$\(ld\|st\|cast\|cmov\|pack\|set\|slice\|dot\|fsqrt\|vreduce\|v\|call\|return\|goto\|null\|halt\)\>"
