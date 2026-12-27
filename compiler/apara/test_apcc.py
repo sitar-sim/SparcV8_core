@@ -201,6 +201,30 @@ class Directives(unittest.TestCase):
         self.assertIn('bundles closed by', r.report)
 
 
+class Constants(unittest.TestCase):
+    """Constant expressions, computed with their C types."""
+
+    def value(self, text):
+        return apcc.const_eval(apcc.Parser(apcc.tokenize(text)).expr())
+
+    def test_casts_wrap_and_round(self):
+        self.assertEqual(self.value('(uint8_t) 300'), 44)
+        self.assertEqual(self.value('(int8_t) 200'), -56)
+        self.assertEqual(self.value('(uint8_t)(int8_t)(-7)'), 249)
+        self.assertEqual(self.value('(double)(float) 0.1'), 0.10000000149011612)
+        self.assertEqual(self.value('(int64_t) -2.9'), -2)
+
+    def test_integer_arithmetic_is_exact(self):
+        self.assertEqual(self.value('9007199254740993 / 1'), 9007199254740993)
+        self.assertEqual((self.value('-7 / 2'), self.value('-7 % 2'), self.value('7 / -2')), (-3, -1, -3))
+        self.assertEqual(self.value('0x7fffffffffffffff + 1'), -(1 << 63))   # 64 bits, wrapped
+        self.assertEqual(self.value('(0 - 1UL) / 2'), (1 << 63) - 1)         # unsigned
+
+    def test_undefined_values_are_not_folded(self):
+        for text in ('1 / 0', '1 % 0', '1 << 64', '1 << -1', '1.0 / 0.0', 'x + 1'):
+            self.assertIsNone(self.value(text), text)
+
+
 class Errors(unittest.TestCase):
     def check(self, src, message, **kw):
         with self.assertRaises(apcc.CompileError) as e:
@@ -244,6 +268,46 @@ class Errors(unittest.TestCase):
     def test_bundle_memory(self):
         self.check('int64_t A[4]; int64_t o; void main(void) { int64_t a = 1; __bundle { A[1] = a; o = A[1]; } }',
                    'may write')
+
+    def test_bundle_memory_through_an_index_in_memory(self):
+        # A[B[i]] may be A[0]
+        self.check('int64_t A[4]; int64_t B[4]; void main(void) { int64_t x, i = 1; '
+                   '__bundle { A[B[i]] = i; x = A[0]; } A[1] = x; }', 'may write')
+
+    def test_bundle_work_done_before_it(self):
+        # the second statement's own store, or its call, would come before the first one's store
+        self.check('int64_t A[4]; int64_t o; void main(void) { __bundle { A[0] = 1; o = (A[0] = 2); } }', 'may write')
+        self.check('int64_t A[4]; int64_t f(void) { return A[0]; } void main(void) { int64_t x; '
+                   '__bundle { A[0] = 1; x = f(); } A[1] = x; }', 'calls a function')
+
+    def test_unroll_keeps_the_condition(self):
+        # the copies share one test, so the body must not change what it reads
+        loop = 'int64_t o[4]; int64_t g; int64_t f(void) { g = g - 1; return g; } ' \
+               'void main(void) { int64_t n = 8; __unroll(2) for (int64_t i = 0; i < %s; i++) { %s } }'
+        self.check(loop % ('n', 'n -= 3;'), 'must not change n')
+        self.check(loop % ('n--', 'o[0]++;'), 'no side effects')
+        self.check(loop % ('o[1]', 'o[i] = 1;'), 'must not change o')
+        self.check(loop % ('g', 'o[0] += f();'), 'in memory')
+        self.check(loop % ('n', '__asm__("+ %n ($i64) %n 1 ;");'), 'inline mcode')
+        self.check('int64_t i; int64_t o; void main(void) { __unroll(2) for (i = 0; i < 8; i++) o++; }',
+                   'must be a local variable')
+        self.check(loop % ('8', '__asm__("+ %n ($i64) %n %i ;");'), 'cannot name i')
+
+    def test_wide_loads_need_64_bit_variables(self):
+        self.check('int32_t A[8]; void main(void) { int32_t a, b; __ld128(&A[0], a, b); }', 'a 64-bit variable')
+
+    def test_void_has_no_value(self):
+        self.check('int64_t o; void g(void) { o = 1; } void main(void) { o = g(); }', 'has no value')
+        self.check('int64_t o; void g(void) { o = 1; } void main(void) { o ? g() : 1; }', 'only one side')
+        compile_ok('int64_t o; void g(void) { o = 1; } void main(void) { o ? g() : g(); }')
+
+    def test_float_constant_out_of_range(self):
+        self.check('float x; void main(void) { x = 1e60f; }', 'too large for a float')
+
+    def test_branch_out_of_reach(self):
+        body = ' '.join('A[%d] = A[%d] * i;' % (i % 64, (i * 7) % 64) for i in range(700))
+        self.check('int64_t A[64]; void main(void) { for (int64_t i = 0; i < 9; i++) { %s } }' % body,
+                   'the program is too large', optimize=0)
 
     def test_bundle_statement_kinds(self):
         self.check('int64_t o; void main(void) { __bundle { if (o) o = 1; } }', 'assignments, ++, --')

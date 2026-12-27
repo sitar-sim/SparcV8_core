@@ -147,6 +147,18 @@ arithmetic. A value is wrapped to its type's width when it is stored in
 a narrower variable or array element, or cast to a narrower type. Float
 expressions are computed in `float`, or in `double` if an operand is a
 `double`. A cast converts explicitly (`(int32_t) x`, `(double) i`).
+The two sides of `?:` are converted to one type by the same rules.
+
+Constant expressions follow these rules too, and are computed by the
+compiler: `(uint8_t) 300` is 44, and `(float) 0.1` is 0.1 rounded to a
+`float`.
+
+C computes in 32 bits when both operands are 32 bits wide or narrower.
+This compiler computes in 64 bits, so the two differ when a 32-bit
+result overflows and is used before it is stored. With `uint32_t x`
+holding 0xffffffff, `x + 1 == 0` is true in C and false here. Storing
+the sum in a `uint32_t` first, or a cast, `(uint32_t) (x + 1) == 0`,
+gives C's result.
 
 ### Variables
 
@@ -482,8 +494,10 @@ independent instructions in the same bundle.
 The statements may be assignments, compound assignments, `++` and `--`,
 and the store intrinsics. The compiler refuses a bundle if:
 
-- a statement reads a variable that an earlier one writes, or memory
-  that an earlier one may write;
+- a statement reads a variable that an earlier one writes, or reads or
+  writes memory that an earlier one may write. An index that is itself
+  read from memory, as in `A[B[i]]`, may be any element of `A`;
+- a statement after a store calls a function;
 - two statements write the same variable;
 - the statements' results take more than 8 instructions, 4 of them
   loads and stores, or more than one divide;
@@ -533,6 +547,15 @@ of `<`, `<=`, `>`, `>=`, the step `i++`, `i--`, `i += c` or `i -= c` (`c`
 a constant), and a limit that does not depend on `i`. Its body must not
 change `i`, `return`, or `break` or `continue` this loop.
 
+The copies share one test of the condition, so the condition must hold
+still while they run. The loop variable must be a local variable. The
+limit must have no side effects or calls, and the body must not change a
+variable or an array that the limit reads. If the limit is in memory,
+the body must not call functions or use the store intrinsics either,
+since they may write it. Copying the limit to a local variable first
+removes that restriction. The compiler refuses a loop that breaks one of
+these rules, and says which.
+
 Unrolling helps only when the copies are independent. A sum into one
 variable stays a chain, copy after copy. The usual fix is several
 accumulators, added at the end:
@@ -558,7 +581,8 @@ __ld256(&W[i][k], w0, w1, w2, w3);     // 32 bytes of W, into 4 registers
 
 `__ld256` and `__ld128` move 4 or 2 consecutive dwords in one
 instruction, and the stores `__st256` and `__st128` back. The address
-must be a multiple of 32 (or 16). The compiler checks a constant address,
+must be a multiple of 32 (or 16), and the variables must be 64 bits
+wide. The compiler checks a constant address,
 and the engine stops a thread at a misaligned one with exception 6. The
 compiler gives the variables consecutive registers, as the instruction
 needs. On `int8_t` data, one `__ld256` brings in 32 elements.

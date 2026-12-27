@@ -2661,7 +2661,7 @@ SPARC tests, and the runner <code>validation/run_tests.py</code>, are described 
 <td><a href="https://github.com/sitar-sim/SparcV8_core/tree/main/validation/apara/"><code>validation/apara/</code></a></td>
 <td><code>apara</code></td>
 <td><a href="https://github.com/sitar-sim/SparcV8_core/blob/main/validation/apara/run_tests.py"><code>validation/apara/run_tests.py</code></a></td>
-<td>143</td>
+<td>144</td>
 </tr>
 <tr>
 <td>System suites</td>
@@ -2748,8 +2748,8 @@ images</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/sitar-sim/SparcV8_core/tree/main/validation/apara/c_programs/"><code>c_programs/</code></a></td>
-<td>11</td>
-<td>Programs compiled from C with the <a href="compiler.html">C compiler</a>. They cover the language's features, sorting, a prime sieve, and linear algebra.</td>
+<td>12</td>
+<td>Programs compiled from C with the <a href="compiler.html">C compiler</a>. They cover the language's features, corners of C's meaning (the order of memory accesses, conversions, side effects), sorting, a prime sieve, and linear algebra.</td>
 </tr>
 <tr>
 <td><a href="https://github.com/sitar-sim/SparcV8_core/tree/main/validation/apara/c_stack/"><code>c_stack/</code></a></td>
@@ -2903,7 +2903,7 @@ or <code>FAIL</code>. It then prints a summary for each suite:</p>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>PASS  timing/t1_halt.vprj
 </span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>...
 </span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>  asm_errors     21/21 passed
-</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>  c_programs     11/11 passed
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>  c_programs     12/12 passed
 </span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>  c_directives   22/22 passed
 </span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>  c_stack        13/13 passed
 </span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>  deviations     8/8 passed
@@ -2913,7 +2913,7 @@ or <code>FAIL</code>. It then prints a summary for each suite:</p>
 </span><span id="__span-5-11"><a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>  predictor      6/6 passed
 </span><span id="__span-5-12"><a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>  sequences      7/7 passed
 </span><span id="__span-5-13"><a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>  timing         10/10 passed
-</span><span id="__span-5-14"><a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>OVERALL: 143 passed, 0 failed
+</span><span id="__span-5-14"><a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>OVERALL: 144 passed, 0 failed
 </span></code></pre></div>
 <p>With <code>--sitar</code>, the runner also checks the timing keys <code>CYCLES</code>,
 <code>MISPREDICTS</code>, <code>BTB_PREDICTIONS</code> and <code>HAZARDS_UNLOCKED</code>. The runner can
@@ -2939,7 +2939,7 @@ expected results:</p>
 </span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>...
 </span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>SKIP  c_programs/inline_asm.vprj  (inline mcode)
 </span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>...
-</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>host check: 44 passed, 0 failed, 2 skipped
+</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>host check: 45 passed, 0 failed, 2 skipped
 </span></code></pre></div>
 <p>The host shares no code with the compiler, so a test that passes here
 and on the engine has expected results that two implementations of C
@@ -3139,12 +3139,12 @@ the configuration can run, on the C++ model:</p>
 <div class="language-sh highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="nb">cd</span><span class="w"> </span><span class="nv">$SPARC_HOME</span>
 </span><span id="__span-15-2"><a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>python3<span class="w"> </span>validation/run_tests.py<span class="w"> </span>validation<span class="w"> </span>--config<span class="w"> </span>sparc_apara
 </span></code></pre></div>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>skipped 143 test(s) under validation/apara: sparc_apara has no apara_standalone
+<div class="language-text highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>skipped 144 test(s) under validation/apara: sparc_apara has no apara_standalone
 </span><span id="__span-16-2"><a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>skipped 122 test(s) under validation/multicore: sparc_apara has no multicore
 </span><span id="__span-16-3"><a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>307/307 tests passed (265 skipped)
 </span></code></pre></div>
 <p>The 307 tests are the SPARC tests and the 28 system tests. The runner
-skips the 143 engine tests of <code>validation/apara/</code>, which only their own
+skips the 144 engine tests of <code>validation/apara/</code>, which only their own
 runner runs, and the multicore tests, which need a multicore
 configuration.</p>
 

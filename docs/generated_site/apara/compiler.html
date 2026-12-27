@@ -3091,7 +3091,17 @@ are checked by the <code>validation/apara/c_programs/</code> and <code>c_stack/<
 arithmetic. A value is wrapped to its type's width when it is stored in
 a narrower variable or array element, or cast to a narrower type. Float
 expressions are computed in <code>float</code>, or in <code>double</code> if an operand is a
-<code>double</code>. A cast converts explicitly (<code>(int32_t) x</code>, <code>(double) i</code>).</p>
+<code>double</code>. A cast converts explicitly (<code>(int32_t) x</code>, <code>(double) i</code>).
+The two sides of <code>?:</code> are converted to one type by the same rules.</p>
+<p>Constant expressions follow these rules too, and are computed by the
+compiler: <code>(uint8_t) 300</code> is 44, and <code>(float) 0.1</code> is 0.1 rounded to a
+<code>float</code>.</p>
+<p>C computes in 32 bits when both operands are 32 bits wide or narrower.
+This compiler computes in 64 bits, so the two differ when a 32-bit
+result overflows and is used before it is stored. With <code>uint32_t x</code>
+holding 0xffffffff, <code>x + 1 == 0</code> is true in C and false here. Storing
+the sum in a <code>uint32_t</code> first, or a cast, <code>(uint32_t) (x + 1) == 0</code>,
+gives C's result.</p>
 <h3 id="variables">Variables<a class="headerlink" href="#variables" title="Permanent link">&para;</a></h3>
 <ul>
 <li>
@@ -3458,8 +3468,10 @@ independent instructions in the same bundle.</p>
 <p>The statements may be assignments, compound assignments, <code>++</code> and <code>--</code>,
 and the store intrinsics. The compiler refuses a bundle if:</p>
 <ul>
-<li>a statement reads a variable that an earlier one writes, or memory
-  that an earlier one may write;</li>
+<li>a statement reads a variable that an earlier one writes, or reads or
+  writes memory that an earlier one may write. An index that is itself
+  read from memory, as in <code>A[B[i]]</code>, may be any element of <code>A</code>;</li>
+<li>a statement after a store calls a function;</li>
 <li>two statements write the same variable;</li>
 <li>the statements' results take more than 8 instructions, 4 of them
   loads and stores, or more than one divide;</li>
@@ -3497,6 +3509,14 @@ into their offsets.</p>
 of <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code>, the step <code>i++</code>, <code>i--</code>, <code>i += c</code> or <code>i -= c</code> (<code>c</code>
 a constant), and a limit that does not depend on <code>i</code>. Its body must not
 change <code>i</code>, <code>return</code>, or <code>break</code> or <code>continue</code> this loop.</p>
+<p>The copies share one test of the condition, so the condition must hold
+still while they run. The loop variable must be a local variable. The
+limit must have no side effects or calls, and the body must not change a
+variable or an array that the limit reads. If the limit is in memory,
+the body must not call functions or use the store intrinsics either,
+since they may write it. Copying the limit to a local variable first
+removes that restriction. The compiler refuses a loop that breaks one of
+these rules, and says which.</p>
 <p>Unrolling helps only when the copies are independent. A sum into one
 variable stays a chain, copy after copy. The usual fix is several
 accumulators, added at the end:</p>
@@ -3515,7 +3535,8 @@ result.</p>
 </span></code></pre></div>
 <p><code>__ld256</code> and <code>__ld128</code> move 4 or 2 consecutive dwords in one
 instruction, and the stores <code>__st256</code> and <code>__st128</code> back. The address
-must be a multiple of 32 (or 16). The compiler checks a constant address,
+must be a multiple of 32 (or 16), and the variables must be 64 bits
+wide. The compiler checks a constant address,
 and the engine stops a thread at a misaligned one with exception 6. The
 compiler gives the variables consecutive registers, as the instruction
 needs. On <code>int8_t</code> data, one <code>__ld256</code> brings in 32 elements.</p>

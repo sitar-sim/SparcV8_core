@@ -579,7 +579,10 @@ class Parser:
     def primary(self):
         t = self.next('an expression')
         if t.kind == 'num':
-            return Node('num', t.line, value=parse_number(t.text), text=t.text)
+            n = Node('num', t.line, value=parse_number(t.text), text=t.text)
+            if const_typed(n) is None:
+                raise CompileError(t.line, '%s is too large for a float' % t.text)
+            return n
         if t.kind == 'str':
             return Node('str', t.line, value=unquote(t.text))
         if t.kind == 'id':
@@ -607,7 +610,7 @@ def unquote(s):
 def parse_number(text):
     if text.lower().startswith('0x'):  # f is a hex digit here, not a suffix
         t = text.rstrip('uUlL')
-        return ('int', int(t, 16), 'u' in text[len(t):].lower())
+        return ('int', int(t, 16), 'u' in text[len(t):].lower() or int(t, 16) >> 63 == 1)
     t = text.rstrip('uUlLfF')
     suffix = text[len(t):].lower()
     if '.' in t or 'e' in t.lower() or 'f' in suffix:
@@ -615,39 +618,88 @@ def parse_number(text):
     return ('int', int(t, 10), 'u' in suffix)
 
 
-def const_eval(e):
-    """A constant expression's value (int or float), or None."""
+def arith_type(a, b):
+    """The type of an arithmetic result, from its operands' types."""
+    if a.is_float or b.is_float:
+        return F64 if (a == F64 or b == F64) else F32
+    return U64 if (not a.signed and a.bits == 64) or (not b.signed and b.bits == 64) else I64
+
+
+def convert_constant(v, to):
+    """The constant v as a value of type `to` (a Python int or float), or
+    None if C does not define the conversion."""
+    if to.is_float:
+        try:
+            return struct.unpack('>f', struct.pack('>f', v))[0] if to.bits == 32 else float(v)
+        except OverflowError:
+            return None
+    if isinstance(v, float):
+        if v != v or abs(v) >= 2.0 ** 64:
+            return None
+        v = int(v)
+    v &= (1 << to.bits) - 1
+    return v - (1 << to.bits) if to.signed and v >> (to.bits - 1) else v
+
+
+def const_typed(e):
+    """A constant expression as (value, type), computed as the engine would
+    compute it: integers in 64 bits, floats rounded to their type. None if
+    e is not constant, or its value is not defined (a division by zero, a
+    shift by more than 63), which is then left to the running program."""
     if e.kind == 'num':
-        return e.value[1]
+        kind, v, flag = e.value
+        ct = (F32 if flag else F64) if kind == 'float' else (U64 if flag else I64)
+        v = convert_constant(v, ct)
+        return None if v is None else (v, ct)
+    if e.kind == 'cast' and e.ctype != VOID:
+        c = const_typed(e.e)
+        v = convert_constant(c[0], e.ctype) if c else None
+        return None if v is None else (v, e.ctype)
     if e.kind == 'unary':
-        v = const_eval(e.e)
-        if v is None:
+        c = const_typed(e.e)
+        if c is None:
             return None
-        if e.op == '-':
-            return -v
-        if e.op == '~' and isinstance(v, int):
-            return ~v
+        v, ct = c
         if e.op == '!':
-            return int(not v)
-        return None
-    if e.kind == 'cast':
-        v = const_eval(e.e)
-        if v is None:
-            return None
-        return float(v) if e.ctype.is_float else int(v)
+            return int(not v), I64
+        ct = ct if ct.is_float else arith_type(ct, I64)
+        if e.op == '-':
+            return convert_constant(-v, ct), ct
+        return None if ct.is_float else (convert_constant(~v, ct), ct)
     if e.kind == 'binary':
-        a, b = const_eval(e.left), const_eval(e.right)
+        l, r = const_typed(e.left), const_typed(e.right)
+        if l is None or r is None:
+            return None
+        op, ct = e.op, arith_type(l[1], r[1])
+        if op in ('<<', '>>'):
+            ct, a, b = arith_type(l[1], I64), l[0], r[0]
+            if ct.is_float or r[1].is_float or not 0 <= b < 64:
+                return None
+            return convert_constant(a << b if op == '<<' else a >> b, ct), ct
+        a, b = convert_constant(l[0], ct), convert_constant(r[0], ct)
         if a is None or b is None:
             return None
-        ops = {'+': lambda: a + b, '-': lambda: a - b, '*': lambda: a * b,
-               '/': lambda: (int(a / b) if isinstance(a, int) and isinstance(b, int) else a / b),
-               '%': lambda: a - int(a / b) * b, '<<': lambda: a << b, '>>': lambda: a >> b,
-               '&': lambda: a & b, '|': lambda: a | b, '^': lambda: a ^ b,
-               '<': lambda: int(a < b), '>': lambda: int(a > b), '<=': lambda: int(a <= b),
-               '>=': lambda: int(a >= b), '==': lambda: int(a == b), '!=': lambda: int(a != b)}
-        return ops[e.op]() if e.op in ops else None
+        if op in ('<', '>', '<=', '>=', '==', '!='):
+            return int({'<': a < b, '>': a > b, '<=': a <= b, '>=': a >= b, '==': a == b, '!=': a != b}[op]), I64
+        if op in ('/', '%') and b == 0:
+            return None
+        if ct.is_float:
+            v = {'+': lambda: a + b, '-': lambda: a - b, '*': lambda: a * b, '/': lambda: a / b}.get(op, lambda: None)()
+        elif op in ('/', '%'):
+            q = abs(a) // abs(b) * (1 if (a < 0) == (b < 0) else -1)   # toward zero
+            v = q if op == '/' else a - q * b
+        else:
+            v = {'+': lambda: a + b, '-': lambda: a - b, '*': lambda: a * b, '&': lambda: a & b,
+                 '|': lambda: a | b, '^': lambda: a ^ b}.get(op, lambda: None)()
+        v = None if v is None else convert_constant(v, ct)
+        return None if v is None else (v, ct)
     return None
 
+
+def const_eval(e):
+    """A constant expression's value (int or float), or None."""
+    c = const_typed(e)
+    return None if c is None else c[0]
 
 
 # ----------------------------------------------------------------------
@@ -998,10 +1050,55 @@ class Compiler:
 
     # -- types ------------------------------------------------------------
 
-    def arith_type(self, a, b):
-        if a.is_float or b.is_float:
-            return F64 if (a == F64 or b == F64) else F32
-        return U64 if (not a.signed and a.bits == 64) or (not b.signed and b.bits == 64) else I64
+    def type_of(self, e):
+        """The type gen(e) will give, without generating code."""
+        k = e.kind
+        if k == 'num':
+            return const_typed(e)[1]
+        if k == 'value':
+            return e.operand.ctype
+        if k in ('var', 'index'):
+            loc = self.find(e.name)
+            if loc is not None:
+                return loc[2] if loc[0] == 'var' else (I64 if k == 'var' else loc[1].ctype)
+            if e.name not in self.globals:
+                raise CompileError(e.line, '%s is not defined' % e.name)
+            _, ct, dims = self.globals[e.name]
+            return I64 if k == 'var' and dims else ct
+        if k == 'cast':
+            return e.ctype
+        if k == 'unary':
+            return I64 if e.op == '!' else self.promoted(self.type_of(e.e))
+        if k == 'binary':
+            if e.op in ('<', '>', '<=', '>=', '==', '!=', '&&', '||'):
+                return I64
+            if e.op in ('<<', '>>'):
+                return self.promoted(self.type_of(e.left))
+            return arith_type(self.type_of(e.left), self.type_of(e.right))
+        if k in ('assign', 'incdec'):
+            return self.type_of(e.target)
+        if k == 'ternary':
+            return self.common_type(e, self.type_of(e.a), self.type_of(e.b))
+        if k == 'call' and e.name in self.functions:
+            return self.functions[e.name].node.rtype
+        if k == 'call' and e.name in INTRINSICS:
+            if e.name.startswith('__st') or e.name in ('__ld128', '__ld256', '__halt'):
+                return VOID
+            if e.name == '__fsqrt':
+                return self.type_of(e.args[0])
+            if e.name in ('__dot', '__dot_acc') and vtype(e.args[0]).startswith('($vf'):
+                return F32
+        return I64
+
+    def promoted(self, ct):
+        """The type of a unary or shift result: small integers become int64_t."""
+        return ct if ct.is_float else arith_type(ct, I64)
+
+    def common_type(self, e, a, b):
+        """The type of c ? a : b."""
+        if (a == VOID) != (b == VOID):
+            raise CompileError(e.line, 'only one side of ?: has a value')
+        return a if a == b else arith_type(a, b)
 
     def convert(self, op, to):
         """op's value as type `to` (a new temp unless no change is needed)."""
@@ -1051,9 +1148,17 @@ class Compiler:
 
     # -- expressions ------------------------------------------------------
 
-    def gen(self, e, want=None):
+    def gen(self, e):
+        """Evaluates e, which must have a value (Ref gen_any)."""
+        op = self.gen_any(e)
+        if op.ctype == VOID:
+            raise CompileError(e.line, 'this has no value (it is void), and one is needed here')
+        return op
+
+    def gen_any(self, e):
         """Evaluates e. Returns an Operand (a temp, or a variable's own
-        register, which the caller must not modify)."""
+        register, which the caller must not modify). Its type is VOID if e
+        has no value."""
         self.cur_line = e.line
         k = e.kind
         if k == 'num':
@@ -1061,6 +1166,8 @@ class Compiler:
             if kind == 'float':
                 return self.load_const(v, F32 if flag else F64)
             return self.load_const(v, U64 if flag else I64)
+        if k == 'value':   # already evaluated (Ref update)
+            return e.operand
         if k == 'var':
             loc = self.find(e.name)
             if loc is not None:
@@ -1093,9 +1200,10 @@ class Compiler:
                 t = self.temp(I64)
                 self.emit('+ %s ($i64) %s %d' % (R(t.reg), R(idx.reg), base), dst=[t.reg], src=[idx.reg])
                 return t
-            b = self.load_const(base, I64)
-            self.emit('+ %s ($i64) %s %s' % (R(b.reg), R(b.reg), R(idx.reg)), dst=[b.reg], src=[b.reg, idx.reg])
-            return b
+            b = self.load_const(base, I64)   # may be shared by the whole loop, so only read
+            t = self.temp(I64)
+            self.emit('+ %s ($i64) %s %s' % (R(t.reg), R(b.reg), R(idx.reg)), dst=[t.reg], src=[b.reg, idx.reg])
+            return t
         if k == 'cast':
             return self.convert(self.gen(e.e), e.ctype)
         if k == 'unary':
@@ -1104,9 +1212,11 @@ class Compiler:
             a = self.gen(e.e)
             ct = a.ctype if a.ctype.is_float else (I64 if a.ctype.signed or a.ctype.bits < 64 else U64)
             t = self.temp(ct)
-            if e.op == '-':
-                self.emit('- %s %s $r0 %s' % (R(t.reg), ct.mcode() if ct.is_float else '($i64)', R(a.reg)),
-                          dst=[t.reg], src=[a.reg])
+            if e.op == '-' and ct.is_float:   # flip the sign bit: 0 - x would turn 0.0 into 0.0, not -0.0
+                sign = self.load_const(1 << (ct.bits - 1), U64)
+                self.emit('^ %s ($i64) %s %s' % (R(t.reg), R(a.reg), R(sign.reg)), dst=[t.reg], src=[a.reg, sign.reg])
+            elif e.op == '-':
+                self.emit('- %s ($i64) $r0 %s' % (R(t.reg), R(a.reg)), dst=[t.reg], src=[a.reg])
             else:  # ~
                 if ct.is_float:
                     raise CompileError(e.line, '~ needs an integer')
@@ -1122,24 +1232,26 @@ class Compiler:
             one = Node('num', e.line, value=('int', 1, False))
             if e.prefix:
                 return self.assign(Node('assign', e.line, op='+=' if e.op == '++' else '-=', target=e.target, value=one))
+            if e.target.kind == 'index':
+                return self.update(e.target, e.op[0], one, e.line)[0]
             old = self.gen(e.target)
             keep = self.temp(old.ctype)
             self.move(keep.reg, old.reg)
             self.assign(Node('assign', e.line, op='+=' if e.op == '++' else '-=', target=e.target, value=one))
             return keep
         if k == 'ternary':
-            out = self.temp(I64)
+            ct = self.type_of(e)
+            out = Operand(0, VOID, False) if ct == VOID else self.temp(ct)
             l_else, l_end = self.new_label('else'), self.new_label('end')
             self.branch(e.cond, l_else, False)
-            a = self.gen(e.a)
-            self.move(out.reg, a.reg)
-            out.ctype = a.ctype
+            a = self.gen_any(e.a)
+            if ct != VOID:
+                self.move(out.reg, self.convert(a, ct).reg)
             self.jump(l_end)
             self.place_label(l_else)
-            b = self.gen(e.b)
-            if b.ctype.is_float != a.ctype.is_float:
-                raise CompileError(e.line, 'both sides of ?: must be integers, or both floats')
-            self.move(out.reg, b.reg)
+            b = self.gen_any(e.b)
+            if ct != VOID:
+                self.move(out.reg, self.convert(b, ct).reg)
             self.place_label(l_end)
             return out
         if k == 'call':
@@ -1163,11 +1275,11 @@ class Compiler:
         if loc is not None and loc[0] == 'array':
             arr = loc[1]
             ct, dims, local = arr.ctype, arr.dims, arr
-            self.last_region = ('l', e.name, None)
+            region = ('l', e.name, None)
         elif loc is None and e.name in self.globals and self.globals[e.name][2]:
             base, ct, dims = self.globals[e.name]
             local = None
-            self.last_region = ('g', e.name, None)
+            region = ('g', e.name, None)
         else:
             raise CompileError(e.line, '%s is not an array' % e.name)
         if len(e.idx) != len(dims):
@@ -1195,6 +1307,10 @@ class Compiler:
                 t = off if off.temp else self.temp(I64)
                 self.emit('+ %s ($i64) %s %s' % (R(t.reg), R(off.reg), R(term.reg)), dst=[t.reg], src=[off.reg, term.reg])
                 off = t
+        # The memory this element is in, for the scheduler (Ref may_alias).
+        # It is set only here: the indices above may be elements of other
+        # arrays, and generating them sets last_region too.
+        self.last_region = region
         if local is None:
             if off is None:   # a constant element: its exact bytes
                 self.last_region = ('g', e.name, (base + const_off, base + const_off + ct.size))
@@ -1258,6 +1374,10 @@ class Compiler:
                                    % (e.name, getattr(bad, 'name', 'this')))
             if len(set(regs)) != k:
                 raise CompileError(e.line, '%s: the %d variables must be different' % (e.name, k))
+            for a in e.args[1:]:
+                if self.find(a.name)[2].bits != 64:
+                    raise CompileError(e.line, '%s: %s must be a 64-bit variable, since it receives 64 bits'
+                                       % (e.name, a.name))
             ins = self.emit('$ld %s %s %s' % (tc, R(group[0]), addr), dst=group, src=srcs, kind='mem')
             ins.group, ins.region = group, region
             if not direct:
@@ -1359,13 +1479,13 @@ class Compiler:
         imm = self.small_int(right)
         if imm is not None and (a.ctype.is_int and op in ('+', '-', '*', '|', '&', '^', '<<', '>>')
                                 and not (op in ('<<', '>>') and not 0 <= imm < 64)):
-            ct = I64 if (a.ctype.signed or a.ctype.bits < 64) else U64
+            ct = self.promoted(a.ctype) if op in ('<<', '>>') else arith_type(a.ctype, self.type_of(right))
             t = dest if dest is not None else (a if a.temp else self.temp(ct))
             tc = '($u64)' if (ct == U64 and op == '>>') else '($i64)'
             self.emit('%s %s %s %s %d' % (op, R(t.reg), tc, R(a.reg), imm), dst=[t.reg], src=[a.reg])
             return Operand(t.reg, ct, t.temp)
         b = self.gen(right)
-        ct = self.arith_type(a.ctype, b.ctype)
+        ct = arith_type(a.ctype, b.ctype)
         if ct.is_float and op in ('%', '&', '|', '^', '<<', '>>'):
             raise CompileError(line, '%s needs integers' % op)
         if op in ('<<', '>>'):
@@ -1399,7 +1519,7 @@ class Compiler:
             self.emit('- %s ($i64) %s %d' % (R(t.reg), R(a.reg), imm), dst=[t.reg], src=[a.reg])
             return t, '($i64)', e.op
         b = self.gen(e.right)
-        ct = self.arith_type(a.ctype, b.ctype)
+        ct = arith_type(a.ctype, b.ctype)
         a, b = self.convert(a, ct), self.convert(b, ct)
         t = self.temp(ct)
         tc = ct.mcode() if ct.is_float else '($i64)'
@@ -1460,6 +1580,8 @@ class Compiler:
 
     def assign(self, e):
         target = e.target
+        if e.op != '=' and target.kind == 'index':
+            return self.update(target, e.op[:-1], e.value, e.line)[1]
         if e.op == '=':
             value = e.value
         else:
@@ -1471,13 +1593,15 @@ class Compiler:
             reg, ct = loc[1], loc[2]
             # x = __dot_acc(T, x, a, b): accumulate in place
             if (value.kind == 'call' and value.name == '__dot_acc' and len(value.args) == 4 and
-                    value.args[1].kind == 'var' and value.args[1].name == target.name):
+                    value.args[1].kind == 'var' and value.args[1].name == target.name and
+                    (ct == F32 if vtype(value.args[0]).startswith('($vf') else ct.is_int and ct.bits == 64)):
                 a, b = self.gen(value.args[2]), self.gen(value.args[3])
                 self.emit('$dot $accumulate %s %s %s %s' % (R(reg), vtype(value.args[0]), R(a.reg), R(b.reg)),
                           dst=[reg], src=[reg, a.reg, b.reg])
                 return Operand(reg, ct, False)
             dest = Operand(reg, ct, False)
             c = const_eval(value)
+            c = None if c is None else convert_constant(c, ct)
             if c is not None and value.kind in ('num', 'unary', 'cast'):
                 self.load_const(c, ct, dest)
                 return dest
@@ -1511,6 +1635,17 @@ class Compiler:
         if name is not None and loc is None and name not in self.globals:
             raise CompileError(e.line, '%s is not defined' % name)
         raise CompileError(e.line, 'cannot assign to %s' % (name or 'this'))
+
+    def update(self, target, op, value, line):
+        """A[i] op= value, with A[i]'s address computed once, since the index
+        may have side effects. Returns the old and the new value."""
+        base, ct, idx = self.element(target)
+        region = self.last_region
+        old = self.load_global(base, ct, idx, region)
+        left = Node('value', line, operand=Operand(old.reg, ct, False))
+        new = self.convert(self.gen(Node('binary', line, op=op, left=left, right=value)), ct)
+        self.store_global(base, ct, idx, new, region)
+        return left.operand, new
 
     def call(self, e):
         if e.name in INTRINSICS:
@@ -1594,7 +1729,7 @@ class Compiler:
             self.emit('$dot %s %s %s %s' % (R(t.reg), vt, R(a.reg), R(b.reg)), dst=[t.reg], src=[a.reg, b.reg])
             return t
         if n == '__dot_acc':
-            acc = self.gen(e.args[1])
+            acc = self.convert(self.gen(e.args[1]), F32 if vt.startswith('($vf') else I64)
             t = self.copy(acc)
             a, b = self.gen(e.args[2]), self.gen(e.args[3])
             self.emit('$dot $accumulate %s %s %s %s' % (R(t.reg), vt, R(a.reg), R(b.reg)),
@@ -1633,7 +1768,7 @@ class Compiler:
             if s.init is not None:
                 self.assign(Node('assign', s.line, op='=', target=Node('var', s.line, name=s.name), value=s.init))
         elif k == 'expr':
-            self.gen(as_statement(s.expr))
+            self.gen_any(as_statement(s.expr))
         elif k == 'if':
             l_else = self.new_label('else')
             self.branch(s.cond, l_else, False)
@@ -1647,7 +1782,7 @@ class Compiler:
             else:
                 self.place_label(l_else)
         elif k == 'for' and getattr(s, 'unroll', None):
-            self.stmt(unroll_loop(s))
+            self.stmt(unroll_loop(s, lambda name: self.find(name) is not None, self.functions))
         elif k == 'bundle':
             self.bundle(s)
         elif k == 'for':
@@ -1669,7 +1804,7 @@ class Compiler:
             self.stmt(s.body)
             self.place_label(l_cont)
             if s.step is not None:
-                self.gen(as_statement(s.step))
+                self.gen_any(as_statement(s.step))
             if s.cond is None:
                 self.jump(l_body)
             else:
@@ -1745,7 +1880,8 @@ class Compiler:
             reads = set()
             for x in pj + [fj]:
                 reads |= {r for r in x.src if r <= vj}
-            loads = [x for x in pj + [fj] if x.kind == 'mem']
+            loads = [x for x in pj + [fj] if x.kind == 'mem' or (x.kind == 'store' and x is not fj)]
+            calls = any(x.kind == 'ctl' for x in pj)
             for i in range(j):
                 si, pi, fi, vi = pieces[i]
                 wrote = {r for r in fi.dst if r <= vi}
@@ -1761,10 +1897,13 @@ class Compiler:
                     raise CompileError(sj.line, '__bundle: %s is written twice (also at line %d)'
                                        % (names.get(min(twice), 'a variable'), si.line))
                 if fi.kind == 'store':
+                    if calls:
+                        raise CompileError(sj.line, '__bundle: this statement calls a function, which may read or '
+                                                    'write what the store at line %d writes' % si.line)
                     for x in loads:
                         if may_alias(fi.region, x.region):
-                            raise CompileError(sj.line, '__bundle: this statement reads memory that the store at '
-                                                        'line %d may write' % si.line)
+                            raise CompileError(sj.line, '__bundle: this statement reads or writes memory that the store '
+                                                        'at line %d may write' % si.line)
         finals = [f for _, _, f, _ in pieces]
         if len(finals) > 8 or sum(f.kind in ('mem', 'store') for f in finals) > 4 or \
                 sum(f.kind == 'div' for f in finals) > 1:
@@ -2704,7 +2843,7 @@ def walk(node):
             yield from walk(v)
 
 
-def unroll_loop(s):
+def unroll_loop(s, is_local, functions):
     """__unroll(n) for (init; i op b; i += c) body, as a block: the loop
     with n copies of the body, copy k seeing i + k*c, stepping by n*c, and
     a loop for the remaining iterations (left out when the trip count is
@@ -2745,6 +2884,26 @@ def unroll_loop(s):
     for x in walk_shallow_loops(body):
         if x.kind in ('break', 'continue'):
             refuse('the body must not break or continue this loop')
+    # The copies share one test of the condition, so nothing they do may
+    # change it, and each must see its own value of the loop variable.
+    if not (is_local(var) or (s.init is not None and s.init.kind != 'expr' and
+                              any(x.kind == 'local' and x.name == var for x in walk(s.init)))):
+        refuse('the loop variable %s must be a local variable' % var)
+    body_nodes = list(walk(body))
+    limit_names = {x.name for x in walk(c.right) if x.kind in ('var', 'index')}
+    if any(x.kind in ('assign', 'incdec', 'call') for x in walk(c.right)):
+        refuse('the limit must have no side effects or calls')
+    memory = any(x.kind in ('var', 'index') and not is_local(x.name) or x.kind == 'index' for x in walk(c.right))
+    for x in body_nodes:
+        if x.kind in ('assign', 'incdec') and getattr(x.target, 'name', None) in limit_names:
+            refuse('the body must not change %s, which the limit reads' % x.target.name)
+        if x.kind == 'asm' and re.search(r'%%(%s)\b' % '|'.join(map(re.escape, limit_names | {var})), x.text):
+            refuse('inline mcode in the body cannot name %s or a variable of the limit' % var)
+        if x.kind == 'call' and x.name in ('__ld128', '__ld256', '__ld64_inc', '__st64_inc') and \
+                any(a.kind == 'var' and a.name in limit_names for a in x.args):
+            refuse('the body must not change a variable that the limit reads')
+        if memory and x.kind == 'call' and (x.name in functions or x.name.startswith('__st')):
+            refuse('the limit is in memory, which the body may change (copy it to a local variable first)')
     # the main loop
     num = lambda v: Node('num', line, value=('int', abs(v), False)) if v >= 0 else \
         Node('unary', line, op='-', e=Node('num', line, value=('int', -v, False)))
@@ -2855,6 +3014,9 @@ def compile_source(text, filename='<source>', optimize=1, dmem_base=0, stack_siz
         try:
             bundles, labels, _ = mcode.assemble(code)
         except mcode.AsmError as e:
+            if 'too far' in e.message:
+                raise CompileError(0, 'the program is too large: a loop or an if spans more IMEM than a branch '
+                                      'can cross (%s)' % e.message)
             raise CompileError(0, 'internal error: the generated mcode does not assemble (line %d: %s)'
                                % (e.line, e.message))
         words = len(mcode.object_words(bundles))
