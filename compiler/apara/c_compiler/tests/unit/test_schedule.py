@@ -1,6 +1,7 @@
 """The scheduler: what may share a bundle, what must stay in order, and
 that independent work is packed. The rule numbers (R1, ...) are those of
 the design document's first chapter."""
+import re
 import unittest
 
 from support import CompilerTest, apcc, bundles_of, compile_ok, mcode
@@ -233,6 +234,11 @@ class Programs(CompilerTest):
     def test_a_local_array_through_its_address(self):
         self.results('int64_t r; void set(int64_t p) { __st64(p, 8); } void main(void) { int64_t t[2]; '
                      't[0] = 1; t[1] = 2; set((int64_t) &t[1]); r = t[0] * 10 + t[1]; }', r=18)
+
+    def test_the_report_counts_a_functions_own_registers(self):
+        r = compile_ok('int64_t r; int64_t f(int64_t n) { return n < 2 ? n : f(n - 1) + n; } void main(void) { r = f(5); }')
+        n = int(re.search(r'^f \(.*?: (\d+) registers', r.report, re.M).group(1))
+        self.assertLess(n, 10)   # not all those the call may write
 
     def test_report(self):
         r = compile_ok('int64_t A[8]; int64_t o; void main(void) { int64_t s = 0; '

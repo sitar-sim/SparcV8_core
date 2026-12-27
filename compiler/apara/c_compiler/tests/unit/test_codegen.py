@@ -131,6 +131,12 @@ class Arrays(CompilerTest):
                      'o[0] = A[i + 2]; o[1] = A[i - 3]; o[2] = A[1 + i + 1]; o[3] = A[7 - i]; o[4] = A[10 - i - 1]; }',
                      o=[5, 0, 5, 4, 6])
 
+    def test_a_kept_index_ends_at_a_label(self):
+        # 8 * i is computed in the if, and must not be reused after it
+        src = ('int64_t A[4] = {5, 6, 7, 8}; int64_t zero; int64_t o[2]; int64_t f(int64_t i) { int64_t s = 0; '
+               'if (zero) s = A[i]; return s + A[i]; } void main(void) { o[0] = f(2); o[1] = f(3); }')
+        self.results(src, o=[7, 8])
+
     def test_an_index_variable_that_changes(self):
         # the scaled index is kept only while the variable keeps its value
         self.results('int32_t A[6] = {5, 6, 7, 8, 9, 10}; int64_t o[4]; void main(void) { int64_t i = 1; o[0] = A[i]; '

@@ -49,6 +49,9 @@ class Meaning(CompilerTest):
                      'for (int64_t i = 0; i < 4; i++) { __bundle { s += A[i] * 3; x2 = x1; x1 = x0; x0 = A[i]; } } '
                      'o[0] = s; o[1] = x0; o[2] = x1; o[3] = x2; }', o=[30, 4, 3, 2])
 
+    def test_an_empty_bundle(self):
+        self.results('int64_t o; void main(void) { __bundle { } o = 1; }', o=1)
+
     def test_a_load_and_a_store_in_one_bundle(self):
         self.results('int64_t A[4] = {1, 2, 3, 4}; int64_t o; void main(void) { int64_t x; '
                      '__bundle { x = A[1]; A[1] = 9; A[2] = 8; } o = x; }', o=2, A=[1, 9, 8, 4])

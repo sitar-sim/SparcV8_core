@@ -1,7 +1,7 @@
 """Checks the scheduler's work on one program (Ref apcc.schedule).
 
 It compares the instructions as they were before scheduling, one after
-another, with the bundles in the final mcode, and proves that
+another, with the bundles in the final mcode, and checks that
 - every instruction is there, once, in its own basic block, and nothing
   crosses a label, a control transfer or inline mcode;
 - a value is read in a later bundle than the one that writes it, a
@@ -18,7 +18,8 @@ Memory order needs care, since a compiler may exchange A[i] and B[j] only
 because they are different arrays. When a store and another access have
 changed places, one of these must hold:
 1. their addresses, followed symbolically through the block, differ by a
-   constant, and the bytes do not overlap;
+   constant, and the bytes do not overlap. Registers and frame slots that
+   hold a constant when the block starts are known (Ref constants_at);
 2. in a run of the program, each access always stayed within some object
    (a global, a local array, the frame's slots), and the two never shared
    one. Two accesses to one array whose distance is not known must keep
@@ -88,10 +89,17 @@ def ends_block(i):
 
 
 class Symbolic:
-    """Register values as (constant, {unknown: factor}), modulo 2^64."""
+    """Register values as (constant, {unknown: factor}), modulo 2^64, and
+    those of the frame's slots. Only [$r31 + n] is taken to reach a slot."""
 
-    def __init__(self):
-        self.regs, self.fresh = {0: (0, {})}, 0
+    def __init__(self, constants=()):
+        """constants: {register, or ('slot', offset): value}"""
+        self.regs, self.slots, self.fresh = {0: (0, {})}, {}, 0
+        for k, v in dict(constants).items():
+            (self.slots if isinstance(k, tuple) else self.regs)[k] = (v, {})
+
+    def constants(self):
+        return {k: v[0] for k, v in list(self.regs.items()) + list(self.slots.items()) if not v[1]}
 
     def unknown(self):
         self.fresh += 1
@@ -139,12 +147,21 @@ class Symbolic:
     def step(self, instructions):
         """One item. Returns the address of each load and store in it."""
         addresses = [self.address(i) if i.is_memory() else None for i in instructions]
-        new = {}
+        new, stored = {}, {}
         for i in instructions:
             w = writes(i)
+            slot = ('slot', i.imm) if i.is_memory() and i.rs1 == 31 and i.imm is not None and i.type.bits == 64 else None
             for r in w:
-                new[r] = self.value(i) if len(w) == 1 and not i.is_memory() else self.unknown()
+                if slot and i.op == 'LOAD':
+                    new[r] = self.slots.setdefault(slot, self.unknown())
+                else:
+                    new[r] = self.value(i) if len(w) == 1 and not i.is_memory() else self.unknown()
+            if slot and i.op == 'STORE':
+                stored[slot] = self.get(i.rd)
         self.regs.update(new)
+        self.slots.update(stored)
+        if 31 in new:   # another frame
+            self.slots = {}
         self.regs[0] = (0, {})
         return addresses
 
@@ -229,7 +246,7 @@ def check(items, result, runs=None, limit=200000):
     check_slots(after)
     blocks = blocks_of(items)
     where, position = match(blocks, items, after)
-    swapped = check_order(blocks, items, where, position)
+    swapped = check_order(blocks, items, where, position, result.functions)
     stats = {'blocks': len(blocks), 'bundles': len(after), 'swapped': len(swapped), 'unproved': 0, 'ran': 0}
     stats.update(check_runs(items, before, owner, after, result, swapped, runs, limit))
     return stats
@@ -318,15 +335,69 @@ def match(blocks, items, after):
     return where, position
 
 
-def check_order(blocks, items, where, position):
+def constants_at(blocks, items, functions):
+    """For each block, what is a known constant whenever it starts: {register
+    or slot: value}. A value is known if every way into the block gives the
+    same one. A call forgets every register that its callee, or a function
+    called from there, may write."""
+    code = [[i for n in block for b in items[n].bundles for i in b.instructions if i.op != 'NULL'] for block in blocks]
+    start, inside, function = {}, [], None
+    for k, block in enumerate(blocks):
+        for lab in items[block[0]].label:
+            start[lab] = k
+            function = lab if lab in functions else function
+        inside.append(function)
+    writes_of, calls = {f: set() for f in functions}, {f: set() for f in functions}
+    for f, ins in zip(inside, code):
+        for i in ins:
+            writes_of[f] |= writes(i)
+            if i.op == 'CALL':
+                calls[f].add(i.label)
+    changed = True
+    while changed:
+        changed = False
+        for f in functions:
+            more = set().union(*[writes_of.get(c, set(range(1, 32))) for c in calls[f]]) - writes_of[f] - {31}
+            writes_of[f] |= more
+            changed = changed or bool(more)
+    known = {start[f]: {} for f in functions if f in start}
+    work = sorted(known)
+    while work:
+        k = work.pop()
+        sym = Symbolic(known[k])
+        for n in blocks[k]:
+            for b in items[n].bundles:
+                sym.step([i for i in b.instructions if i.op != 'NULL'])
+        out = sym.constants()
+        last = [i for i in code[k] if ends_block(i)]
+        after = [k + 1]
+        for i in last:
+            if i.op in ('RETURN', 'HALT'):
+                after = []
+            elif i.op == 'BRANCH':
+                after.append(start[i.label])
+            elif i.op == 'CALL':
+                lost = writes_of.get(i.label, set(range(1, 31)))
+                out = {r: v for r, v in out.items() if r not in lost}
+        for t in after:
+            if t >= len(blocks):
+                continue
+            new = out if t not in known else {r: v for r, v in known[t].items() if out.get(r) == v}
+            if t not in known or new != known[t]:
+                known[t] = new
+                work.append(t)
+    return [known.get(k, {}) for k in range(len(blocks))]
+
+
+def check_order(blocks, items, where, position, functions):
     """The register dependences, the control transfer last, and memory
     order. Returns the pairs of accesses whose order changed, except those
     that are known to be apart: [((item, k), (item, k))]."""
     swapped = []
-    for block in blocks:
+    for block, constants in zip(blocks, constants_at(blocks, items, functions)):
         if items[block[0]].asm:
             continue
-        sym, seen = Symbolic(), []
+        sym, seen = Symbolic(constants), []
         for n in block:
             ins = [i for b in items[n].bundles for i in b.instructions if i.op != 'NULL']
             if not ins:

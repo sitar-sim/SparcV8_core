@@ -1415,15 +1415,16 @@ class Compiler:
             raise CompileError(e.line, '%s: the step must be a constant from -16 to 15' % e.name)
         o = self.find(off.name)[1]
         base = self.convert(self.gen(e.args[0]), I64)
-        incr = ('++%d' % step) if step >= 0 else ('--%d' % -step)
+        incr = '' if step == 0 else (' ++%d' % step) if step > 0 else (' --%d' % -step)
+        written = [o] if step else []   # without a step, the offset is only read
         if load:
             t = self.temp(I64)
-            ins = self.emit('$ld ($i64) %s [%s + %s %s]' % (R(t.reg), R(base.reg), R(o), incr),
-                            dst=[t.reg, o], src=[base.reg, o], kind='mem')
+            ins = self.emit('$ld ($i64) %s [%s + %s%s]' % (R(t.reg), R(base.reg), R(o), incr),
+                            dst=[t.reg] + written, src=[base.reg, o], kind='mem')
             return t
         v = self.gen(e.args[3])
-        ins = self.emit('$st ($i64) [%s + %s %s] %s' % (R(base.reg), R(o), incr, R(v.reg)),
-                        dst=[o], src=[base.reg, o, v.reg], kind='store')
+        ins = self.emit('$st ($i64) [%s + %s%s] %s' % (R(base.reg), R(o), incr, R(v.reg)),
+                        dst=written, src=[base.reg, o, v.reg], kind='store')
         del ins
         return Operand(0, VOID, False)
 
@@ -1916,6 +1917,8 @@ class Compiler:
                             raise CompileError(sj.line, '__bundle: this statement reads or writes memory that the store '
                                                         'at line %d may write' % si.line)
         finals = [f for _, _, f, _ in pieces]
+        if not finals:
+            return
         if len(finals) > 8 or sum(f.kind in ('mem', 'store') for f in finals) > 4 or \
                 sum(f.kind == 'div' for f in finals) > 1:
             raise CompileError(s.line, '__bundle: %d instructions, %d of them loads or stores and %d divides, do '
@@ -2062,7 +2065,7 @@ class Compiler:
             regs = set()
             for ins in f.code:
                 for m in (ins.members or [ins]):
-                    regs |= {r for r in m.dst | m.src if 0 < r < 32}
+                    regs |= {r for r in m.src | (set() if m.call and m.kind == 'ctl' else m.dst) if 0 < r < 32}   # not a callee's
             what = 'entry' if name in self.entries else ('recursive' if f.recursive else 'function')
             out.append('%s (%s, line %d): %d registers, frame %d bytes, %d spilled, %d saved around calls%s'
                        % (name, what, f.node.line, len(regs), f.frame, f.spills, f.saves,
@@ -2592,6 +2595,17 @@ class Node_:
             self.src, self.dst = set(), set()
 
 
+def waits_for(remaining, preds, where, b):
+    """For the report: the node of bundle b whose result the next node needs."""
+    for j in remaining:
+        for i, strict in preds[j]:
+            if i not in where:
+                break
+            if strict and where[i] >= b:
+                return i
+    return None
+
+
 def schedule_block(nodes):
     """Places a basic block's nodes into bundles. Returns a list of bundles,
     each a list of nodes, and for each bundle why it closed."""
@@ -2613,39 +2627,30 @@ def schedule_block(nodes):
                         if may_alias(x.region, y.region):
                             loose = True
             if b.ctl and not strict:
-                loose = True   # nothing moves past the block's last instruction
+                loose = True   # nothing moves past the block's last instruction, which so goes last
             if strict or loose:
                 preds[j].append((i, strict))
     succs = [[] for _ in range(n)]
     for j in range(n):
         for i, strict in preds[j]:
-            succs[i].append(j)
+            succs[i].append((j, strict))
     prio = [0] * n
     for i in range(n - 1, -1, -1):
-        prio[i] = nodes[i].lat + max([prio[j] for j in succs[i]] + [0])
+        prio[i] = nodes[i].lat + max([prio[j] for j, _ in succs[i]] + [0])
     where = {}
     bundles, reasons = [], []
     remaining = list(range(n))
+    # for each node: its predecessors not placed yet, the first bundle it may
+    # go in, and the first in which every operand is ready without waiting
+    missing = [len(p) for p in preds]
+    earliest, no_wait = [0] * n, [0] * n
+    free = {j for j in range(n) if not missing[j]}   # not placed, and no predecessor missing
     while remaining:
         b = len(bundles)
         cur, slots, mem, div, ctl = [], 0, 0, 0, 0
         reason = 'the end of the block'
         while True:
-            ready, waiting = [], None
-            for j in remaining:
-                ok, latency_ok = True, True
-                for i, strict in preds[j]:
-                    if i not in where:
-                        ok = False
-                        break
-                    if (strict and where[i] >= b) or (not strict and where[i] > b):
-                        ok = False
-                        waiting = waiting or (j, i)
-                        break
-                    if strict and where[i] + nodes[i].lat > b:
-                        latency_ok = False
-                if ok:
-                    ready.append((not latency_ok, -prio[j], j))
+            ready = [(no_wait[j] > b, -prio[j], j) for j in free if earliest[j] <= b]
             placed = False
             for _, _, j in sorted(ready):
                 x = nodes[j]
@@ -2660,18 +2665,25 @@ def schedule_block(nodes):
                     continue
                 if ctl and x.ctl:
                     continue
-                if x.ctl and any(k != j for k in remaining if k not in where and k not in [c for c in cur]):
-                    continue   # the block's last instruction goes last
                 cur.append(j)
                 where[j] = b
                 slots, mem, div, ctl = slots + x.n, mem + x.mem, div + x.div, ctl + x.ctl
                 remaining.remove(j)
+                free.discard(j)
+                for k, strict in succs[j]:
+                    missing[k] -= 1
+                    earliest[k] = max(earliest[k], b + strict)
+                    if strict:
+                        no_wait[k] = max(no_wait[k], b + x.lat)
+                    if not missing[k]:
+                        free.add(k)
                 placed = True
                 break
             if not placed:
-                if not ready and waiting is not None:
-                    reason = ('an operand from line %d' % nodes[waiting[1]].members[0].line) \
-                        if nodes[waiting[1]].members[0].line else 'an operand'
+                waiting = None if ready else waits_for(remaining, preds, where, b)
+                if waiting is not None:
+                    line = nodes[waiting].members[0].line
+                    reason = 'an operand from line %d' % line if line else 'an operand'
                 elif not ready and remaining:
                     reason = 'an operand'
                 break

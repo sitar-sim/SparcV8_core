@@ -21,6 +21,7 @@ It reads the registers from the instruction texts. It also checks the
 compiler's notes (Ins.dst, Ins.src), which liveness and the scheduler rely
 on, against the texts.
 """
+import functools
 import re
 
 import mcode
@@ -61,6 +62,7 @@ class Record:
         self.members = [Record(m) for m in ins.members] if ins.members else None
 
 
+@functools.lru_cache(maxsize=50000)
 def operands(text):
     """One instruction, on virtual or physical registers: its registers in
     the order they appear, the places read, the places written, how many
@@ -78,7 +80,7 @@ def operands(text):
     i = mcode.Parser(mcode.tokenize('|| ' + REGISTER.sub(rename, text) + ' ;')).program()[0].instructions[0]
     wide = i.transfer_registers() if i.is_memory() else 1
     place = lambda regs: {x // 5 for x in regs if x % 5 == 1}
-    return names, place(reads(i)), place(writes(i)), wide, i.rd // 5
+    return tuple(names), frozenset(place(reads(i))), frozenset(place(writes(i))), wide, i.rd // 5
 
 
 class State:
@@ -385,9 +387,9 @@ class FunctionCheck:
         elif m:
             state.at['s' + m.group(2)] = state.at.get(names[1], frozenset())
         else:
-            for i in mcode.Parser(mcode.tokenize('|| ' + p.text + ' ;')).program()[0].instructions:
-                for r in writes(i):
-                    state.at['p%d' % r] = frozenset()
+            _, _, places, _, _ = operands(p.text)
+            for k in places:
+                state.at[names[k]] = frozenset()
 
     def arguments(self, v, p, state, check):
         """The arguments' moves to the callee's parameter registers, all at once."""

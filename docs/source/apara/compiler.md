@@ -124,9 +124,10 @@ apcc.py: error: prog.c:3: the call chain from main is 66 calls deep (main -> f0 
 ```
 
 `python3 compiler/apara/c_compiler/tests/run_tests.py` runs the
-compiler's own tests: small programs whose layout, allocation, output and
-error messages it checks, and whose mcode must assemble. The programs'
-results are checked by the C suites in `validation/apara/`.
+compiler's own tests: small programs with expected results for each stage
+of the compiler, two checkers that go over every compiled program, random
+programs compared with the host's C compiler, and the known limits. The C
+suites in `validation/apara/` run compiled programs on the engine models.
 
 ---
 

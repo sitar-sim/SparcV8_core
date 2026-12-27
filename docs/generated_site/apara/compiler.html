@@ -3054,9 +3054,10 @@ came from.</p>
 </span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>apcc.py: error: prog.c:3: the call chain from main is 66 calls deep (main -&gt; f0 -&gt; f1 -&gt; f2 -&gt; f3 -&gt; f4 -&gt; ...), and the engine&#39;s return-address stack holds 64
 </span></code></pre></div>
 <p><code>python3 compiler/apara/c_compiler/tests/run_tests.py</code> runs the
-compiler's own tests: small programs whose layout, allocation, output and
-error messages it checks, and whose mcode must assemble. The programs'
-results are checked by the C suites in <code>validation/apara/</code>.</p>
+compiler's own tests: small programs with expected results for each stage
+of the compiler, two checkers that go over every compiled program, random
+programs compared with the host's C compiler, and the known limits. The C
+suites in <code>validation/apara/</code> run compiled programs on the engine models.</p>
 <hr />
 <h2 id="the-language">The language<a class="headerlink" href="#the-language" title="Permanent link">&para;</a></h2>
 <h3 id="types">Types<a class="headerlink" href="#types" title="Permanent link">&para;</a></h3>
