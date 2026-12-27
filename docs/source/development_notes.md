@@ -40,7 +40,7 @@ SparcV8_core/
       vendored syntax lexers (Sitar, SPARC assembly, APARA mcode).
     compliance/               Documented, specific divergences from AJIT's own reference results.
   log_viewer/              Offline browser tool for viewing an instruction/state trace.
-  performance_evaluation/  Speed measurements of the simulator, such as parallel speedup.
+  performance_evaluation/  Performance measurements of the simulator and of the simulated systems.
 ```
 
 Each of `model/cpp_common_code/`, `model/sitar_component_models/`, and

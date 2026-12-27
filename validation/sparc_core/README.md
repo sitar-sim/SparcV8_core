@@ -6,11 +6,11 @@ also on `sparc_apara` and on `multicore` (on core 0 alone, see
 `../multicore/README.md`). The component suites inside `c/` need a
 configuration that has that component, as their `REQUIRES` files say.
 
-- `asm/` -- hand-written, opcode-level assembly tests, one instruction or
+- `asm/`: hand-written, opcode-level assembly tests, one instruction or
   a small family of instructions each. See `asm/README.md`.
-- `c/` -- bare-metal C mini-benchmarks, and the component suites `mmu/`,
+- `c/`: bare-metal C mini-benchmarks, and the component suites `mmu/`,
   `devices/` and `caches/`. See `c/README.md`.
-- `test_simple_ADD/` -- the small example program used throughout the
+- `test_simple_ADD/`: the small example program used throughout the
   docs and by every configuration's `run_simple_test.sh`. See
   `../README.md`.
 

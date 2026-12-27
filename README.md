@@ -102,7 +102,8 @@ a C program, and debugging with gdb.
   (`sparc_common_routines/`), and the APARA engine's assembler and C compiler
   (`apara/`).
 - `performance_evaluation/` holds models and programs for measuring
-  the simulator itself, such as the parallel speedup demonstration.
+  performance, both of the simulator itself (such as the parallel
+  speedup demonstration) and of the simulated systems (benchmarks).
 - `log_viewer/` is an offline browser tool for viewing instruction
   traces.
 - `debug/` holds the gdb commands for examining a running model.

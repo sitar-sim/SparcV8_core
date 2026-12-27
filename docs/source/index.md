@@ -192,9 +192,10 @@ top-level folders are organized as follows.
     and the APARA engine's assembler, disassembler and C compiler (`compiler/apara/`).
     See [Cross Compiler](cross_compiler.md).
 - **`performance_evaluation/`**  
-    Models and programs for measuring the simulator itself, built from
-    the configurations but not configurations themselves. Today it holds
-    a demonstration of parallel simulation's speedup. See [Parallel
+    Models and programs for measuring performance, both of the simulator
+    itself and of the simulated systems. They are built from the
+    configurations but are not configurations themselves. Today the
+    folder holds a demonstration of parallel simulation's speedup. See [Parallel
     Simulation](parallel_simulation.md#a-larger-model).
 - **`log_viewer/`**  
     The trace visualizer tool. See [The log viewer](logging.md#the-log-viewer).
