@@ -1,0 +1,9 @@
+    // lines 5, 6
+main:
+    || $ld ($i64) $r4 [$r0 + 0]  $ld ($i64) $r3 [$r0 + 8]  $ld ($i64) $r2 [$r0 + 16] ;
+    || * $r4 ($i64) $r4 $r3  + $r2 ($i64) $r2 5  $null  $null  $null  $null  $null  $null ;
+    // lines 5, 6, 7
+    || $st ($i64) [$r0 + 32] $r4  $st ($i64) [$r0 + 40] $r2  $ld ($i64) $r1 [$r0 + 32] ;
+    // line 7
+    || - $r1 ($i64) $r1 1  $null  $null  $null  $null  $null  $null  $null ;
+    || $st ($i64) [$r0 + 24] $r1  $halt ;

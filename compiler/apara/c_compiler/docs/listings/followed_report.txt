@@ -1,0 +1,4 @@
+main (entry, line 8): 6 registers, frame 0 bytes, 0 spilled, 0 saved around calls, calls 1 deep
+  loop at line 10: 6 bundles, 7 instructions (1.2 per bundle), 1 loads/stores
+    bundles closed by: the end of the block (3), an operand from line 10 (2), an operand from line 11 (1)
+scale (function, line 4): 2 registers, frame 0 bytes, 0 spilled, 0 saved around calls

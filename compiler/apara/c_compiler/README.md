@@ -7,6 +7,7 @@ library only.
 |---|---|
 | `apcc.py` | The compiler: `apcc.py prog.c` writes `prog.mcode` and `prog.data`. |
 | `include/apara.h` | The intrinsics and directives in plain C, so that a program written for the engine also compiles with an ordinary C compiler. |
+| `docs/apcc_design.pdf` | How the compiler works, for someone who changes it or the engine: the engine's rules it relies on, each stage, its limits, and what to change when a rule changes. Built from `apcc_design.tex` by `docs/make_design.py`. |
 | `tests/run_tests.py` | Runs the compiler's tests. |
 | `tests/unit/` | Tests of each stage, one file per stage: small programs with expected results written by hand. |
 | `tests/kernels.py` | Puts every C kernel of `validation/apara/` and `validation/sparc_apara/` through the checkers. |
@@ -39,6 +40,11 @@ which run compiled programs on the models:
 python3 validation/apara/run_tests.py
 python3 validation/apara/check_c_on_host.py
 ```
+
+The run also checks that the design document still matches the compiler: its
+listings, and the functions and tests it names. If it does not, correct the
+text and run `python3 compiler/apara/c_compiler/docs/make_design.py`, which
+needs `pdflatex`.
 
 A change that alters the code of a kernel in `validation/sparc_apara/`
 also changes its committed `.c.h` header, which `validation/build_hex.py`

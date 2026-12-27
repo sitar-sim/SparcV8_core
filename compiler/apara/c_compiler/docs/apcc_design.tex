@@ -1,0 +1,742 @@
+\documentclass[11pt,a4paper]{article}
+% Built by make_design.py, which also writes listings/ and checks the names used here.
+\pdfobjcompresslevel=0
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=-1
+\providecommand{\sourceshash}{none}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[varqu,varl]{zi4}
+\usepackage[margin=2.1cm]{geometry}
+\usepackage{microtype}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{listings}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{needspace}
+\usepackage{multicol}
+\usepackage{etoolbox}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,urlcolor=MidnightBlue,
+            bookmarksnumbered=true,bookmarksopen=true,
+            pdftitle={The APARA C compiler: how it works}]{hyperref}
+\pdfinfo{/SourcesHash (\sourceshash)}
+
+\def\UrlBreaks{\do\_\do\:\do\/}
+\urlstyle{tt}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\definecolor{codebg}{HTML}{F6F7F9}
+\definecolor{coderule}{HTML}{4A6FA5}
+\definecolor{commentcol}{HTML}{4F7A4F}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlength{\emergencystretch}{3em}
+\pretocmd{\section}{\needspace{9\baselineskip}}{}{}
+\titleformat{\section}{\Large\bfseries\color{MidnightBlue}}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\large\bfseries\color{MidnightBlue}}{\thesubsection}{0.8em}{}
+
+\lstset{basicstyle=\ttfamily\footnotesize,backgroundcolor=\color{codebg},frame=leftline,framerule=2pt,
+        rulecolor=\color{coderule},xleftmargin=8pt,framexleftmargin=4pt,columns=fullflexible,keepspaces=true,
+        breaklines=true,breakindent=24pt,showstringspaces=false,aboveskip=6pt,belowskip=6pt,
+        commentstyle=\color{commentcol},morecomment=[l]{//}}
+
+% Names that make_design.py looks up
+\newcommand{\fn}[1]{\nolinkurl{#1}}
+\newcommand{\test}[2]{\nolinkurl{#1:#2}}
+\newcommand{\file}[1]{\nolinkurl{#1}}
+\newcommand{\rul}[1]{\hyperref[rule:#1]{\textbf{R#1}}}
+\newcommand{\defrule}[1]{\phantomsection\label{rule:#1}\textbf{R#1}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\listing}[1]{\lstinputlisting{listings/#1}}
+\newcommand{\settled}{\textcolor{commentcol}{settled}}
+\newcommand{\assumed}{\textcolor{BrickRed}{assumed}}
+\newtcolorbox{lesson}[1]{colback=white,colframe=coderule,fonttitle=\bfseries,title={#1},breakable,boxrule=0.6pt}
+
+\title{\bfseries\color{MidnightBlue} The APARA C compiler: how it works}
+\author{A guide to \code{apcc.py} for those who change it}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+This document explains the inside of \file{apcc.py}. It is for a person, or an AI assistant, who is about to
+change the compiler, or who has changed the engine and wants to know what the compiler must do about it. Someone who
+only wants to write a kernel needs the language guide in \file{docs/source/apara/compiler.md} instead.
+
+The engine comes first. Section~\ref{sec:engine} lists every fact about the hardware that the compiler relies on, and
+gives each a number, such as \rul{4}. The later sections, the tests and the table in Section~\ref{sec:changes} refer to
+these numbers. If one of the facts changes, look up its row in that table.
+
+The listings are the compiler's real output. The script \file{docs/make_design.py} writes them, and the compiler's test
+run fails when they, or a function or test named here, no longer match the code.
+
+\begin{multicols}{2}\small\setlength{\parskip}{0pt}\tableofcontents\end{multicols}
+\newpage
+
+% ----------------------------------------------------------------------
+\section{The engine as the compiler sees it}
+\label{sec:engine}
+
+The engine runs up to four threads. A thread executes \emph{bundles} of one to eight instructions. The hardware does not
+look for parallelism, so the compiler must find it. Three questions decide most of the compiler's design.
+
+\begin{itemize}
+\item What may share a bundle? (\rul{1} to \rul{6})
+\item What must a program do to be correct, and what only makes it fast? (\rul{7})
+\item Which resources run out? (\rul{9} to \rul{13})
+\end{itemize}
+
+A fact marked \settled{} is stated by the engine's documents, or was confirmed by its designer. A fact marked \assumed{}
+is a choice of our model where the sources disagree or say nothing. The sources and their disagreements are listed in
+\file{docs/source/apara/deviations.md}.
+
+\begin{longtable}{@{}l P{9.0cm} P{3.5cm} P{2.0cm}@{}}
+\toprule
+ & Fact & Source & Status \\ \midrule \endhead
+\bottomrule \endfoot
+\defrule{1} & Every instruction of a bundle reads the registers as they were before the bundle. & ISA text & \settled \\ \addlinespace
+\defrule{2} & At most one instruction of a bundle writes a given register. & ISA text, assembler & \settled \\ \addlinespace
+\defrule{3} & A bundle holds 1, 2, 4 or 8 instructions, and starts at a multiple of its size in IMEM. The assembler fills
+  a gap with \code{\$null} bundles, which cost fetch time. & microarchitecture document & \settled \\ \addlinespace
+\defrule{4} & A bundle holds at most 4 loads and stores (slots 4 to 7). They act in slot order, so a load sees an earlier
+  store of its own bundle. Two proceed in parallel, one on each bank. & designer (the limit), our model (the order) &
+  \settled, order \assumed \\ \addlinespace
+\defrule{5} & A bundle holds at most 1 divide or square root (slot 1). The engine has one divider, and it takes 10
+  cycles. & slot rules, designer & \settled, 10 cycles \assumed \\ \addlinespace
+\defrule{6} & A bundle holds at most 1 control transfer (slot 0). It takes effect after the whole bundle. & ISA text,
+  slot rules & \settled \\ \addlinespace
+\defrule{7} & The hardware waits for a register that is not ready. Latencies therefore matter for speed, never for
+  correctness. & microarchitecture document & \settled \\ \addlinespace
+\defrule{8} & \code{\$r0} always reads as 0. & ISA text & \settled \\ \addlinespace
+\defrule{9} & A thread has 31 other registers, of 64 bits. & ISA text & \settled \\ \addlinespace
+\defrule{10} & Return addresses go to a hardware stack (the RAS) of 64 entries for each thread, which no instruction can
+  read or write. A 65th nested call stops the thread with ERROR bit 26. & microarchitecture document (the ISA text says
+  that the engine blocks) & \assumed \\ \addlinespace
+\defrule{11} & IMEM holds 4096 instruction words, shared by the threads. A branch reaches 2048 words either way, and a
+  call $2^{24}$. & encodings, microarchitecture document & \settled \\ \addlinespace
+\defrule{12} & DMEM holds 64 KB, shared by the threads, in two banks with a port each. It is big-endian. Nothing protects
+  one thread's data from another. & microarchitecture document & \settled \\ \addlinespace
+\defrule{13} & An immediate operand, or a load's or store's constant offset, is from $-512$ to 511. \code{\$set} puts 16
+  bits at a chosen position and clears the rest. & encodings & \settled \\ \addlinespace
+\defrule{14} & Integer arithmetic is on 64-bit registers. A load of a narrower type extends it by its sign, or with
+  zeros. & ISA text & \settled \\ \addlinespace
+\defrule{15} & A branch compares one register with 0. & ISA text & \settled \\ \addlinespace
+\defrule{16} & A 16-byte or 32-byte transfer uses 2 or 4 consecutive registers. Every address must be a multiple of the
+  transfer's size, or the thread stops. & ISA text & \settled \\ \addlinespace
+\defrule{17} & A load or store can add $-16$ to 15 times its size to its offset register, in the same instruction. &
+  encodings & \settled \\ \addlinespace
+\defrule{18} & Threads have no atomic instruction. They share memory, and each has its own registers and RAS. & ISA text &
+  \settled \\ \addlinespace
+\defrule{19} & A divide by zero, a float result that is not a number, a misaligned address or an illegal instruction stops
+  the thread, and its bundle has no effect. & microarchitecture document & \settled \\
+\end{longtable}
+
+Two consequences are worth seeing at once. By \rul{1}, a bundle that copies \code{\$r1} to \code{\$r2} and \code{\$r2} to
+\code{\$r1} swaps them. The compiler uses this to pass arguments (Section~\ref{sec:calls}). By \rul{7}, a wrong latency in
+the compiler's table can only make a program slower. A wrong idea of \rul{1} or \rul{4} makes it wrong.
+
+% ----------------------------------------------------------------------
+\section{Assumptions}
+\label{sec:assumptions}
+
+The engine's rules are not enough. The compiler also assumes the following about the programs it compiles. Nothing checks
+these when the program runs.
+
+\begin{enumerate}[label=\textbf{A\arabic*},leftmargin=*]
+\item \textbf{An index stays inside its array.} The scheduler takes accesses to two different arrays as independent
+  (\fn{may_alias}). An access outside an array may therefore move past one that it affects.
+\item \textbf{A wide transfer stays inside the array it names}, for the same reason. \code{\_\_ld256(\&A[i], ...)} over the
+  end of \code{A} into the next array breaks A1.
+\item \textbf{An integer address does not point into the frame's spill slots.} An address computed by the program, given
+  to \code{\_\_ld64} for example, may be anywhere else, and the scheduler assumes that it may touch any array.
+\item \textbf{Each thread has its own stack region}, large enough for its deepest calls. The compiler checks that global
+  variables stay out of the regions, but not how deep the stack grows.
+\item \textbf{Threads synchronize by themselves.} The compiler keeps the order of accesses that may overlap within a
+  thread. It does not know which variables another thread reads.
+\item \textbf{The host sets \code{\$r31}} to the top of the thread's region, before a thread starts. An entry function
+  that finds 0 there takes the region of thread 0.
+\end{enumerate}
+
+% ----------------------------------------------------------------------
+\section{The stages}
+\label{sec:stages}
+
+\begin{center}
+\begin{tikzpicture}[node distance=5.5mm,every node/.style={font=\small},
+  box/.style={draw=coderule,fill=codebg,rounded corners=2pt,minimum height=8.5mm,align=center,inner xsep=5pt},
+  arr/.style={-{Stealth},coderule,thick}]
+\node[box] (p) {parse\\[-1pt]\footnotesize\fn{Parser}};
+\node[box,right=of p] (g) {generate\\[-1pt]\footnotesize\fn{generate}};
+\node[box,right=of g] (b) {bind calls\\[-1pt]\footnotesize\fn{bind_calls}};
+\node[box,right=of b] (a) {allocate\\[-1pt]\footnotesize\fn{Allocator}};
+\node[box,right=of a] (f) {finish\\[-1pt]\footnotesize\fn{finish}};
+\node[box,right=of f] (s) {schedule\\[-1pt]\footnotesize\fn{schedule}};
+\node[box,right=of s] (m) {check\\[-1pt]\footnotesize\code{mcode.assemble}};
+\draw[arr] (p)--(g); \draw[arr] (g)--(b); \draw[arr] (b)--(a); \draw[arr] (a)--(f); \draw[arr] (f)--(s); \draw[arr] (s)--(m);
+\draw[arr,dashed] (a.south) -- ++(0,-6mm) -| node[pos=0.25,below]{\footnotesize a stack is needed (\fn{NeedStack}): once more, with \code{\$r31} reserved} (g.south);
+\end{tikzpicture}
+\end{center}
+
+\fn{compile_source} runs them all. The first two work on one function after another, in the order of the source. The next
+three take the functions with callees before callers, for a reason given in Section~\ref{sec:calls}. The scheduler sees the
+whole program.
+
+This small program goes through the stages in the rest of this section.
+
+\listing{followed.c}
+
+\subsection{Parsing}
+
+\fn{tokenize} splits the text and replaces the \code{\#define} names, and \fn{Parser} builds a tree of \fn{Node} objects.
+Each has a \code{kind} (\code{'binary'}, \code{'index'}, \code{'for'}) and the source line. \fn{const_eval} computes
+constant expressions exactly, in C's types. It declines a division by zero and a shift out of range, whose value C leaves
+undefined.
+
+The same stage gives each global variable its address (\fn{layout}): in the order of the source, each at a multiple of 8,
+unless \code{\_\_at}, \code{\_\_bank} or \code{\_\_align} says otherwise. \code{A} is at byte 0 here, and \code{total} at
+byte 32.
+
+\subsection{Generating instructions}
+
+\fn{generate} walks the tree, and emits instructions on \emph{virtual registers}, of which there are as many as needed.
+They are numbered from 101 and written \code{v101} here. The result for the example, with \code{main} first:
+
+\listing{followed_generated.txt}
+
+Several decisions of the later sections are visible. The loop tests at the bottom, so that a pass executes one branch, with
+one test before the loop. The \code{i++} is one addition, and \code{i < 8} is a subtraction followed by a comparison with
+0 (\rul{15}). The arguments of a call are not moved yet, because the registers they must go to are not known.
+
+Each instruction is an \fn{Ins}. Besides its text it carries the registers it writes (\code{dst}) and reads (\code{src}),
+and the memory it may touch (\code{region}). \textbf{All later stages trust these notes, and none reads the text.} An
+instruction whose notes are wrong will be allocated and scheduled wrongly. Most mistakes in new code generation are of this
+kind, and the allocation checker (Section~\ref{sec:validation}) compares the notes with the text for that reason.
+
+\subsection{Physical registers}
+
+\fn{Allocator} chooses a register for each virtual one, and \fn{finish} writes it into the text. Copies whose two sides
+got the same register disappear. The argument \code{v109} was loaded directly into \code{\$r2}, where \code{scale} expects
+it, so no move is left at the call:
+
+\listing{followed_finished.txt}
+
+\subsection{Bundles}
+
+\fn{schedule} packs the instructions into bundles:
+
+\listing{followed_mcode.txt}
+
+Look at the loop's second bundle, \code{\$ld} with \code{\$call}. The load writes the argument, and the callee reads it in a
+later bundle, since a call takes effect after its whole bundle (\rul{6}). The rows of \code{\$null} are explained in
+Section~\ref{sec:gaps}. With \code{-{}-report} the compiler says how well it did, and why each bundle of a loop closed:
+
+\listing{followed_report.txt}
+
+% ----------------------------------------------------------------------
+\section{Generating instructions}
+\label{sec:codegen}
+
+\subsection{Values and types}
+
+\fn{gen} returns an \fn{Operand}: a register, a type, and whether the register is temporary. A temporary may be
+overwritten by the instruction that uses it. Any other register holds a variable, or a constant or index that several uses
+share, and must only be read.
+
+\begin{lesson}{A bug that this distinction caused}
+For \code{\&A[i]} in a loop, an earlier version added the index to the register that held the address of \code{A}. That
+constant was shared by the whole loop, so the second pass started from a wrong address. The rule is now simple. Before
+writing to an operand's register, look at \code{temp}, and take a fresh one if it is false.
+The test is \test{codegen}{test_a_constant_shared_by_a_loop_is_never_changed}.
+\end{lesson}
+
+Registers are 64 bits wide (\rul{14}). A value of a narrower type is kept extended to 64 bits, and \fn{normalize} restores
+this with two shifts when a value is stored in a narrow variable. Arithmetic itself is done in 64 bits, also on 32-bit
+operands. C would wrap a \code{uint32\_t} result after each operation, and here it wraps when it is stored. This is a
+documented limit, kept because the alternative costs two instructions for each operation.
+
+\fn{arith_type} gives the type of a binary operation, and \fn{type_of} that of an expression that is not generated yet.
+\code{?:} needs the second, since both sides must be converted to a common type before either is known.
+
+\subsection{Constants, addresses and indices}
+
+A constant from $-512$ to 511 fits in an instruction (\rul{13}). Others are built by \fn{load_const}, from one to four
+\code{\$set}, joined with \code{|}. Inside a loop that code is placed before the outermost loop, once for each constant.
+
+\fn{element} computes the address of \code{A[i][j]}. Constant parts of the indices are folded into the instruction's
+offset. The scaled value of a plain variable, \code{8 * i}, is kept for the rest of the basic block, so that \code{A[i]}
+and \code{B[i]} share it (\fn{scaled}). It is forgotten when the variable changes, and at every label and branch.
+
+\subsection{Conditions}
+
+\fn{compare} subtracts, and a branch tests the sign of the difference (\rul{15}). The result is right as long as the
+difference fits in 64 bits, so the operands must differ by less than $2^{63}$. \fn{branch} handles \code{\&\&}, \code{||}
+and \code{!} by jumping, and \fn{bool_value} produces 0 or 1 with \code{\$cmov}.
+
+% ----------------------------------------------------------------------
+\section{Registers}
+\label{sec:registers}
+
+\subsection{Which values are alive}
+
+A value is \emph{live} at a point if some path from there reads it before writing it. \fn{liveness} computes this from the
+end of the function backwards, and repeats until nothing changes, since a loop's end leads back to its start. For
+\code{main} of the example, the registers live after each instruction are:
+
+\listing{followed_live.txt}
+
+\code{v106} is \code{i}. It is live at the bottom of the loop only because the branch may go back to the top. An analysis
+that forgot this path would give its register away in the middle of the loop. The planted bug ``liveness ignores the way
+back in a loop'' does exactly that.
+
+\subsection{The graph and its colors}
+
+Two values that are live at the same time need different registers. \fn{graph} draws an edge between them. More precisely,
+each register that an instruction writes gets an edge to every register live after it. In the example, \code{v105} and
+\code{v106} are joined, and each of the short-lived \code{v107} to \code{v111} is joined to one or both of them. The two
+long-lived values are also kept from \code{\$r1} and \code{\$r2}, because the call writes the first, and the argument move
+the second.
+
+Choosing registers is then coloring the graph with 31 colors (30 when \code{\$r31} is the stack pointer). \fn{color} works
+in two steps, after Chaitin and Briggs.
+
+\begin{enumerate}
+\item \textbf{Take the graph apart.} A value with fewer neighbors than there are colors can always be colored after its
+  neighbors. Remove it, put it on a stack, and repeat. If every remaining value has too many neighbors, put the cheapest
+  one on the stack anyway, since it may still find a color. The cost of a value is the number of its uses, each counted ten
+  times for every loop around it, divided by its number of neighbors.
+\item \textbf{Put it together again.} Take the values from the stack, and give each a color that none of its neighbors has.
+\end{enumerate}
+
+For \code{main} no value has many neighbors, so they are stacked from \code{v105} up, and colored from \code{v111} down.
+\code{v111} gets \code{\$r1}. \code{v110} is a copy of \code{\$r1}, prefers the same register, and gets it, and the copy
+disappears. \code{v109} is an argument for \code{\$r2}, and gets it. \code{v108}, \code{v107}, \code{v106} and \code{v105}
+take unused registers in turn, \code{\$r3} to \code{\$r6}. Compare the finished listing in Section~\ref{sec:stages}.
+
+When several colors are possible, \fn{pick} spreads the values out, and prefers a register that was never used, or was last
+used long ago. Reusing a register soon would add an order between two instructions that have nothing to do with each other.
+A function that is called stays within its peak need plus 8 registers, because every register it writes is one its callers
+cannot use across the call.
+
+\subsection{Spilling}
+
+A value that finds no color is \emph{spilled} (\fn{spill}). It gets a slot of 8 bytes in the frame, is stored after each
+instruction that writes it, and is loaded before each one that reads it. Each of these uses a new, very short-lived
+register, and the coloring starts again. The new registers must not be spilled themselves, or this would never end. They
+are listed in \code{nospill}.
+
+\subsection{Consecutive registers}
+
+A wide transfer needs its registers in a row (\rul{16}). They form a \emph{group}. Groups are colored first, while rows of
+registers are free. Variables that are used directly in a wide transfer cannot be spilled, so a function with many of them
+may be refused.
+
+% ----------------------------------------------------------------------
+\section{Calls, saves and frames}
+\label{sec:calls}
+
+\subsection{Why callees come first}
+
+There is no fixed calling convention. When a function is compiled, its callees already have their registers, so the
+compiler knows which registers each callee writes (\code{clobber}), where it wants its parameters, and where it leaves its
+result. A value that lives across a call is then simply kept out of the registers the callee writes. Most calls of small
+functions need no saving at all, as in the example.
+
+The argument moves of a call share one bundle, and read all registers before any is written (\rul{1}). Swapping two
+arguments therefore needs no third register.
+
+A value for which no such register is left may take one that the callee overwrites. \fn{insert_saves} then stores it before
+the call and loads it after. Spilling is the last choice.
+
+\subsection{Recursion}
+
+A recursive function calls a function that has no registers yet, namely itself. \fn{call_graph} finds the groups of
+functions that call each other, with Tarjan's algorithm. A call within such a group is taken to write every register,
+parameters go in \code{\$r1} to \code{\$r8}, and the result comes back in \code{\$r1}. Every value that lives across the call
+is therefore saved.
+
+\listing{fib.c}
+\listing{fib_mcode.txt}
+
+\code{n} is in \code{\$r4}. It is needed after the first call, so it is stored at \code{[\$r31 + 0]} before it and loaded
+after it. The result of the first call is saved in the same way during the second. Also notice how the frame is closed in
+the bundle of the \code{\$return}, or together with the last load from it. This is right because all of them read
+\code{\$r31} before it changes (\rul{1}).
+
+\subsection{The frame}
+
+\begin{center}
+\begin{tikzpicture}[every node/.style={font=\small}]
+\draw[coderule,fill=codebg] (0,0) rectangle (4.2,0.8) node[midway]{slots (8 bytes each)};
+\draw[coderule,fill=white] (4.2,0) rectangle (5.2,0.8) node[midway]{pad};
+\draw[coderule,fill=codebg] (5.2,0) rectangle (9.4,0.8) node[midway]{local arrays};
+\draw[coderule,fill=white] (9.4,0) rectangle (10.4,0.8) node[midway]{pad};
+\draw[coderule,fill=codebg] (10.4,0) rectangle (14,0.8) node[midway]{the caller's frame};
+\node[below] at (0,0) {\code{\$r31}}; \node[below] at (5.2,0) {multiple of 32}; \node[below] at (10.4,0) {multiple of 32};
+\end{tikzpicture}
+\end{center}
+
+\fn{finish} lays out the frame. It is a multiple of 32 bytes, so that a local array can be used in 32-byte transfers
+(\rul{16}). The slots come first, because each must be within the reach of an offset, which limits them to 63
+(\rul{13}). The address of an array beyond that reach takes two instructions.
+
+A program without spills, saves and local arrays has no stack at all. Whether one is needed is known only during
+allocation, which then raises \fn{NeedStack}, and the whole program is compiled again without \code{\$r31}.
+
+The stack regions are at the top of DMEM, 2048 bytes for each of four threads unless the options say otherwise.
+\fn{check_stack_region} refuses a global that reaches into them. \fn{default_stack_pointer} is the code at the top of
+\code{main} in the listing, for a thread that was started without a stack pointer (A6).
+
+\subsection{The depth of calls}
+
+Return addresses are in the RAS (\rul{10}). Without recursion the compiler knows the deepest chain, and refuses more than
+64 calls. With recursion the depth depends on the data, and the 65th call stops the thread. Lifting this limit needs either
+an instruction that moves RAS entries to and from memory, or returns through a register. Section~\ref{sec:limits} says how
+the tests are prepared for that.
+
+% ----------------------------------------------------------------------
+\section{Scheduling}
+\label{sec:scheduling}
+
+\subsection{Which order must be kept}
+
+\fn{schedule} cuts the program at labels, control transfers and inline mcode, into \emph{basic blocks}. Within a block,
+\fn{schedule_block} may reorder. For each pair of instructions, an earlier $a$ and a later $b$, it decides between three
+cases.
+
+\begin{center}
+\begin{tabular}{@{}lP{8.6cm}l@{}}
+\toprule
+$b$ goes & when & because of \\ \midrule
+in a later bundle & $b$ reads or writes a register that $a$ writes & \rul{1}, \rul{2} \\
+in the same bundle or later & $b$ writes a register that $a$ reads & \rul{1} \\
+ & $a$ and $b$ may touch the same bytes, and one of them stores & \rul{4} \\
+ & $b$ is the block's control transfer & \rul{6} \\
+anywhere & otherwise & \\ \bottomrule
+\end{tabular}
+\end{center}
+
+The second case is where a VLIW machine differs from an ordinary one. A register can be read and overwritten in one bundle,
+and a store can share a bundle with a later load of the same address, provided that the store has the earlier slot. The
+members of a bundle are therefore written in program order, and the assembler keeps that order among the memory slots.
+
+\subsection{Filling bundles}
+
+The scheduler builds one bundle after another. It considers the instructions whose order allows them in the current
+bundle, and takes first those whose operands are ready, and among these the one at the start of the longest chain of
+latencies. It adds instructions until the slots, the 4 memory slots or the divider are used up (\rul{3}, \rul{4},
+\rul{5}). The latencies are in \fn{latency}. They follow the timing model's default table, and only influence speed
+(\rul{7}).
+
+\listing{packed.c}
+\listing{packed_mcode.txt}
+
+The three loads are independent, and go first. The multiplication and the addition need them, so they go in the second
+bundle. The third bundle holds both stores to \code{B}, and also the load of \code{B[0]} from the third statement. That load
+must follow the store to \code{B[0]}, and may share its bundle, with a later slot. The two last lines are a chain, one step
+in each bundle.
+
+\subsection{Which accesses may touch the same bytes}
+
+\fn{may_alias} compares the \code{region} notes of two accesses.
+
+\begin{center}
+\begin{tabular}{@{}P{8.6cm}P{6.6cm}@{}}
+\toprule
+Regions & May they overlap? \\ \midrule
+two different arrays, or a global and a local array & no (A1) \\
+the same array, with a variable index in either & yes \\
+the same global array, both with constant indices & if the bytes overlap \\
+a frame slot and anything but the same slot & no (A3) \\
+no region known (an address the program computed) & yes, unless the other is a frame slot \\ \bottomrule
+\end{tabular}
+\end{center}
+
+\begin{lesson}{The bug that started the test suite}
+In \code{A[B[3]] = 50; r = A[0];} the index is itself loaded from memory. \fn{element} noted the region of the access to
+\code{A}, and then generated the index, which noted the region of its own access, to \code{B}. The store to \code{A} was
+left marked as an access to \code{B}. The scheduler believed that it could not affect \code{A[0]}, and moved the load before
+the store. The program gave a wrong answer at the default level, and all 46 engine tests of C programs passed.
+
+The mistake was in one line. The lesson is about testing. Every program in the test suite could pass, because none of them
+had this pattern. The checker of Section~\ref{sec:validation} does not depend on a program with a wrong result. It compares
+the order of accesses with the addresses themselves, in every program that is compiled.
+
+The output is now as follows. The store and the load share a bundle, in the right order.
+\listing{index_mcode.txt}
+Tests: \test{schedule}{test_an_index_from_memory_may_be_any_element} and \test{schedule}{test_a_histogram}.
+\end{lesson}
+
+\subsection{Gaps in IMEM}
+\label{sec:gaps}
+
+A bundle of 8 must start at a multiple of 8 (\rul{3}). After a bundle of one instruction, the assembler would insert
+\code{\$null} bundles, and each takes a cycle to fetch. \fn{fill_gaps} widens the small bundle with \code{\$null}
+\emph{slots} instead, which cost nothing. It looks at one bundle at a time, so after several small bundles one gap can
+remain. This affects only speed.
+
+% ----------------------------------------------------------------------
+\section{Directives}
+\label{sec:directives}
+
+The language has directives for a programmer who knows better than the scheduler. Each keeps the meaning of the C program,
+or is refused with a reason. Refusing is always allowed. Compiling to something else never is.
+
+\begin{description}
+\item[\code{\_\_bundle \{ ... \}}] (\fn{bundle}) puts the last instruction of each statement in one bundle. The work that
+  prepares the operands comes before. This is right only if no statement reads what an earlier one writes, in registers or
+  in memory, and the compiler checks both. The check on memory uses \fn{may_alias} too.
+\item[\code{\_\_unroll(n)}] (\fn{unroll_loop}) works on the tree, before any instruction exists. It makes $n$ copies of the
+  body and a loop for the remaining passes. The copies share one test, so nothing in the body may change the loop variable
+  or the limit.
+\item[Wide and stepping transfers] (\fn{wide}, \fn{stepping}) are intrinsics such as \code{\_\_ld256} and
+  \code{\_\_ld64\_inc}, for \rul{16} and \rul{17}.
+\item[\code{\_\_bank}, \code{\_\_align}, \code{\_\_at}] (\fn{placement}) place a global array. Two arrays that are read
+  together should be in different banks (\rul{12}).
+\item[\code{\_\_asm\_\_}] (\fn{inline_asm}) is copied as written. It ends a basic block. It may read and write each
+  variable it names, and the registers it names itself are not used for anything else in that function. They are not
+  protected across calls of other functions.
+\end{description}
+
+% ----------------------------------------------------------------------
+\section{What is where}
+\label{sec:where}
+
+All paths are relative to \code{compiler/apara/c\_compiler/}, or to the repository.
+
+\begin{longtable}{@{}P{5.6cm}P{10.6cm}@{}}
+\toprule
+Path & Contents \\ \midrule \endhead
+\bottomrule \endfoot
+\file{apcc.py} & The compiler. Its parts are in the order of the stages: types, parser, constants, \fn{Compiler} (code
+  generation and the order of the passes), \fn{Allocator}, scheduling, unrolling, \fn{compile_source}. \\ \addlinespace
+\file{include/apara.h} & The intrinsics in plain C, so that a kernel also runs on the host. \\ \addlinespace
+\file{tests/run_tests.py} & Runs all the tests below. \\ \addlinespace
+\file{tests/unit} & Tests of each stage, with results worked out by hand. \\ \addlinespace
+\file{tests/checkers} & The two checkers and the interpreter. \\ \addlinespace
+\file{tests/random_programs} & The random programs, and those that once failed. \\ \addlinespace
+\file{tests/limits} & Today's limits. \\ \addlinespace
+\file{tests/check_mutants.py} & The planted bugs. \\ \addlinespace
+\file{docs/make_design.py} & Builds and checks this document. \\ \addlinespace
+\file{compiler/apara/mcode.py} & The assembler, which orders the slots of a bundle and places bundles in IMEM. \\ \addlinespace
+\file{validation/apara} & The engine's tests, which run compiled C programs on the engine models. \\ \addlinespace
+\file{docs/source/apara/isa.md} & The instruction set. \\ \addlinespace
+\file{docs/source/apara/timing_model.md} & Latencies and the pipeline. \\
+\end{longtable}
+
+To see the instructions after a stage, pass a function as the \code{trace} argument of \fn{compile_source}. The checkers
+and the listings here are made with it.
+
+% ----------------------------------------------------------------------
+\section{Validation}
+\label{sec:validation}
+
+A compiler can be wrong for a program that nobody has written yet. The tests therefore do not only compare results.
+
+\subsection{The kinds of tests}
+
+\begin{description}
+\item[Unit tests] (about 170) give one stage a small input, with the expected output worked out by hand. The scheduler's
+  rules are tested on pairs of single instructions, because a program may never put a rule to use.
+\item[The allocation checker] follows each value along every path of a function, through copies, spills, saves and calls.
+  Each instruction must find the values it reads in the registers it reads. It does its own analysis, and does not call
+  \fn{liveness} or \fn{graph}.
+\item[The bundle checker] compares the instructions before and after scheduling. Every register order must be kept. Two
+  accesses to memory may change places only if their addresses differ, which it works out from the instructions, or from a
+  run where the instructions are not enough.
+\item[Kernels.] Every C kernel of the repository goes through both checkers.
+\item[Random programs.] A generator writes C programs that keep to defined C. The host's C compiler gives the right
+  answer. The program is compiled at \code{-O0} and \code{-O1}, checked, and run in the tests' own interpreter, and on the
+  engine's cpp\_model if it is built.
+\item[Limits] are described in Section~\ref{sec:limits}.
+\item[Planted bugs.] \file{tests/check_mutants.py} breaks the compiler in 50 ways, one at a time, and expects some test
+  to fail for each. This tests the tests.
+\end{description}
+
+A failure of a random program tells where to look:
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+What fails & Where to look \\ \midrule
+the allocation checker & \fn{Allocator}, \fn{bind_calls}, \fn{finish}, or an \fn{Ins} with wrong notes \\
+the bundle checker & \fn{schedule_block}, \fn{may_alias}, or a wrong \code{region} \\
+the result at \code{-O0}, and no checker & parsing or code generation \\
+the result on cpp\_model only & the engine model, or the interpreter \\ \bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{State in December 2026}
+
+\begin{center}
+\begin{tabular}{@{}P{6.2cm}P{9.6cm}@{}}
+\toprule
+What was run & Result \\ \midrule
+unit tests & 173 passed \\
+kernels through the checkers & 41 passed \\
+limits, and the last values that work & 20 as recorded \\
+planted bugs & 50 of 50 caught, without any help from the engine's tests \\
+random programs, new seeds & 1334 correct, 223 larger than IMEM and not run, none wrong \\
+engine tests (\file{validation/apara}) & 144 passed on the cpp\_model and on the Sitar model \\ \bottomrule
+\end{tabular}
+\end{center}
+
+The random programs gave the same results on the host, in the interpreter and on the cpp\_model. A program that keeps clear of
+the reference simulator's known differences was compared there too.
+
+Two alarms during this work were not compiler bugs, and show how to read one. In the first, the bundle checker objected to an
+exchange of \code{A[0]} and \code{A[1]}, because it did not know addresses that were computed before the loop. It now follows
+constants from block to block. In the second, the generator had made a program that read a variable before setting it, for
+which C allows any result. The host's compiler now refuses such programs. So before changing the compiler, reduce the program,
+and read it as C.
+
+
+\subsection{What the tests do not show}
+
+\begin{itemize}
+\item The random programs use only the vector types \code{vi8} and \code{vi16}. The interpreter does not run floats of 4, 8
+  and 16 bits, or vector casts. The engine's own tests in \file{validation/apara} cover these instructions.
+\item The random programs run one thread. Programs with several threads are tested in \file{validation/apara}.
+\item The checkers are only as good as the understanding of the engine in Section~\ref{sec:engine}. If a rule there is
+  wrong, the compiler, the checkers and the models are all wrong together. This is why the status of each rule is given.
+\item Where the bundle checker decides from a run, its answer holds for the addresses of that run.
+\end{itemize}
+
+% ----------------------------------------------------------------------
+\section{Limits, gotchas, and bugs found}
+\label{sec:limits}
+
+\subsection{Limits}
+
+Each limit has a test in \file{tests/limits/limits.py}, with today's outcome and the one wanted. The test passes while
+today's outcome holds exactly. When a change to the compiler lifts a limit, the run fails and says \code{LIFTED}, and the
+test is then moved to the unit tests.
+
+\begin{longtable}{@{}P{7.2cm}P{9cm}@{}}
+\toprule
+Limit & Today \\ \midrule \endhead
+\bottomrule \endfoot
+64 nested calls (\rul{10}) & A compile error without recursion. With recursion, the thread stops with ERROR bit 26. \\ \addlinespace
+The size of a stack region (\rul{12}) & \textbf{Not detected.} The stack grows into the region of the next thread. \\ \addlinespace
+8 parameters, 63 frame slots (\rul{13}) & A compile error. \\ \addlinespace
+4096 words of IMEM, 2048 words for a branch (\rul{11}) & A compile error. \\ \addlinespace
+32-bit arithmetic (\rul{14}) & Done in 64 bits. A result wraps when it is stored, not before. \\ \addlinespace
+Comparisons (\rul{15}) & Wrong if the operands differ by $2^{63}$ or more, which includes unsigned values above
+  $2^{63}$. \\ \addlinespace
+Initializers of local arrays, pointers to local variables, macros with parameters, \code{switch}, \code{goto} & A compile
+  error. \\ \addlinespace
+\code{\#if} and \code{\#ifdef} & \textbf{Ignored.} Both branches are compiled. \\
+\end{longtable}
+
+\subsection{Gotchas for those who change the compiler}
+
+\begin{itemize}
+\item \textbf{Set the notes of an \fn{Ins} completely.} A register written and not noted is the hardest bug to see. A
+  register noted and not written costs only speed. A stepping transfer writes its offset register too.
+\item \textbf{Set \code{last\_region} after the operands are generated}, because they set it as well.
+\item \textbf{Compilation may run twice} (\fn{NeedStack}). Nothing may be kept from the first run.
+\item \textbf{A label can have the name of a function.} \fn{new_label} avoids this.
+\item \textbf{A constant's code moves} to before the loop, so an index into the instruction list may shift while a
+  statement is generated. \fn{bundle} corrects for it with \code{hoisted}.
+\item \textbf{An exception stops the thread} (\rul{19}). A division that C would not execute must not be moved to where it
+  is executed. The scheduler never moves an instruction out of its basic block, which ensures this.
+\end{itemize}
+
+\subsection{Bugs found while writing the tests}
+
+All were fixed in December 2026, and each has a test. Before that, 45 unit tests, 46 engine tests of C programs and the
+comparison with the host passed with all of them present.
+
+\begin{enumerate}
+\item An access to \code{A[B[i]]} was noted as one to \code{B}, and reordered (Section~\ref{sec:scheduling}).
+\item \code{\&A[i]} changed a constant that the loop shared (Section~\ref{sec:codegen}).
+\item \code{A[i++] += x} evaluated its index twice.
+\item The two sides of \code{?:} were not converted to a common type.
+\item Constant expressions ignored the width of casts, and lost precision beyond $2^{53}$.
+\item Unsigned operands lost their type in \code{?:}, and next to a small constant.
+\item \code{-x} gave $+0$ for a float $+0$.
+\item \code{\_\_dot\_acc} into a variable of another type used its bits unconverted, and a wide load could put 64 bits in a
+  narrower variable.
+\item \code{\_\_bundle} did not see that an earlier store could affect a later statement that also stores.
+\item \code{\_\_unroll} accepted bodies that change the limit, and miscounted when the first value does not fit in the loop
+  variable.
+\item A label could have the name of a function, and macros could not use other macros.
+\item An empty \code{\_\_bundle} left an empty group behind, and a stepping load with step 0 was noted as writing its
+  offset.
+\item A loop too long for a branch was reported as an internal error, and the report counted a callee's registers as the
+  caller's.
+\item Scheduling a block of 240 instructions in a chain took 17 seconds. It now takes less than one.
+\end{enumerate}
+
+% ----------------------------------------------------------------------
+\section{If the engine changes}
+\label{sec:changes}
+
+Find the rule that changed. The row names what to read, what to edit, and the tests that will notice. Then add a planted bug
+that breaks the new rule. The checkers have their own copy of the rules, on purpose, so change them too. The rules about
+bundles are in \file{tests/checkers/bundle_check.py}, and those about single instructions in
+\file{tests/checkers/interpreter.py}.
+
+\begin{small}
+\begin{longtable}{@{}l P{3.5cm} l P{4.4cm} P{5.2cm}@{}}
+\toprule
+Rule & What it is about & Section & Functions & Tests \\ \midrule \endhead
+\bottomrule \endfoot
+\rul{1} & reads before writes & \ref{sec:scheduling}, \ref{sec:calls} & \fn{schedule_block}, \fn{bundle}, \fn{bind_calls},
+  \fn{finish} & \test{schedule}{RegisterOrder}, \test{calls_and_frames}{test_arguments_that_change_places} \\ \addlinespace
+\rul{2} & one writer & \ref{sec:scheduling} & \fn{schedule_block}, \fn{bundle} &
+  \test{schedule}{test_two_writes_stay_in_order}, \test{directives}{test_bundle_writes_twice} \\ \addlinespace
+\rul{3} & bundle sizes & \ref{sec:gaps} & \fn{schedule_block}, \fn{bundle_size}, \fn{fill_gaps} &
+  \test{schedule}{test_eight_slots}, \test{schedule}{test_a_bundle_is_widened_to_fill_a_gap} \\ \addlinespace
+\rul{4} & memory slots & \ref{sec:scheduling} & \fn{schedule_block}, \fn{may_alias}, \fn{bundle} &
+  \test{schedule}{MemoryOrder}, \test{schedule}{test_four_memory_operations} \\ \addlinespace
+\rul{5} & the divider & \ref{sec:scheduling} & \fn{schedule_block}, \fn{latency} & \test{schedule}{test_one_divide} \\ \addlinespace
+\rul{6} & control transfers & \ref{sec:scheduling} & \fn{schedule_block}, \fn{Node_} &
+  \test{schedule}{test_the_control_transfer_goes_last}, \test{schedule}{Boundaries} \\ \addlinespace
+\rul{7} & latencies & \ref{sec:scheduling} & \fn{latency} & \test{schedule}{test_the_longest_chain_goes_first} \\ \addlinespace
+\rul{8} & \code{\$r0} & \ref{sec:codegen} & \fn{Ins}, \fn{load_const} & \test{regalloc}{test_r0_is_never_a_destination} \\ \addlinespace
+\rul{9} & 31 registers & \ref{sec:registers} & \fn{compile}, \fn{Allocator} &
+  \test{regalloc}{test_31_values_fit_and_32_do_not}, \test{regalloc}{Spills} \\ \addlinespace
+\rul{10} & the RAS & \ref{sec:calls} & \fn{call_graph}, \code{RAS\_DEPTH} & \test{errors}{test_call_chain_deeper_than_the_ras},
+  the first two limits \\ \addlinespace
+\rul{11} & IMEM and reach & \ref{sec:limits} & \fn{compile_source}, \code{IMEM\_WORDS} &
+  \test{errors}{test_branch_out_of_reach}, two limits \\ \addlinespace
+\rul{12} & DMEM & \ref{sec:stages}, \ref{sec:calls} & \fn{layout}, \fn{check_stack_region}, \code{DMEM\_SIZE} &
+  \test{front_end}{Layout}, \test{errors}{test_globals_overlap_the_stack} \\ \addlinespace
+\rul{13} & immediates and offsets & \ref{sec:codegen}, \ref{sec:calls} & \fn{load_const}, \fn{small_int},
+  \fn{address_operands}, \fn{finish}, \code{MAX\_SLOTS} & \test{codegen}{test_every_shape},
+  \test{calls_and_frames}{test_a_frame_beyond_the_offsets_reach} \\ \addlinespace
+\rul{14} & 64-bit arithmetic & \ref{sec:codegen} & \fn{convert}, \fn{normalize}, \fn{arith_type} &
+  \test{codegen}{Conversions} \\ \addlinespace
+\rul{15} & branches test for 0 & \ref{sec:codegen} & \fn{compare}, \fn{branch}, \fn{bool_value} &
+  \test{codegen}{test_comparisons}, two limits \\ \addlinespace
+\rul{16} & wide transfers & \ref{sec:registers}, \ref{sec:calls} & \fn{wide}, \fn{color}, \fn{finish} &
+  \test{regalloc}{Groups}, \test{calls_and_frames}{test_the_stack_pointer_stays_aligned} \\ \addlinespace
+\rul{17} & stepping transfers & \ref{sec:directives} & \fn{stepping} & \test{directives}{test_stepping_transfers} \\ \addlinespace
+\rul{18} & threads & \ref{sec:assumptions}, \ref{sec:calls} & \fn{default_stack_pointer}, \fn{check_stack_region} &
+  \test{calls_and_frames}{test_a_thread_uses_its_own_region} \\ \addlinespace
+\rul{19} & exceptions & \ref{sec:limits} & \fn{schedule}, \fn{const_eval} &
+  \test{front_end}{test_undefined_values_are_not_folded} \\
+\end{longtable}
+\end{small}
+
+Two changes that have been discussed, as examples:
+
+\begin{description}
+\item[Instructions that move RAS entries to and from memory.] This changes \rul{10}. A function that may be on a chain deeper
+  than 64 would save the RAS entry in its frame when it is entered, and restore it before it returns. The check in
+  \fn{call_graph} goes away, the frame of such a function gets a slot (\fn{finish}), and the first two limits report
+  \code{LIFTED}.
+\item[A third memory port.] \rul{4} keeps its limit of four, and only the number that proceed in parallel changes. No
+  program becomes wrong. The scheduler does not model banks today, so nothing needs to change, but it could then do
+  better.
+\end{description}
+
+\end{document}

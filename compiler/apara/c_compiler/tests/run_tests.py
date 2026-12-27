@@ -20,6 +20,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import support  # noqa: E402
 import kernels  # noqa: E402
 
+DOCS = os.path.join(os.path.dirname(support.TESTS), 'docs')
+sys.path.insert(0, DOCS)
 for _folder in ('unit', 'limits', 'random_programs'):
     sys.path.insert(0, os.path.join(support.TESTS, _folder))
 import limits  # noqa: E402
@@ -64,7 +66,14 @@ def random_part(what):
     return not bad, '\n      '.join(bad) or 'random programs %d to %d' % (what, what + 9), 10
 
 
-KINDS = {'unit': unit_part, 'kernels': kernel_part, 'limits': limit_part, 'random': random_part}
+def document_part(_):
+    """The design document must match the compiler."""
+    import make_design
+    bad = make_design.check()
+    return not bad, '%s\n      (python3 docs/make_design.py rebuilds the document)' % '\n      '.join(bad), 1
+
+
+KINDS = {'unit': unit_part, 'kernels': kernel_part, 'limits': limit_part, 'random': random_part, 'document': document_part}
 
 
 def run_part(part):
@@ -92,6 +101,8 @@ def parts_of(names, long):
                     parts.append(('unit', 'test_%s.%s' % (f, n)))
     if not names or 'kernels' in names:
         parts += [('kernels', k) for k in kernels.find()]
+    if (not names or 'document' in names) and os.path.exists(DOCS):   # check_mutants.py leaves the document out
+        parts += [('document', None)]
     if not names or 'limits' in names:
         parts += [('limits', n) for n in range(len(limits.LIMITS) + len(limits.WORKS))]
     return parts
@@ -99,7 +110,7 @@ def parts_of(names, long):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('names', nargs='*', help='what to run: unit, kernels, limits, random, or a unit test file '
+    ap.add_argument('names', nargs='*', help='what to run: unit, kernels, limits, random, document, or a unit test file '
                                              'without test_ and .py (default: all)')
     ap.add_argument('--long', action='store_true', help='many more random programs')
     ap.add_argument('-j', '--jobs', type=int, default=max(1, min(4, (os.cpu_count() or 1) - 1)),
@@ -113,7 +124,7 @@ def main():
             ap.error('no tests called %s (there are: %s)' % (n, ', '.join(known)))
     parts = parts_of(a.names, a.long)
     if a.stop:
-        parts.sort(key=lambda p: ('unit', 'limits', 'kernels', 'random').index(p[0]))
+        parts.sort(key=lambda p: ('unit', 'limits', 'kernels', 'random', 'document').index(p[0]))
     start = time.time()
     totals, failed = {}, 0
     with multiprocessing.Pool(a.jobs) as pool:

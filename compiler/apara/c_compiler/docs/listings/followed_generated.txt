@@ -1,0 +1,29 @@
+main:
+    (entry)
+    + v105 ($i64) $r0 0
+    + v106 ($i64) $r0 0
+    - v107 ($i64) v106 8
+    ? ($i64) v107 >= $goto L3_done
+L1_loop:
+    << v108 ($i64) v106 2
+    $ld ($i32) v109 [v108 + 0]
+    (arguments of scale: v109)
+    $call scale
+    + v110 ($i64) $r1 $r0
+    + v105 ($i64) v105 v110
+L2_next:
+    + v106 ($i64) v106 1
+    - v111 ($i64) v106 8
+    ? ($i64) v111 < $goto L1_loop
+L3_done:
+    $st ($i64) [$r0 + 32] v105
+    $halt
+
+scale:
+    (entry)
+    + v103 ($i64) v101 $r0
+    + v104 ($i64) $r0 3
+    * v104 ($i64) v104 v103
+    + v104 ($i64) v104 1
+    + v102 ($i64) v104 $r0
+    $return
