@@ -6,9 +6,9 @@ of the tests and of the compiler.
     python3 validation/apara/check_c_on_host.py validation/apara/c_stack ...
 
 Each C test's program is compiled with the host's C compiler and
-compiler/apara/include/apara.h (which defines the engine's intrinsics in
-plain C), and its entry functions are run one after another, thread by
-thread, with the arguments the .vprj's INIT gives them. Its global
+compiler/apara/c_compiler/include/apara.h (which defines the engine's
+intrinsics in plain C), and its entry functions are run one after another,
+thread by thread, with the arguments the .vprj's INIT gives them. Its global
 variables are then laid out as in the engine's DMEM (big-endian, at the
 addresses apcc.py gives them), and compared with the .vprj's RESULTS.
 
@@ -27,7 +27,7 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
-sys.path.insert(0, os.path.join(REPO, 'compiler', 'apara'))
+sys.path.insert(0, os.path.join(REPO, 'compiler', 'apara', 'c_compiler'))
 import apara_vprj  # noqa: E402
 import apcc  # noqa: E402
 
@@ -93,7 +93,7 @@ def check(vprj):
         with open(c_file, 'w') as f:
             f.write(harness)
         cc = subprocess.run([CC, '-std=gnu11', '-O1', '-fwrapv', '-w', '-I',
-                             os.path.join(REPO, 'compiler', 'apara', 'include'), c_file, '-o', exe, '-lm'],
+                             os.path.join(REPO, 'compiler', 'apara', 'c_compiler', 'include'), c_file, '-o', exe, '-lm'],
                             capture_output=True, text=True)
         if cc.returncode:
             return 'FAIL', 'the host compiler failed: ' + cc.stderr.strip().splitlines()[0]

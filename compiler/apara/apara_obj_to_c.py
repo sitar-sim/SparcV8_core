@@ -61,6 +61,7 @@ def main():
     labels, symbols, image_words, stack = {}, {}, [], None
     try:
         if a.source.endswith('.c'):
+            sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'c_compiler'))
             import apcc
             try:
                 r = apcc.compile_source(text, a.source, 1, a.dmem_base)

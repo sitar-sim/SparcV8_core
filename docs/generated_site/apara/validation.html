@@ -2928,7 +2928,7 @@ program</a>, such as <code>--trace</code>.</p>
 <h3 id="checking-the-c-tests-on-the-host">Checking the C tests on the host<a class="headerlink" href="#checking-the-c-tests-on-the-host" title="Permanent link">&para;</a></h3>
 <p><code>check_c_on_host.py</code> runs the C tests a second way, without the engine.
 It compiles each program with the host's C compiler and
-<code>compiler/apara/include/apara.h</code>, runs its entry functions thread by
+<code>compiler/apara/c_compiler/include/apara.h</code>, runs its entry functions thread by
 thread with the <code>.vprj</code>'s arguments, lays the global variables out as the
 engine's DMEM would hold them, and compares them with the <code>.vprj</code>'s
 expected results:</p>

@@ -88,9 +88,9 @@ runtime (`omp.h`), also on the include path. See its README.
 
 ## `apara/`
 
-The APARA engine's own tools: the mcode assembler and disassembler, and
-a tool that writes an engine program as a C header, for a SPARC program
-to load into the engine. Plain Python 3, nothing to install. See
+The APARA engine's own tools: the mcode assembler and disassembler, a
+small C compiler (`apara/c_compiler/`), and a tool that writes an engine
+program as a C header, for a SPARC program to load into the engine. Plain Python 3, nothing to install. See
 `apara/README.md`.
 
 ## Platform support

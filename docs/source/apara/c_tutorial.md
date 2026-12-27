@@ -1,10 +1,10 @@
 # Writing C for the Engine
 
 This page teaches, step by step, how to write programs for the APARA
-engine in C, with the compiler `compiler/apara/apcc.py`. It starts with
-the engine on its own, where a program's results can be read straight
-from DMEM, and ends with a kernel that a SPARC program offloads to the
-engine's four threads. Each lesson adds one idea. [The C
+engine in C, with the compiler `compiler/apara/c_compiler/apcc.py`.
+It starts with the engine on its own, where a program's results can be
+read straight from DMEM, and ends with a kernel that a SPARC program
+offloads to the engine's four threads. Each lesson adds one idea. [The C
 Compiler](compiler.md) is the reference for everything shown here.
 
 Every program on this page is in
@@ -43,7 +43,7 @@ run it on the C++ model of the engine, in a working folder:
 ```sh
 mkdir -p ~/apara_c && cd ~/apara_c
 cp $SPARC_HOME/docs/source/examples/apara_c/engine/* .
-python3 $SPARC_HOME/compiler/apara/apcc.py vsum.c          # writes vsum.mcode and vsum.data
+python3 $SPARC_HOME/compiler/apara/c_compiler/apcc.py vsum.c          # writes vsum.mcode and vsum.data
 python3 $SPARC_HOME/compiler/apara/apara_as.py vsum.mcode  # writes vsum.obj
 $SPARC_HOME/model/system_models/apara/cpp_model/executable/apara_sim_cpp \
         -i vsum.obj -d vsum.data --dump-results -
@@ -209,7 +209,7 @@ deep, far within that. `too_deep` calls `depth(100)`, which would nest
 101 calls:
 
 ```sh
-python3 $SPARC_HOME/compiler/apara/apcc.py tree.c && python3 $SPARC_HOME/compiler/apara/apara_as.py tree.mcode
+python3 $SPARC_HOME/compiler/apara/c_compiler/apcc.py tree.c && python3 $SPARC_HOME/compiler/apara/apara_as.py tree.mcode
 $SPARC_HOME/model/system_models/apara/cpp_model/executable/apara_sim_cpp -p 0x28 \
         -i tree.obj -d tree.data --dump-results -
 ```
@@ -304,7 +304,7 @@ All three give the same results. `--report` shows where each version's
 time goes:
 
 ```sh
-python3 $SPARC_HOME/compiler/apara/apcc.py --report layer_tuned.c
+python3 $SPARC_HOME/compiler/apara/c_compiler/apcc.py --report layer_tuned.c
 ```
 
 ```text

@@ -1,6 +1,6 @@
 // y = a*x + y on 8 floats (exact values), then the sum of y.
 //
-// Compiled with compiler/apara/apcc.py. The program and its data are
+// Compiled with compiler/apara/c_compiler/apcc.py. The program and its data are
 // in the engine's IMEM and DMEM before the run; the expected results
 // (the .vprj) were computed independently, in Python.
 

@@ -39,7 +39,7 @@ SPARC loads it into the engine's IMEM itself):
 - **`kernel.mcode`** (mcode, assembled): `kernel.mcode.h` has
   `kernel_program[]`, `KERNEL_PROGRAM_WORDS`, and each label's IMEM
   address (`KERNEL_START`).
-- **`kernel.c`** (C, compiled with `compiler/apara/apcc.py` for DMEM at
+- **`kernel.c`** (C, compiled with `compiler/apara/c_compiler/apcc.py` for DMEM at
   its window address): `kernel.c.h` also has each global variable's DMEM
   offset (`KERNEL_DMEM_DATA`), and the DMEM words its initializers set
   (`kernel_dmem_image[]`, loaded with `apara_load_dmem_image()`). An

@@ -2926,7 +2926,7 @@
 
 
 <h1 id="the-apara-c-compiler">The APARA C Compiler<a class="headerlink" href="#the-apara-c-compiler" title="Permanent link">&para;</a></h1>
-<p><code>compiler/apara/apcc.py</code> compiles a small subset of C to mcode, the
+<p><code>compiler/apara/c_compiler/apcc.py</code> compiles a small subset of C to mcode, the
 engine's assembly language. It lets you write engine programs, such as
 linear algebra kernels, in a familiar language, and still reach the
 engine's vector instructions where they matter.</p>
@@ -2964,7 +2964,7 @@ to kernels started from the SPARC.</p>
 64-bit value, and <code>__dot_acc</code> multiplies the 8 pairs and adds the
 products to <code>sum</code>, in one <code>$dot</code> instruction. Compile, assemble, and
 run it on the standalone engine:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>python3<span class="w"> </span>compiler/apara/apcc.py<span class="w"> </span>dot_vector.c<span class="w">        </span><span class="c1"># writes dot_vector.mcode and dot_vector.data</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>python3<span class="w"> </span>compiler/apara/c_compiler/apcc.py<span class="w"> </span>dot_vector.c<span class="w">        </span><span class="c1"># writes dot_vector.mcode and dot_vector.data</span>
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>python3<span class="w"> </span>compiler/apara/apara_as.py<span class="w"> </span>dot_vector.mcode
 </span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>model/system_models/apara/cpp_model/executable/apara_sim_cpp<span class="w"> </span><span class="se">\</span>
 </span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">        </span>-i<span class="w"> </span>dot_vector.obj<span class="w"> </span>-d<span class="w"> </span>dot_vector.data<span class="w"> </span>--dump-results<span class="w"> </span>-
@@ -3004,7 +3004,7 @@ with its array's address folded into the instruction's offset (<code>B</code> is
 came from.</p>
 <hr />
 <h2 id="running-it">Running it<a class="headerlink" href="#running-it" title="Permanent link">&para;</a></h2>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>python3<span class="w"> </span>compiler/apara/apcc.py<span class="w"> </span>prog.c<span class="w"> </span><span class="o">[</span>-o<span class="w"> </span>prog.mcode<span class="o">]</span><span class="w"> </span><span class="o">[</span>--data<span class="w"> </span>prog.data<span class="o">]</span><span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>python3<span class="w"> </span>compiler/apara/c_compiler/apcc.py<span class="w"> </span>prog.c<span class="w"> </span><span class="o">[</span>-o<span class="w"> </span>prog.mcode<span class="o">]</span><span class="w"> </span><span class="o">[</span>--data<span class="w"> </span>prog.data<span class="o">]</span><span class="w"> </span><span class="se">\</span>
 </span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">        </span><span class="o">[</span>--symbols<span class="w"> </span>prog.sym<span class="o">]</span><span class="w"> </span><span class="o">[</span>-O0<span class="o">]</span><span class="w"> </span><span class="o">[</span>--dmem-base<span class="w"> </span>addr<span class="o">]</span><span class="w"> </span><span class="o">[</span>--stack<span class="w"> </span>bytes<span class="o">]</span><span class="w"> </span><span class="o">[</span>--stack-threads<span class="w"> </span>n<span class="o">]</span><span class="w"> </span><span class="o">[</span>--report<span class="o">]</span>
 </span></code></pre></div>
 <table>
@@ -3053,10 +3053,10 @@ came from.</p>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>apcc.py: error: prog.c:7: x is not defined
 </span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>apcc.py: error: prog.c:3: the call chain from main is 66 calls deep (main -&gt; f0 -&gt; f1 -&gt; f2 -&gt; f3 -&gt; f4 -&gt; ...), and the engine&#39;s return-address stack holds 64
 </span></code></pre></div>
-<p><code>python3 compiler/apara/test_apcc.py</code> runs the compiler's own unit
-tests: small programs whose layout, allocation, output and error
-messages it checks, and whose mcode must assemble. The programs' results
-are checked by the <code>validation/apara/c_programs/</code> and <code>c_stack/</code> suites.</p>
+<p><code>python3 compiler/apara/c_compiler/tests/run_tests.py</code> runs the
+compiler's own tests: small programs whose layout, allocation, output and
+error messages it checks, and whose mcode must assemble. The programs'
+results are checked by the C suites in <code>validation/apara/</code>.</p>
 <hr />
 <h2 id="the-language">The language<a class="headerlink" href="#the-language" title="Permanent link">&para;</a></h2>
 <h3 id="types">Types<a class="headerlink" href="#types" title="Permanent link">&para;</a></h3>
@@ -3290,7 +3290,7 @@ never moves other instructions into, or across, inline mcode. From
 <p>The second bundle shows the engine's bundle semantics: both
 instructions read <code>s</code> and <code>v</code> as they were before the bundle.</p>
 <h3 id="checking-a-program-on-the-host">Checking a program on the host<a class="headerlink" href="#checking-a-program-on-the-host" title="Permanent link">&para;</a></h3>
-<p><code>compiler/apara/include/apara.h</code> defines <code>__entry</code>, <code>__at</code> and every
+<p><code>compiler/apara/c_compiler/include/apara.h</code> defines <code>__entry</code>, <code>__at</code> and every
 intrinsic in plain C, so the same program also compiles with an ordinary
 C compiler, to check its results on the host before running it on the
 engine. A small harness calls the program and prints its results:</p>
@@ -3307,7 +3307,7 @@ engine. A small harness calls the program and prints its results:</p>
 </span><span id="__span-10-11"><a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
 </span><span id="__span-10-12"><a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a><span class="p">}</span>
 </span></code></pre></div>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>gcc<span class="w"> </span>-I<span class="w"> </span>compiler/apara/include<span class="w"> </span>host_check.c<span class="w"> </span>-o<span class="w"> </span>host_check<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./host_check
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>gcc<span class="w"> </span>-I<span class="w"> </span>compiler/apara/c_compiler/include<span class="w"> </span>host_check.c<span class="w"> </span>-o<span class="w"> </span>host_check<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./host_check
 </span></code></pre></div>
 <p><code>validation/apara/check_c_on_host.py</code> does this for every C test of the
 validation suite (see <a href="validation.html#checking-the-c-tests-on-the-host">Checking the C tests on the
@@ -3558,7 +3558,7 @@ of two from 8 to 4096.</p>
 <p><code>--report</code> shows how the compiler used the registers and the bundles. For
 the tuned layer of <a href="c_tutorial.html#lesson-6-telling-the-compiler-what-runs-in-parallel">Writing C for the
 Engine</a>:</p>
-<div class="language-sh highlight"><pre><span></span><code><span id="__span-22-1"><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>python3<span class="w"> </span>compiler/apara/apcc.py<span class="w"> </span>--report<span class="w"> </span>layer_tuned.c
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-22-1"><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>python3<span class="w"> </span>compiler/apara/c_compiler/apcc.py<span class="w"> </span>--report<span class="w"> </span>layer_tuned.c
 </span></code></pre></div>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-23-1"><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>...
 </span><span id="__span-23-2"><a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>tuned (entry, line 29): 26 registers, frame 0 bytes, 0 spilled, 0 saved around calls
@@ -3658,7 +3658,7 @@ expected results computed independently. Running one is the quickest
 way to start (see <a href="validation.html#the-engine-suites-validationapara">APARA Validation Suite</a>).
 For example, <code>matmul_threads.c</code> on three threads, on the timing model,
 reports its cycles and how the pipeline spent them:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-24-1"><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>python3<span class="w"> </span>compiler/apara/apcc.py<span class="w"> </span>matmul_threads.c
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-24-1"><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>python3<span class="w"> </span>compiler/apara/c_compiler/apcc.py<span class="w"> </span>matmul_threads.c
 </span><span id="__span-24-2"><a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>python3<span class="w"> </span>compiler/apara/apara_as.py<span class="w"> </span>matmul_threads.mcode
 </span><span id="__span-24-3"><a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a><span class="nb">printf</span><span class="w"> </span><span class="s1">&#39;0 1 0x0\n0 2 0x2\n1 1 0x2\n1 2 0x2\n2 1 0x4\n2 2 0x2\n&#39;</span><span class="w"> </span>&gt;<span class="w"> </span>registers.txt<span class="w">   </span><span class="c1"># first row, row count</span>
 </span><span id="__span-24-4"><a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a>model/system_models/apara/sitar_model/executable/apara_sim_sitar<span class="w"> </span>-p<span class="w"> </span>0x0<span class="w"> </span>-p<span class="w"> </span>0x0<span class="w"> </span>-p<span class="w"> </span>0x0<span class="w"> </span><span class="se">\</span>

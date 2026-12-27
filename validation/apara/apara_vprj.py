@@ -7,7 +7,7 @@ tests' .vprj (Ref ../vprj.py). Not a standalone script: imported by
 run_tests.py.
 
 A test is a source file (an mcode program, or a C program for
-compiler/apara/apcc.py) and a .vprj file of the same name:
+compiler/apara/c_compiler/apcc.py) and a .vprj file of the same name:
 
     SOURCES = dot_product.mcode
     THREADS = 0x0 worker          start a thread at each PC or label (default: one at 0x0)

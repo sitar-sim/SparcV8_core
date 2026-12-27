@@ -1,6 +1,6 @@
 # The APARA C Compiler
 
-`compiler/apara/apcc.py` compiles a small subset of C to mcode, the
+`compiler/apara/c_compiler/apcc.py` compiles a small subset of C to mcode, the
 engine's assembly language. It lets you write engine programs, such as
 linear algebra kernels, in a familiar language, and still reach the
 engine's vector instructions where they matter.
@@ -51,7 +51,7 @@ products to `sum`, in one `$dot` instruction. Compile, assemble, and
 run it on the standalone engine:
 
 ```bash
-python3 compiler/apara/apcc.py dot_vector.c        # writes dot_vector.mcode and dot_vector.data
+python3 compiler/apara/c_compiler/apcc.py dot_vector.c        # writes dot_vector.mcode and dot_vector.data
 python3 compiler/apara/apara_as.py dot_vector.mcode
 model/system_models/apara/cpp_model/executable/apara_sim_cpp \
         -i dot_vector.obj -d dot_vector.data --dump-results -
@@ -101,7 +101,7 @@ came from.
 ## Running it
 
 ```bash
-python3 compiler/apara/apcc.py prog.c [-o prog.mcode] [--data prog.data] \
+python3 compiler/apara/c_compiler/apcc.py prog.c [-o prog.mcode] [--data prog.data] \
         [--symbols prog.sym] [-O0] [--dmem-base addr] [--stack bytes] [--stack-threads n] [--report]
 ```
 
@@ -123,10 +123,10 @@ apcc.py: error: prog.c:7: x is not defined
 apcc.py: error: prog.c:3: the call chain from main is 66 calls deep (main -> f0 -> f1 -> f2 -> f3 -> f4 -> ...), and the engine's return-address stack holds 64
 ```
 
-`python3 compiler/apara/test_apcc.py` runs the compiler's own unit
-tests: small programs whose layout, allocation, output and error
-messages it checks, and whose mcode must assemble. The programs' results
-are checked by the `validation/apara/c_programs/` and `c_stack/` suites.
+`python3 compiler/apara/c_compiler/tests/run_tests.py` runs the
+compiler's own tests: small programs whose layout, allocation, output and
+error messages it checks, and whose mcode must assemble. The programs'
+results are checked by the C suites in `validation/apara/`.
 
 ---
 
@@ -306,7 +306,7 @@ instructions read `s` and `v` as they were before the bundle.
 
 ### Checking a program on the host
 
-`compiler/apara/include/apara.h` defines `__entry`, `__at` and every
+`compiler/apara/c_compiler/include/apara.h` defines `__entry`, `__at` and every
 intrinsic in plain C, so the same program also compiles with an ordinary
 C compiler, to check its results on the host before running it on the
 engine. A small harness calls the program and prints its results:
@@ -327,7 +327,7 @@ int main(void)
 ```
 
 ```bash
-gcc -I compiler/apara/include host_check.c -o host_check && ./host_check
+gcc -I compiler/apara/c_compiler/include host_check.c -o host_check && ./host_check
 ```
 
 `validation/apara/check_c_on_host.py` does this for every C test of the
@@ -615,7 +615,7 @@ the tuned layer of [Writing C for the
 Engine](c_tutorial.md#lesson-6-telling-the-compiler-what-runs-in-parallel):
 
 ```sh
-python3 compiler/apara/apcc.py --report layer_tuned.c
+python3 compiler/apara/c_compiler/apcc.py --report layer_tuned.c
 ```
 
 ```text
@@ -722,7 +722,7 @@ For example, `matmul_threads.c` on three threads, on the timing model,
 reports its cycles and how the pipeline spent them:
 
 ```bash
-python3 compiler/apara/apcc.py matmul_threads.c
+python3 compiler/apara/c_compiler/apcc.py matmul_threads.c
 python3 compiler/apara/apara_as.py matmul_threads.mcode
 printf '0 1 0x0\n0 2 0x2\n1 1 0x2\n1 2 0x2\n2 1 0x4\n2 2 0x2\n' > registers.txt   # first row, row count
 model/system_models/apara/sitar_model/executable/apara_sim_sitar -p 0x0 -p 0x0 -p 0x0 \

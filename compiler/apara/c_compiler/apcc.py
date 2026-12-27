@@ -2,12 +2,12 @@
 """
 apcc.py: a small C compiler for the APARA engine.
 
-    python3 compiler/apara/apcc.py prog.c                 # writes prog.mcode and prog.data
-    python3 compiler/apara/apcc.py prog.c -o out.mcode --data out.data --symbols out.sym -O0
+    apcc.py prog.c                 # writes prog.mcode and prog.data
+    apcc.py prog.c -o out.mcode --data out.data --symbols out.sym -O0
 
 Compiles a C subset to mcode, the engine's assembly language (Ref
-docs/source/apara/compiler.md for the language, and
-compiler/apara/include/apara.h for the intrinsics). The program and its
+docs/source/apara/compiler.md for the language, include/apara.h for the
+intrinsics, and README.md for the compiler's tests). The program and its
 data are assumed to be in the engine's own IMEM and DMEM already: the
 compiler writes the program (.mcode, for apara_as.py), and the initial
 DMEM contents of its global arrays (.data, a data file) and their
@@ -63,7 +63,7 @@ import re
 import struct
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import mcode  # noqa: E402  (the assembler, used to check the output)
 
 # ----------------------------------------------------------------------

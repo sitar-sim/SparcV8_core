@@ -3,7 +3,7 @@
 // ternary operator, comparisons as values, % and shifts, narrow and
 // unsigned types, and casts.
 //
-// Compiled with compiler/apara/apcc.py. The program and its data are
+// Compiled with compiler/apara/c_compiler/apcc.py. The program and its data are
 // in the engine's IMEM and DMEM before the run; the expected results
 // (the .vprj) were computed independently, in Python.
 

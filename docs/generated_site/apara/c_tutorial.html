@@ -2551,10 +2551,10 @@
 
 <h1 id="writing-c-for-the-engine">Writing C for the Engine<a class="headerlink" href="#writing-c-for-the-engine" title="Permanent link">&para;</a></h1>
 <p>This page teaches, step by step, how to write programs for the APARA
-engine in C, with the compiler <code>compiler/apara/apcc.py</code>. It starts with
-the engine on its own, where a program's results can be read straight
-from DMEM, and ends with a kernel that a SPARC program offloads to the
-engine's four threads. Each lesson adds one idea. <a href="compiler.html">The C
+engine in C, with the compiler <code>compiler/apara/c_compiler/apcc.py</code>.
+It starts with the engine on its own, where a program's results can be
+read straight from DMEM, and ends with a kernel that a SPARC program
+offloads to the engine's four threads. Each lesson adds one idea. <a href="compiler.html">The C
 Compiler</a> is the reference for everything shown here.</p>
 <p>Every program on this page is in
 <code>$SPARC_HOME/docs/source/examples/apara_c/</code>, with a <code>.vprj</code> file that
@@ -2600,7 +2600,7 @@ Programs</a>). Part 2 also needs the cross-toolchain (step 4 of
 run it on the C++ model of the engine, in a working folder:</p>
 <div class="language-sh highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>mkdir<span class="w"> </span>-p<span class="w"> </span>~/apara_c<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>~/apara_c
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>cp<span class="w"> </span><span class="nv">$SPARC_HOME</span>/docs/source/examples/apara_c/engine/*<span class="w"> </span>.
-</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>python3<span class="w"> </span><span class="nv">$SPARC_HOME</span>/compiler/apara/apcc.py<span class="w"> </span>vsum.c<span class="w">          </span><span class="c1"># writes vsum.mcode and vsum.data</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>python3<span class="w"> </span><span class="nv">$SPARC_HOME</span>/compiler/apara/c_compiler/apcc.py<span class="w"> </span>vsum.c<span class="w">          </span><span class="c1"># writes vsum.mcode and vsum.data</span>
 </span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>python3<span class="w"> </span><span class="nv">$SPARC_HOME</span>/compiler/apara/apara_as.py<span class="w"> </span>vsum.mcode<span class="w">  </span><span class="c1"># writes vsum.obj</span>
 </span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nv">$SPARC_HOME</span>/model/system_models/apara/cpp_model/executable/apara_sim_cpp<span class="w"> </span><span class="se">\</span>
 </span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">        </span>-i<span class="w"> </span>vsum.obj<span class="w"> </span>-d<span class="w"> </span>vsum.data<span class="w"> </span>--dump-results<span class="w"> </span>-
@@ -2819,7 +2819,7 @@ and <code>$return</code> pops it. The engine has no way to move return addresses
 memory, so a thread can nest at most 64 calls. <code>sum(0, 32)</code> nests 6
 deep, far within that. <code>too_deep</code> calls <code>depth(100)</code>, which would nest
 101 calls:</p>
-<div class="language-sh highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>python3<span class="w"> </span><span class="nv">$SPARC_HOME</span>/compiler/apara/apcc.py<span class="w"> </span>tree.c<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>python3<span class="w"> </span><span class="nv">$SPARC_HOME</span>/compiler/apara/apara_as.py<span class="w"> </span>tree.mcode
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>python3<span class="w"> </span><span class="nv">$SPARC_HOME</span>/compiler/apara/c_compiler/apcc.py<span class="w"> </span>tree.c<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>python3<span class="w"> </span><span class="nv">$SPARC_HOME</span>/compiler/apara/apara_as.py<span class="w"> </span>tree.mcode
 </span><span id="__span-16-2"><a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="nv">$SPARC_HOME</span>/model/system_models/apara/cpp_model/executable/apara_sim_cpp<span class="w"> </span>-p<span class="w"> </span>0x28<span class="w"> </span><span class="se">\</span>
 </span><span id="__span-16-3"><a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="w">        </span>-i<span class="w"> </span>tree.obj<span class="w"> </span>-d<span class="w"> </span>tree.data<span class="w"> </span>--dump-results<span class="w"> </span>-
 </span></code></pre></div>
@@ -2977,7 +2977,7 @@ the compiler's directives say these things.</p>
 </span></code></pre></div>
 <p>All three give the same results. <code>--report</code> shows where each version's
 time goes:</p>
-<div class="language-sh highlight"><pre><span></span><code><span id="__span-25-1"><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>python3<span class="w"> </span><span class="nv">$SPARC_HOME</span>/compiler/apara/apcc.py<span class="w"> </span>--report<span class="w"> </span>layer_tuned.c
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-25-1"><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>python3<span class="w"> </span><span class="nv">$SPARC_HOME</span>/compiler/apara/c_compiler/apcc.py<span class="w"> </span>--report<span class="w"> </span>layer_tuned.c
 </span></code></pre></div>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-26-1"><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>simple (entry, line 9): 14 registers, frame 0 bytes, 0 spilled, 0 saved around calls
 </span><span id="__span-26-2"><a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a>  loop at line 11: 16 bundles, 18 instructions (1.1 per bundle), 3 loads/stores

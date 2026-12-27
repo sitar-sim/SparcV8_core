@@ -1,6 +1,6 @@
 // C = A x B for 6x6 int32 matrices (int64 results), three nested loops.
 //
-// Compiled with compiler/apara/apcc.py. The program and its data are
+// Compiled with compiler/apara/c_compiler/apcc.py. The program and its data are
 // in the engine's IMEM and DMEM before the run; the expected results
 // (the .vprj) were computed independently, in Python.
 

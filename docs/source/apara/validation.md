@@ -187,7 +187,7 @@ program](running.md#running-a-program), such as `--trace`.
 
 `check_c_on_host.py` runs the C tests a second way, without the engine.
 It compiles each program with the host's C compiler and
-`compiler/apara/include/apara.h`, runs its entry functions thread by
+`compiler/apara/c_compiler/include/apara.h`, runs its entry functions thread by
 thread with the `.vprj`'s arguments, lays the global variables out as the
 engine's DMEM would hold them, and compares them with the `.vprj`'s
 expected results:

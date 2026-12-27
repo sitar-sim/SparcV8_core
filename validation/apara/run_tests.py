@@ -5,9 +5,9 @@ run_tests.py [paths...] [--sitar] [--reference] [--mcode-run PATH] [-v]
 Runs the APARA engine's own tests on the apara configuration: every
 .vprj file under the given paths (default: this folder). Each test is a
 source file and a .vprj file saying how to run it and what to expect
-(Ref apara_vprj.py for the format). The source is an mcode program; a
-C program, which compiler/apara/apcc.py first compiles to mcode; or an
-object file (.obj), run as it is, for bundles the assembler would
+(Ref apara_vprj.py for the format). The source is an mcode program, a
+C program, which compiler/apara/c_compiler/apcc.py first compiles to
+mcode, or an object file (.obj), run as it is, for bundles the assembler would
 reject.
 
 For each test, the runner assembles the program with compiler/apara
@@ -36,6 +36,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 sys.path.insert(0, os.path.join(REPO_ROOT, 'compiler', 'apara'))
+sys.path.insert(0, os.path.join(REPO_ROOT, 'compiler', 'apara', 'c_compiler'))
 import mcode  # noqa: E402
 import apara_vprj  # noqa: E402
 
