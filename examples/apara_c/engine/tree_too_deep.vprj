@@ -1,0 +1,6 @@
+SOURCES = tree.c
+THREADS = too_deep
+
+RESULTS =
+error = 0x4000000
+m[reached] = 0x25

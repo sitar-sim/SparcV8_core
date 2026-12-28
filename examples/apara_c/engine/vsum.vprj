@@ -1,0 +1,6 @@
+SOURCES = vsum.c
+
+RESULTS =
+error = 0x2000000
+m[sum] = 0xfffffffffffffb6e
+m[largest] = 0x1d6

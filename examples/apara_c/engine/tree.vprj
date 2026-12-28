@@ -1,0 +1,10 @@
+SOURCES = tree.c
+THREADS = main
+
+RESULTS =
+error = 0x2000000
+m[total] = 0xfffffffffffff743
+m[best+0x0] = 0x3b6
+m[best+0x8] = 0x3b4
+m[best+0x10] = 0x369
+m[best+0x18] = 0x2e3
