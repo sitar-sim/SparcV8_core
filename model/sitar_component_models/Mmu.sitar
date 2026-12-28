@@ -167,6 +167,8 @@ procedure Mmu
 		response.cacheable = false;
 		response.acc       = 0;
 		response.physicalAddressValid = false;
+		//A faulting READ_LINE whose trap NF suppresses must return 0, not the last line read.
+		for (unsigned int i = 0; i < CACHE_LINE_DOUBLEWORDS; i++) response.line[i] = 0;
 		needsFinalDataAccess = false;
 		translationOk        = false;
 		$;
@@ -340,7 +342,6 @@ procedure Mmu
 					response.cacheable = translatedCacheable;
 					response.acc       = translatedAcc;
 					response.physicalAddress = translatedPhysAddr;
-					for (unsigned int i = 0; i < CACHE_LINE_DOUBLEWORDS; i++) response.line[i] = 0;
 					lineDword = 0;
 					$;
 					if (translatedCacheable) then

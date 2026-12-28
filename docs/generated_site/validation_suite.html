@@ -1457,6 +1457,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#comparing-the-models-with-each-other" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Comparing the models with each other
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-test-collection" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2507,6 +2518,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#comparing-the-models-with-each-other" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Comparing the models with each other
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-test-collection" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2893,6 +2915,85 @@ deliberate mistakes in the libraries and other numbers of cores, are
 separate scripts that a regression never runs (see <a href="multicore/validation.html#running-the-suite">Multicore
 Validation</a>).</p>
 <hr />
+<h2 id="comparing-the-models-with-each-other">Comparing the models with each other<a class="headerlink" href="#comparing-the-models-with-each-other" title="Permanent link">&para;</a></h2>
+<p>A <code>.vprj</code> file checks only the values its author listed. A model that
+also stored something at a wrong address would still pass. The script
+<code>validation/compare_models.py</code> runs each test on two models and compares
+the whole final state: every register of every core, including all the
+register windows, all of main memory, the number of instructions
+executed, and the output of the Serial device.</p>
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>validation/compare_models.py<span class="w">                                                </span><span class="c1"># every configuration</span>
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>validation/compare_models.py<span class="w"> </span>validation/sparc_core/c<span class="w"> </span>--config<span class="w"> </span>core_mmu<span class="w">      </span><span class="c1"># one folder, one configuration</span>
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>validation/compare_models.py<span class="w"> </span>validation/multicore<span class="w"> </span>--checks<span class="w"> </span>parallel<span class="w"> </span>--threads<span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="m">4</span>
+</span></code></pre></div>
+<p>It makes three checks:</p>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Compares</th>
+<th>What must agree</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cpp-sitar</code></td>
+<td>The cpp_model with the sitar_model, on every configuration</td>
+<td>The final state. The cpp_model has no timing, so cycles are not compared.</td>
+</tr>
+<tr>
+<td><code>parallel</code></td>
+<td>The multicore sitar_model built with <code>--openmp</code>, on two host threads, with the serial build</td>
+<td>Everything, including the cycles and every counter of <code>--stats</code>.</td>
+</tr>
+<tr>
+<td><code>one-core</code></td>
+<td>The multicore sitar_model running one core with <code>core_l1cache_mmu_devices</code></td>
+<td>The final state and the cycles.</td>
+</tr>
+</tbody>
+</table>
+<p>Some values may rightly differ between the cpp_model and the
+sitar_model. Cores interleave differently in the two, so a core may go
+round a waiting loop a different number of times, or take a lock in a
+different order. The script finds these values by itself. It runs the
+cpp_model under several <a href="multicore/execution_model.html">schedules</a>, or,
+for a program on one core, at several timer speeds. A value that is the
+same in all of these runs does not depend on order or on time, so the
+sitar_model must agree with it. The others are left out, and <code>-v</code> prints
+how many there were for each test. With several cores it also leaves out
+what no program can use once every core has halted, which is the memory
+below each core's stack pointer and the register windows of calls that
+have returned. A few tests need more than this, such as a program that
+counts how often it polls the engine. The table <code>TIMING</code> in the script
+lists them, with the values concerned and the reason.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>core_l1cache_mmu_devices, uncached: cpp-sitar           48/48 the same (3 with values that depend on order or time)
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>OVERALL: PASS
+</span></code></pre></div>
+<p>A difference is listed with its value in each of the two runs, and with
+the name of the variable if the word belongs to one:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>[DIFFERENT] core_l1cache_mmu_devices, uncached: cpp-sitar: sparc_core/c/mmu/access_fault_matrix/access_fault_matrix
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>    m[0xfffff9c]: 0x0, 0x1
+</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>    m[0xfffffd4]: 0x0, 0x1000000
+</span></code></pre></div>
+<p>This one was a mistake in the sitar_model that every test had passed. A
+load that faults, while the MMU's NF bit keeps the fault from trapping,
+returned data left over from an earlier access when the configuration
+had caches. It now returns 0, as the cpp_model does.</p>
+<p>The script was also tried on a sitar_model with a deliberate mistake, one
+extra store to an unused address for every 1000 writes. The 18 multicore
+tests run on it all passed under <code>run_tests.py</code>, and the script reported
+a difference in each.</p>
+<p>The script needs the simulators built, but not the cross compiler. It
+uses all of the host's CPUs, or as many as <code>--jobs</code> says. On a laptop
+with four CPUs, everything takes about 35 minutes, most of it for the
+multicore tests with the caches off. The state of
+the APARA engine is compared on the <code>apara</code> configuration only. On
+<code>sparc_apara</code> the comparison covers the SPARC core and main memory,
+where the engine's results arrive. The final state comes from each
+simulator's <code>--dump-state</code> option (see <a href="getting_started.html#check-the-result-automatically">Getting
+Started</a>).</p>
+<hr />
 <h2 id="the-test-collection">The test collection<a class="headerlink" href="#the-test-collection" title="Permanent link">&para;</a></h2>
 <p>The tests are grouped by the system they test, one folder each under
 <code>validation/</code>. <code>sparc_core/</code> tests one SPARC core, <code>apara/</code> the engine
@@ -3089,10 +3190,10 @@ components, each living in its own folder:</p>
 <p>For example, to run the MMU validation suite on <code>core_mmu</code>, build that
 configuration first (see <a href="getting_started.html#the-other-configurations">Getting
 Started</a>):</p>
-<div class="language-sh highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>model/system_models/core_mmu/cpp_model/build.sh
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>model/system_models/core_mmu/cpp_model/build.sh
 </span></code></pre></div>
 <p>then run the suite against it:</p>
-<div class="language-sh highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>validation/run_tests.py<span class="w"> </span>validation/sparc_core/c/mmu<span class="w"> </span>--config<span class="w"> </span>core_mmu
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>validation/run_tests.py<span class="w"> </span>validation/sparc_core/c/mmu<span class="w"> </span>--config<span class="w"> </span>core_mmu
 </span></code></pre></div>
 <p>This same suite runs unmodified on any other configuration that also
 includes an MMU, such as <code>core_mmu_devices</code>. Without <code>--config</code>, the

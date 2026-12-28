@@ -16,7 +16,7 @@
 //checking physical memory state directly, what a test setting up page
 //tables needs.
 //
-//Usage: sparc_sim_cpp <hex_file> [expected_file] [max_cycles] [--stats]
+//Usage: sparc_sim_cpp <hex_file> [expected_file] [max_cycles] [--stats] [--dump-state <file>]
 //                     [--serial-in <file>] [--serial-out <file>] [--serial-pty]
 //                     [--timer-tick-divider <n>]
 //                     [--icache-lines <n>] [--icache-ways <n>] [--dcache-lines <n>] [--dcache-ways <n>]
@@ -40,6 +40,9 @@
 //--timer-tick-divider sets how many core cycles make one timer tick
 //(default 1).
 //
+//--dump-state writes the final state to a file: every register of every
+//core, the cycle count, and memory (Ref StateDump.h).
+//
 //--stats prints the core's instruction-mix counters, the MMU's
 //statistics, and physical memory's own access counters (see
 //SparcCoreStats.h, MmuStats.h, MainMemoryStats.h), layered
@@ -49,6 +52,7 @@
 
 #include "SparcCore.h"
 #include "MainMemory.h"
+#include "StateDump.h"
 #include "SparcStateMachine.h"
 #include "MmuCore.h"
 #include "SystemBus.h"
@@ -142,6 +146,7 @@ int main(int argc, char** argv)
 	unsigned int icacheLines = DEFAULT_ICACHE_LINES, icacheWays = DEFAULT_ICACHE_WAYS;
 	unsigned int dcacheLines = DEFAULT_DCACHE_LINES, dcacheWays = DEFAULT_DCACHE_WAYS;
 	bool alwaysCacheable = false;
+	std::string dumpFile; //--dump-state
 	std::vector<std::string> args;
 	for (int i = 1; i < argc; i++)
 	{
@@ -149,6 +154,8 @@ int main(int argc, char** argv)
 		bool hasValue = (i + 1 < argc);
 		if (arg == "--stats")
 			printStats = true;
+		else if (arg == "--dump-state" && hasValue)
+			dumpFile = argv[++i];
 		else if (arg == "--serial-in" && hasValue)
 		{
 			serialConfig.inputFile = argv[++i];
@@ -179,7 +186,7 @@ int main(int argc, char** argv)
 
 	if (args.empty())
 	{
-		std::cerr << "Usage: " << argv[0] << " <hex_file> [expected_file] [max_cycles] [--stats]"
+		std::cerr << "Usage: " << argv[0] << " <hex_file> [expected_file] [max_cycles] [--stats] [--dump-state <file>]"
 		          << " [--serial-in <file>] [--serial-out <file>] [--serial-pty] [--timer-tick-divider <n>]"
 		          << " [--icache-lines <n>] [--icache-ways <n>] [--dcache-lines <n>] [--dcache-ways <n>] [--always-cacheable]\n";
 		return 1;
@@ -261,6 +268,13 @@ int main(int argc, char** argv)
 #endif
 
 	runner.run(maxCycles);
+
+	StateDump dump(dumpFile);
+	dump.cycles(runner.cyclesExecuted);
+	dump.core(0, core, runner.halted);
+	dump.memory(mem.contents());
+	if (!dump.close())
+		return 1;
 
 	if (printStats)
 		std::cout << "\n" << core.stats.toString() << caches.statsToString() << mmu.stats.toString() << mem.stats.toString()

@@ -137,6 +137,8 @@ cannot go unnoticed.
   caches](programming.md#coherent-caches).
 - **`--snoop-filter`** leaves out repeated invalidates.
   `SPARC_SNOOP_FILTER=1` does the same.
+- **`--dump-state <file>`** writes the final state to a file, with every
+  core's registers and all of memory.
 - **`--stats`** prints each core's counters, then the shared memory's and
   devices' counters. The sitar_model also prints the number of bus
   transactions each core made.

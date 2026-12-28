@@ -2788,7 +2788,7 @@ include the numbers of instructions, loads, stores and traps:</p>
 </span><span id="__span-6-9"><a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>OVERALL: PASS (3 checks)
 </span></code></pre></div>
 <p>The executable takes the following arguments:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>sparc_sim_cpp_core_only &lt;hex_file&gt; [expected_results_file] [max_cycles] [--stats]
+<div class="language-text highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>sparc_sim_cpp_core_only &lt;hex_file&gt; [expected_results_file] [max_cycles] [--stats] [--dump-state &lt;file&gt;]
 </span></code></pre></div>
 <ul>
 <li><strong><code>hex_file</code></strong> is the memory image to run.</li>
@@ -2799,6 +2799,10 @@ include the numbers of instructions, loads, stores and traps:</p>
   cycles, in case the program never halts. The default is 1,000,000.</li>
 <li><strong><code>--stats</code></strong> is optional, and prints the model's counters at the
   end. It can appear anywhere among the arguments.</li>
+<li><strong><code>--dump-state &lt;file&gt;</code></strong> is optional, and writes the final state to a
+  file as text: every register of every core, every word of memory that
+  is not zero, and the cycle count. Two runs can then be compared with
+  <code>diff</code>.</li>
 </ul>
 <p>Each model's folder also has a script for this check,
 <code>run_simple_test.sh</code>. It runs the same program against its expected

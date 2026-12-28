@@ -19,7 +19,7 @@
 //checking physical memory state directly, what a test setting up page
 //tables needs.
 //
-//Usage: sparc_sim_sitar <hex_file> [expected_file] [max_cycles] [--stats]
+//Usage: sparc_sim_sitar <hex_file> [expected_file] [max_cycles] [--stats] [--dump-state <file>]
 //                       [--serial-in <file>] [--serial-out <file>] [--serial-pty]
 //                       [--timer-tick-divider <n>]
 //                       [--icache-lines <n>] [--icache-ways <n>] [--dcache-lines <n>] [--dcache-ways <n>]
@@ -29,6 +29,9 @@
 //configuration's cpp_model (Ref ../../cpp_model/src/sparc_sim.cpp).
 //--timer-tick-divider, when given, overrides the value set in
 //System.sitar's knob block.
+//
+//--dump-state writes the final state to a file: every register of every
+//core, the cycle count, and memory (Ref StateDump.h).
 //
 //--stats prints, once the run finishes, the core's instruction-mix
 //counters, both caches' counters, the MMU's statistics, physical
@@ -42,6 +45,7 @@
 #include "Top.h"
 #include "SystemAddressMap.h"
 #include "Registers.h"
+#include "StateDump.h"
 #include "sitar_logger.h"
 #include "SerialBackend.h"
 #include "AsiValues.h"
@@ -147,6 +151,7 @@ int main(int argc, char** argv)
 	unsigned int icacheLines = DEFAULT_ICACHE_LINES, icacheWays = DEFAULT_ICACHE_WAYS;
 	unsigned int dcacheLines = DEFAULT_DCACHE_LINES, dcacheWays = DEFAULT_DCACHE_WAYS;
 	bool alwaysCacheable = false;
+	std::string dumpFile; //--dump-state
 	std::vector<std::string> args;
 	for (int i = 1; i < argc; i++)
 	{
@@ -154,6 +159,8 @@ int main(int argc, char** argv)
 		bool hasValue = (i + 1 < argc);
 		if (arg == "--stats")
 			printStats = true;
+		else if (arg == "--dump-state" && hasValue)
+			dumpFile = argv[++i];
 		else if (arg == "--serial-in" && hasValue)
 		{
 			serialConfig.inputFile = argv[++i];
@@ -184,7 +191,7 @@ int main(int argc, char** argv)
 
 	if (args.empty())
 	{
-		std::cerr << "Usage: " << argv[0] << " <hex_file> [expected_file] [max_cycles] [--stats]"
+		std::cerr << "Usage: " << argv[0] << " <hex_file> [expected_file] [max_cycles] [--stats] [--dump-state <file>]"
 		          << " [--serial-in <file>] [--serial-out <file>] [--serial-pty] [--timer-tick-divider <n>]"
 		          << " [--icache-lines <n>] [--icache-ways <n>] [--dcache-lines <n>] [--dcache-ways <n>] [--always-cacheable]\n";
 		return 1;
@@ -266,6 +273,13 @@ int main(int argc, char** argv)
 
 	bool          halted        = TOP->system.core.sparcThread.HALT.VALUE;
 	unsigned long cyclesExecuted = (unsigned long)(simulation_time / 2);
+
+	StateDump dump(dumpFile);
+	dump.cycles(cyclesExecuted);
+	dump.core(0, TOP->system.core.sparcThread.core, halted);
+	dump.memory(TOP->system.mainMemory.mem.contents());
+	if (!dump.close())
+		return 1;
 
 	if (printStats)
 		std::cout << "\n" << TOP->system.core.sparcThread.core.stats.toString()

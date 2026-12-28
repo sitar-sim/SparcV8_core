@@ -96,6 +96,9 @@ later an MMU or a cache).
   trace of architectural events (fetch, trap, memory access, ...); owned
   by `SparcCore` itself (`SparcCore::logger`), so any driver gets one for
   free. See `CoreLogger.h` for the full API.
+- **`StateDump.h`** -- writes a run's final state (every core's registers,
+  the cycle count, main memory) to a text file, for the simulators'
+  `--dump-state` option. `validation/compare_models.py` compares these files.
 
 ## How to use it
 

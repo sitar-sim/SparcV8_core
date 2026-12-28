@@ -20,7 +20,7 @@
 //2's %o0. A line with no core prefix checks core 0, so every
 //single-core test's expected results work unchanged.
 //
-//Usage: sparc_sim_cpp_multicore <hex_file> [expected_file] [max_cycles] [--stats]
+//Usage: sparc_sim_cpp_multicore <hex_file> [expected_file] [max_cycles] [--stats] [--dump-state <file>]
 //                     [--schedule <spec>] [--run-cores <m>]
 //                     [--serial-in <file>] [--serial-out <file>] [--serial-pty]
 //                     [--timer-tick-divider <n>]
@@ -42,11 +42,15 @@
 //
 //The other options are core_l1cache_mmu_devices' own, applied to every
 //core's caches.
+//
+//--dump-state writes the final state to a file: every register of every
+//core, the cycle count, and memory (Ref StateDump.h).
 
 #include "MulticoreConfig.h"
 #include "Scheduler.h"
 #include "SparcCore.h"
 #include "MainMemory.h"
+#include "StateDump.h"
 #include "SparcStateMachine.h"
 #include "MmuCore.h"
 #include "SystemBus.h"
@@ -201,6 +205,7 @@ int main(int argc, char** argv)
 	if (const char* env = std::getenv("SPARC_RUN_CORES"))
 		runCores = std::strtoul(env, NULL, 10);
 
+	std::string dumpFile; //--dump-state
 	std::vector<std::string> args;
 	for (int i = 1; i < argc; i++)
 	{
@@ -208,6 +213,8 @@ int main(int argc, char** argv)
 		bool hasValue = (i + 1 < argc);
 		if (arg == "--stats")
 			printStats = true;
+		else if (arg == "--dump-state" && hasValue)
+			dumpFile = argv[++i];
 		else if (arg == "--schedule" && hasValue)
 			scheduleSpec = argv[++i];
 		else if (arg == "--run-cores" && hasValue)
@@ -254,7 +261,7 @@ int main(int argc, char** argv)
 
 	if (args.empty())
 	{
-		std::cerr << "Usage: " << argv[0] << " <hex_file> [expected_file] [max_cycles] [--stats]"
+		std::cerr << "Usage: " << argv[0] << " <hex_file> [expected_file] [max_cycles] [--stats] [--dump-state <file>]"
 		          << " [--schedule <spec>] [--run-cores <m>]"
 		          << " [--serial-in <file>] [--serial-out <file>] [--serial-pty] [--timer-tick-divider <n>]"
 		          << " [--icache-lines <n>] [--icache-ways <n>] [--dcache-lines <n>] [--dcache-ways <n>] [--always-cacheable]"
@@ -386,6 +393,14 @@ int main(int argc, char** argv)
 	bool allHalted = true;
 	for (unsigned int i = 0; i < runCores; i++)
 		allHalted = allHalted && islands[i]->runner.halted;
+
+	StateDump dump(dumpFile);
+	dump.cycles(cycles);
+	for (unsigned int i = 0; i < runCores; i++)
+		dump.core(i, islands[i]->core, islands[i]->runner.halted);
+	dump.memory(mem.contents());
+	if (!dump.close())
+		return 1;
 
 	if (printStats)
 	{

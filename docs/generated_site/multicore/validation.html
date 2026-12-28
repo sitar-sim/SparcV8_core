@@ -3746,8 +3746,14 @@ it themselves in their <code>.vprj</code>.</p>
 </span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="k">done</span>
 </span></code></pre></div>
 <p>A mistake in a library can stay hidden in any one of these modes, so a change to a library is worth
-running through them all. Three scripts do the longer checks. Each needs the sparc-elf
-toolchain, so they begin with <code>source compiler/toolchain_env.sh</code>.</p>
+running through them all.</p>
+<p>A change to a model is worth a run of <code>compare_models.py</code>, which compares the whole final state of
+the cpp_model with the sitar_model's, and a serial run with a parallel one (see <a href="../validation_suite.html#comparing-the-models-with-each-other">Comparing the
+models with each other</a>).</p>
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>validation/compare_models.py<span class="w"> </span>validation/multicore
+</span></code></pre></div>
+<p>Three scripts do the longer checks. Each needs the sparc-elf toolchain, so they begin with
+<code>source compiler/toolchain_env.sh</code>.</p>
 <h3 id="other-numbers-of-cores">Other numbers of cores<a class="headerlink" href="#other-numbers-of-cores" title="Permanent link">&para;</a></h3>
 <p>The script <code>check_core_counts.py</code> runs the suite on builds with one, two and three cores. It works on
 a temporary copy of the repository, where it changes <code>NUM_CORES</code>, builds both models, builds each C
@@ -3756,20 +3762,20 @@ then runs the same programs on the four-core build with <code>--run-cores</code>
 not the same as a core that does not exist. Each is run with the caches off and with coherent caches
 on. The tests that cannot work at some number of cores, such as a litmus test that needs a second
 core, are listed in the script with the reason.</p>
-<div class="language-sh highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>python3<span class="w"> </span>validation/multicore/check_core_counts.py
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>python3<span class="w"> </span>validation/multicore/check_core_counts.py
 </span></code></pre></div>
 <h3 id="checking-the-libraries-with-mistakes">Checking the libraries with mistakes<a class="headerlink" href="#checking-the-libraries-with-mistakes" title="Permanent link">&para;</a></h3>
-<div class="language-sh highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>python3<span class="w"> </span>validation/multicore/check_mutants.py<span class="w"> </span>--jobs<span class="w"> </span><span class="m">4</span>
-</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>python3<span class="w"> </span>validation/multicore/check_mutants.py<span class="w"> </span>--only<span class="w"> </span><span class="s2">&quot;semaphore waiters&quot;</span><span class="w"> </span>--modes<span class="w"> </span>cpp<span class="w"> </span>cpp_rr1
-</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>python3<span class="w"> </span>validation/multicore/check_mutants.py<span class="w"> </span>--library<span class="w"> </span>threads<span class="w"> </span>--jobs<span class="w"> </span><span class="m">4</span>
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>python3<span class="w"> </span>validation/multicore/check_mutants.py<span class="w"> </span>--jobs<span class="w"> </span><span class="m">4</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>python3<span class="w"> </span>validation/multicore/check_mutants.py<span class="w"> </span>--only<span class="w"> </span><span class="s2">&quot;semaphore waiters&quot;</span><span class="w"> </span>--modes<span class="w"> </span>cpp<span class="w"> </span>cpp_rr1
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>python3<span class="w"> </span>validation/multicore/check_mutants.py<span class="w"> </span>--library<span class="w"> </span>threads<span class="w"> </span>--jobs<span class="w"> </span><span class="m">4</span>
 </span></code></pre></div>
 <p>This takes a long time, since a mistake that causes a hang runs each test to its cycle limit. It fails
 if a mistake is caught in no mode, or if a mistake no longer applies to the library's source.
 <code>--library</code> (<code>omp</code>, <code>sync</code>, <code>platform</code> or <code>threads</code>) checks one library's mistakes against its own
 tests only.</p>
 <h3 id="long-runs">Long runs<a class="headerlink" href="#long-runs" title="Permanent link">&para;</a></h3>
-<div class="language-sh highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>python3<span class="w"> </span>validation/multicore/soak/run_soak.py<span class="w"> </span>--minutes<span class="w"> </span><span class="m">30</span>
-</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>python3<span class="w"> </span>validation/multicore/soak/run_soak.py<span class="w"> </span>--minutes<span class="w"> </span><span class="m">30</span><span class="w"> </span>--programs<span class="w"> </span>threads_mix<span class="w"> </span>threads_mix_coop
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>python3<span class="w"> </span>validation/multicore/soak/run_soak.py<span class="w"> </span>--minutes<span class="w"> </span><span class="m">30</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>python3<span class="w"> </span>validation/multicore/soak/run_soak.py<span class="w"> </span>--minutes<span class="w"> </span><span class="m">30</span><span class="w"> </span>--programs<span class="w"> </span>threads_mix<span class="w"> </span>threads_mix_coop
 </span></code></pre></div>
 <p>The script builds the programs of <code>soak/</code> with new seeds and more rounds, and runs them under the
 schedules <code>rr:1</code>, <code>rr:4</code>, <code>rr:32</code>, <code>rr-fixed:1</code> and three random ones, with the caches off and on, and
@@ -3780,7 +3786,7 @@ The threads programs are slower on the sitar_model with the caches off, up to ab
 cycles with the defaults. <code>--programs</code> runs only the programs named.</p>
 <h3 id="one-core">One core<a class="headerlink" href="#one-core" title="Permanent link">&para;</a></h3>
 <p>The single-core suites run on this configuration too, on core 0 alone.</p>
-<div class="language-sh highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nv">SPARC_RUN_CORES</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>validation/run_tests.py<span class="w"> </span>validation/sparc_core<span class="w"> </span>--config<span class="w"> </span>multicore
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nv">SPARC_RUN_CORES</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>validation/run_tests.py<span class="w"> </span>validation/sparc_core<span class="w"> </span>--config<span class="w"> </span>multicore
 </span></code></pre></div>
 <p>With one core running, both models reproduce <code>core_l1cache_mmu_devices</code>
 cycle for cycle, so these runs also check that the multicore models

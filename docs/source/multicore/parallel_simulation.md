@@ -7,7 +7,9 @@ run, cycle for cycle. The general page on [Parallel
 Simulation](../parallel_simulation.md) explains why that holds, and
 when a parallel run is faster. This page covers how to build and run
 this configuration in parallel, and how its modules are divided among
-threads.
+threads. The script `validation/compare_models.py` checks that the two
+runs agree (see [Comparing the models with each
+other](../validation_suite.md#comparing-the-models-with-each-other)).
 
 ---
 

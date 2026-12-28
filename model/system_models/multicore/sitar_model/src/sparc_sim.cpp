@@ -18,7 +18,7 @@
 //single-core test's expected results work unchanged. MEM checks read
 //straight from MainMemory's own plain readWord(), not through any MMU.
 //
-//Usage: sparc_sim_sitar_multicore <hex_file> [expected_file] [max_cycles] [--stats]
+//Usage: sparc_sim_sitar_multicore <hex_file> [expected_file] [max_cycles] [--stats] [--dump-state <file>]
 //                       [--run-cores <m>]
 //                       [--serial-in <file>] [--serial-out <file>] [--serial-pty]
 //                       [--timer-tick-divider <n>]
@@ -37,6 +37,9 @@
 //default. SPARC_COHERENT=1 in the environment turns it on, and --no-coherent
 //turns it off for a test that needs it off whatever the environment says.
 //--snoop-filter, or SPARC_SNOOP_FILTER=1, leaves out repeated invalidates.
+//
+//--dump-state writes the final state to a file: every register of every
+//core, the cycle count, and memory (Ref StateDump.h).
 //
 //--stats prints each core's counters, then the bridge's per-core
 //transaction counts and the shared memory's and devices' counters.
@@ -63,6 +66,7 @@
 
 #include "Top.h"
 #include "Registers.h"
+#include "StateDump.h"
 #include "sitar_logger.h"
 #include "SerialBackend.h"
 #include "AsiValues.h"
@@ -253,6 +257,7 @@ int main(int argc, char** argv)
 		runCores = std::strtoul(env, NULL, 10);
 		runCoresGiven = true;
 	}
+	std::string dumpFile; //--dump-state
 	std::vector<std::string> args;
 	for (int i = 1; i < argc; i++)
 	{
@@ -260,6 +265,8 @@ int main(int argc, char** argv)
 		bool hasValue = (i + 1 < argc);
 		if (arg == "--stats")
 			printStats = true;
+		else if (arg == "--dump-state" && hasValue)
+			dumpFile = argv[++i];
 		else if (arg == "--run-cores" && hasValue)
 		{
 			runCores = std::strtoul(argv[++i], NULL, 10);
@@ -311,7 +318,7 @@ int main(int argc, char** argv)
 
 	if (args.empty())
 	{
-		std::cerr << "Usage: " << argv[0] << " <hex_file> [expected_file] [max_cycles] [--stats] [--run-cores <m>]"
+		std::cerr << "Usage: " << argv[0] << " <hex_file> [expected_file] [max_cycles] [--stats] [--dump-state <file>] [--run-cores <m>]"
 		          << " [--serial-in <file>] [--serial-out <file>] [--serial-pty] [--timer-tick-divider <n>]"
 		          << " [--icache-lines <n>] [--icache-ways <n>] [--dcache-lines <n>] [--dcache-ways <n>] [--always-cacheable]"
 		          << " [--coherent] [--no-coherent] [--snoop-filter]"
@@ -532,6 +539,14 @@ int main(int argc, char** argv)
 	for (unsigned int i = 0; i < runCores; i++)
 		allHalted = allHalted && TOP->system.cores[i].sparcThread.HALT.VALUE;
 	unsigned long cyclesExecuted = (unsigned long)(simulation_time / 2);
+
+	StateDump dump(dumpFile);
+	dump.cycles(cyclesExecuted);
+	for (unsigned int i = 0; i < runCores; i++)
+		dump.core(i, TOP->system.cores[i].sparcThread.core, TOP->system.cores[i].sparcThread.HALT.VALUE);
+	dump.memory(TOP->system.mainMemory.mem.contents());
+	if (!dump.close())
+		return 1;
 
 	if (printStats)
 	{

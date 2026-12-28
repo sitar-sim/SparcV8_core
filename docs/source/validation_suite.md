@@ -270,6 +270,80 @@ Validation](multicore/validation.md#running-the-suite)).
 
 ---
 
+## Comparing the models with each other
+
+A `.vprj` file checks only the values its author listed. A model that
+also stored something at a wrong address would still pass. The script
+`validation/compare_models.py` runs each test on two models and compares
+the whole final state: every register of every core, including all the
+register windows, all of main memory, the number of instructions
+executed, and the output of the Serial device.
+
+```sh
+validation/compare_models.py                                                # every configuration
+validation/compare_models.py validation/sparc_core/c --config core_mmu      # one folder, one configuration
+validation/compare_models.py validation/multicore --checks parallel --threads 2 4
+```
+
+It makes three checks:
+
+| Check | Compares | What must agree |
+|---|---|---|
+| `cpp-sitar` | The cpp_model with the sitar_model, on every configuration | The final state. The cpp_model has no timing, so cycles are not compared. |
+| `parallel` | The multicore sitar_model built with `--openmp`, on two host threads, with the serial build | Everything, including the cycles and every counter of `--stats`. |
+| `one-core` | The multicore sitar_model running one core with `core_l1cache_mmu_devices` | The final state and the cycles. |
+
+Some values may rightly differ between the cpp_model and the
+sitar_model. Cores interleave differently in the two, so a core may go
+round a waiting loop a different number of times, or take a lock in a
+different order. The script finds these values by itself. It runs the
+cpp_model under several [schedules](multicore/execution_model.md), or,
+for a program on one core, at several timer speeds. A value that is the
+same in all of these runs does not depend on order or on time, so the
+sitar_model must agree with it. The others are left out, and `-v` prints
+how many there were for each test. With several cores it also leaves out
+what no program can use once every core has halted, which is the memory
+below each core's stack pointer and the register windows of calls that
+have returned. A few tests need more than this, such as a program that
+counts how often it polls the engine. The table `TIMING` in the script
+lists them, with the values concerned and the reason.
+
+```text
+core_l1cache_mmu_devices, uncached: cpp-sitar           48/48 the same (3 with values that depend on order or time)
+OVERALL: PASS
+```
+
+A difference is listed with its value in each of the two runs, and with
+the name of the variable if the word belongs to one:
+
+```text
+[DIFFERENT] core_l1cache_mmu_devices, uncached: cpp-sitar: sparc_core/c/mmu/access_fault_matrix/access_fault_matrix
+    m[0xfffff9c]: 0x0, 0x1
+    m[0xfffffd4]: 0x0, 0x1000000
+```
+
+This one was a mistake in the sitar_model that every test had passed. A
+load that faults, while the MMU's NF bit keeps the fault from trapping,
+returned data left over from an earlier access when the configuration
+had caches. It now returns 0, as the cpp_model does.
+
+The script was also tried on a sitar_model with a deliberate mistake, one
+extra store to an unused address for every 1000 writes. The 18 multicore
+tests run on it all passed under `run_tests.py`, and the script reported
+a difference in each.
+
+The script needs the simulators built, but not the cross compiler. It
+uses all of the host's CPUs, or as many as `--jobs` says. On a laptop
+with four CPUs, everything takes about 35 minutes, most of it for the
+multicore tests with the caches off. The state of
+the APARA engine is compared on the `apara` configuration only. On
+`sparc_apara` the comparison covers the SPARC core and main memory,
+where the engine's results arrive. The final state comes from each
+simulator's `--dump-state` option (see [Getting
+Started](getting_started.md#check-the-result-automatically)).
+
+---
+
 ## The test collection
 
 The tests are grouped by the system they test, one folder each under

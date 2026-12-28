@@ -154,7 +154,7 @@ OVERALL: PASS (3 checks)
 The executable takes the following arguments:
 
 ```
-sparc_sim_cpp_core_only <hex_file> [expected_results_file] [max_cycles] [--stats]
+sparc_sim_cpp_core_only <hex_file> [expected_results_file] [max_cycles] [--stats] [--dump-state <file>]
 ```
 
 - **`hex_file`** is the memory image to run.
@@ -165,6 +165,10 @@ sparc_sim_cpp_core_only <hex_file> [expected_results_file] [max_cycles] [--stats
   cycles, in case the program never halts. The default is 1,000,000.
 - **`--stats`** is optional, and prints the model's counters at the
   end. It can appear anywhere among the arguments.
+- **`--dump-state <file>`** is optional, and writes the final state to a
+  file as text: every register of every core, every word of memory that
+  is not zero, and the cycle count. Two runs can then be compared with
+  `diff`.
 
 Each model's folder also has a script for this check,
 `run_simple_test.sh`. It runs the same program against its expected

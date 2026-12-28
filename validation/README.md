@@ -21,7 +21,7 @@ A later system, such as several cores each using engines, gets a folder
 of its own at this level. Programs that measure rather than check, such
 as benchmarks and simulation speedups, are kept out of `validation/`.
 The shared tools stay at the top: `run_tests.py`, `build_hex.py`,
-`vprj.py` and `clean.sh`.
+`compare_models.py`, `vprj.py` and `clean.sh`.
 
 Until December 2026 the SPARC core's suites were `validation/asm/`,
 `validation/C/` and `validation/test_simple_ADD/`. A clone updated across
@@ -113,11 +113,15 @@ Roughly in the order you'd use them:
    -- runs each test's `.hex` against the checker and reports PASS/FAIL.
    `--config` picks the configuration (default `core_only`), and the
    tests it cannot run are skipped (above). Doesn't need the toolchain.
-5. `clean.sh [root_folder]` -- removes generated build byproducts (`.o`,
+5. `compare_models.py [folder] [--config NAME ...]` -- runs each test on two
+   models, or on two builds of one, and compares the whole final state:
+   the cpp_model with the sitar_model, a serial multicore run with a
+   parallel one, and one core of `multicore` with
+   `core_l1cache_mmu_devices`. Doesn't need the toolchain.
+6. `clean.sh [root_folder]` -- removes generated build byproducts (`.o`,
    `.elf`, `.expected`). Leaves `.hex`/`.s`/`.c`/`.vprj`/`.objdump` alone.
 
-`vprj.py` is a shared `.vprj`-parsing module used by `build_hex.py` and
-`run_tests.py`, not something you run directly.
+`vprj.py` is a shared `.vprj`-parsing module used by the scripts above, not something you run directly.
 
 ---
 

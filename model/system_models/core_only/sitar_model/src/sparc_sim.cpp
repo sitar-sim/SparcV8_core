@@ -16,7 +16,10 @@
 //
 //expected_file is optional, exactly as in sparc_sim_cpp.
 //
-//Usage: sparc_sim_sitar <hex_file> [expected_file] [max_cycles] [--stats]
+//Usage: sparc_sim_sitar <hex_file> [expected_file] [max_cycles] [--stats] [--dump-state <file>]
+//
+//--dump-state writes the final state to a file: every register of every
+//core, the cycle count, and memory (Ref StateDump.h).
 //
 //--stats prints the core's instruction-mix counters (see
 //SparcCoreStats.h) once the run finishes, to stdout, ahead of the
@@ -25,6 +28,7 @@
 
 #include "Top.h"
 #include "Registers.h"
+#include "StateDump.h"
 #include "sitar_logger.h"
 #include <iostream>
 #include <fstream>
@@ -114,19 +118,22 @@ int main(int argc, char** argv)
 	//Pull --stats out of the argument list wherever it appears, leaving
 	//the rest to be parsed positionally exactly as before.
 	bool printStats = false;
+	std::string dumpFile; //--dump-state
 	std::vector<std::string> args;
 	for (int i = 1; i < argc; i++)
 	{
 		std::string arg = argv[i];
 		if (arg == "--stats")
 			printStats = true;
+		else if (arg == "--dump-state" && i + 1 < argc)
+			dumpFile = argv[++i];
 		else
 			args.push_back(arg);
 	}
 
 	if (args.empty())
 	{
-		std::cerr << "Usage: " << argv[0] << " <hex_file> [expected_file] [max_cycles] [--stats]\n";
+		std::cerr << "Usage: " << argv[0] << " <hex_file> [expected_file] [max_cycles] [--stats] [--dump-state <file>]\n";
 		return 1;
 	}
 
@@ -199,6 +206,13 @@ int main(int argc, char** argv)
 
 	bool          halted        = TOP->core.sparcThread.HALT.VALUE;
 	unsigned long cyclesExecuted = (unsigned long)(simulation_time / 2);
+
+	StateDump dump(dumpFile);
+	dump.cycles(cyclesExecuted);
+	dump.core(0, TOP->core.sparcThread.core, halted);
+	dump.memory(TOP->core.mainMemory.mem);
+	if (!dump.close())
+		return 1;
 
 	if (printStats)
 		std::cout << "\n" << TOP->core.sparcThread.core.stats.toString();

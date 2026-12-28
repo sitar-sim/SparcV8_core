@@ -423,8 +423,18 @@ done
 ```
 
 A mistake in a library can stay hidden in any one of these modes, so a change to a library is worth
-running through them all. Three scripts do the longer checks. Each needs the sparc-elf
-toolchain, so they begin with `source compiler/toolchain_env.sh`.
+running through them all.
+
+A change to a model is worth a run of `compare_models.py`, which compares the whole final state of
+the cpp_model with the sitar_model's, and a serial run with a parallel one (see [Comparing the
+models with each other](../validation_suite.md#comparing-the-models-with-each-other)).
+
+```sh
+validation/compare_models.py validation/multicore
+```
+
+Three scripts do the longer checks. Each needs the sparc-elf toolchain, so they begin with
+`source compiler/toolchain_env.sh`.
 
 ### Other numbers of cores
 

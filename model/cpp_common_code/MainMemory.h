@@ -33,6 +33,9 @@ class MainMemory : public PhysicalMemoryInterface
 		//MemCore::readWord(uint32_t)'s role for core_only's own harness.
 		uint32_t readWord(uint32_t address);
 
+		//The memory underneath, for writing all of it out (Ref StateDump.h).
+		const MemCore& contents() const { return mem_; }
+
 		//PhysicalMemoryInterface: {READ, WRITE} only -- no distinct
 		//atomic type (Ref MemoryInterfaces.h's file comment on why
 		//atomicity doesn't percolate this far down). MmuCore.cpp issues a
